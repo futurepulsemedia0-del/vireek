@@ -17,6 +17,7 @@
 | Germany-specific | Employee/technician data and works councils; Impressum duties | counsel |
 
 ## 3. Transfer Impact Assessment (TIA) template - one per sub-processor
+Worked example (Vapi) and per-sub-processor tracker: docs/compliance/tia/README.md.
 1. Processor / service / data classes (link to data-map row IDs) / volumes.
 2. Origin countries; destination country; onward transfers.
 3. Mechanism relied on (DPF / SCC module / UK Addendum).
