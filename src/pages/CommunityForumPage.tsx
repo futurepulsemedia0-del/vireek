@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircle2, MessageCircle, Pin, Plus, Search, ThumbsUp, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle, Pin, Plus, Search, ShieldCheck, ThumbsUp, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
@@ -20,6 +20,7 @@ import {
   type CommunityCategory,
   type CommunityThread,
 } from '@/lib/community';
+import { fetchIsCommunityModerator } from '@/lib/communityModerationApi';
 
 function timeAgo(iso: string): string {
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -144,7 +145,14 @@ export function CommunityForumPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
 
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void fetchIsCommunityModerator(user.id).then((v) => { if (!cancelled) setIsModerator(v); });
+    return () => { cancelled = true; };
+  }, [user]);
   const load = useCallback(async () => {
     if (!user) return;
     setLoading(true);
@@ -184,7 +192,11 @@ export function CommunityForumPage() {
             <Plus size={15} /> New question
           </button>
         </div>
-
+        {isModerator && (
+          <Link to="/staff/community-moderation" className="focus-ring mb-4 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-medium text-text-primary hover:text-accent">
+            <ShieldCheck size={15} aria-hidden="true" /> Moderation queue
+          </Link>
+        )}
         {showForm && <NewThreadForm categories={categories} onCreated={(t) => setThreads((prev) => [t, ...prev])} onClose={() => setShowForm(false)} />}
 
         <div className="mb-4 flex flex-wrap items-center gap-2">
