@@ -151,6 +151,7 @@ const PartsIntelligencePage = lazy(() => import('@/pages/PartsIntelligencePage')
 const SupplierIntelligencePage = lazy(() => import('@/pages/SupplierIntelligencePage').then((m) => ({ default: m.SupplierIntelligencePage })));
 const ProcurementNetworkPage = lazy(() => import('@/pages/ProcurementNetworkPage').then((m) => ({ default: m.ProcurementNetworkPage })));
 const SupplierPortalPage = lazy(() => import('@/pages/SupplierPortalPage').then((m) => ({ default: m.SupplierPortalPage })));
+const CommunityModerationPage = lazy(() => import('@/pages/CommunityModerationPage').then((m) => ({ default: m.CommunityModerationPage })));
 const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then((m) => ({ default: m.StaffWebVitalsPage })));
 const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
 const StaffDisputeRatioPage = lazy(() => import('@/pages/StaffDisputeRatioPage').then((m) => ({ default: m.StaffDisputeRatioPage })));
@@ -868,6 +869,7 @@ function AppRoutes() {
         <Route path="/ambassador" element={<AmbassadorPage />} />
         <Route path="/staff/packs" element={<StaffRoute><StaffPacksPage /></StaffRoute>} />
         <Route path="/staff/web-vitals" element={<StaffRoute><StaffWebVitalsPage /></StaffRoute>} />
+        <Route path="/staff/community-moderation" element={<StaffRoute><CommunityModerationPage /></StaffRoute>} />
         <Route path="/staff/dispute-ratio" element={<StaffRoute><StaffDisputeRatioPage /></StaffRoute>} />
         <Route path="/staff/legal-terms" element={<StaffRoute><StaffLegalTermsPage /></StaffRoute>} />
         <Route path="/staff/assistant-gaps" element={<StaffRoute><StaffAssistantGapsPage /></StaffRoute>} />
