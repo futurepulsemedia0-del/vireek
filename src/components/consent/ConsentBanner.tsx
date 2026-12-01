@@ -17,6 +17,8 @@ interface Props {
   onCustomize: () => void;
   /** X button or Escape: NOT a consent decision. Optional cookies stay off. */
   onDismiss: () => void;
+/** Extra legal links for the visitor's region (regional legal pack). None = the banner is unchanged. */
+extraLinks?: ReadonlyArray<{ path: string; label: string }>;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  * Fixed positioning => zero layout shift. Accept and Reject share one component, variant, size and
  * grid cell, so they are identical in size, style and contrast. Customize is a clearly visible third option.
  */
-export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onDismiss }: Props) {
+export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onDismiss, extraLinks }: Props) {
   const { t } = useConsentT();
   const ref = useRef<HTMLElement>(null);
   const [entered, setEntered] = useState(false);
@@ -64,6 +66,9 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
     <>
       <Link to="/privacy" className={`${linkCls} ${tone}`}>{t('banner.privacy')}</Link>
       <Link to="/cookies" className={`${linkCls} ${tone}`}>{t('banner.cookies')}</Link>
+      {extraLinks?.map((l) => (
+        <Link key={l.path} to={l.path} className={`${linkCls} ${tone}`}>{l.label}</Link>
+      ))}
     </>
   );
   const common = {
