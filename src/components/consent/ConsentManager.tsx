@@ -7,6 +7,8 @@ import { BANNER_EXIT_MS, clearBannerDismissal, markBannerDismissed, readBannerDi
 import { OPEN_PREFERENCES_EVENT } from '@/lib/consent/engine';
 import { linkConsentToAccount, startConsentSync } from '@/lib/consent/sync';
 import { useConsent } from '@/lib/consent/useConsent';
+import { legalPackFor, showImpressumInBanner } from '@/lib/regionalPacks/packLegal';
+import { legalRegionFromBrowser } from '@/lib/regionalPacks/packLegalBrowser';
 import { ConsentBanner } from '@/components/consent/ConsentBanner';
 import { useBannerReveal } from '@/components/consent/useBannerReveal';
 
@@ -34,6 +36,12 @@ export function ConsentManager() {
   const [bannerLeaving, setBannerLeaving] = useState(false);
   const [skipHost, setSkipHost] = useState<HTMLElement | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
+  // Region-aware extras from the regional legal pack. The browser-language hint only ever ADDS a link (Impressum for de-DE).
+  const [bannerExtraLinks] = useState(() => {
+    const view = legalPackFor(legalRegionFromBrowser());
+    const impressumPath = view.entry.notices.impressum.path;
+    return showImpressumInBanner(view) && impressumPath ? [{ path: impressumPath, label: 'Impressum' }] : [];
+  });
 
   useEffect(() => startConsentSync(), []);
   useEffect(() => {
@@ -159,6 +167,7 @@ export function ConsentManager() {
       {bannerMounted && (
         <ConsentBanner
           leaving={bannerLeaving}
+          extraLinks={bannerExtraLinks}
           onAcceptAll={() => decide(consent.acceptAll)}
           onReject={() => decide(consent.rejectNonEssential)}
           onCustomize={openCenter}
