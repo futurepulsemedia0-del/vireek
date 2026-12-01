@@ -3,9 +3,9 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircle2, ThumbsUp } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, ThumbsUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
@@ -20,6 +20,8 @@ import {
   type CommunityReply,
   type CommunityThread,
 } from '@/lib/community';
+import { fetchIsCommunityModerator, reportCommunityContent, setCommunityContentHidden } from '@/lib/communityModerationApi';
+import { ReportButton, ReportContentDialog } from '@/components/community/ReportContentDialog';
 
 function VoteButton({ active, count, onToggle }: { active: boolean; count: number; onToggle: () => void }) {
   return (
@@ -42,12 +44,20 @@ function ReplyCard({
   voted,
   onVote,
   onAccept,
+  canReport,
+  onReport,
+  isModerator,
+  onToggleHidden,
 }: {
   reply: CommunityReply;
   isThreadAuthor: boolean;
   voted: boolean;
   onVote: () => void;
   onAccept: () => void;
+  canReport: boolean;
+  onReport: () => void;
+  isModerator: boolean;
+  onToggleHidden: () => void;
 }) {
   return (
     <motion.div
@@ -65,7 +75,18 @@ function ReplyCard({
             </span>
           )}
         </div>
+        {reply.is_hidden && (
+          <p className="mt-2 flex items-center gap-1 text-xs font-medium text-warning"><EyeOff size={12} aria-hidden="true" /> Hidden by moderators{reply.hidden_reason ? `: ${reply.hidden_reason}` : ''}. Only you and staff can see this.</p>
+        )}
         <p className="mt-2 whitespace-pre-wrap text-sm text-text-primary">{reply.body}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {canReport && !reply.is_hidden && <ReportButton label="Report this reply" onClick={onReport} />}
+          {isModerator && (
+            <button type="button" onClick={onToggleHidden} className="focus-ring inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-accent">
+              {reply.is_hidden ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />} {reply.is_hidden ? 'Unhide' : 'Hide'}
+            </button>
+          )}
+        </div>
         {isThreadAuthor && !reply.is_accepted && (
           <button type="button" onClick={onAccept} className="focus-ring mt-2 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-accent">
             Mark as accepted answer
@@ -87,6 +108,15 @@ export function CommunityThreadPage() {
   const [loading, setLoading] = useState(true);
   const [replyBody, setReplyBody] = useState('');
   const [posting, setPosting] = useState(false);
+  const [isModerator, setIsModerator] = useState(false);
+  const [reportTarget, setReportTarget] = useState<{ type: 'thread' | 'reply'; id: string; subject: string } | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void fetchIsCommunityModerator(user.id).then((v) => { if (!cancelled) setIsModerator(v); });
+    return () => { cancelled = true; };
+  }, [user]);
 
   const load = useCallback(async () => {
     if (!threadId || !user) return;
@@ -127,7 +157,23 @@ export function CommunityThreadPage() {
       toast('Could not register your vote', 'error');
     }
   };
+  const handleReport = async (reason: string, details: string) => {
+    if (!reportTarget) return;
+    await reportCommunityContent({ targetType: reportTarget.type, targetId: reportTarget.id, reason, details });
+    setReportTarget(null);
+    toast('Thanks — a moderator will review your report', 'success');
+  };
 
+  const handleToggleHidden = async (type: 'thread' | 'reply', id: string, hidden: boolean) => {
+    try {
+      await setCommunityContentHidden(type, id, hidden, hidden ? 'Hidden by a moderator' : undefined);
+      if (type === 'thread') setThread((t) => (t ? { ...t, is_hidden: hidden } : t));
+      else setReplies((prev) => prev.map((r) => (r.id === id ? { ...r, is_hidden: hidden } : r)));
+      toast(hidden ? 'Content hidden' : 'Content visible again', 'success');
+    } catch {
+      toast('Could not change visibility', 'error');
+    }
+  };
   const handleAccept = async (replyId: string) => {
     try {
       await acceptCommunityReply(replyId);
@@ -153,7 +199,16 @@ export function CommunityThreadPage() {
     }
     setPosting(false);
   };
-
+  if (!loading && !thread) {
+    return (
+      <DashboardLayout activeLabel="Community">
+        <div role="status" className="mx-auto max-w-3xl rounded-2xl border border-dashed border-border py-12 text-center">
+          <p className="text-sm text-text-secondary">This question isn't available. It may have been removed.</p>
+          <Link to="/dashboard/community" className="focus-ring mt-3 inline-block text-sm font-medium text-accent underline">Back to the community</Link>
+        </div>
+      </DashboardLayout>
+    );
+  }
   if (loading || !thread) {
     return (
       <DashboardLayout activeLabel="Community">
@@ -175,7 +230,18 @@ export function CommunityThreadPage() {
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold text-text-primary">{thread.title}</h1>
             <p className="mt-1 text-xs text-text-secondary">{thread.author_name} · {thread.view_count} views · {thread.reply_count} replies</p>
+            {thread.is_hidden && (
+              <p className="mt-2 flex items-center gap-1 text-xs font-medium text-warning"><EyeOff size={12} aria-hidden="true" /> Hidden by moderators{thread.hidden_reason ? `: ${thread.hidden_reason}` : ''}. Only you and staff can see this.</p>
+            )}
             <p className="mt-3 whitespace-pre-wrap text-sm text-text-primary">{thread.body}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!isThreadAuthor && !thread.is_hidden && <ReportButton label="Report this question" onClick={() => setReportTarget({ type: 'thread', id: thread.id, subject: 'this question' })} />}
+              {isModerator && (
+                <button type="button" onClick={() => handleToggleHidden('thread', thread.id, !thread.is_hidden)} className="focus-ring inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-text-secondary hover:text-accent">
+                  {thread.is_hidden ? <Eye size={12} aria-hidden="true" /> : <EyeOff size={12} aria-hidden="true" />} {thread.is_hidden ? 'Unhide' : 'Hide'}
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -188,6 +254,10 @@ export function CommunityThreadPage() {
               voted={votedIds.has(r.id)}
               onVote={() => handleVote('reply', r.id)}
               onAccept={() => handleAccept(r.id)}
+              canReport={Boolean(user && r.author_id !== user.id)}
+              onReport={() => setReportTarget({ type: 'reply', id: r.id, subject: 'this reply' })}
+              isModerator={isModerator}
+              onToggleHidden={() => handleToggleHidden('reply', r.id, !r.is_hidden)}
             />
           ))}
         </div>
