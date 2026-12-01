@@ -407,6 +407,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Executive Reports', href: '/dashboard/reports/executive', icon: FileBarChart, ownerOnly: true },
   { label: 'Valuation', href: '/valuation', icon: ValuationIcon, ownerOnly: true },
   { label: 'Exit Readiness', href: '/dashboard/exit-readiness', icon: Gauge, ownerOnly: true },
+  { label: 'Sidecar', href: '/dashboard/sidecar', icon: ArrowRightLeft, ownerOnly: true, requiresFlag: 'sidecar_mode' },
   { label: 'Opportunity Cost Ledger', href: '/dashboard/opportunity-cost', icon: Hourglass },
   { label: 'Causal Shock Simulator', href: '/dashboard/causal-shock-simulator', icon: Waves },
   { label: 'Technician Performance', href: '/dashboard/technician-performance', icon: Gauge, requiresPermission: 'can_view_billing' },
