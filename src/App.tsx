@@ -210,6 +210,7 @@ const BusinessWorldModelPage = lazy(() => import('@/pages/BusinessWorldModelPage
 const BusinessRealityPage = lazy(() => import('@/pages/BusinessRealityPage').then((m) => ({ default: m.BusinessRealityPage })));
 const DataQualityCenterPage = lazy(() => import('@/pages/DataQualityCenterPage').then((m) => ({ default: m.DataQualityCenterPage })));
 const ExitReadinessPage = lazy(() => import('@/pages/ExitReadinessPage').then((m) => ({ default: m.ExitReadinessPage })));
+const SidecarPage = lazy(() => import('@/pages/SidecarPage').then((m) => ({ default: m.SidecarPage })));
 const ExitDataRoomPublicPage = lazy(() => import('@/pages/ExitDataRoomPublicPage').then((m) => ({ default: m.ExitDataRoomPublicPage })));
 const InvisibleRevenueMapPage = lazy(() => import('@/pages/InvisibleRevenueMapPage').then((m) => ({ default: m.InvisibleRevenueMapPage })));
 const CashFlowForecastPage = lazy(() => import('@/pages/CashFlowForecastPage').then((m) => ({ default: m.CashFlowForecastPage })));
@@ -2312,6 +2313,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <ExitReadinessPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/sidecar"
+          element={
+            <ProtectedRoute>
+              <SidecarPage />
             </ProtectedRoute>
           }
         />
