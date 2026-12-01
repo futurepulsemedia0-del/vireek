@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "note": "Progress records only. Every processor listed in src/lib/subprocessors.ts without an entry here is 'not_started'. A real conclusion is accepted only for status 'approved' (reviewer, reviewDate, nextReview, counselRef, mechanism required). See docs/compliance/tia/README.md.",
+  "entries": [
+    {
+      "processor": "Vapi Inc.",
+      "status": "drafted_pending_counsel",
+      "tia": "docs/compliance/tia/vapi.md",
+      "mechanism": "TODO(counsel)",
+      "owner": "TODO(owner)",
+      "reviewer": null,
+      "reviewDate": null,
+      "nextReview": null,
+      "counselRef": null,
+      "conclusion": "TODO(counsel)"
+    }
+  ]
+}
