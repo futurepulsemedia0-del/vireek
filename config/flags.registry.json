@@ -1,5 +1,6 @@
 {
   "flags": 
+  [
     {
      "key": "rre_certify",
      "kind": "release",
@@ -107,6 +108,14 @@
       "created": "2026-11-12",
       "expires": "2027-05-01",
       "cleanup": "Remove PILOT_FLAG_KEY usage in src/lib/homePassportPilot.ts, the gate in HomePassportPilotPage, the requiresFlag option on the Home Passport Pilot entry in DashboardNav, and delete the flag row"
+    },
+    {
+      "key": "on_device_inference_spike",
+      "kind": "experiment",
+      "owner": "mobile-platform",
+      "created": "2026-11-24",
+      "expires": "2027-02-22",
+      "cleanup": "Delete src/lib/onDevice/, src/hooks/useOnDeviceSpike.ts, the flag row (migration 20290312000000_on_device_inference_spike_flag.sql rollback note) and docs/mobile/on-device-inference.md, or promote the findings into a proper ADR first."
     }
   ]
 }
