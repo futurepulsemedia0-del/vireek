@@ -23,6 +23,7 @@ Routes found: **683**.
 | `/community` | `CommunityPage` | public |
 | `/ambassador` | `AmbassadorPage` | public |
 | `/staff/web-vitals` | `StaffWebVitalsPage` | StaffRoute |
+| `/staff/community-moderation` | `CommunityModerationPage` | StaffRoute |
 | `/staff/support-inbox` | `SupportInboxPage` | StaffRoute |
 | `/staff/trust-admin` | `StaffTrustAdminPage` | StaffRoute |
 | `/staff/open-voice-benchmark` | `StaffOpenVoiceBenchmarkPage` | StaffRoute |
