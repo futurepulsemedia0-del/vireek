@@ -3,6 +3,7 @@ import { Footer } from '@/components/Footer';
 import { CookiePolicyContent } from '@/components/sections/CookiePolicyContent';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
+import { RegionalNotices } from '@/components/regional-packs/RegionalNotices';
 import { useSEO } from '@/lib/seo';
 
 export function CookiePolicyPage() {
@@ -22,6 +23,9 @@ export function CookiePolicyPage() {
           </div>
         </div>
         <CookiePolicyContent />
+        <div className="mx-auto max-w-3xl px-6 pb-16">
+          <RegionalNotices />
+        </div>
       </main>
       <Footer />
       <CookieConsent />
