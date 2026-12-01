@@ -499,6 +499,30 @@
       "notes": "Only named in the lawful-basis map of the transfers doc."
     },
     {
+      "id": "us-state-telemarketing-registration",
+      "regulation": "State telemarketing registration and bond requirements",
+      "category": "telecom",
+      "jurisdiction": "US (state by state)",
+      "applies_to_features": [
+        "Outbound dialer; Speed-to-lead calls; Telemarketing registration tracker (/staff/telemarketing-registrations)"
+      ],
+      "owner": "@OWNER_COMPLIANCE",
+      "flags": [
+        "[COUNSEL]",
+        "[VERIFY]"
+      ],
+      "last_reviewed": null,
+      "next_review": "2026-12-15",
+      "review_interval_days": 180,
+      "sources": [
+        {
+          "path": "docs/compliance/telecom-status.md",
+          "quote": "state-level registrations"
+        }
+      ],
+      "notes": "Which states require a registration or bond, and whether Vireek or the customer must hold it, is undecided [COUNSEL]. Track rows, owners, expiries and reminders in the staff tracker, not here."
+    },
+    {
       "id": "us-stir-shaken",
       "regulation": "STIR/SHAKEN caller-ID authentication",
       "category": "telecom",
