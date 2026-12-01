@@ -572,6 +572,8 @@ const StaffTrustAdminPage = lazy(() => import('@/pages/StaffTrustAdminPage').the
 const StaffTerritoriesPage = lazy(() => import('@/pages/StaffTerritoriesPage').then((m) => ({ default: m.StaffTerritoriesPage })));
 const TerritoriesPage = lazy(() => import('@/pages/TerritoriesPage').then((m) => ({ default: m.TerritoriesPage })));
 const StaffChurnSavePage = lazy(() => import('@/pages/StaffChurnSavePage').then((m) => ({ default: m.StaffChurnSavePage })));
+const StaffTelemarketingRegistrationsPage = lazy(() => import('@/pages/StaffTelemarketingRegistrationsPage').then((m) => ({ default: m.StaffTelemarketingRegistrationsPage })));
+const StaffTelecomProvidersPage = lazy(() => import('@/pages/StaffTelecomProvidersPage').then((m) => ({ default: m.StaffTelecomProvidersPage })));
 const StaffChangeCalendarPage = lazy(() => import('@/pages/StaffChangeCalendarPage').then((m) => ({ default: m.StaffChangeCalendarPage })));
 const OffboardingPage = lazy(() => import('@/pages/OffboardingPage').then((m) => ({ default: m.OffboardingPage })));
 const StaffOffboardingPage = lazy(() => import('@/pages/StaffOffboardingPage').then((m) => ({ default: m.StaffOffboardingPage })));
@@ -894,6 +896,8 @@ function AppRoutes() {
         <Route path="/staff/trust-admin" element={<StaffRoute><StaffTrustAdminPage /></StaffRoute>} />
         <Route path="/staff/territories" element={<StaffRoute><StaffTerritoriesPage /></StaffRoute>} />
         <Route path="/staff/churn-save" element={<StaffRoute><StaffChurnSavePage /></StaffRoute>} />
+        <Route path="/staff/telemarketing-registrations" element={<StaffRoute><StaffTelemarketingRegistrationsPage /></StaffRoute>} />
+        <Route path="/staff/telecom-providers" element={<StaffRoute><StaffTelecomProvidersPage /></StaffRoute>} />
         <Route path="/staff/change-calendar" element={<StaffRoute><StaffChangeCalendarPage /></StaffRoute>} />
         <Route path="/staff/offboarding" element={<StaffRoute><StaffOffboardingPage /></StaffRoute>} />
         <Route path="/staff/incident-comms" element={<StaffRoute><StaffIncidentCommsPage /></StaffRoute>} />
