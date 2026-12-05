@@ -13,6 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
 import { EmptyState } from '@/components/EmptyState';
+import { AuditorExportCard } from '@/components/AuditorExportCard';
 import { SkeletonCardList } from '@/components/Skeleton';
 import {
   chargesToLines, currentMonth, disputeWindowOpen, downloadCsv, enroll, fetchAccount, fetchCallEvidence, fetchCharges, fetchDisputes, fetchLedgerForJob,
@@ -216,7 +217,7 @@ export function ResultsPlanPage() {
               </div>
               {chain && <p role="status" className="text-sm text-text-primary">{chain}</p>}
             </Card>
-
+            <AuditorExportCard />
             <section aria-labelledby="rp-ledger" className="space-y-3">
               <h2 id="rp-ledger" className={cardTitle}>{t('resultsPlan.ledger', 'Proof Ledger')}</h2>
               {charges.length === 0 ? <EmptyState variant="no-data" title={t('resultsPlan.noCharges', 'No verified jobs this month')} description={t('resultsPlan.noChargesBody', 'When Sarah books a job that passes verification, it appears here with its evidence.')} /> : charges.map((c) => (
