@@ -4,6 +4,7 @@ import { PrivacyContent } from '@/components/sections/PrivacyContent';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { useSEO } from '@/lib/seo';
+import { PrivacyOfficerContact } from '@/components/compliance/PrivacyOfficerContact';
 
 export function PrivacyPage() {
   useSEO({
@@ -22,6 +23,7 @@ export function PrivacyPage() {
           </div>
         </div>
         <PrivacyContent />
+        <PrivacyOfficerContact />
       </main>
       <Footer />
       <CookieConsent />
