@@ -31,7 +31,9 @@ Status: DRAFT template. Facts marked **[repo]** were verified in this checkout. 
 
 Fail modes: **closed** (limiter down => refuse) for writes/cost-bearing endpoints; **open** (limiter down => serve) for cacheable read-only feeds. Observed in code: several endpoints stack two limiters (`guardPublic` + `enforceRateLimit`); the stricter one is the effective limit. TODO(owner): remove the redundant layer or document why both exist.
 
-Not registered yet (inline limiters): see `otherLimiters` in the registry.
+Inline and shared limiters (agent-actions, marketing-track, google-booking-server, warranty-register, contact-sales, create-checkout-session) are listed under `inlineLimiters` / `sharedLimiters` in the registry; the test checks that the code still contains the registered limit.
+
+**Client IP derivation:** limits and the IP allow-list are only as strong as the IP source. Functions that still trust the left-most `x-forwarded-for` are tracked in `ipDerivationDebt` (TODO(owner): verify the proxy topology and migrate them; `check-ip-policy` is the highest priority because it gates an allow-list).
 
 **Edge layer**: TODO(verify) rules, e.g. login/OTP paths, `/functions/v1/*` public paths, `/oauth/*`, `/feeds/*`. TODO(owner): thresholds and actions (do not copy numbers from here).
 
