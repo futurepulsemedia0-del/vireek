@@ -17,6 +17,7 @@ import { JobPaymentPanel } from '@/components/technician/JobPaymentPanel';
 import { TechnicianTagPanel } from '@/components/technician/../tags/TechnicianTagPanel';
 import { NameplateScanCard } from '@/components/technician/NameplateScanCard';
 import { PreJobBriefCard } from '@/components/technician/PreJobBriefCard';
+import { HandsFreeBrief } from '@/components/technician/HandsFreeBrief';
 import { InvoiceAssistPanel } from '@/components/technician/InvoiceAssistPanel';
 import { VoiceLogPanel } from '@/components/technician/VoiceLogPanel';
 import { TechSalesLeadButton } from '@/components/sales/TechSalesLeadButton';
@@ -86,6 +87,8 @@ export function TechnicianJobBriefPage() {
 
       <main className="mx-auto max-w-lg space-y-4 px-4 py-4">
       <PreJobBriefCard brief={brief} />
+            <HandsFreeBrief brief={brief} />
+      <Link to={`/tech/job/${job.id}/jha`} className="focus-ring flex min-h-[56px] items-center justify-center rounded-lg border border-border px-4 text-base font-semibold text-text-primary">Hazard analysis</Link>
         {job.safety_flag && (
           <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0" />
