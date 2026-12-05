@@ -14,7 +14,7 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm,
 const idx = (src, needle) => { const i = strip(src).indexOf(needle); assert.notEqual(i, -1, `missing: ${needle}`); return i; };
 
 const CRON = ["analyze-equipment-lifecycle", "business-immune-scan"];
-const PUBLIC_GUARDED = { "careers-sitemap": false, "status-feed": false, "job-feeds": false, "google-booking-feed": false, "punchout-return": true, "video-ice": true };
+const PUBLIC_GUARDED = { "careers-sitemap": false, "status-feed": false, "status-api": false, "job-feeds": false, "google-booking-feed": false, "punchout-return": true, "video-ice": true };
 const PUBLIC_DB_LIMITED = ["event-register", "warranty-register", "membership-join-checkout", "exit-dataroom-public"];
 const CALLBACKS = { "acct-oauth-callback": "acct-oauth-start", "crm-oauth-callback": "crm-oauth-start", "google-calendar-oauth-callback": "google-calendar-oauth-start", "hubspot-oauth-callback": "hubspot-oauth-start" };
 const ALL = [...CRON, "email-campaign-dispatcher", "dispatch-optimizer", ...Object.keys(PUBLIC_GUARDED), ...PUBLIC_DB_LIMITED, "fabric-ingest", "synthetic-webhook-sink", ...Object.keys(CALLBACKS)];
