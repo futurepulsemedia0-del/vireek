@@ -57,7 +57,10 @@ describe('marketing consent', () => {
     const base = { channel: 'email' as const, records: [], lastPurchaseAt: '2026-05-01', now: NOW };
     expect(evaluateMarketingConsent({ ...base, regime: 'GDPR' }).allowed).toBe(false);
     expect(evaluateMarketingConsent({ ...base, regime: 'GDPR', allowSoftOptIn: true }).basis).toBe('soft_opt_in');
-    expect(evaluateMarketingConsent({ ...base, regime: 'UK_GDPR' }).basis).toBe('soft_opt_in');
+    expect(evaluateMarketingConsent({ ...base, regime: 'UK_GDPR', optOutOfferedAtCollection: true }).basis).toBe('soft_opt_in');
+    const noProof = evaluateMarketingConsent({ ...base, regime: 'UK_GDPR' });
+    expect(noProof.allowed).toBe(false);
+    expect(noProof.reason).toMatch(/offered a way to refuse/);
   });
   it('treats US email as opt-out but texts as opt-in', () => {
     expect(evaluateMarketingConsent({ channel: 'email', regime: 'CAN_SPAM', records: [], now: NOW }).basis).toBe('opt_out_regime');
