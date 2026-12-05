@@ -116,6 +116,7 @@
       "created": "2026-11-24",
       "expires": "2027-02-22",
       "cleanup": "Delete src/lib/onDevice/, src/hooks/useOnDeviceSpike.ts, the flag row (migration 20290312000000_on_device_inference_spike_flag.sql rollback note) and docs/mobile/on-device-inference.md, or promote the findings into a proper ADR first."
-    }
+    },
+    {"key":"field_experiments","kind":"release","owner":"platform-oncall","created":"2026-11-24","expires":"2027-05-20","cleanup":"Remove the isEnabled('field_experiments') gates in the experiment-assign edge function, ExperimentsPage and the technician job flow, then delete the flag row. The per-account experiment_settings.enabled switch stays."}
   ]
 }
