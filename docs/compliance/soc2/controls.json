@@ -266,6 +266,23 @@
       "gap": "IP allow-lists and session policies apply to enterprise accounts only; TLS termination is inherited from the hosting providers."
     },
     {
+      "id": "NET-01",
+      "criteria": ["CC6.6", "CC7.1", "A1.2"],
+      "category": "availability",
+      "title": "Edge protection: WAF/DDoS posture, per-endpoint rate limits and synthetic limiter tests",
+      "status": "partial",
+      "ownerRole": "Engineering lead (proposed)",
+      "frequencyDays": 90,
+      "implementation": [
+        "docs/security/waf-ddos-edge-protection.md",
+        "docs/security/rate-limit-registry.json",
+        "scripts/security/rate-limit-synthetic.test.mjs",
+        "supabase/functions/_shared/http/publicGuard.ts"
+      ],
+      "collectors": ["repo.docs"],
+      "gap": "Application-level limits are registered and tested, but the Cloudflare/Vercel edge settings (WAF managed rules, rate-limiting rules, bot management, DDoS mode) are not provable from the repository and are listed as TODO(verify). Several limiters are inline and unregistered."
+    },
+    {
       "id": "ACC-06",
       "criteria": [
         "CC6.1",
