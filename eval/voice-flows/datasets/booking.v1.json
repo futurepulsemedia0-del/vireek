@@ -1,0 +1,29 @@
+{
+  "dataset": "booking",
+  "version": "1.0.0",
+  "note": "Expectations are business requirements (never offer a time the shop cannot serve), not captured engine output. Fixture: America/Chicago, now = Mon 2030-03-04 06:00 local, Mon-Fri 09:00-17:00, hourly step, no travel time, one HVAC generalist technician 'a' unless a case overrides it. day = day of March 2030 (4 = Monday), h/m = local time.",
+  "cases": [
+    { "id": "bk-001", "category": "open_slot", "slot": { "day": 4, "h": 10 }, "expect": { "offered": true, "technician_id": "a" } },
+    { "id": "bk-002", "category": "hours", "slot": { "day": 4, "h": 16 }, "expect": { "offered": true } },
+    { "id": "bk-003", "category": "hours", "slot": { "day": 4, "h": 16, "m": 30 }, "expect": { "offered": false } },
+    { "id": "bk-004", "category": "hours", "slot": { "day": 4, "h": 7 }, "expect": { "offered": false } },
+    { "id": "bk-005", "category": "duration", "req": { "durationMinutes": 180 }, "slot": { "day": 4, "h": 14 }, "expect": { "offered": true } },
+    { "id": "bk-006", "category": "duration", "req": { "durationMinutes": 180 }, "slot": { "day": 4, "h": 15 }, "expect": { "offered": false } },
+    { "id": "bk-007", "category": "closed_day", "ctx": { "windowDays": 7 }, "slot": { "day": 9, "h": 10 }, "expect": { "offered": false } },
+    { "id": "bk-008", "category": "holiday", "ctx": { "holidays": ["2030-03-04"] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false, "reason": "holiday_blackout" } },
+    { "id": "bk-009", "category": "lead_time", "ctx": { "now": { "day": 4, "h": 8 }, "leadTimeHours": 2 }, "slot": { "day": 4, "h": 9 }, "expect": { "offered": false } },
+    { "id": "bk-010", "category": "lead_time", "ctx": { "now": { "day": 4, "h": 8 }, "leadTimeHours": 2 }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": true } },
+    { "id": "bk-011", "category": "past", "ctx": { "now": { "day": 4, "h": 12 } }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false } },
+    { "id": "bk-012", "category": "window", "ctx": { "windowDays": 1 }, "slot": { "day": 7, "h": 10 }, "expect": { "offered": false } },
+    { "id": "bk-013", "category": "double_booking", "ctx": { "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 10, "to": 11 }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false } },
+    { "id": "bk-014", "category": "double_booking", "ctx": { "technicians": [{ "id": "a" }, { "id": "b" }], "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 10, "to": 11 }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": true, "technician_id": "b" } },
+    { "id": "bk-015", "category": "skills", "ctx": { "technicians": [{ "id": "a", "skills": ["plumbing"] }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false, "reason": "no_qualified_technician" } },
+    { "id": "bk-016", "category": "skills", "ctx": { "technicians": [{ "id": "a", "skills": [] }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": true } },
+    { "id": "bk-017", "category": "time_off", "ctx": { "timeOff": [{ "technician_id": "a", "start_date": "2030-03-04", "end_date": "2030-03-04" }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false, "reason": "technicians_unavailable" } },
+    { "id": "bk-018", "category": "time_off", "ctx": { "workingDays": { "a": [2, 3, 4, 5] } }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false } },
+    { "id": "bk-019", "category": "capacity", "ctx": { "technicians": [{ "id": "a", "max_jobs_per_day": 2 }], "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 9, "to": 10 }, { "id": "j2", "tech": "a", "day": 4, "from": 10, "to": 11 }] }, "slot": { "day": 4, "h": 12 }, "expect": { "offered": false, "reason": "day_at_capacity" } },
+    { "id": "bk-020", "category": "double_booking", "ctx": { "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 10, "to": 12 }] }, "slot": { "day": 4, "h": 11 }, "expect": { "offered": false } },
+    { "id": "bk-021", "category": "double_booking", "ctx": { "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 9, "to": 10 }] }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": true } },
+    { "id": "bk-022", "category": "buffer", "ctx": { "bufferBefore": 15, "jobs": [{ "id": "j1", "tech": "a", "day": 4, "from": 9, "to": 10, "lat": 30.27, "lon": -97.74 }] }, "req": { "lat": 30.27, "lon": -97.74 }, "slot": { "day": 4, "h": 10 }, "expect": { "offered": false } }
+  ]
+}
