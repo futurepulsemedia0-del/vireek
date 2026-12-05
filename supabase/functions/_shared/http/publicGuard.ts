@@ -8,7 +8,8 @@
 //
 // The client IP is only ever stored as a salted SHA-256 prefix, never raw.
 
-import { dbRateLimiter, type RateLimiter, type RpcClient } from "./rateLimit.ts";
+import { HttpError } from "./core.ts";
+import { dbRateLimiter, rateLimitedError, type RateLimiter, type RpcClient } from "./rateLimit.ts";
 
 export interface PublicGuardOptions {
   /** Short stable name of the endpoint, e.g. "video-ice". Becomes part of the bucket key. */
@@ -66,4 +67,39 @@ export async function guardPublicRequest(req: Request, db: RpcClient | RateLimit
       headers: { "Content-Type": "application/json", "Retry-After": "30", "Cache-Control": "no-store", ...headers },
     });
   }
+}
+
+export interface EnforceRateLimitOptions {
+  /** Bucket name, e.g. "video-ice". */
+  name: string;
+  /** Optional second key (slug, token prefix, connection id). */
+  key?: string;
+  limit: number;
+  windowSeconds: number;
+  /** Limiter outage: "closed" (default) throws a 500 "internal"; "open" lets the request through. */
+  onError?: "open" | "closed";
+}
+
+/**
+ * Throwing variant of guardPublicRequest for handlers that use tryGuard()/withErrorHandling():
+ * resolves when allowed, throws HttpError("rate_limited") with Retry-After when exceeded.
+ * Bucket = `${name}:${ip}[:${key}]`, capped at 200 chars.
+ */
+export async function enforceRateLimit(
+  db: RpcClient | RateLimiter,
+  req: Request,
+  o: EnforceRateLimitOptions,
+  log: (line: string) => void = (l) => console.error(l),
+): Promise<void> {
+  const limiter: RateLimiter = "hit" in db ? db : dbRateLimiter(db);
+  const bucket = `${o.name}:${clientIp(req)}${o.key ? `:${o.key}` : ""}`.slice(0, 200);
+  let r: { allowed: boolean; retryAfter: number };
+  try {
+    r = await limiter.hit(bucket, o.limit, o.windowSeconds);
+  } catch (e) {
+    log(JSON.stringify({ event: "rate_limiter_unavailable", name: o.name, error: e instanceof Error ? e.message : String(e) }));
+    if (o.onError === "open") return;
+    throw new HttpError("internal", "Service temporarily unavailable.");
+  }
+  if (!r.allowed) throw rateLimitedError(r.retryAfter);
 }
