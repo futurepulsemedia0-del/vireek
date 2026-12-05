@@ -179,3 +179,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.cash-conversion-digest]
 verify_jwt = false
+[functions.status-api]
+verify_jwt = false
