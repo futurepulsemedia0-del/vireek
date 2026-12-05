@@ -264,6 +264,9 @@ const BudgetsPage = lazy(() => import('@/pages/BudgetsPage').then((m) => ({ defa
 const LocationPrivacyPage = lazy(() => import('@/pages/LocationPrivacyPage').then((m) => ({ default: m.LocationPrivacyPage })));
 const SiteSafetyPage = lazy(() => import('@/pages/SiteSafetyPage').then((m) => ({ default: m.SiteSafetyPage })));
 const TechnicianSafetyPage = lazy(() => import('@/pages/TechnicianSafetyPage').then((m) => ({ default: m.TechnicianSafetyPage })));
+const SafetyReportPage = lazy(() => import('@/pages/SafetyReportPage').then((m) => ({ default: m.SafetyReportPage })));
+const TechnicianJhaPage = lazy(() => import('@/pages/TechnicianJhaPage').then((m) => ({ default: m.TechnicianJhaPage })));
+const TechnicianMeetingsPage = lazy(() => import('@/pages/TechnicianMeetingsPage').then((m) => ({ default: m.TechnicianMeetingsPage })));
 const PerDiemPage = lazy(() => import('@/pages/PerDiemPage').then((m) => ({ default: m.PerDiemPage })));
 const SiteSketchesPage = lazy(() => import('@/pages/SiteSketchesPage').then((m) => ({ default: m.SiteSketchesPage })));
 const SiteSketchEditorPage = lazy(() => import('@/pages/SiteSketchEditorPage').then((m) => ({ default: m.SiteSketchEditorPage })));
@@ -3529,6 +3532,14 @@ function AppRoutes() {
   }
 />
 <Route
+  path="/dashboard/safety-report"
+  element={
+    <ProtectedRoute>
+      <SafetyReportPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
   path="/dashboard/per-diem"
   element={
     <ProtectedRoute>
@@ -3935,6 +3946,22 @@ function AppRoutes() {
   element={
     <TechnicianRoute>
       <TechnicianSafetyPage />
+    </TechnicianRoute>
+  }
+/>
+<Route
+  path="/tech/safety/meetings"
+  element={
+    <TechnicianRoute>
+      <TechnicianMeetingsPage />
+    </TechnicianRoute>
+  }
+/>
+<Route
+  path="/tech/job/:jobId/jha"
+  element={
+    <TechnicianRoute>
+      <TechnicianJhaPage />
     </TechnicianRoute>
   }
 />
