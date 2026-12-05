@@ -52,7 +52,15 @@ jobs:
 
       - name: Lint the published spec (Spectral, rules in .spectral.yaml)
         run: npx --yes @stoplight/spectral-cli@6.15.0 lint public/openapi.json --fail-severity=warn
+      - name: Fail if status-api, its contract and public/openapi-status.json disagree
+        run: node scripts/openapi-status.mjs check
 
+      - name: Lint the published status spec (Spectral)
+        run: npx --yes @stoplight/spectral-cli@6.15.0 lint public/openapi-status.json --fail-severity=warn
+
+      - name: Status API tests (handler, contract, migration invariants)
+        run: node --experimental-transform-types --no-warnings --test supabase/functions/status-api/handler.test.mjs
+        
   docs-samples:
     name: Docs code samples (executed, not just rendered)
     runs-on: ubuntu-latest
