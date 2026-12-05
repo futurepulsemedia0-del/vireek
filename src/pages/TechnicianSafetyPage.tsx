@@ -66,7 +66,7 @@ export function TechnicianSafetyPage() {
 
       <main className="mx-auto max-w-xl space-y-4 p-4">
         <p className="rounded-xl border border-border bg-bg-secondary p-3 text-xs text-text-secondary">{EMERGENCY_SERVICES_NOTICE}</p>
-
+        <Link to="/tech/safety/meetings" className="focus-ring flex min-h-[56px] items-center justify-center rounded-xl border border-border bg-bg-secondary px-4 text-base font-semibold text-text-primary">Safety meetings</Link>
         {error && (
           <div role="alert" className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
             Could not load your safety settings. <button type="button" onClick={() => void load()} className="focus-ring font-semibold underline">Try again</button>
