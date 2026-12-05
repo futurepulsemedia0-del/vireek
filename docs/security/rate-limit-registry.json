@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "note": "Source of truth for edge rate limits on public endpoints; checked against the code by scripts/security/rate-limit-synthetic.test.mjs. Changing a limit in code requires changing it here in the same PR.",
+  "limiters": [
+    { "function": "fabric-ingest", "mechanism": "guardPublic", "name": "fabric-ingest", "limit": 300, "windowSeconds": 60, "failMode": "closed" },
+    { "function": "fabric-ingest", "mechanism": "enforceRateLimit", "name": "fabric-ingest-ip", "limit": 240, "windowSeconds": 60, "failMode": "closed" },
+    { "function": "fabric-ingest", "mechanism": "enforceRateLimit", "name": "fabric-ingest-conn", "limit": 120, "windowSeconds": 60, "failMode": "closed", "keyed": true },
+    { "function": "punchout-return", "mechanism": "guardPublic", "name": "punchout-return", "limit": 30, "windowSeconds": 60, "failMode": "closed" },
+    { "function": "punchout-return", "mechanism": "enforceRateLimit", "name": "punchout-return", "limit": 120, "windowSeconds": 60, "failMode": "closed" },
+    { "function": "video-ice", "mechanism": "enforceRateLimit", "name": "video-ice", "limit": 30, "windowSeconds": 60, "failMode": "open" },
+    { "function": "video-ice", "mechanism": "enforceRateLimit", "name": "video-ice-token", "limit": 12, "windowSeconds": 60, "failMode": "open", "keyed": true },
+    { "function": "careers-sitemap", "mechanism": "guardPublic", "name": "careers-sitemap", "limit": 60, "windowSeconds": 60, "failMode": "open" },
+    { "function": "careers-sitemap", "mechanism": "enforceRateLimit", "name": "careers-sitemap", "limit": 30, "windowSeconds": 60, "failMode": "open" },
+    { "function": "google-booking-feed", "mechanism": "guardPublic", "name": "google-booking-feed", "limit": 120, "windowSeconds": 60, "failMode": "open", "keyed": true },
+    { "function": "job-feeds", "mechanism": "guardPublic", "name": "job-feeds", "limit": 60, "windowSeconds": 60, "failMode": "open", "keyed": true },
+    { "function": "status-feed", "mechanism": "guardPublic", "name": "status-feed", "limit": 120, "windowSeconds": 60, "failMode": "open" },
+    { "function": "synthetic-webhook-sink", "mechanism": "guardPublic", "name": "synthetic-webhook-sink", "limit": 60, "windowSeconds": 60, "failMode": "closed" },
+    { "function": "job-feeds", "mechanism": "enforceRateLimit", "name": "job-feeds", "limit": 30, "windowSeconds": 60, "failMode": "open" },
+    { "function": "status-feed", "mechanism": "enforceRateLimit", "name": "status-feed", "limit": 60, "windowSeconds": 60, "failMode": "open" },
+    { "function": "google-booking-feed", "mechanism": "enforceRateLimit", "name": null, "limit": null, "windowSeconds": 60, "failMode": "open", "dynamic": "name and limit depend on preview mode: preview 30/min, live 300/min" }
+  ],
+  "otherLimiters": [
+    { "function": "google-booking-server", "note": "dbRateLimiter inline; limits not registered. TODO(owner): register or migrate to guardPublic" },
+    { "function": "agent-actions", "note": "dbRateLimiter inline; TODO(owner): register" },
+    { "function": "create-checkout-session", "note": "dbRateLimiter via options; TODO(owner): register" },
+    { "function": "marketing-track", "note": "dbRateLimiter inline (RATE_LIMIT_PER_MINUTE); TODO(owner): register" },
+    { "function": "warranty-register", "note": "wr_rate_limit_hit RPC per IP, fail-closed (see public-endpoints.md)" }
+  ]
+}
