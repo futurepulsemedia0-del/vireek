@@ -59,6 +59,17 @@ export const MAX_REVIEW_AGE_DAYS = 180;
 
 export const CLAIMS: Claim[] = [
   {
+    id: 'experiments.evidence_based',
+    category: 'social_proof',
+    statement: 'Vireek does not yet publish evidence from randomized field experiments on service procedures; the capability is in internal shadow-mode development.',
+    status: 'not_held',
+    kind: 'fact',
+    reviewedOn: '2026-11-24',
+    owner: 'ali',
+    assertive: ['evidence-based (?:procedures|service|field)', 'randomi[sz]ed (?:field )?(?:experiments|trials) (?:show|prove|confirm)', 'proven (?:procedures|to reduce (?:repeat|callback))'],
+    needs: 'A completed experiment whose pre-registered decision rule was met, with the owner and counsel approving the exact wording and any customer-disclosure language (docs/NEEDS_HUMAN.md section F).',
+  },
+  {
     id: 'outcomes.verified_repair',
     category: 'social_proof',
     statement: 'Repair outcome tracking is an internal pilot in shadow mode; Vireek does not claim verified repair outcomes or validated first-visit-fix predictions.',
