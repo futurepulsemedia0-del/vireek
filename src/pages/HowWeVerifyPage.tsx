@@ -75,6 +75,7 @@ export function HowWeVerifyPage() {
             <h2 id="v-faq" className="text-2xl font-bold">{t('verify.faq', 'FAQ')}</h2>
             {faqs.map(([q, a]) => (<div key={q}><h3 className="font-semibold">{q}</h3><p className="text-text-secondary">{a}</p></div>))}
           </section>
+         <p><Link className="text-accent underline" to="/methodology/outcome-verification">{t('verify.methodology', 'Read the full methodology: definitions, ledger design, limits and known biases')}</Link></p>
           <p><Link className="text-accent underline" to="/pricing">{t('verify.back', 'Back to pricing')}</Link></p>
         </article>
       </main>
