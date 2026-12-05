@@ -50,18 +50,31 @@ test("registry matches the limiters actually present in code (no unregistered, n
   assert.deepEqual(code, reg);
 });
 
-test("every function that talks to the limiter RPC directly is either registered or listed in otherLimiters", () => {
-  const known = new Set([...registry.limiters.map((l) => l.function), ...registry.otherLimiters.map((l) => l.function)]);
-  const unknown = [];
-  for (const d of readdirSync(fnDir, { withFileTypes: true })) {
-    if (!d.isDirectory() || d.name.startsWith("_")) continue;
-    const f = new URL(`${d.name}/index.ts`, fnDir);
-    if (!existsSync(f)) continue;
-    if (/edge_rate_limit_hit|dbRateLimiter|wr_rate_limit_hit/.test(readFileSync(f, "utf8")) && !known.has(d.name)) unknown.push(d.name);
-  }
+const sourceOf = (rel) => readFileSync(new URL(rel, root), "utf8");
+const functionDirs = () => readdirSync(fnDir, { withFileTypes: true }).filter((d) => d.isDirectory() && !d.name.startsWith("_") && existsSync(new URL(`${d.name}/index.ts`, fnDir))).map((d) => d.name);
+
+test("every function that talks to a limiter is registered (guardPublic/enforceRateLimit, inline or shared)", () => {
+  const known = new Set([...registry.limiters.map((l) => l.function), ...registry.inlineLimiters.map((l) => l.function), ...registry.sharedLimiters.map((l) => l.function)]);
+  const unknown = functionDirs().filter((n) => /edge_rate_limit_hit|dbRateLimiter|wr_rate_limit_hit|consume_sales_rate_limit/.test(sourceOf(`supabase/functions/${n}/index.ts`)) && !known.has(n));
   assert.deepEqual(unknown, []);
 });
 
+test("inline and shared limiter entries still match the source (limit changes must update the registry)", () => {
+  for (const l of registry.inlineLimiters) assert.ok(sourceOf(`supabase/functions/${l.function}/index.ts`).includes(l.needle), `${l.function}: code no longer contains ${l.needle}`);
+  for (const l of registry.sharedLimiters) assert.ok(sourceOf(l.file).includes(l.needle), `${l.file}: code no longer contains ${l.needle}`);
+});
+
+test("client IP is not taken from the left-most x-forwarded-for entry (rate limits and IP allow-lists would be spoofable); known debt is tracked", () => {
+  const offenders = functionDirs().filter((n) => {
+    const lines = sourceOf(`supabase/functions/${n}/index.ts`).split("\n").filter((x) => !x.trim().startsWith("//"));
+    const text = lines.join("\n");
+    const x = text.indexOf("x-forwarded-for");
+    if (x < 0) return false;
+    const c = text.indexOf("cf-connecting-ip");
+    return !(c >= 0 && c < x);
+  }).sort();
+  assert.deepEqual(offenders, [...registry.ipDerivationDebt.functions].sort());
+});
 for (const l of registry.limiters.filter((x) => x.limit != null)) {
   const label = `${l.function} / ${l.name} (${l.mechanism}, ${l.limit}/${l.windowSeconds}s, fail-${l.failMode})`;
   const call = (db, r) => l.mechanism === "guardPublic"
