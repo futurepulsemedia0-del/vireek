@@ -117,7 +117,7 @@ Deno.serve(async (req: Request) => {
   // Per-IP rate limit (hashed IP, atomic counter). If the limiter itself fails we fail OPEN: losing a real
   // enterprise lead is worse than letting one extra request through; the email cap in the RPC still applies.
   const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("cf-connecting-ip") ?? "unknown";
+     req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const { data: allowed, error: limitError } = await admin.rpc("consume_sales_rate_limit", {
     p_ip_hash: await hashIp(ip),
     p_max: RATE_LIMIT_MAX,
