@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "note": "Source of truth for edge rate limits on public endpoints; checked against the code by scripts/security/rate-limit-synthetic.test.mjs. Changing a limit in code requires changing it here in the same PR.",
+  "version": 2,
+  "note": "Source of truth for rate limits on public endpoints; checked against the code by scripts/security/rate-limit-synthetic.test.mjs. Changing a limit in code requires changing it here in the same PR.",
   "limiters": [
     { "function": "fabric-ingest", "mechanism": "guardPublic", "name": "fabric-ingest", "limit": 300, "windowSeconds": 60, "failMode": "closed" },
     { "function": "fabric-ingest", "mechanism": "enforceRateLimit", "name": "fabric-ingest-ip", "limit": 240, "windowSeconds": 60, "failMode": "closed" },
@@ -19,11 +19,18 @@
     { "function": "status-feed", "mechanism": "enforceRateLimit", "name": "status-feed", "limit": 60, "windowSeconds": 60, "failMode": "open" },
     { "function": "google-booking-feed", "mechanism": "enforceRateLimit", "name": null, "limit": null, "windowSeconds": 60, "failMode": "open", "dynamic": "name and limit depend on preview mode: preview 30/min, live 300/min" }
   ],
-  "otherLimiters": [
-    { "function": "google-booking-server", "note": "dbRateLimiter inline; limits not registered. TODO(owner): register or migrate to guardPublic" },
-    { "function": "agent-actions", "note": "dbRateLimiter inline; TODO(owner): register" },
-    { "function": "create-checkout-session", "note": "dbRateLimiter via options; TODO(owner): register" },
-    { "function": "marketing-track", "note": "dbRateLimiter inline (RATE_LIMIT_PER_MINUTE); TODO(owner): register" },
-    { "function": "warranty-register", "note": "wr_rate_limit_hit RPC per IP, fail-closed (see public-endpoints.md)" }
-  ]
+  "inlineLimiters": [
+    { "function": "agent-actions", "needle": "limiter.hit(`agent-actions:${ownerId}`, 120, 60)", "limit": 120, "windowSeconds": 60, "scope": "account owner", "failMode": "closed (limiter error propagates)" },
+    { "function": "marketing-track", "needle": "const RATE_LIMIT_PER_MINUTE = 120;", "limit": 120, "windowSeconds": 60, "scope": "client IP", "failMode": "open" },
+    { "function": "google-booking-server", "needle": "const PER_MINUTE = 600;", "limit": 600, "windowSeconds": 60, "scope": "bucket from _shared booking server", "failMode": "TODO(verify): depends on _shared handler" },
+    { "function": "warranty-register", "needle": "const MAX_PER_WINDOW = 5;", "limit": 5, "windowSeconds": 3600, "scope": "client IP hash (wr_rate_limit_hit RPC)", "failMode": "closed (503)" },
+    { "function": "contact-sales", "needle": "consume_sales_rate_limit", "limit": null, "windowSeconds": null, "scope": "client IP hash (RPC; limits live in SQL)", "failMode": "open (documented in code)" }
+  ],
+  "sharedLimiters": [
+    { "function": "create-checkout-session", "file": "supabase/functions/_shared/billing/planOnboardingCheckout.ts", "needle": "d.limiter.hit(`onb_checkout:${userId}`, 8, 60).catch(() => ({ allowed: true, retryAfter: 0 }))", "limit": 8, "windowSeconds": 60, "scope": "user id", "failMode": "open" }
+  ],
+  "ipDerivationDebt": {
+    "note": "Functions whose client IP comes from the left-most x-forwarded-for entry (client-spoofable unless the proxy overwrites it) without cf-connecting-ip taking precedence. Verify the proxy topology, then migrate to clientIpFromHeaders() (_shared/esign-evidence/evidence.ts) or publicGuard.clientIp(). The test fails if a NEW function is added here or if a listed one is fixed but not removed.",
+    "functions": ["backfill-claim", "blog-newsletter", "booking-capacity", "check-ip-policy", "consumer-agent", "exit-dataroom-public", "rum-ingest", "trust-badge", "win-card-public"]
+  }
 }
