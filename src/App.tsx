@@ -505,6 +505,7 @@ const TechnicianCapacityPage = lazy(() => import('@/pages/TechnicianCapacityPage
 const ServiceAreasPage = lazy(() => import('@/pages/ServiceAreasPage').then((m) => ({ default: m.ServiceAreasPage })));
 const CapacityDemandPage = lazy(() => import('@/pages/CapacityDemandPage').then((m) => ({ default: m.CapacityDemandPage })));
 const CapacityGuardPage = lazy(() => import('@/pages/CapacityGuardPage').then((m) => ({ default: m.CapacityGuardPage })));
+const CashConversionPage = lazy(() => import('@/pages/CashConversionPage').then((m) => ({ default: m.CashConversionPage })));
 const BackfillClaimPage = lazy(() => import('@/pages/BackfillClaimPage').then((m) => ({ default: m.BackfillClaimPage })));
 const StaffingForecastPage = lazy(() => import('@/pages/StaffingForecastPage').then((m) => ({ default: m.StaffingForecastPage })));
 const SeasonalRevenueStabilizerPage = lazy(() => import('@/pages/SeasonalRevenueStabilizerPage').then((m) => ({ default: m.SeasonalRevenueStabilizerPage })));
@@ -4945,6 +4946,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <CapacityGuardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/cash-conversion"
+          element={
+            <ProtectedRoute>
+              <CashConversionPage />
             </ProtectedRoute>
           }
         />
