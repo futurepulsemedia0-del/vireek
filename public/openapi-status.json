@@ -1,0 +1,799 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Vireek Status API",
+    "summary": "Public, read-only service status: current state, 90-day history and incidents.",
+    "version": "1.0.0",
+    "description": "Machine-readable version of the Vireek status page. No authentication, no API key.\n\n**Rate limit** — 120 requests per minute per client. Exceeding it returns `429` with a `Retry-After` header. Responses are cacheable (`Cache-Control`, `ETag`); please poll no more than once every 30 seconds and send `If-None-Match`.\n\n**Uptime** — `uptime_percent` is derived from incidents Vireek has reported (`major` impact counts as downtime, `minor` as degraded with no downtime). It is not an independent probe of every component. Days before a component was tracked are `no_data`.\n\n**CORS** — any origin may call this API from a browser (`GET`, `HEAD`, `OPTIONS`).\n\n**Data minimisation** — responses contain no customer, tenant, phone number, region or staff identifiers.",
+    "contact": {
+      "name": "Vireek Developers",
+      "url": "https://vireek.com/status"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://vireek.com/status/v1",
+      "description": "Vireek status API"
+    },
+    {
+      "url": "https://tagpfcwwxnmsmjneciqh.supabase.co/functions/v1/status-api/v1",
+      "description": "Direct edge-function URL (same API)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Status",
+      "description": "Current service status and 90-day history."
+    },
+    {
+      "name": "Incidents",
+      "description": "Incident history with updates."
+    }
+  ],
+  "paths": {
+    "/summary": {
+      "get": {
+        "operationId": "getStatusSummary",
+        "summary": "Current status of every component, with 90 days of daily history.",
+        "description": "Returns the overall status, the status of each component, a day-by-day history (UTC days, oldest first) and uptime for the last 90 days, all active incidents and upcoming or in-progress maintenance. Takes no query parameters; any parameter returns `400`.",
+        "tags": [
+          "Status"
+        ],
+        "security": [],
+        "x-required-scope": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -sS \"https://vireek.com/status/v1/summary\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "fetch",
+            "source": "const res = await fetch(\"https://vireek.com/status/v1/summary\");\nconst body = await res.json();"
+          },
+          {
+            "lang": "Python",
+            "label": "requests",
+            "source": "import requests\n\nbody = requests.get(\"https://vireek.com/status/v1/summary\", timeout=10).json()"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current status.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Access-Control-Allow-Origin": {
+                "$ref": "#/components/headers/AccessControlAllowOrigin"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusSummary"
+                },
+                "example": {
+                  "generated_at": "2026-11-26T09:00:00.000Z",
+                  "status": "degraded",
+                  "window_days": 90,
+                  "uptime_basis": "reported_incidents",
+                  "components": [
+                    {
+                      "id": "voice-ai",
+                      "name": "Sarah — AI Voice Receptionist",
+                      "description": "Answering inbound calls, holding natural conversation, and capturing job details 24/7.",
+                      "status": "degraded",
+                      "tracked_since": "2026-08-01T00:00:00.000Z",
+                      "uptime_percent": 99.982,
+                      "history": [
+                        {
+                          "date": "2026-11-25",
+                          "status": "operational",
+                          "outage_minutes": 0
+                        },
+                        {
+                          "date": "2026-11-26",
+                          "status": "degraded",
+                          "outage_minutes": 0
+                        }
+                      ]
+                    }
+                  ],
+                  "active_incidents": [
+                    {
+                      "id": "3f0a6a52-6c0e-4c53-9a4d-0b8f0c6c1d11",
+                      "title": "Example incident",
+                      "impact": "minor",
+                      "status": "monitoring",
+                      "component_id": "voice-ai",
+                      "summary": "Example summary.",
+                      "started_at": "2026-11-26T08:10:00.000Z",
+                      "resolved_at": null,
+                      "updates": [
+                        {
+                          "status": "monitoring",
+                          "message": "Example update.",
+                          "at": "2026-11-26T08:40:00.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "scheduled_maintenance": [],
+                  "synthetic_probes": {
+                    "voice_availability_30d": 99.912,
+                    "samples_30d": 4320
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (the `If-None-Match` value still matches).",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Access-Control-Allow-Origin": {
+                "$ref": "#/components/headers/AccessControlAllowOrigin"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/incidents": {
+      "get": {
+        "operationId": "listStatusIncidents",
+        "summary": "Incidents of the last 1 to 90 days, newest first (cursor-paginated).",
+        "description": "Lists incidents that started or were still open within the window, newest first, each with its updates (newest first). Pass `next_cursor` back as `cursor` for the next page. `next_cursor` is `null` on the last page.",
+        "tags": [
+          "Incidents"
+        ],
+        "security": [],
+        "x-required-scope": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "cURL",
+            "source": "curl -sS \"https://vireek.com/status/v1/incidents?limit=25\""
+          },
+          {
+            "lang": "JavaScript",
+            "label": "fetch",
+            "source": "const res = await fetch(\"https://vireek.com/status/v1/incidents?limit=25\");\nconst body = await res.json();"
+          },
+          {
+            "lang": "Python",
+            "label": "requests",
+            "source": "import requests\n\nbody = requests.get(\"https://vireek.com/status/v1/incidents?limit=25\", timeout=10).json()"
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Window in days (1-90).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size (1-100).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque cursor from the previous page (`next_cursor`).",
+            "schema": {
+              "type": "string",
+              "pattern": "^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z)_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+            }
+          },
+          {
+            "name": "component",
+            "in": "query",
+            "required": false,
+            "description": "Only incidents of this component id, e.g. `voice-ai`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]{2,64}$"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "`active` = not yet resolved, `resolved`, or `all`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "active",
+                "resolved"
+              ],
+              "default": "all"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of incidents.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Access-Control-Allow-Origin": {
+                "$ref": "#/components/headers/AccessControlAllowOrigin"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentList"
+                },
+                "example": {
+                  "generated_at": "2026-11-26T09:00:00.000Z",
+                  "window_days": 90,
+                  "incidents": [
+                    {
+                      "id": "3f0a6a52-6c0e-4c53-9a4d-0b8f0c6c1d11",
+                      "title": "Example incident",
+                      "impact": "minor",
+                      "status": "monitoring",
+                      "component_id": "voice-ai",
+                      "summary": "Example summary.",
+                      "started_at": "2026-11-26T08:10:00.000Z",
+                      "resolved_at": null,
+                      "updates": [
+                        {
+                          "status": "monitoring",
+                          "message": "Example update.",
+                          "at": "2026-11-26T08:40:00.000Z"
+                        }
+                      ]
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified (the `If-None-Match` value still matches).",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "X-Request-Id": {
+                "$ref": "#/components/headers/XRequestId"
+              },
+              "Access-Control-Allow-Origin": {
+                "$ref": "#/components/headers/AccessControlAllowOrigin"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "headers": {
+      "CacheControl": {
+        "description": "Public caching directives. Errors are `no-store`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "ETag": {
+        "description": "Weak validator of the payload (ignores `generated_at`). Send it back as `If-None-Match`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "XRequestId": {
+        "description": "Request id, useful when contacting support.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "AccessControlAllowOrigin": {
+        "description": "Always `*`.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "RetryAfter": {
+        "description": "Seconds to wait before retrying.",
+        "schema": {
+          "type": "integer"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Unknown or repeated parameter, or a value out of range.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/XRequestId"
+          },
+          "Access-Control-Allow-Origin": {
+            "$ref": "#/components/headers/AccessControlAllowOrigin"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Rate limit exceeded.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/XRequestId"
+          },
+          "Access-Control-Allow-Origin": {
+            "$ref": "#/components/headers/AccessControlAllowOrigin"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Status data is temporarily unavailable. Retry after the `Retry-After` interval.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/XRequestId"
+          },
+          "Access-Control-Allow-Origin": {
+            "$ref": "#/components/headers/AccessControlAllowOrigin"
+          },
+          "Retry-After": {
+            "$ref": "#/components/headers/RetryAfter"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "bad_request",
+              "not_found",
+              "method_not_allowed",
+              "rate_limited",
+              "unavailable"
+            ],
+            "description": "Stable machine-readable code."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation."
+          }
+        }
+      },
+      "HistoryDay": {
+        "type": "object",
+        "required": [
+          "date",
+          "status",
+          "outage_minutes"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC day."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage",
+              "no_data"
+            ],
+            "description": "Worst state that day. `no_data` = the component was not tracked yet."
+          },
+          "outage_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Minutes of major-impact incident time that day (null for no_data)."
+          }
+        }
+      },
+      "Component": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "tracked_since",
+          "uptime_percent",
+          "history"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]{2,64}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage",
+              "maintenance"
+            ]
+          },
+          "tracked_since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of this component’s history. Earlier days are `no_data`."
+          },
+          "uptime_percent": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent of tracked time without a major incident (see `uptime_basis`). null until one full day is tracked."
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 90,
+            "items": {
+              "$ref": "#/components/schemas/HistoryDay"
+            },
+            "description": "Oldest first, at most 90 UTC days, today included."
+          }
+        }
+      },
+      "IncidentUpdate": {
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "at"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "monitoring",
+              "resolved"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the update was posted."
+          }
+        }
+      },
+      "Incident": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "impact",
+          "status",
+          "component_id",
+          "summary",
+          "started_at",
+          "resolved_at",
+          "updates"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "minor",
+              "major"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "investigating",
+              "monitoring",
+              "resolved"
+            ]
+          },
+          "component_id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the incident started."
+          },
+          "resolved_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When it was resolved, or null while open."
+          },
+          "updates": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/IncidentUpdate"
+            },
+            "description": "Newest first, at most 50."
+          }
+        }
+      },
+      "Maintenance": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "component_id",
+          "starts_at",
+          "ends_at",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "component_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null = platform-wide."
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Window start."
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Window end."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "in_progress"
+            ]
+          }
+        }
+      },
+      "StatusSummary": {
+        "type": "object",
+        "required": [
+          "generated_at",
+          "status",
+          "window_days",
+          "uptime_basis",
+          "components",
+          "active_incidents",
+          "scheduled_maintenance",
+          "synthetic_probes"
+        ],
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the payload was computed."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage",
+              "maintenance"
+            ],
+            "description": "Worst current state across all components and open incidents."
+          },
+          "window_days": {
+            "type": "integer",
+            "const": 90
+          },
+          "uptime_basis": {
+            "type": "string",
+            "const": "reported_incidents",
+            "description": "How `uptime_percent` is derived."
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Component"
+            }
+          },
+          "active_incidents": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            }
+          },
+          "scheduled_maintenance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Maintenance"
+            },
+            "description": "In progress now, or starting within 30 days."
+          },
+          "synthetic_probes": {
+            "type": "object",
+            "required": [
+              "voice_availability_30d",
+              "samples_30d"
+            ],
+            "properties": {
+              "voice_availability_30d": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Percent of successful synthetic voice probes in 30 days; null below 20 samples."
+              },
+              "samples_30d": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      },
+      "IncidentList": {
+        "type": "object",
+        "required": [
+          "generated_at",
+          "window_days",
+          "incidents",
+          "next_cursor"
+        ],
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the payload was computed."
+          },
+          "window_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "incidents": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as `cursor` for the next page; null on the last page."
+          }
+        }
+      }
+    }
+  }
+}
