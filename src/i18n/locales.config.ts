@@ -24,6 +24,7 @@ export const NAMESPACE_SURFACE: Readonly<Record<string, SurfaceId>> = {
   consumerAgent: 'S4',
   revenueRealization: 'S4',
   capacityGuard: 'S4',
+  cashConversion: 'S4',
   voiceLog: 'S4',
   agentReadiness: 'S4',
   safetyHeat: 'S4',
