@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false },
     });
 
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? req.headers.get("cf-connecting-ip") ?? "unknown";
+    const ip = req.headers.get("cf-connecting-ip")?.trim() || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const { data: allowed, error: limitError } = await admin.rpc("wr_rate_limit_hit", {
       p_ip_hash: await hashIp(ip),
       p_max: MAX_PER_WINDOW,
