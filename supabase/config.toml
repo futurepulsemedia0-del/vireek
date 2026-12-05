@@ -177,3 +177,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.reputation-verify]
 verify_jwt = false
+[functions.cash-conversion-digest]
+verify_jwt = false
