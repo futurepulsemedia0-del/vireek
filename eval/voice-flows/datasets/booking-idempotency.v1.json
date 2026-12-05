@@ -1,0 +1,16 @@
+{
+  "dataset": "booking-idempotency",
+  "version": "1.0.0",
+  "note": "A retried book_appointment tool call must not create a second job. expectDuplicate = id of the existing job that must be detected, or null when a new job is legitimate.",
+  "cases": [
+    { "id": "id-001", "category": "retry", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": "2030-03-04T16:00:00Z" }, "expectDuplicate": "j1" },
+    { "id": "id-002", "category": "retry", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": "2030-03-04T10:00:00-06:00" }, "expectDuplicate": "j1" },
+    { "id": "id-003", "category": "retry", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "  sam lee ", "scheduledDatetime": "2030-03-04T16:00:00Z" }, "expectDuplicate": "j1" },
+    { "id": "id-004", "category": "legitimate_second", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": "2030-03-05T16:00:00Z" }, "expectDuplicate": null },
+    { "id": "id-005", "category": "legitimate_second", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Maria Cruz", "scheduledDatetime": "2030-03-04T16:00:00Z" }, "expectDuplicate": null },
+    { "id": "id-006", "category": "retry", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": null }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": null }, "expectDuplicate": "j1" },
+    { "id": "id-007", "category": "legitimate_second", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": null }, "expectDuplicate": null },
+    { "id": "id-008", "category": "legitimate_second", "existing": [], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": "2030-03-04T16:00:00Z" }, "expectDuplicate": null },
+    { "id": "id-009", "category": "malformed", "existing": [{ "id": "j1", "customer_name": "Sam Lee", "scheduled_datetime": "2030-03-04T16:00:00Z" }], "candidate": { "customerName": "Sam Lee", "scheduledDatetime": "garbage" }, "expectDuplicate": null }
+  ]
+}
