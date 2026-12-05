@@ -926,6 +926,7 @@
     "project_daily_log_visitors",
     "project_daily_logs",
     "promises",
+    "proof_export_audit",
     "proof_ledger",
     "property_assets",
     "property_capture_assets",
