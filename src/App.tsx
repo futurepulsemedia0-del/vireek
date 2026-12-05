@@ -136,6 +136,7 @@ const ResultsPlanPage = lazy(() => import('@/pages/ResultsPlanPage').then((m) =>
 const InvoiceOutcomesPage = lazy(() => import('@/pages/InvoiceOutcomesPage').then((m) => ({ default: m.InvoiceOutcomesPage })));
 const StaffInvoiceOutcomesPage = lazy(() => import('@/pages/StaffInvoiceOutcomesPage').then((m) => ({ default: m.StaffInvoiceOutcomesPage })));
 const HowWeVerifyPage = lazy(() => import('@/pages/HowWeVerifyPage').then((m) => ({ default: m.HowWeVerifyPage })));
+const MethodologyPage = lazy(() => import('@/pages/MethodologyPage').then((m) => ({ default: m.MethodologyPage })));
 const StaffResultsPlanPage = lazy(() => import('@/pages/StaffResultsPlanPage').then((m) => ({ default: m.StaffResultsPlanPage })));
 const RevenueProtectionPage = lazy(() => import('@/pages/RevenueProtectionPage').then((m) => ({ default: m.RevenueProtectionPage })));
 const BusinessDecisionEnginePage = lazy(() => import('@/pages/BusinessDecisionEnginePage').then((m) => ({ default: m.BusinessDecisionEnginePage })));
@@ -1141,6 +1142,7 @@ function AppRoutes() {
         <Route path="/locations/:city/:trade" element={<LocationTradePage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/how-we-verify" element={<HowWeVerifyPage />} />
+        <Route path="/methodology/outcome-verification" element={<MethodologyPage />} />
         <Route path="/enterprise" element={<EnterprisePage />} />
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/sdks" element={<SdksPage />} />
