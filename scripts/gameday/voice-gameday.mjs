@@ -7,13 +7,16 @@
 //        node scripts/gameday/voice-gameday.mjs --i-am-on-staging [--drill engine_down]
 // STATUS: written but NOT RUN (no staging environment was available when this was authored).
 import { writeFileSync, mkdirSync } from 'node:fs'
+import { assertStaging } from './lib/staging-guard.mjs'
 
 const BASE = process.env.STAGING_FUNCTIONS_URL
 const JWT = process.env.STAGING_STAFF_JWT
-if (!process.argv.includes('--i-am-on-staging') || !BASE || !JWT) {
-  console.error('Refusing to run: pass --i-am-on-staging and set STAGING_FUNCTIONS_URL + STAGING_STAFF_JWT.')
+if (!JWT) {
+  console.error('Refusing to run: set STAGING_STAFF_JWT.')
   process.exit(2)
 }
+// Shared fail-closed guard: needs --i-am-on-staging, STAGING_PROJECT_REF and a functions URL on exactly that project.
+assertStaging({ argv: process.argv.slice(2), env: process.env, targets: { functions: BASE } })
 const DRILLS = {
   engine_down: { expect: 2, note: 'engine webhook/API dead: voicemail + alert path' },
   engine_slow: { expect: 1, note: 'engine p95 latency > threshold: reduced AI' },
