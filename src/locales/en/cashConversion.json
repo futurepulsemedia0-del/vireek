@@ -1,0 +1,220 @@
+{
+  "title": "Cash Conversion Command Center",
+  "subtitle": "Where your money is stuck, why, and what to do next. Every number opens the invoices behind it.",
+  "status": {
+    "off": "Off",
+    "on": "On"
+  },
+  "offline": "You are offline. Showing the last loaded data; actions are unavailable until you reconnect.",
+  "asOf": "As of {{date}} ({{tz}})",
+  "refresh": "Refresh",
+  "loading": "Loading cash data",
+  "errors": {
+    "load": "Could not load cash conversion data.",
+    "partial": "Some sections could not load: {{sections}}. The rest is accurate.",
+    "action": "That did not work. Nothing was changed.",
+    "export": "Export failed."
+  },
+  "tabs": {
+    "overview": "Overview",
+    "queue": "Stuck invoices",
+    "payers": "Payer behavior",
+    "quality": "Data quality & baseline",
+    "settings": "Digest & saved views"
+  },
+  "access": {
+    "deniedTitle": "You do not have access",
+    "deniedDesc": "This page needs billing access. Ask the account owner to turn it on for your role."
+  },
+  "off": {
+    "title": "Cash Conversion is turned off",
+    "ownerDesc": "Turn it on to see aging, cash at risk and the next action for each stuck invoice. It is read-only: it never changes invoices or contacts customers.",
+    "nonOwnerDesc": "The account owner has not turned this on yet."
+  },
+  "enable": {
+    "timezone": "Business time zone",
+    "button": "Turn on",
+    "working": "Turning on…",
+    "done": "Cash Conversion is on."
+  },
+  "cards": {
+    "open": "Unpaid invoices",
+    "atRisk": "Cash at risk (over 30 days)",
+    "dso": "Days to get paid (DSO)",
+    "firstPass": "Accepted first time",
+    "medianApproval": "Median days to approval",
+    "medianCash": "Median days to cash",
+    "missingEvidence": "Sent without required evidence",
+    "noData": "Not enough data",
+    "sample": "{{n}} invoices",
+    "count": "{{n}} invoices",
+    "dsoFormula": "{{open}} unpaid ÷ {{invoiced}} invoiced in the last {{days}} days × {{days}}",
+    "approx": "Approximate",
+    "viewInvoices": "View invoices"
+  },
+  "aging": {
+    "title": "Aging",
+    "desc": "Unpaid balance by invoice age. Select a row to see its invoices.",
+    "bucket": "Age",
+    "count": "Invoices",
+    "balance": "Balance",
+    "share": "Share of unpaid",
+    "days": "{{bucket}} days",
+    "empty": "No unpaid invoices. Nothing is stuck."
+  },
+  "customers": {
+    "title": "By customer",
+    "customer": "Customer",
+    "open": "Unpaid",
+    "atRisk": "Over 30 days",
+    "unavailable": "Billing entity, property manager, trade, branch and technician breakdowns are not available yet because the data is not recorded on invoices."
+  },
+  "rejections": {
+    "title": "Rejections by reason",
+    "reason": "Reason",
+    "count": "Invoices",
+    "none": "No rejected invoices right now.",
+    "note": "Counts invoices that are rejected today. Past rejections that were fixed are not kept."
+  },
+  "drill": {
+    "title": "Invoices behind this number",
+    "filter": "Filter",
+    "all": "All unpaid invoices",
+    "atRisk": "Unpaid over 30 days",
+    "bucket": "Age {{bucket}} days",
+    "payer": "Customer {{name}}",
+    "clear": "Close",
+    "empty": "No invoices match.",
+    "export": "Export CSV",
+    "exporting": "Exporting…",
+    "exported": "CSV downloaded.",
+    "exportedPartial": "CSV downloaded with the first {{n}} invoices.",
+    "showing": "Showing {{shown}} of {{total}}",
+    "invoice": "Invoice",
+    "customer": "Customer",
+    "sent": "Sent",
+    "due": "Due",
+    "total": "Total",
+    "paid": "Paid",
+    "balance": "Balance",
+    "age": "Age (days)",
+    "state": "Approval",
+    "expected": "Expected payment",
+    "noDue": "No due date",
+    "unknown": "Not enough history",
+    "confidence": "{{level}} confidence"
+  },
+  "queue": {
+    "title": "Stuck invoices: what to do next",
+    "desc": "Ranked by simple rules, first match wins. There is no hidden score.",
+    "empty": "No invoice needs action right now.",
+    "invoice": "Invoice",
+    "customer": "Customer",
+    "balance": "Balance",
+    "age": "Age (days)",
+    "action": "Next action",
+    "why": "Why",
+    "note": "Demand letters are only drafted for your review. Nothing is sent automatically."
+  },
+  "action": {
+    "fix_rejection": "Fix the rejection",
+    "resubmit": "Resubmit",
+    "request_approval": "Request approval",
+    "call_ap_contact": "Call the AP contact",
+    "escalate": "Escalate",
+    "draft_demand_letter_for_review": "Review a draft demand letter"
+  },
+  "reason": {
+    "rejected_unfixed": "Rejected by the customer{{reasonSuffix}}.",
+    "rejection_fixed_not_resubmitted": "Fixed but not sent again.",
+    "age_90_plus": "Unpaid for {{age}} days (90 or more).",
+    "age_60_plus": "Unpaid for {{age}} days (60 or more).",
+    "no_receipt_confirmation_15d": "{{age}} days old and nobody confirmed receiving it.",
+    "received_not_approved_15d": "Received {{age}} days ago but not approved.",
+    "approved_unpaid_30d": "Approved but still unpaid after {{age}} days."
+  },
+  "payers": {
+    "title": "Payer behavior",
+    "desc": "How long each customer takes to pay, from fully paid invoices only.",
+    "payer": "Customer",
+    "sample": "Paid invoices",
+    "median": "Median days to pay",
+    "p80": "Slowest 20% take",
+    "confidence": "Confidence",
+    "hidden": "Hidden: fewer than {{min}} paid invoices, so any prediction would be a guess.",
+    "none": "No paid invoices to learn from yet.",
+    "method": "Expected payment date = sent date + the customer’s median days to pay."
+  },
+  "confidence": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "quality": {
+    "title": "Data quality",
+    "desc": "What is missing or inconsistent, so you can judge how far to trust the numbers.",
+    "countable": "Invoices counted",
+    "noDue": "Unpaid invoices without a due date",
+    "noCustomer": "Invoices not linked to a customer record",
+    "paidWithBalance": "Marked paid but still has a balance",
+    "openZero": "Marked unpaid but fully paid",
+    "overpaid": "Paid more than the invoice total",
+    "ok": "No problems found.",
+    "check": "Needs attention"
+  },
+  "baseline": {
+    "title": "Baseline for ROI proof",
+    "desc": "A frozen snapshot of the last 90 days. It can never be edited or deleted, and each one has a checksum.",
+    "create": "Create baseline",
+    "creating": "Creating…",
+    "created": "Baseline saved.",
+    "none": "No baseline yet.",
+    "version": "Version {{n}}",
+    "window": "{{start}} to {{end}}",
+    "hash": "Checksum",
+    "verify": "Verify",
+    "verified": "Checksum matches.",
+    "failed": "Checksum does NOT match. Contact support.",
+    "note": "Note (optional)",
+    "vsNow": "Baseline vs now",
+    "metric": "Metric",
+    "baselineCol": "Baseline",
+    "nowCol": "Now",
+    "ownerOnly": "Only the account owner can create a baseline."
+  },
+  "formulas": {
+    "title": "How every number is calculated",
+    "age": "Age = calendar days from the sent date to today, in your business time zone.",
+    "balance": "Balance = invoice total − payments + refunds, never below zero or above the total.",
+    "buckets": "Buckets: 0-15, 16-30, 31-45, 46-60, 61-90, 90+ days of age.",
+    "atRisk": "Cash at risk = unpaid balance of invoices older than 30 days.",
+    "dso": "DSO = unpaid balance ÷ invoiced in the last 90 days × 90. Drafts and voided invoices are excluded.",
+    "cash": "Days to cash = sent date to the payment that completed the invoice.",
+    "approx": "First-time acceptance and days to approval are approximate: only the current and previous approval state are stored. “Sent without evidence” counts invoices sent by overriding the evidence check."
+  },
+  "settings": {
+    "digestTitle": "Weekly owner digest",
+    "digestDesc": "A plain-language email every Monday with the numbers and three actions. Recipients can unsubscribe themselves.",
+    "enabled": "Send the weekly digest",
+    "recipients": "Recipients (one email per line, up to 10)",
+    "language": "Email language",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "ownerOnly": "Only the account owner can change the digest.",
+    "unsubscribed": "(unsubscribed)",
+    "viewsTitle": "Saved views",
+    "viewName": "View name",
+    "viewSave": "Save current filter as a view",
+    "viewSaved": "View saved.",
+    "viewApply": "Apply",
+    "viewDelete": "Delete",
+    "viewNone": "No saved views.",
+    "viewNeedsFilter": "Open a filtered invoice list first, then save it here.",
+    "timezone": "Time zone: {{tz}}"
+  },
+  "lang": {
+    "en": "English",
+    "fa": "Persian"
+  }
+}
