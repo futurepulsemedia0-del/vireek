@@ -178,3 +178,20 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/vertical-eval.mjs
+
+  voice-flow-eval:
+    name: Voice-flow eval gate + rate-limit synthetic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Voice-flow scorecard (booking, idempotency, vertical-ai merged)
+        run: node --no-warnings scripts/voice-flow-eval.mjs
+      - name: Scorecard to job summary
+        if: always()
+        run: '[ -f eval/voice-flows/out/scorecard.md ] && cat eval/voice-flows/out/scorecard.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - run: npm run test:scripts:voice-flow
+      - run: npm run test:scripts:rate-limit
