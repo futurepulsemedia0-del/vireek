@@ -62,6 +62,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/voice-resilience': PhoneMissed,
   '/dashboard/site-safety': Eye,
   '/dashboard/capacity-guard': Gauge,
+  '/dashboard/cash-conversion': Banknote,
   '/dashboard/revenue-radar': Crosshair,
 };
 
