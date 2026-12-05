@@ -150,6 +150,8 @@ export interface MarketingCheckInput {
   allowSoftOptIn?: boolean;
   /** Months an existing relationship counts as consent. CASL fixes this at 24. */
   relationshipMonths?: number;
+  /** UK PECR soft opt-in only: proof the customer was offered a way to refuse when their details were collected. Missing = false. */
+  optOutOfferedAtCollection?: boolean;
 }
 export type ConsentBasis = 'express' | 'implied_relationship' | 'implied_inquiry' | 'soft_opt_in' | 'opt_out_regime' | 'withdrawn' | 'expired' | 'none';
 export interface MarketingDecision { allowed: boolean; basis: ConsentBasis; expiresAt: string | null; reason: string; requirements: string[] }
@@ -209,6 +211,9 @@ export function evaluateMarketingConsent(i: MarketingCheckInput): MarketingDecis
     }
     case 'UK_GDPR': {
       const p = within(i.lastPurchaseAt, i.relationshipMonths ?? 24);
+      if (p && i.optOutOfferedAtCollection !== true) {
+        return out(false, 'none', 'PECR soft opt-in needs proof that the customer was offered a way to refuse when their details were collected. None is recorded.');
+      }
       if (p) return out(true, 'soft_opt_in', 'PECR soft opt-in: existing customer, similar services, opt-out offered.', p);
       break;
     }
