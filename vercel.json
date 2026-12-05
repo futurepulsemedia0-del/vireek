@@ -42,6 +42,10 @@
       "destination": "https://tagpfcwwxnmsmjneciqh.supabase.co/functions/v1/trust-badge/:path*"
     },
     {
+    {
+      "source": "/status/v1/:path*",
+      "destination": "https://tagpfcwwxnmsmjneciqh.supabase.co/functions/v1/status-api/v1/:path*"
+    },
       "source": "/(.*)",
       "destination": "/_spa.html"
     }
@@ -93,6 +97,14 @@
       ]
     },
     {
+    {
+      "source": "/openapi-status.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600" }
+      ]
+    },
       "source": "/openapi.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
