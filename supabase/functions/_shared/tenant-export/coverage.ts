@@ -24,6 +24,7 @@ export const SUPPLEMENTARY_TABLES = [
   // money
   "invoice_payments", "invoice_refunds", "payment_requests", "payment_plans", "payment_plan_installments",
   "expenses", "vendor_bills",
+  "einvoice_seller_profiles", "einvoice_buyer_details", "einvoice_invoice_details", "einvoice_documents",
   // equipment, warranties, memberships and agreements
   "equipment", "equipment_maintenance_alerts", "warranty_claims",
   "membership_plans", "memberships", "membership_visits", "membership_renewal_cycles",
