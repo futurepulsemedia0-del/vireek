@@ -1,0 +1,129 @@
+name: Terraform plan (read-only)
+
+# PLAN ONLY. No job in this file changes infrastructure, imports resources or edits state, and
+# scripts/infra/check-infra.mjs fails CI if one ever does. Changes are applied by a person, from
+# a reviewed commit, outside CI (see infra/README.md).
+#
+# Job 1 (validate) needs no credentials and always runs.
+# Job 2 (plan) runs only when the repository variable TF_PLAN_ENABLED is "true", only for PRs
+# from this repository (fork PRs never receive secrets), and uses read-oriented tokens.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - 'scripts/infra/**'
+      - '.github/workflows/terraform-plan.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: terraform-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TF_VERSION: '1.9.8'
+  TF_IN_AUTOMATION: 'true'
+  TF_INPUT: '0'
+
+jobs:
+  validate:
+    name: Static checks (no credentials)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Repo guard (secrets, state files, forbidden commands)
+        working-directory: .
+        run: |
+          node scripts/infra/check-infra.mjs
+          node --test scripts/infra/check-infra.test.mjs
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Init (no backend, no credentials)
+        run: terraform init -backend=false
+
+      - name: Validate
+        run: terraform validate
+
+  plan:
+    name: Plan against live state (read-only)
+    needs: validate
+    if: >-
+      vars.TF_PLAN_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      TF_VAR_cloudflare_api_token: ${{ secrets.TF_CLOUDFLARE_API_TOKEN }}
+      TF_VAR_supabase_access_token: ${{ secrets.TF_SUPABASE_ACCESS_TOKEN }}
+      TF_VAR_vercel_api_token: ${{ secrets.TF_VERCEL_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Write backend and variable files from secrets
+        env:
+          TF_BACKEND_HCL: ${{ secrets.TF_BACKEND_HCL }}
+          TF_TFVARS: ${{ secrets.TF_TFVARS }}
+        run: |
+          if [ -z "$TF_BACKEND_HCL" ]; then
+            echo "TF_BACKEND_HCL secret is not set: refusing to plan against local (empty) state." >&2
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$TF_BACKEND_HCL" > backend.hcl
+          printf '%s' "$TF_TFVARS" > terraform.tfvars
+
+      - name: Init
+        run: terraform init -backend-config=backend.hcl
+
+      # -lock=false: this job never writes state, so it must not hold (or be able to leave) the lock.
+      # Exit code 2 means "changes pending", which is information here, not a failure.
+      - name: Plan
+        id: plan
+        run: |
+          set +e
+          terraform plan -lock=false -detailed-exitcode -no-color -out=tfplan > plan.txt 2>&1
+          code=$?
+          set -e
+          {
+            echo '### Terraform plan'
+            echo '```'
+            tail -n 200 plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$code" in
+            0) echo "No changes." ;;
+            2) echo "::warning::Plan shows pending changes. Review the summary; nothing was changed." ;;
+            *) echo "::error::Plan failed."; exit 1 ;;
+          esac
+
+      - name: Remove local secrets
+        if: always()
+        run: rm -f backend.hcl terraform.tfvars tfplan plan.txt
