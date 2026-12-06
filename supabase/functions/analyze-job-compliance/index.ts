@@ -35,6 +35,7 @@ import {
 } from "../_shared/permit-rules/ai.ts";
 import { sortItems } from "../_shared/permit-rules/engine.ts";
 import type { JobFacts } from "../_shared/permit-rules/types.ts";
+import { callLlmJson, isLlmAvailable } from "../_shared/ai-core/llmRouter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -56,24 +57,6 @@ function json(data: unknown, status = 200) {
 async function sha256(input: string): Promise<string> {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function callGemini(model: string, apiKey: string, prompt: string) {
-  return await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.2,
-        maxOutputTokens: 1100,
-        responseMimeType: "application/json",
-        responseSchema: RESPONSE_SCHEMA,
-      },
-    }),
-    signal: AbortSignal.timeout(25_000),
-  });
 }
 
 Deno.serve(async (req: Request) => {
@@ -190,21 +173,29 @@ Deno.serve(async (req: Request) => {
     let items = engine.items;
     let questions: string[] = [];
 
-    const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
-    if (apiKey) {
+    if (isLlmAvailable("job_compliance_review")) {
       model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
       try {
-        const res = await callGemini(model, apiKey, buildUserPrompt(engine, {
-          serviceType: facts.serviceType, dispatchNote: facts.dispatchNote, diagnosisNote: facts.diagnosisNote,
-          equipmentType: facts.equipmentType, customerType: facts.customerType, isEmergency,
-        }));
-        if (!res.ok) {
-          console.error("[analyze-job-compliance] Gemini error", res.status, (await res.text().catch(() => "")).slice(0, 300));
+        const out = await callLlmJson({
+          task: "job_compliance_review",
+          system: SYSTEM_PROMPT,
+          prompt: buildUserPrompt(engine, {
+            serviceType: facts.serviceType, dispatchNote: facts.dispatchNote, diagnosisNote: facts.diagnosisNote,
+            equipmentType: facts.equipmentType, customerType: facts.customerType, isEmergency,
+          }),
+          maxTokens: 1100,
+          temperature: 0.2,
+          timeoutMs: 25_000,
+          responseSchema: RESPONSE_SCHEMA,
+          accountId: ownerId,
+          source: "analyze-job-compliance",
+        });
+        if (!out.ok) {
+          console.error("[analyze-job-compliance] LLM call failed", out.reason, out.code ?? "");
           aiStatus = "unavailable";
         } else {
-          const data = await res.json();
-          const raw: string = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-          const ai = data?.promptFeedback?.blockReason ? null : normalizeAi(extractJson(raw), engine.items);
+          model = out.model;
+          const ai = normalizeAi(extractJson(out.text), engine.items);
           if (ai) {
             aiStatus = "ok";
             summary = ai.summary;
@@ -216,7 +207,7 @@ Deno.serve(async (req: Request) => {
           }
         }
       } catch (err) {
-        console.error("[analyze-job-compliance] Gemini call failed", err);
+        console.error("[analyze-job-compliance] LLM call failed", err);
         aiStatus = "unavailable";
       }
     }
