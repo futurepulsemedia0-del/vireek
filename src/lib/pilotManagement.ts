@@ -160,6 +160,7 @@ export function toPilot(r: Raw): Pilot {
     status: r.status as PilotStatus,
     started_on: String(r.started_on),
     ended_on: (r.ended_on as string | null) ?? null,
+    planned_end_on: (r.planned_end_on as string | null) ?? null,
     tenant_email: (r.tenant_email as string | null) ?? null,
     company_name: (r.company_name as string | null) ?? null,
     plan: (r.plan as string | null) ?? null,
@@ -479,6 +480,7 @@ export type ParseResult<T> = { ok: true; value: T } | { ok: false; errors: Field
 export interface PilotFormValues {
   tenant_id: string;
   started_on: string;
+  planned_end_on: string; // '' = not set
   status: PilotStatus;
   baseline_weekly_calls: string;
   baseline_missed_call_pct: string;
@@ -494,6 +496,7 @@ export interface PilotPayload {
   tenant_id?: string;
   started_on: string;
   status: PilotStatus;
+  planned_end_on: string | null;
   baseline_weekly_calls: number | null;
   baseline_missed_call_pct: number | null;
   baseline_booking_rate_pct: number | null;
@@ -505,7 +508,7 @@ export interface PilotPayload {
 }
 
 export const EMPTY_PILOT_FORM: PilotFormValues = {
-  tenant_id: '', started_on: '', status: 'onboarding',
+  tenant_id: '', started_on: '', planned_end_on: '', status: 'onboarding',
   baseline_weekly_calls: '', baseline_missed_call_pct: '', baseline_booking_rate_pct: '',
   baseline_avg_job_value: '', baseline_weekly_revenue: '',
   baseline_source: 'self_reported', baseline_notes: '', notes: '',
@@ -518,6 +521,7 @@ export function pilotToForm(p: Pilot): PilotFormValues {
   return {
     tenant_id: p.tenant_id,
     started_on: p.started_on,
+    planned_end_on: p.planned_end_on ?? '',
     status: p.status,
     baseline_weekly_calls: plain(p.baseline.weekly_calls),
     baseline_missed_call_pct: plain(p.baseline.missed_call_pct),
@@ -579,7 +583,11 @@ export function parsePilotForm(f: PilotFormValues, mode: 'create' | 'edit', toda
     if (started < min) errors.started_on = 'The start date cannot be before 2024.';
     else if (started > maxDate) errors.started_on = 'The start date cannot be more than a year ahead.';
   }
-
+  const plannedEnd = f.planned_end_on.trim();
+  if (plannedEnd !== '') {
+    if (!isValidIsoDate(plannedEnd)) errors.planned_end_on = 'Enter a valid planned end date.';
+    else if (isValidIsoDate(started) && plannedEnd < started) errors.planned_end_on = 'The planned end cannot be before the start date.';
+  }
   if (!PILOT_STATUSES.includes(f.status)) errors.status = 'Choose a status.';
 
   const calls = parseOptionalNumber(f.baseline_weekly_calls, { min: 0, max: 100_000, integer: true });
@@ -601,6 +609,7 @@ export function parsePilotForm(f: PilotFormValues, mode: 'create' | 'edit', toda
 
   const value: PilotPayload = {
     started_on: started,
+    planned_end_on: plannedEnd || null,
     status: f.status,
     baseline_weekly_calls: calls as number | null,
     baseline_missed_call_pct: missed as number | null,
