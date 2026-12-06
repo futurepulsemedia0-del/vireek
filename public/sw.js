@@ -40,7 +40,15 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/dashboard';
+  // Only ever open a same-origin path: a push payload must not be able to send the user to another site.
+  const rawUrl = (event.notification.data && event.notification.data.url) || '/dashboard';
+  let targetUrl = '/dashboard';
+  try {
+    const parsed = new URL(rawUrl, self.location.origin);
+    if (parsed.origin === self.location.origin) targetUrl = parsed.pathname + parsed.search + parsed.hash;
+  } catch {
+    /* keep the safe default */
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
