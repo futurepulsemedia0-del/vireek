@@ -1,0 +1,38 @@
+file,kind,bytes,sha1_8,apparent_source,source_evidence,licence,licence_evidence,status,notes
+font:Inter,font,,,UNKNOWN (declared in scripts/fonts/sync-fonts.mjs as a @fontsource package),sync-fonts.mjs FILES/LICENSES lists it; package NOT in package.json or package-lock.json,UNKNOWN (src/styles/fonts.css comment claims OFL; unverified),comment only,UNKNOWN,"public/fonts/ absent and @fontsource/@capsizecss deps absent in this snapshot: `npm run fonts:sync` cannot run; fonts.css points at missing /fonts/*.woff2. Add deps, run sync, then read each package LICENSE"
+font:Source Serif 4,font,,,UNKNOWN (declared in scripts/fonts/sync-fonts.mjs as a @fontsource package),sync-fonts.mjs FILES/LICENSES lists it; package NOT in package.json or package-lock.json,UNKNOWN (src/styles/fonts.css comment claims OFL; unverified),comment only,UNKNOWN,"public/fonts/ absent and @fontsource/@capsizecss deps absent in this snapshot: `npm run fonts:sync` cannot run; fonts.css points at missing /fonts/*.woff2. Add deps, run sync, then read each package LICENSE"
+font:Dancing Script,font,,,UNKNOWN (declared in scripts/fonts/sync-fonts.mjs as a @fontsource package),sync-fonts.mjs FILES/LICENSES lists it; package NOT in package.json or package-lock.json,UNKNOWN (src/styles/fonts.css comment claims OFL; unverified),comment only,UNKNOWN,"public/fonts/ absent and @fontsource/@capsizecss deps absent in this snapshot: `npm run fonts:sync` cannot run; fonts.css points at missing /fonts/*.woff2. Add deps, run sync, then read each package LICENSE"
+font:Caveat,font,,,UNKNOWN (declared in scripts/fonts/sync-fonts.mjs as a @fontsource package),sync-fonts.mjs FILES/LICENSES lists it; package NOT in package.json or package-lock.json,UNKNOWN (src/styles/fonts.css comment claims OFL; unverified),comment only,UNKNOWN,"public/fonts/ absent and @fontsource/@capsizecss deps absent in this snapshot: `npm run fonts:sync` cannot run; fonts.css points at missing /fonts/*.woff2. Add deps, run sync, then read each package LICENSE"
+font:Great Vibes,font,,,UNKNOWN (declared in scripts/fonts/sync-fonts.mjs as a @fontsource package),sync-fonts.mjs FILES/LICENSES lists it; package NOT in package.json or package-lock.json,UNKNOWN (src/styles/fonts.css comment claims OFL; unverified),comment only,UNKNOWN,"public/fonts/ absent and @fontsource/@capsizecss deps absent in this snapshot: `npm run fonts:sync` cannot run; fonts.css points at missing /fonts/*.woff2. Add deps, run sync, then read each package LICENSE"
+public/ai-memory.png,png,1845337,c15513aa,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/apple-touch-icon.png,png,11074,02a6f05d,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/brand/vireek-lockup-horizontal-color.svg,svg,9830,74ca4f67,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-lockup-stacked-color.svg,svg,9917,c56a1941,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-symbol-color.svg,svg,8110,dd14c4ac,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-tile.svg,svg,8215,7d02a1b0,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-wordmark-color.svg,svg,9201,7cc7c1ff,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-wordmark-reverse.svg,svg,9201,aa8466a2,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/brand/vireek-wordmark-white.svg,svg,9201,2fea4d72,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/call-coach.png,png,1579917,5aeba0eb,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/command-center.png,png,1690843,f3194304,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/email/vireek-wave.gif,gif,214270,52cca34f,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/emergency.png,png,1647062,309c4328,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/favicon-96x96.png,png,10742,0be72a31,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/favicon.ico,ico,4618,77315dc1,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/favicon.svg,svg,8261,f8c123d2,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"SVG declares a c2pa namespace (tooling hint only, not provenance)"
+public/founder.jpg,jpg,1599070,19c94be4,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,Portrait of a real person: needs photographer + model release [OWNER_BRAND]
+public/hero.png,png,1953329,4b6c5085,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/icons/icon-192.png,png,15198,2b1f37cf,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/icon-512.png,png,31518,9b033e18,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/maskable-192.png,png,11193,dca9660d,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/maskable-512.png,png,22636,9a04112e,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/monochrome-512.png,png,18566,349c7566,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/monochrome-96.png,png,8386,4f73c4c0,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/shortcut-calls-96.png,png,10541,d3ebbb0b,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/shortcut-inbox-96.png,png,9433,43260124,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/icons/shortcut-jobs-96.png,png,9196,c499a9a1,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/mstile-150x150.png,png,10551,206091d1,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/og-image.png,png,1056188,7b07926a,"Generative AI: IPTC credit ""Made with Google AI""",embedded IPTC/XMP: DigitalSourceType=trainedAlgorithmicMedia,UNKNOWN,none,AI-GENERATED (provable),Licence/ownership of AI output depends on tool terms [COUNSEL]; no licence field present
+public/revenue.png,png,1488155,3a9904e0,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,"1536x1024, no metadata; same size as og-image-class generated images. Suspected AI-generated; NOT proven"
+public/web-app-manifest-192x192.png,png,15198,27d441bb,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
+public/web-app-manifest-512x512.png,png,31518,17c25150,UNKNOWN,no embedded provenance,UNKNOWN,none,UNKNOWN,
