@@ -7,15 +7,14 @@ Related: `docs/voice-and-tone.md`, `BRAND_MOTION.md`, `docs/INTERACTION_STATES.m
 
 Assign a named person (and a backup) to every role below. Until a name is filled in, the **Brand owner** is accountable.
 
-| Area | Role | Owner | Approves changes to |
-|---|---|---|---|
-| Visual identity, logo, naming, trademark use | Brand owner | _assign_ | `src/components/brand/`, `public/` brand assets, `config.mjs → NAMING` |
-| Tokens, components, motion | Design-system owner | _assign_ | `src/index.css` tokens, `tailwind.config.js`, `src/components/ui/`, `BRAND_MOTION.md`, `config.mjs → TOKEN_EXEMPT` |
-| Accessibility | Accessibility owner | _assign_ | axe rules, `/accessibility-statement`, `/accessibility/conformance` |
-| Copy, voice, translations | Content/i18n owner | _assign_ | `docs/voice-and-tone.md`, `src/locales/**`, native-speaker reviews |
-| Claims, certifications, testimonials | Trust owner (legal sign-off) | _assign_ | `docs/claims-register.json`, `/trust`, `/security`, case studies |
-| Audit tooling and CI gates | Engineering owner | _assign_ | `scripts/brand-audit/**`, `.github/workflows/brand-audit.yml` |
-
+| Area | Role | Owner | Backup | Approves changes to |
+|---|---|---|---|---|
+| Visual identity, logo, naming, trademark use | Brand owner | _assign_ | _assign_ | `src/components/brand/`, `public/` brand assets, `config.mjs → NAMING` |
+| Tokens, components, motion | Design-system owner | _assign_ | _assign_ | `src/index.css` tokens, `tailwind.config.js`, `src/components/ui/`, `BRAND_MOTION.md`, `config.mjs → TOKEN_EXEMPT` |
+| Accessibility | Accessibility owner | _assign_ | _assign_ | axe rules, `/accessibility-statement`, `/accessibility/conformance` |
+| Copy, voice, translations | Content/i18n owner | _assign_ | _assign_ | `docs/voice-and-tone.md`, `src/locales/**`, native-speaker reviews |
+| Claims, certifications, testimonials | Trust owner (legal sign-off) | _assign_ | _assign_ | `docs/claims-register.json`, `/trust`, `/security`, case studies |
+| Audit tooling and CI gates | Engineering owner | _assign_ | _assign_ | `scripts/brand-audit/**`, `.github/workflows/brand-audit.yml` |
 Changing a **floor, weight, exemption, or baseline** (`config.mjs`, `baselines/*.json`) needs approval from the owner of that area **and** the Engineering owner. Never loosen one to make a PR pass.
 
 ## 2. The audit
