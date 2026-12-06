@@ -10,6 +10,9 @@ import type { ChatMessage, ChatStreamHandler, TaskType } from "./types.ts";
 import { AiCoreError } from "./types.ts";
 
 import { runInputGuardrails, runOutputGuardrails, createStreamGuard } from "./guardrails.ts";
+import { createReplyStreamer } from "../dlp/replyStream.ts";
+import { loadDlpPolicy, recordDlpEvent } from "../dlp/store.ts";
+import type { DlpOutcome, DlpSummary } from "../dlp/policy.ts";
 import { secureInput, secureOutput, createRehydrator, rehydrate, type AiSecurityContext } from "./aiSecurity.ts";
 import { routeChat, routeChatStream, type RouteChatResult } from "./router.ts";
 import { checkBudget, logUsage, resolveUsage, getAiCoreDb } from "./costTracking.ts";
@@ -410,7 +413,33 @@ async function buildSystemPrompt(
 
   return parts.join("\n\n");
 }
+// ---------------------------------------------------------------------
+// DLP (outbound-content scanning of the model reply)
+// ---------------------------------------------------------------------
 
+const DLP_STREAM_BLOCKED_NOTICE =
+  "I can't include that information in a reply. Please ask me something else, or look it up in the dashboard.";
+
+/** Loads the tenant policy once per call and reports at most one audit event per reply. Failure-safe. */
+async function dlpFor(opts: AskVireekAiOptions) {
+  const ownerId = opts.accountId ?? opts.security?.userId;
+  const policy = await loadDlpPolicy(() => getAiCoreDb(), ownerId);
+  let seen: { outcome: DlpOutcome; summary: DlpSummary } | null = null;
+  return {
+    policy,
+    onDlp: (r: { outcome: DlpOutcome; summary: DlpSummary }) => { seen = r; },
+    report() {
+      if (!seen || !ownerId) return;
+      void recordDlpEvent(() => getAiCoreDb(), {
+        ownerId,
+        surface: "ai",
+        outcome: seen.outcome,
+        summary: seen.summary,
+        source: opts.source ?? opts.security?.agentSource ?? opts.task,
+      });
+    },
+  };
+}
 // ---------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------
@@ -461,7 +490,8 @@ export async function askVireekAi(
     throw new AiCoreError("INVALID_RESPONSE", "No messages provided to askVireekAi.");
   }
 
-  const guardCtx = { task: opts.task, jsonMode: opts.jsonMode };
+  const dlp = await dlpFor(opts);
+  const guardCtx = { task: opts.task, jsonMode: opts.jsonMode, dlp: dlp.policy, onDlp: dlp.onDlp };
   const sec = opts.security ? await secureInput(opts.security, opts.task, opts.messages) : null;
   const guardedMessages = runInputGuardrails(sec?.messages ?? opts.messages, guardCtx);
 
@@ -508,6 +538,7 @@ export async function askVireekAi(
         cacheHit: true,
       });
       const guardedHit = runOutputGuardrails(hit.text, guardCtx);
+      dlp.report();
       return {
         text: guardedHit.text,
         meta: { provider: hit.provider, model: hit.model, latencyMs: 0, wasFallback: false, attempts: [], cacheHit: true },
@@ -537,6 +568,7 @@ export async function askVireekAi(
 
   const safeText = sec ? await secureOutput(sec.secured, result.response.text) : result.response.text;
   const guardedOutput = runOutputGuardrails(safeText, guardCtx);
+  dlp.report();
   if (cacheStoreImpl && cacheKey && accountId && eligibility.ok) {
     const u = resolveUsage({ system, messages: guardedMessages, maxTokens: opts.maxTokens }, result.response);
     void cacheStore(cacheStoreImpl, accountId, cacheKey, opts.task, {
@@ -574,10 +606,14 @@ export async function askVireekAiStream(
     throw new AiCoreError("INVALID_RESPONSE", "No messages provided to askVireekAiStream.");
   }
 
-  const guardCtx = { task: opts.task, jsonMode: opts.jsonMode };
+  const dlp = await dlpFor(opts);
+  const guardCtx = { task: opts.task, jsonMode: opts.jsonMode, dlp: dlp.policy, onDlp: dlp.onDlp };
   const sec = opts.security ? await secureInput(opts.security, opts.task, opts.messages) : null;
   const guardedMessages = runInputGuardrails(sec?.messages ?? opts.messages, guardCtx);
   const streamGuard = createStreamGuard(guardCtx);
+  // Streamed text bypasses runOutputGuardrails, so it gets its own DLP filter AFTER rehydration (the point where
+  // real values are put back). The filter holds back a short tail so a value split across chunks is still caught.
+  const replyStream = createReplyStreamer(dlp.policy, onDelta, DLP_STREAM_BLOCKED_NOTICE);
   const rehydrator = sec && sec.secured.vault.reverse.size ? createRehydrator(sec.secured.vault) : null;
 
   const system = await buildSystemPrompt(opts.task, guardedMessages, opts.extraInstructions, opts.skipKnowledgeBrief);
