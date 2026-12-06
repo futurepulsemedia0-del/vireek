@@ -21,7 +21,22 @@
     "reasonNote": "A deal is counted once under each of its reasons, so reason rows do not add up to the total.",
     "tabs": { "competitor": "By competitor", "reason": "By reason", "quarter": "By quarter" },
     "cols": { "bucket": "Group", "wins": "Won", "losses": "Lost", "noDecisions": "No decision", "winRate": "Win rate", "wonValue": "Won value", "lostValue": "Lost value" },
-    "none": "(no competitor)"
+    "none": "(no competitor)",
+    "noneStage": "(stage unknown)"
+  },
+  "charts": {
+    "reasonsTitle": "Why we win and lose, by reason",
+    "stagesTitle": "Where deals close, by pipeline stage",
+    "stagesNote": "Stage the deal was in when it closed. Older records have no stage.",
+    "empty": "Nothing to chart yet."
+  },
+  "stages": {
+    "qualified": "Qualified",
+    "discovery_demo": "Discovery / demo",
+    "proposal": "Proposal",
+    "negotiation": "Negotiation",
+    "contract_sent": "Contract sent"
+  },
   },
   "form": {
     "titleNew": "Record a deal",
@@ -33,6 +48,9 @@
     "competitor": "Competitor",
     "competitorHelp": "Who or what won it. Use “status quo” if no vendor was chosen. Required for lost deals.",
     "reasons": "Reasons (up to {{max}})",
+    "stage": "Stage at close",
+    "stageHelp": "The pipeline stage the deal was in when it closed. Optional.",
+    "stageUnknown": "Unknown",
     "reasonsHelp": "Pick the reasons the buyer gave, not the reasons we assume.",
     "notes": "Notes",
     "notesHelp": "Facts and short buyer quotes. No personal data, no contact details, no secrets.",
