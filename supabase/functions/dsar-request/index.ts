@@ -40,6 +40,7 @@ import {
   type DsarOutcome,
 } from "../_shared/compliance/dsar.ts";
 import { suppressionHash } from "../_shared/compliance/nonCustomerDsar.ts";
+import { planVerifiedRequest } from "../_shared/compliance/dsarLifecycle.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
