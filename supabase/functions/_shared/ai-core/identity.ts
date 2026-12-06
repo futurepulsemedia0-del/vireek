@@ -47,6 +47,10 @@ const TASK_INSTRUCTIONS: Record<TaskType, string> = {
 
   embedding: `Current task: produce vector embeddings for the given input. No conversational output is expected.`,
 
+  job_compliance_review: `Current task: review a home-service job against permit rules and return the requested structured JSON only.`,
+
+  permit_packet_draft: `Current task: draft a permit scope and document checklist from the given job data and return the requested structured JSON only.`,
+  
   rerank: `Current task: rerank the given candidates by relevance to the query. Return only the ranking, no commentary.`,
 
   general: `Current task: answer helpfully and stay within the scope of Vireek's product and the user's own account context.`,
