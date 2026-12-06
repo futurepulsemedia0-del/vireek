@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { fetchJobTracking, type JobTracking } from '@/lib/liveTracking';
 import { OnMyWayView } from '@/components/tracking/OnMyWayView';
+import { HomeownerPwaCard } from '@/components/tracking/HomeownerPwaCard';
 
 const POLL_MS = 20000;
 
@@ -119,6 +120,8 @@ export function TrackingPage() {
               )}
             </div>
           )}
+
+          {tracking && token && <HomeownerPwaCard token={token} jobStatus={tracking.job_status} />}
         </div>
       </main>
       <Footer />
