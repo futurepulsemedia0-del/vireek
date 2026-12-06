@@ -409,6 +409,9 @@ const TodayWallboardPage = lazy(() => import('@/pages/TodayWallboardPage').then(
 const PlanStepPage = lazy(() => import('@/pages/onboarding/PlanStepPage').then((m) => ({ default: m.PlanStepPage })));
 const FirstCallPage = lazy(() => import('@/pages/onboarding/FirstCallPage').then((m) => ({ default: m.FirstCallPage })));
 const WallboardSettingsPage = lazy(() => import('@/pages/WallboardSettingsPage').then((m) => ({ default: m.WallboardSettingsPage })));
+const KioskPage = lazy(() => import('@/pages/KioskPage').then((m) => ({ default: m.KioskPage })));
+const KioskSettingsPage = lazy(() => import('@/pages/KioskSettingsPage').then((m) => ({ default: m.KioskSettingsPage })));
+const DlpSettingsPage = lazy(() => import('@/pages/DlpSettingsPage').then((m) => ({ default: m.DlpSettingsPage })));
 const FieldEvidencePage = lazy(() => import('@/pages/FieldEvidencePage').then((m) => ({ default: m.FieldEvidencePage })));
 const CustomerTrustBankPage = lazy(() => import('@/pages/CustomerTrustBankPage').then((m) => ({ default: m.CustomerTrustBankPage })));
 const SwitchingShieldPage = lazy(() => import('@/pages/SwitchingShieldPage').then((m) => ({ default: m.SwitchingShieldPage })));
@@ -3066,6 +3069,9 @@ function AppRoutes() {
         <Route path="/invoice/:token" element={<InvoicePage />} />
         <Route path="/shared/dashboard/:token" element={<SharedDashboardPage />} />
         <Route path="/wallboard/:token" element={<WallboardPage />} />
+        <Route path="/kiosk" element={<KioskPage />} />
+        <Route path="/dashboard/kiosk" element={<ProtectedRoute><KioskSettingsPage /></ProtectedRoute>} />
+        <Route path="/dashboard/data-protection" element={<ProtectedRoute><DlpSettingsPage /></ProtectedRoute>} />
         <Route path="/invite/:token" element={<InviteAcceptPage />} />
                 <Route
           path="/dashboard/knowledge"
