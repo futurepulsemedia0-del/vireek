@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
+import { ReportContentButton } from '@/components/ReportContentButton';
 import { Skeleton } from '@/components/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSEO } from '@/lib/seo';
@@ -90,6 +91,7 @@ export function TalentJobPage() {
                 <span>{posting.headcount} opening{posting.headcount > 1 ? 's' : ''}</span>
               </div>
               <div className="mt-8 whitespace-pre-wrap text-text-primary">{posting.description}</div>
+              <ReportContentButton className="mt-4" targetType="talent_posting" targetRef={posting.slug} path={here} />
               {posting.requirements.length > 0 && (
                 <ul className="mt-6 list-disc space-y-1 pl-5 text-text-primary">
                   {posting.requirements.map((r) => <li key={r}>{r}</li>)}
