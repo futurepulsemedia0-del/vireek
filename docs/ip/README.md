@@ -11,6 +11,7 @@ Audience: founders, engineering leads, the brand owner (`BRAND_GOVERNANCE.md` §
 | [01-invention-disclosure-template.md](01-invention-disclosure-template.md) | Someone thinks they built something new and useful | One filled disclosure, sent to the legal contact |
 | [02-trade-secret-register.md](02-trade-secret-register.md) | Deciding what stays secret and proving it is handled that way | A register of assets (pointers and controls, never the secret itself) |
 | [03-trademark-clearance-checklist.md](03-trademark-clearance-checklist.md) | Before using or filing any new name, logo, or sub-brand in a market | A dated clearance record per mark and market |
+| [trademark-clearance.md](trademark-clearance.md) | Filling in the clearance record for the Vireek mark itself (classes 9, 35, 42): scope, search log, evidence of use, hits for counsel | One filled copy in the private IP folder (this file stays blank) |
 | [04-competitor-ip-monitoring.md](04-competitor-ip-monitoring.md) | On a fixed cadence, and when a competitor ships something similar | A monitoring log reviewed by counsel |
 | [05-defensive-publication-criteria.md](05-defensive-publication-criteria.md) | A disclosure is not worth patenting but should not be patentable by someone else | A publish / keep-secret / patent decision record |
 
