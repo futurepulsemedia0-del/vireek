@@ -10,6 +10,7 @@ import { AccountDetailPanel } from '@/components/staff/AccountDetailPanel';
 import { StaffAuditLog } from '@/components/staff/StaffAuditLog';
 import { AtRiskAccountsPanel } from '@/components/staff/AtRiskAccountsPanel';
 import { TtvCard } from '@/components/staff/TtvCard';
+import { ExpansionCandidatesPanel } from '@/components/staff/ExpansionCandidatesPanel';
 import {
   BAND_LABELS,
   daysBetween,
@@ -32,7 +33,7 @@ const SORTS: [ExplorerSort, string][] = [
 ];
 const SELECT_CLASS = 'focus-ring rounded-xl border border-border bg-bg-primary px-3 py-2.5 text-sm text-text-primary';
 
-type Tab = 'accounts' | 'at_risk' | 'onboarding' | 'audit';
+type Tab = 'accounts' | 'at_risk' | 'onboarding' | 'expansion' | 'audit';
 
 /** Staff pages must never be indexed, regardless of the site-wide default. */
 function useNoIndex(title: string) {
@@ -131,7 +132,7 @@ export function StaffCustomersPage() {
           <p className="mt-1 text-sm text-text-secondary">Internal account explorer. Every view and every sign-in is recorded in the audit log.</p>
 
           <div role="tablist" aria-label="Customer sections" className="mt-6 flex gap-1 border-b border-border">
-            {([['accounts', 'Accounts'], ['at_risk', 'At-risk'], ['onboarding', 'Onboarding'], ['audit', 'Audit log']]as [Tab, string][]).map(([id, label]) => (
+            {([['accounts', 'Accounts'], ['at_risk', 'At-risk'], ['onboarding', 'Onboarding'], ['expansion', 'Expansion'], ['audit', 'Audit log']]as [Tab, string][]).map(([id, label]) => (
               <button
                 key={id}
                 type="button"
@@ -150,6 +151,8 @@ export function StaffCustomersPage() {
   <AtRiskAccountsPanel accounts={accounts} onOpen={(id) => { setTab('accounts'); select(id); }} />
 ) : tab === 'onboarding' ? (
               <TtvCard onOpen={(id) => { setTab('accounts'); select(id); }} />
+            ) : tab === 'expansion' ? (
+              <ExpansionCandidatesPanel onOpen={(id) => { setTab('accounts'); select(id); }} />
             ) : tab === 'audit' ? (
               <StaffAuditLog accountNames={accountNames} />
             ) : loading ? (
