@@ -112,4 +112,12 @@ describe('analytics gating', () => {
     analytics.trackPageview('/wallboard/secret-token');
     expect((window.dataLayer as unknown[]).length).toBe(n);
   });
+
+  it('never reports the shared kiosk tablet', async () => {
+    const { engine, analytics } = await fresh();
+    engine.acceptAll();
+    const n = (window.dataLayer as unknown[]).length;
+    analytics.trackPageview('/kiosk');
+    expect((window.dataLayer as unknown[]).length).toBe(n);
+  });
 });
