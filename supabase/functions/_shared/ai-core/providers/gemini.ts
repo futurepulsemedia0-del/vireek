@@ -52,6 +52,7 @@ function buildRequestBody(req: NormalizedChatRequest) {
       maxOutputTokens: req.maxTokens,
       temperature: req.temperature ?? 0.7,
       ...(req.jsonMode ? { response_mime_type: "application/json" } : {}),
+      ...(req.responseSchema ? { responseSchema: req.responseSchema } : {}),
     },
   };
 }
@@ -82,7 +83,7 @@ const geminiCore: KeyedGemini = {
       res = await fetch(url, {
         method: "POST",
         signal: controller.signal,
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify(buildRequestBody(req)),
       });
     } catch (err) {
