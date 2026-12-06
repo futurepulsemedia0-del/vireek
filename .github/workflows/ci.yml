@@ -70,6 +70,10 @@ jobs:
         run: |
           npm run test:scripts:claims-gate
           npm run claims:gate
+      - name: Source claims gate (compliance/uptime/security terms in src; warn-only ratchet)
+        run: |
+          npm run test:scripts:claims-src
+          npm run claims:src
       - name: Content pipeline tests
         run: npm run test:scripts:content
       - name: AI system register (every AI call site must be registered)
