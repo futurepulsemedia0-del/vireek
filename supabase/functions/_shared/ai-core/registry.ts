@@ -82,6 +82,8 @@ export const TASK_ROUTES: Record<TaskType, RouteEntry[]> = {
   trust_bank_intervention: JSON_CHAIN,
   job_autopsy: JSON_CHAIN,
   switching_shield_plan: JSON_CHAIN,
+  job_compliance_review: JSON_CHAIN,
+  permit_packet_draft: JSON_CHAIN,
 };
 export function getRouteForTask(task: TaskType): RouteEntry[] {
   const base = [...(TASK_ROUTES[task] ?? DEFAULT_CHAIN)].sort((a, b) => a.priority - b.priority);
