@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "mode": "warn",
+  "note": "Ratchet for npm run claims:src. Counts are UNRESOLVED compliance/uptime/security terms per file and term; they may only go down. Do not raise a number by hand: vouch for the wording instead (register entry or // claim-ok: <reason>). See docs/compliance/claims-gate.md.",
+  "total": 267,
+  "files": {
+    "src/components/NoSurpriseBadge.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/NoSurpriseCustomerPanel.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/bi-connectors/ExportsTab.tsx": {
+      "sec.cipher": 1
+    },
+    "src/components/contracts/ContractTermsEditor.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/jobboard/JobBoardRulesPanel.tsx": {
+      "reg.compliant": 1
+    },
+    "src/components/jobs/JobRefrigerantPanel.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/jobs/NoSurpriseJobPanel.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/prevailingWage/CertifiedPayrollTab.tsx": {
+      "cert.certified": 7
+    },
+    "src/components/prevailingWage/JobSetupTab.tsx": {
+      "cert.certified": 3
+    },
+    "src/components/prevailingWage/WageTablesTab.tsx": {
+      "cert.certified": 2
+    },
+    "src/components/prevailingWage/WorkersTab.tsx": {
+      "cert.certified": 2
+    },
+    "src/components/quotes/HvacLoadTab.tsx": {
+      "uptime.nines": 1
+    },
+    "src/components/quotes/HvacMatchupTab.tsx": {
+      "cert.certified": 1
+    },
+    "src/components/safety/OshaRecordkeepingPanel.tsx": {
+      "cert.certified": 3
+    },
+    "src/components/sections/HighlightBanner.tsx": {
+      "sec.grade": 1
+    },
+    "src/components/sections/MsaContent.tsx": {
+      "uptime.word": 1
+    },
+    "src/components/sections/SecurityPrivacy.tsx": {
+      "sec.grade": 1,
+      "uptime.nines": 2,
+      "uptime.word": 2
+    },
+    "src/components/sections/SlaContent.tsx": {
+      "uptime.nines": 4,
+      "uptime.word": 12
+    },
+    "src/components/sections/TrademarkPolicyContent.tsx": {
+      "cert.certified": 1,
+      "reg.compliant": 1
+    },
+    "src/components/sections/TrustBar.tsx": {
+      "sec.grade": 1,
+      "uptime.nines": 1,
+      "uptime.word": 1
+    },
+    "src/components/trust-pack/SlaPanel.tsx": {
+      "uptime.word": 3
+    },
+    "src/lib/automationMarketplace.ts": {
+      "reg.compliant": 1
+    },
+    "src/lib/brandFacts.ts": {
+      "cert.iso": 1,
+      "cert.soc": 1,
+      "reg.compliant": 1,
+      "reg.hipaa": 1,
+      "reg.pci": 1
+    },
+    "src/lib/competitors.ts": {
+      "sec.grade": 1
+    },
+    "src/lib/compliance/controlStatus.ts": {
+      "cert.soc": 1
+    },
+    "src/lib/complianceStatus.ts": {
+      "cert.soc": 4,
+      "reg.hipaa": 5,
+      "reg.pci": 4
+    },
+    "src/lib/contractorNetwork.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/deepContent/securityDeep.ts": {
+      "uptime.word": 2
+    },
+    "src/lib/evidenceRequest.ts": {
+      "cert.soc": 2,
+      "reg.hipaa": 2,
+      "reg.pci": 2
+    },
+    "src/lib/franchiseGovernance.ts": {
+      "reg.compliant": 1
+    },
+    "src/lib/glossary.ts": {
+      "cert.soc": 2,
+      "reg.compliant": 1,
+      "reg.pci": 1
+    },
+    "src/lib/homeDemandExchange.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/insightsReport.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/integrations.ts": {
+      "reg.compliant": 1,
+      "reg.pci": 1,
+      "sec.grade": 1
+    },
+    "src/lib/laborSignals/rules.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/legalDocs/callRecording.ts": {
+      "reg.compliant": 1
+    },
+    "src/lib/methodology/pdf.ts": {
+      "cert.audited": 1
+    },
+    "src/lib/newTradeChecklist.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/noSurprise.ts": {
+      "cert.certified": 3
+    },
+    "src/lib/osha/core.ts": {
+      "cert.certified": 2
+    },
+    "src/lib/outcomePricing.ts": {
+      "uptime.nines": 1,
+      "uptime.word": 1
+    },
+    "src/lib/outcomeProof/api.ts": {
+      "cert.audited": 1
+    },
+    "src/lib/outcomeProof/method.ts": {
+      "cert.audited": 1
+    },
+    "src/lib/payAppPdf.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/prevailingWage.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/prevailingWageApi.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/prevailingWageExport.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/prevailingWagePdf.ts": {
+      "cert.certified": 5
+    },
+    "src/lib/regionalPacks/packDocuments.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/routeSuggestions.ts": {
+      "uptime.word": 1
+    },
+    "src/lib/securityWhitepaper.ts": {
+      "uptime.word": 2
+    },
+    "src/lib/technicianApprenticeship.ts": {
+      "cert.certified": 3
+    },
+    "src/lib/technicianSimulator.ts": {
+      "cert.certified": 1
+    },
+    "src/lib/trust/evidence.ts": {
+      "cert.soc": 1,
+      "sec.pentest": 2,
+      "uptime.word": 1
+    },
+    "src/lib/trustPack/envelope.ts": {
+      "sec.cipher": 1
+    },
+    "src/pages/BreakCompliancePage.tsx": {
+      "reg.compliant": 2
+    },
+    "src/pages/CapacityExchangePage.tsx": {
+      "cert.certified": 3
+    },
+    "src/pages/ComplianceStatusPage.tsx": {
+      "cert.soc": 2,
+      "reg.hipaa": 2,
+      "reg.pci": 2
+    },
+    "src/pages/EmergencyNetworkPage.tsx": {
+      "reg.compliant": 1
+    },
+    "src/pages/EnterprisePage.tsx": {
+      "uptime.word": 1
+    },
+    "src/pages/FranchiseGovernancePage.tsx": {
+      "reg.compliant": 1
+    },
+    "src/pages/NeighborhoodRevenuePage.tsx": {
+      "reg.compliant": 1
+    },
+    "src/pages/OpenVoiceBenchmarkPage.tsx": {
+      "cert.certified": 3
+    },
+    "src/pages/OutcomePricingPage.tsx": {
+      "uptime.word": 11
+    },
+    "src/pages/PartnerCertificatePage.tsx": {
+      "cert.certified": 1
+    },
+    "src/pages/PartnerPortalCertificationPage.tsx": {
+      "cert.certified": 1
+    },
+    "src/pages/PartnerPortalDashboardPage.tsx": {
+      "cert.certified": 2
+    },
+    "src/pages/PhonePaymentsPage.tsx": {
+      "reg.pci": 1
+    },
+    "src/pages/PrevailingWagePage.tsx": {
+      "cert.certified": 3
+    },
+    "src/pages/SecurityPortalPage.tsx": {
+      "sec.pentest": 4
+    },
+    "src/pages/ServiceDataExchangePage.tsx": {
+      "cert.certified": 1
+    },
+    "src/pages/ServiceGuaranteePage.tsx": {
+      "reg.compliant": 1
+    },
+    "src/pages/SlaPage.tsx": {
+      "uptime.word": 1
+    },
+    "src/pages/StaffTrustAdminPage.tsx": {
+      "sec.pentest": 1
+    },
+    "src/pages/StatusPage.tsx": {
+      "uptime.word": 4
+    },
+    "src/pages/TechnicianApprenticeshipPage.tsx": {
+      "cert.certified": 1
+    },
+    "src/pages/TrustCenterPage.tsx": {
+      "cert.soc": 1,
+      "sec.pentest": 3,
+      "uptime.word": 2
+    },
+    "src/pages/TrustPackPage.tsx": {
+      "uptime.word": 1
+    },
+    "src/pages/admin/StaffPentestProgramPage.tsx": {
+      "sec.pentest": 78
+    }
+  }
+}
