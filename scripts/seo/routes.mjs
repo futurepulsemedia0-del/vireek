@@ -63,6 +63,8 @@ export const PRIVATE_EXACT = [
   '/maintenance', '/thank-you', '/error', '/offline', '/mfa', '/valuation', '/warranty/register', '/safety/sds',
   '/supplier-portal', '/supplier-portal/apply', '/talent/me', '/marketing/canvassing', '/accounting/fixed-assets',
   '/data-room', '/dev/colors', '/dev/design-system', '/dev/emails', '/dev/interpreter', '/dev/loading', '/home/*',
+  // Single-purpose customer links (token in the query string): never indexed.
+  '/cancel-contract',
 ];
 
 /** Exact private pages that robots.txt should also disallow (the rest are just kept out of the sitemap). */
