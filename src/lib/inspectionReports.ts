@@ -20,8 +20,11 @@ import {
   type ReportPhoto,
   type ReportStatus,
 } from '../../supabase/functions/_shared/inspection/reportEngine';
-
+import type { PublicMeasurement, ReportMeasurement } from '../../supabase/functions/_shared/inspection/measurements';
 export { checklistProgress, isPdfStale, shareState, RESULT_LABEL, STATUS_LABEL };
+export type { PublicMeasurement, ReportMeasurement };
+export type ReportMeasurementView = ReportMeasurement & { image_url: string | null };
+export type PublicMeasurementView = PublicMeasurement & { image_url: string | null };
 export type { ChecklistItem, EvidenceSummary, OverallResult, ReportPhoto, ReportStatus };
 
 export const PDF_BUCKET = 'inspection-reports';
@@ -192,7 +195,9 @@ export interface UpdateReportInput {
   photos: { path: string; caption: string; include: boolean }[];
 }
 export const updateReport = (input: UpdateReportInput) => call<ReportDetail>({ action: 'update', ...input });
-
+export const updateReportMeasurements = (id: string, measurements: { id: string; include: boolean; note: string }[]) =>
+  call<ReportDetail>({ action: 'update_measurements', id, measurements });
+export const refreshReportMeasurements = (id: string) => call<ReportDetail>({ action: 'refresh_measurements', id });
 export const publishReport = (id: string, expiresInDays: number) => call<ReportDetail>({ action: 'publish', id, expiresInDays });
 export const updateShareSettings = (id: string, patch: { enabled?: boolean; expiresInDays?: number; rotate?: boolean }) =>
   call<ReportDetail>({ action: 'share_settings', id, ...patch });
