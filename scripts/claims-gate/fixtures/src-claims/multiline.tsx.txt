@@ -1,0 +1,15 @@
+export function Trust() {
+  return (
+    <section>
+      <p>
+        Our platform is independently
+        audited and our uptime
+        is 99.95% over the last year.
+      </p>
+      <p>We don't claim anything else.</p>
+    </section>
+  );
+}
+export const tpl = `line one
+line two mentions SOC 2
+and ${'nested ' + `PCI DSS`} too`;
