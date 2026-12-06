@@ -1,0 +1,6 @@
+# Copy to backend.hcl (git-ignored) and fill in. No credentials here: use environment variables
+# or the CI secret store.
+bucket = "TODO(owner)"
+key    = "vireek/infra.tfstate"
+region = "TODO(owner)"
+# endpoint / locking settings depend on the backend you pick. TODO(owner)
