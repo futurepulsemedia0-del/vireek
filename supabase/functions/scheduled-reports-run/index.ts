@@ -17,6 +17,9 @@
 // Secrets: RESEND_API_KEY, RESEND_FROM_EMAIL (optional), SITE_URL (optional), CRON_SECRET (recommended).
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+import { applyToRows } from "../_shared/dlp/scanner.ts";
+import { describeFindings } from "../_shared/dlp/policy.ts";
+import { loadDlpPolicy, recordDlpEvent } from "../_shared/dlp/store.ts";
 import {
   ENTITIES,
   MAX_ROWS,
@@ -265,7 +268,27 @@ async function runDelivery(admin: SupabaseClient, schedule: ScheduleRow, deliver
     const { data: profile } = await admin.from("profiles").select("company_name, invoice_currency").eq("id", schedule.user_id).maybeSingle();
     const currency = (profile?.invoice_currency as string | undefined) || "USD";
 
-    const { rows, truncated } = await fetchRows(admin, entity, schedule.user_id, def.range);
+    const { rows: fetched, truncated } = await fetchRows(admin, entity, schedule.user_id, def.range);
+
+    // DLP: this report leaves the building by email (body + CSV), so scan the rows first.
+    const dlpPolicy = await loadDlpPolicy(() => admin, schedule.user_id);
+    const dlp = applyToRows(fetched as Record<string, unknown>[], dlpPolicy, "report");
+    if (dlp.summary.total) {
+      await recordDlpEvent(() => admin, {
+        ownerId: schedule.user_id,
+        surface: "report",
+        outcome: dlp.outcome,
+        summary: dlp.summary,
+        source: `scheduled:${entity}`,
+        targetTable: "scheduled_reports",
+        targetId: String(report.id ?? ""),
+        locations: dlp.locations,
+      });
+    }
+    if (dlp.outcome === "blocked") {
+      return await fail(`Blocked by your data-protection policy: the report data contains ${describeFindings(dlp.summary)}. Nothing was sent.`);
+    }
+    const rows = dlp.value as typeof fetched;
     const result = runReport(rows, def);
     const table = toExportTable(result, def, currency);
 
