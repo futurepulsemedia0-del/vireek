@@ -133,6 +133,7 @@ const StaffFounderKpisPage = lazy(() => import('@/pages/StaffFounderKpisPage').t
 const StaffInvestorUpdatePage = lazy(() => import('@/pages/StaffInvestorUpdatePage').then((m) => ({ default: m.StaffInvestorUpdatePage })));
 const StaffActivationFunnelPage = lazy(() => import('@/pages/StaffActivationFunnelPage').then((m) => ({ default: m.StaffActivationFunnelPage })));
 const StaffWinLossPage = lazy(() => import('@/pages/StaffWinLossPage').then((m) => ({ default: m.StaffWinLossPage })));
+const StaffCompetitorWatchPage = lazy(() => import('@/pages/StaffCompetitorWatchPage').then((m) => ({ default: m.StaffCompetitorWatchPage })));
 const ResultsPlanPage = lazy(() => import('@/pages/ResultsPlanPage').then((m) => ({ default: m.ResultsPlanPage })));
 const InvoiceOutcomesPage = lazy(() => import('@/pages/InvoiceOutcomesPage').then((m) => ({ default: m.InvoiceOutcomesPage })));
 const StaffInvoiceOutcomesPage = lazy(() => import('@/pages/StaffInvoiceOutcomesPage').then((m) => ({ default: m.StaffInvoiceOutcomesPage })));
@@ -928,6 +929,7 @@ function AppRoutes() {
         <Route path="/staff/investor-update" element={<StaffRoute><StaffInvestorUpdatePage /></StaffRoute>} />
         <Route path="/staff/activation" element={<StaffRoute><StaffActivationFunnelPage /></StaffRoute>} />
         <Route path="/staff/win-loss" element={<StaffRoute><StaffWinLossPage /></StaffRoute>} />
+        <Route path="/staff/competitor-watch" element={<StaffRoute><StaffCompetitorWatchPage /></StaffRoute>} />
         <Route path="/staff/results-plan" element={<StaffRoute><StaffResultsPlanPage /></StaffRoute>} />
         <Route path="/staff/invoice-outcomes" element={<StaffRoute><StaffInvoiceOutcomesPage /></StaffRoute>} />
         <Route
