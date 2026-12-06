@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /wallboard/
+Disallow: /kiosk
 Disallow: /data-room
 Allow: /
 Disallow: /s/
