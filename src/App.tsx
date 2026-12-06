@@ -508,6 +508,8 @@ const TrashPage = lazy(() => import('@/pages/TrashPage').then((m) => ({ default:
 const DuplicatesPage = lazy(() => import('@/pages/DuplicatesPage').then((m) => ({ default: m.DuplicatesPage })));
 const ComplianceRulesPage = lazy(() => import('@/pages/ComplianceRulesPage').then((m) => ({ default: m.ComplianceRulesPage })));
 const FairSalePage = lazy(() => import('@/pages/FairSalePage').then((m) => ({ default: m.FairSalePage })));
+const RescissionPage = lazy(() => import('@/pages/RescissionPage').then((m) => ({ default: m.RescissionPage })));
+const RescissionPublicPage = lazy(() => import('@/pages/RescissionPublicPage').then((m) => ({ default: m.RescissionPublicPage })));
 const FairSalePromisePage = lazy(() => import('@/pages/FairSalePromisePage').then((m) => ({ default: m.FairSalePromisePage })));
 const TechnicianCapacityPage = lazy(() => import('@/pages/TechnicianCapacityPage').then((m) => ({ default: m.TechnicianCapacityPage })));
 const ServiceAreasPage = lazy(() => import('@/pages/ServiceAreasPage').then((m) => ({ default: m.ServiceAreasPage })));
@@ -1231,6 +1233,7 @@ function AppRoutes() {
         <Route path="/insights" element={<InsightsPublicPage />} />
         <Route path="/trust/compliance" element={<ComplianceStatusPage />} />
         <Route path="/fair-sale-promise" element={<FairSalePromisePage />} />
+        <Route path="/cancel-contract" element={<RescissionPublicPage />} />
         <Route path="/trust/security" element={<SecurityPortalPage />} />
         <Route path="/integrations" element={<IntegrationsHubPage />} />
         <Route path="/integrations/:slug" element={<IntegrationDetailPage />} />
@@ -4881,6 +4884,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <TechnicianCapacityPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/right-to-cancel"
+          element={
+            <ProtectedRoute>
+              <RescissionPage />
             </ProtectedRoute>
           }
         />
