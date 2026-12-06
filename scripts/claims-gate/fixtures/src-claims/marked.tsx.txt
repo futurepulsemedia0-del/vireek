@@ -1,0 +1,12 @@
+export const a = 'We are not SOC 2 certified yet'; // claim-ok: negative statement about a certification we do not hold
+// claim-ok: describes the customer's own HIPAA duty, not a Vireek claim
+export const b = 'HIPAA applies to your practice';
+export const c = (
+  <div>
+    {/* claim-ok: label of a technician licence field, not a Vireek claim */}
+    <label>Technician certified</label>
+    <span>Also certified here</span>
+  </div>
+);
+export const d = 'PCI scope reduced'; // claim-ok: ok
+export const e = 'PCI DSS attestation available';
