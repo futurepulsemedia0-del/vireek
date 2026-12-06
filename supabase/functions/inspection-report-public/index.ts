@@ -7,7 +7,8 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isUuid, shareState, type ReportPhoto } from "../_shared/inspection/reportEngine.ts";
-import: import { logSensitiveRead } from "../_shared/privacy/readLog.ts";
+import { MEASUREMENT_IMAGE_BUCKET, readReportMeasurements, toPublicMeasurement } from "../_shared/inspection/measurements.ts";
+import { logSensitiveRead }. from "../_shared/privacy/readLog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -56,7 +57,14 @@ Deno.serve(async (req: Request) => {
       const { data } = await admin.storage.from(bucket).createSignedUrls(paths, TTL);
       for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(`${bucket}/${row.path}`, row.signedUrl);
     }
-
+    const included = readReportMeasurements(report.measurements).filter((m) => m.include);
+    const imageUrls = new Map<string, string>();
+    const imagePaths = included.filter((m) => m.image && m.image.path.startsWith(`${report.user_id}/`)).map((m) => m.image!.path);
+    if (imagePaths.length > 0) {
+      const { data } = await admin.storage.from(MEASUREMENT_IMAGE_BUCKET).createSignedUrls(imagePaths, TTL);
+      for (const row of data ?? []) if (row.signedUrl && row.path) imageUrls.set(row.path, row.signedUrl);
+    }
+    const measurements = included.map((m) => ({ ...toPublicMeasurement(m), image_url: m.image ? imageUrls.get(m.image.path) ?? null : null }));
     let pdfUrl: string | null = null;
     if (report.pdf_path) {
       const { data } = await admin.storage.from("inspection-reports").createSignedUrl(report.pdf_path, TTL);
@@ -102,6 +110,7 @@ Deno.serve(async (req: Request) => {
         share_expires_at: report.share_expires_at,
       },
       businessName: owner?.company_name ?? null,
+      measurements,
       photos: photos.map((p) => ({ section: p.section, caption: p.caption, url: urls.get(`${p.bucket}/${p.path}`) ?? null })),
       pdfUrl,
       signature: live ? { status: live.status, signers: signers ?? [] } : null,
