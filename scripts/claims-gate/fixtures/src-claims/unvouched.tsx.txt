@@ -1,0 +1,11 @@
+export const copy = {
+  badge: 'SOC 2 Type II',
+  hipaa: "HIPAA ready for your front office",
+  uptime: `We keep a 99.9% uptime record`,
+  pen: 'Independent penetration test every year',
+  cert: 'All technicians are certified',
+  e2e: 'Calls are end-to-end encrypted',
+};
+export function Hero() {
+  return <p>Bank-grade security you can trust.</p>;
+}
