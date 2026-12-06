@@ -1,0 +1,13 @@
+import soc2Report from '@/lib/soc2-report';
+// SOC 2 and HIPAA are discussed in this comment only; penetration test notes live in the wiki.
+/* certified, 99.9% uptime */
+const soc2Status = 'pending';
+const HIPAA_MODE = true;
+const isCertified = false;
+const technician = { certified: true, pci: false };
+const kind: 'hipaa' | 'pci' = 'hipaa';
+const docs = 'https://example.com/trust/SOC 2 and HIPAA';
+const re = /['"]HIPAA certified["']/g;
+const half = 99.9 / 2;
+export const Row = ({ n }: { n: number }) => <i className="w-[99%] max-w-[100%]">{n}</i>;
+export const msg = `Report for ${'run-' + n}`;
