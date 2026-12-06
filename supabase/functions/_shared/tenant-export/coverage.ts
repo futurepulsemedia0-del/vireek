@@ -50,7 +50,7 @@ export type SupplementaryTable = (typeof SUPPLEMENTARY_TABLES)[number];
 export const EXCLUSION_RULES = [
   {
     reason: "secret",
-    pattern: "secret|credential|password|api_?key|access_?token|refresh_?token|push_?token|_tokens?$|encryption_keys?$|identity_keys?$|feed_keys?$",
+    pattern: "secret|credential|password|api_?key|access_?token|refresh_?token|push_?token|_tokens?$|encryption_keys?$|identity_keys?$|feed_keys?$|^kiosk_(devices|pins|sessions)$",
     why: "Credentials and key material are never exported; a customer re-creates connections at the new provider.",
   },
   {
