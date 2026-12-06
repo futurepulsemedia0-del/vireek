@@ -1,0 +1,122 @@
+{
+  "title": "Right to cancel",
+  "intro": "Tracks the cancellation window on contracts signed at a customer's home, proves the required notice was delivered, and records any cancellation.",
+  "legalNote": "Not legal advice. The deadline comes from your counsel-reviewed rule packs. The notice wording is supplied by counsel; Vireek never writes it for you.",
+  "loading": "Loading…",
+  "empty": { "title": "No cancellation windows yet", "body": "A window is created when a contract signed at the customer's home falls under a right-to-cancel rule." },
+  "filters": { "label": "Show", "attention": "Needs attention", "open": "Open", "all": "All" },
+  "status": {
+    "pending_notice": "Notice not delivered",
+    "notice_overdue": "Window passed, notice missing",
+    "open": "Window open",
+    "closed": "Window closed",
+    "cancelled": "Cancelled",
+    "waived": "Waived"
+  },
+  "row": {
+    "deadline": "Customer can cancel until end of {{date}}",
+    "hoursLeft": "{{count}} h left",
+    "workHold": "Do not start work yet",
+    "noticeLate": "Notice recorded after the window closed. Treat the right as still open until your advisor confirms.",
+    "lateRequest": "A cancellation request arrived after the window closed. It is recorded. Review it with your advisor.",
+    "cancelledOn": "Cancelled (sent {{date}})",
+    "jurisdiction": "Rule: {{value}}"
+  },
+  "actions": {
+    "recordNotice": "Record notice delivery",
+    "recordCancellation": "Record cancellation",
+    "issueLink": "Create customer link",
+    "close": "Close",
+    "save": "Save",
+    "copy": "Copy link",
+    "copied": "Copied"
+  },
+  "notice": {
+    "title": "Record notice delivery",
+    "method": "How was it delivered",
+    "copies": "Copies given",
+    "deliveredAt": "Delivered at",
+    "acknowledged": "Customer acknowledged receipt",
+    "ackRef": "Acknowledgement reference (optional)",
+    "source": "Notice used",
+    "sourcePlatform": "Approved text from Vireek",
+    "sourceOwner": "Our own form (supplied by our counsel)",
+    "formLabel": "Name or version of your form",
+    "noApproved": "No counsel-approved notice text is on file for this jurisdiction yet. You can still record delivery of your own form.",
+    "fill": "Details printed in the notice",
+    "preview": "Exactly what will be stored",
+    "copiesShort": "{{given}} of {{required}} required copies. The window stays closed to work until all copies are recorded.",
+    "note": "Note (optional)"
+  },
+  "cancel": {
+    "title": "Record a cancellation",
+    "sentAt": "Date and time the customer sent it",
+    "method": "Received by",
+    "note": "Note (optional)",
+    "lateWarning": "This is after the window closed. It will be recorded and flagged, not discarded."
+  },
+  "methods": {
+    "in_person_paper": "Paper, in person",
+    "mail": "Mail",
+    "email": "Email",
+    "customer_link": "Customer link",
+    "in_person": "In person",
+    "other": "Other"
+  },
+  "link": {
+    "title": "Customer cancellation link",
+    "hint": "Shown once. Send it with the notice. Only a fingerprint is stored.",
+    "expires": "Works until {{date}}"
+  },
+  "result": {
+    "cancelled": "Cancellation recorded.",
+    "late_recorded": "Recorded after the window closed. Review with your advisor.",
+    "already_cancelled": "This contract was already cancelled.",
+    "not_applicable": "No right to cancel applies to this contract.",
+    "noticeComplete": "Notice recorded. The window is now running.",
+    "noticeIncomplete": "Recorded, but not all required copies were given yet."
+  },
+  "placeholders": {
+    "business_name": "Business name", "business_address": "Business address", "business_phone": "Business phone",
+    "business_email": "Business email", "license_number": "License number", "customer_name": "Customer name",
+    "sale_date": "Sale date", "deadline_date": "Last day to cancel", "cancel_url": "Cancellation link"
+  },
+  "render": {
+    "MISSING_VALUE": "Fill in: {{fields}}",
+    "UNKNOWN_PLACEHOLDER": "The approved text uses an unsupported field ({{fields}}). Ask your administrator to fix the text.",
+    "TEMPLATE_EMPTY": "The approved text is empty.",
+    "TEMPLATE_TOO_LONG": "The approved text is too long."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "FORBIDDEN": "Only the owner or office staff can do this.",
+    "WINDOW_NOT_FOUND": "This window could not be found.",
+    "WINDOW_FINAL": "This window is already final and can no longer change.",
+    "DATE_IN_FUTURE": "The date cannot be in the future.",
+    "BAD_METHOD": "Choose a valid method.",
+    "BAD_COPIES": "Enter a number of copies between 0 and 10.",
+    "NOTICE_TEXT_INVALID": "The selected notice text is not valid for this contract.",
+    "RENDERED_TEXT_INVALID": "The notice text still has an unfilled field.",
+    "FORM_LABEL_REQUIRED": "Enter the name or version of your form (3 to 120 characters).",
+    "NOTE_TOO_LONG": "The note is too long.",
+    "RULE_UNRESOLVED": "The rules engine could not identify which rule applies. Nothing was saved.",
+    "BAD_SOURCE": "Choose which notice was used."
+  },
+  "public": {
+    "title": "Cancel your contract",
+    "loading": "Checking your link…",
+    "invalid": "This link is not valid. Check that you copied the whole link, or contact the business directly.",
+    "expired": "This link has expired. Contact the business directly.",
+    "intro": "Use this page to tell {{business}} that you are cancelling.",
+    "introNoName": "Use this page to tell the business that you are cancelling.",
+    "deadline": "The cancellation period ends at the end of {{date}}.",
+    "confirm": "Cancel my contract",
+    "working": "Sending…",
+    "done": "Your cancellation was received and recorded with the time you sent it.",
+    "late": "Your request was received after the cancellation period ended. It has been recorded and the business has been told.",
+    "already": "This contract was already cancelled.",
+    "notApplicable": "This contract is not covered by a right to cancel on this page. Contact the business.",
+    "error": "We could not send your request. Try again, or contact the business directly.",
+    "legal": "TODO(counsel): approved customer-facing wording for this page."
+  }
+}
