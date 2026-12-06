@@ -9,8 +9,7 @@
 //
 // Placeholders look like `actions/checkout@PIN-ME # v4.2.2`: the comment holds the tag to resolve.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const DEFAULT = '.github/workflows/sbom-provenance.yml';
 const SHA = /^[0-9a-f]{40}$/;
 const USES = /^(\s*(?:-\s+)?uses:\s*)([^\s@#]+)@([^\s#]+)(\s*#\s*(\S+))?\s*$/;
@@ -33,25 +32,47 @@ function resolveSha(action, tag) {
   return peeled[0];
 }
 
+/** Rewrites every non-SHA `uses:` line using `resolve(action, tag)`. Pure: the resolver is injected. */
+export function pinText(text, resolve) {
+  const lines = text.split('\n');
+  let pinned = 0;
+  for (const e of scan(text)) {
+    if (SHA.test(e.ref)) continue;
+    if (!e.tag || e.tag === 'PIN-ME') throw new Error(`line ${e.line + 1}: put the tag in a trailing "# vX.Y.Z" comment`);
+    lines[e.line] = `${e.prefix}${e.action}@${resolve(e.action, e.tag)} # ${e.tag}`;
+    pinned++;
+  }
+  return { text: lines.join('\n'), pinned };
+}
+
 function main() {
   const args = process.argv.slice(2);
   const write = args.includes('--write');
-  const file = args.find((a) => !a.startsWith('--')) ?? DEFAULT;
-  const text = readFileSync(file, 'utf8');
-  const entries = scan(text);
-  const bad = entries.filter((e) => !SHA.test(e.ref));
-  if (!write) {
-    for (const e of bad) console.error(`${file}:${e.line + 1}: ${e.action}@${e.ref} is not pinned to a commit SHA`);
-    console.log(`pin-actions: ${entries.length - bad.length}/${entries.length} pinned`);
-    process.exit(bad.length ? 1 : 0);
+  let files = args.filter((a) => !a.startsWith('--'));
+  if (args.includes('--all')) {
+    files = readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.test(f)).map((f) => `.github/workflows/${f}`);
   }
-  const lines = text.split('\n');
-  for (const e of bad) {
-    if (!e.tag || e.tag === 'PIN-ME') throw new Error(`line ${e.line + 1}: put the tag in a trailing "# vX.Y.Z" comment`);
-    lines[e.line] = `${e.prefix}${e.action}@${resolveSha(e.action, e.tag)} # ${e.tag}`;
+  if (files.length === 0) files = [DEFAULT];
+  const cache = new Map();
+  const resolve = (action, tag) => {
+    const k = `${action}@${tag}`;
+    if (!cache.has(k)) cache.set(k, resolveSha(action, tag));
+    return cache.get(k);
+  };
+  let failed = false;
+  for (const file of files) {
+    const text = readFileSync(file, 'utf8');
+    const entries = scan(text);
+    const bad = entries.filter((e) => !SHA.test(e.ref));
+    if (!write) {
+      for (const e of bad) console.error(`${file}:${e.line + 1}: ${e.action}@${e.ref} is not pinned to a commit SHA`);
+      console.log(`pin-actions: ${file}: ${entries.length - bad.length}/${entries.length} pinned`);
+      if (bad.length) failed = true;
+      continue;
+    }
+    const out = pinText(text, resolve);
+    if (out.pinned) writeFileSync(file, out.text);
+    console.log(`pin-actions: pinned ${out.pinned} action(s) in ${file}`);
   }
-  writeFileSync(file, lines.join('\n'));
-  console.log(`pin-actions: pinned ${bad.length} action(s) in ${file}`);
+  process.exit(failed ? 1 : 0);
 }
-
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split(/[\\/]/).pop())) main();
