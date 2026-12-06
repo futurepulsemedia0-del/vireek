@@ -9,6 +9,7 @@ import { CheckCircle2, Eye, EyeOff, ThumbsUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { ReportContentButton } from '@/components/ReportContentButton';
 import {
   acceptCommunityReply,
   createCommunityReply,
@@ -54,6 +55,8 @@ function ReplyCard({
   voted: boolean;
   onVote: () => void;
   onAccept: () => void;
+  canReport: boolean;
+  reportPath: string;
   canReport: boolean;
   onReport: () => void;
   isModerator: boolean;
@@ -221,6 +224,7 @@ export function CommunityThreadPage() {
   }
 
   const isThreadAuthor = Boolean(user && thread.author_id === user.id);
+  const reportPath = `/dashboard/community/${thread.id}`;
 
   return (
     <DashboardLayout activeLabel="Community">
@@ -234,6 +238,7 @@ export function CommunityThreadPage() {
               <p className="mt-2 flex items-center gap-1 text-xs font-medium text-warning"><EyeOff size={12} aria-hidden="true" /> Hidden by moderators{thread.hidden_reason ? `: ${thread.hidden_reason}` : ''}. Only you and staff can see this.</p>
             )}
             <p className="mt-3 whitespace-pre-wrap text-sm text-text-primary">{thread.body}</p>
+            {user && thread.author_id !== user.id && <ReportContentButton className="mt-3" targetType="community_thread" targetRef={thread.id} path={reportPath} />}
             <div className="mt-3 flex flex-wrap gap-2">
               {!isThreadAuthor && !thread.is_hidden && <ReportButton label="Report this question" onClick={() => setReportTarget({ type: 'thread', id: thread.id, subject: 'this question' })} />}
               {isModerator && (
@@ -254,6 +259,8 @@ export function CommunityThreadPage() {
               voted={votedIds.has(r.id)}
               onVote={() => handleVote('reply', r.id)}
               onAccept={() => handleAccept(r.id)}
+              canReport={Boolean(user && r.author_id !== user.id)}
+              reportPath={reportPath}
               canReport={Boolean(user && r.author_id !== user.id)}
               onReport={() => setReportTarget({ type: 'reply', id: r.id, subject: 'this reply' })}
               isModerator={isModerator}
