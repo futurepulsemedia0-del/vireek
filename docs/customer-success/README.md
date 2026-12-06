@@ -37,4 +37,4 @@ Staff surfaces: `/staff/customers` (`StaffCustomersPage`) shows `AtRiskAccountsP
 1. Follow-up tasks live in the staff-only `staff_cs_tasks` table behind flag `cs_auto_tasks` (default off); see [at-risk.md](./at-risk.md#automation-flag-gated-default-off). They are created when staff open the at-risk tab, not by a background job, and are never auto-closed.
 2. The blended risk level is computed in the browser and never persisted, so there is no risk history.
 3. `subscription_cancellations` stores reasons, but no staff screen aggregating them was found. **[VERIFY]**
-4. Success metrics below have no stored baseline. Capture one before judging a playbook.
+4. Success metrics below have no stored baseline. Capture one before judging a playbook. Per-account goals with a baseline, target and review date can now be stored in `success_plans` (staff account detail, "Success plan"); see `supabase/migrations/20290315000000_success_plans.sql`. The playbook metrics themselves still have no stored baseline.
