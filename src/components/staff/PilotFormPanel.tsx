@@ -123,6 +123,7 @@ export function PilotFormPanel({ pilot, onSaved, onCancel }: Props) {
           <Input label="Pilot start date" required type="date" value={form.started_on} onChange={(e) => set('started_on', e.target.value)} error={errors.started_on || undefined} helperText="Week 1 starts on this day." />
           <SelectField label="Status" value={form.status} onChange={(e) => set('status', e.target.value as PilotFormValues['status'])} error={errors.status || undefined}>
             {PILOT_STATUSES.map((s) => <option key={s} value={s}>{PILOT_STATUS_LABEL[s]}</option>)}
+          <Input label="Planned end date" type="date" value={form.planned_end_on} onChange={(e) => set('planned_end_on', e.target.value)} error={errors.planned_end_on || undefined} helperText="Optional. Staff see a reminder here as this date gets close." />
           </SelectField>
         </div>
 
