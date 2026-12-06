@@ -15,6 +15,8 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonPage } from '@/components/Skeleton';
+import { WinLossBars } from '@/components/staff/WinLossBars';
+import { buildBars, isKnownStage } from '@/lib/winLossCharts';
 import {
   createWinLossRecord, deleteWinLossRecord, fetchWinLossRecords, fetchWinLossSummary, updateWinLossRecord, WinLossApiError,
 } from '@/lib/winLossApi';
@@ -24,8 +26,8 @@ import {
 } from '@/lib/winLoss';
 
 type Load = 'loading' | 'ready' | 'error' | 'forbidden';
-type Tab = 'competitor' | 'reason' | 'quarter';
-const TABS: readonly Tab[] = ['competitor', 'reason', 'quarter'];
+type Tab = 'competitor' | 'reason' | 'stage' | 'quarter';
+const TABS: readonly Tab[] = ['competitor', 'reason', 'stage', 'quarter'];
 const todayUtc = () => new Date().toISOString().slice(0, 10);
 const RECORD_LIMIT = 200;
 
@@ -114,8 +116,13 @@ export function StaffWinLossPage() {
   };
 
   const bucketLabel = (dimension: Tab, bucket: string) =>
-    dimension === 'reason' && isKnownReason(bucket) ? t(`reasons.${bucket}`) : bucket === '(none)' ? t('summary.none') : bucket;
-
+    dimension === 'reason' && isKnownReason(bucket)
+      ? t(`reasons.${bucket}`)
+      : dimension === 'stage' && isKnownStage(bucket)
+        ? t(`stages.${bucket}`)
+        : bucket === '(none)'
+          ? t(dimension === 'stage' ? 'summary.noneStage' : 'summary.none')
+          : bucket;
   if (load === 'loading') return <main className="mx-auto max-w-6xl p-4 sm:p-6" aria-busy="true"><SkeletonPage /></main>;
 
   if (load === 'forbidden' || load === 'error') {
@@ -133,7 +140,13 @@ export function StaffWinLossPage() {
     );
   }
 
-  const rows = tab === 'competitor' || tab === 'reason' || tab === 'quarter' ? grouped[tab] : [];
+  const rows = grouped[tab];
+  const barLabels = {
+    won: t('summary.wins'), lost: t('summary.losses'), noDecision: t('summary.noDecisions'),
+    lowSample: t('summary.lowSample', { count: MIN_DECIDED_FOR_RATE }), empty: t('charts.empty'),
+  };
+  const reasonBars = buildBars(grouped.reason, (b) => bucketLabel('reason', b), { order: 'volume', minDecided: MIN_DECIDED_FOR_RATE });
+  const stageBars = buildBars(grouped.stage, (b) => bucketLabel('stage', b), { order: 'pipeline', minDecided: MIN_DECIDED_FOR_RATE });
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
@@ -162,7 +175,14 @@ export function StaffWinLossPage() {
             {isLowSample(overall) && (
               <p role="status" className="text-xs text-warning">{t('summary.lowSample', { count: MIN_DECIDED_FOR_RATE })}</p>
             )}
-
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card padding="md" interactive={false}>
+                <WinLossBars title={t('charts.reasonsTitle')} note={t('summary.reasonNote')} bars={reasonBars} labels={barLabels} />
+              </Card>
+              <Card padding="md" interactive={false}>
+                <WinLossBars title={t('charts.stagesTitle')} note={t('charts.stagesNote')} bars={stageBars} labels={barLabels} />
+              </Card>
+            </div>
             <div role="tablist" aria-label={t('summary.title')} className="flex flex-wrap gap-2">
               {TABS.map((k) => (
                 <Button key={k} role="tab" aria-selected={tab === k} selected={tab === k} variant="secondary" size="sm" onClick={() => setTab(k)}>
@@ -217,6 +237,11 @@ export function StaffWinLossPage() {
             </Select>
             <Input label={t('form.competitor')} helperText={t('form.competitorHelp')} value={draft.competitor} maxLength={LIMITS.competitor + 20}
               onChange={(e) => set('competitor', e.target.value)} error={err('competitor')} required={draft.outcome === 'lost'} />
+            <Select label={t('form.stage')} helperText={t('form.stageHelp')} value={draft.stage} onChange={(e) => set('stage', e.target.value)} error={err('stage')}>
+              <option value="">{t('form.stageUnknown')}</option>
+              {STAGES.map((s) => <option key={s} value={s}>{t(`stages.${s}`)}</option>)}
+              {draft.stage !== '' && !isKnownStage(draft.stage) && <option value={draft.stage}>{draft.stage}</option>}
+            </Select>
             <Input label={t('form.closedOn')} type="date" value={draft.closedOn} min={LIMITS.minDate} onChange={(e) => set('closedOn', e.target.value)} error={err('closedOn')} required />
 
             <fieldset className="md:col-span-2" aria-describedby="wl-reasons-help">
@@ -269,6 +294,7 @@ export function StaffWinLossPage() {
                       {r.reasons.length > 0 && (
                         <p className="mt-1 text-xs text-text-secondary">{r.reasons.map((x) => (isKnownReason(x) ? t(`reasons.${x}`) : x)).join(', ')}</p>
                       )}
+                      {r.stage && <p className="mt-1 text-xs text-text-secondary">{t('records.stage', { stage: isKnownStage(r.stage) ? t(`stages.${r.stage}`) : r.stage })}</p>}
                       {r.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-text-primary">{r.notes}</p>}
                     </div>
                     <div className="flex gap-2">
