@@ -105,3 +105,6 @@ node scripts/claims-gate/check-claims-gate.mjs --now 2027-01-01  # preview what 
 ## Rollout note
 
 On the inspected snapshot the register is empty, so the gate reports every existing figure as `unmapped` (50 detections across 226 public files and 2 AI-output files, including `100% of calls`, `6 in 10 calls`, `+34%`, `99.9%` and several worked-example percentages in blog posts). That is the gate working as designed, not a bug. Work through the list in one pass (reword, add evidenced entries, or add reasoned exemptions) before turning the CI step on as required. **[VERIFY]** the count against your current local copy.
+## Source-code gate (`claims:src`)
+
+Compliance, uptime and security terms in **all** of `src/**/*.{ts,tsx}` (not only public pages), with `// claim-ok: <reason>` markers and a ratchet baseline: see [`claims-gate-src.md`](./claims-gate-src.md).
