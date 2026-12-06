@@ -17,6 +17,10 @@ export type WinLossReason = (typeof REASONS)[number];
 export const INTERVIEW_STATUSES = ['not_requested', 'requested', 'completed', 'declined'] as const;
 export type InterviewStatus = (typeof INTERVIEW_STATUSES)[number];
 
+export const STAGES = ['qualified', 'discovery_demo', 'proposal', 'negotiation', 'contract_sent'] as const;
+export type WinLossStage = (typeof STAGES)[number];
+/** Same shape the database accepts (win_loss_stage_format), so a custom key already stored is never lost on edit. */
+export const STAGE_KEY_PATTERN = /^[a-z][a-z0-9_]{1,39}$/;
 export const LIMITS = {
   dealName: 200,
   competitor: 120,
@@ -39,13 +43,15 @@ export interface WinLossRecord {
   closed_on: string;
   deal_value_cents: number | null;
   interview_status: InterviewStatus;
+  /** Pipeline stage key at close; null or absent = unknown (older rows). */
+  stage?: string | null;
   created_at: string;
   updated_at: string;
 }
 
 export type WinLossPayload = Pick<
   WinLossRecord,
-  'deal_name' | 'outcome' | 'competitor' | 'reasons' | 'notes' | 'closed_on' | 'deal_value_cents' | 'interview_status'
+  'deal_name' | 'outcome' | 'competitor' | 'reasons' | 'notes' | 'closed_on' | 'deal_value_cents' | 'interview_status' | 'stage'.
 >;
 
 export interface WinLossDraft {
@@ -66,7 +72,7 @@ export type DraftErrorKey =
 export type DraftErrors = Partial<Record<keyof WinLossDraft, DraftErrorKey>>;
 
 export const emptyDraft = (today: string): WinLossDraft => ({
-  dealName: '', outcome: '', competitor: '', reasons: [], notes: '', closedOn: today, dealValue: '', interviewStatus: 'not_requested',
+  dealName: '', outcome: '', competitor: '', reasons: [], notes: '', closedOn: today, dealValue: '', interviewStatus: 'not_requested',stage: '',
 });
 
 export const draftFromRecord = (r: WinLossRecord): WinLossDraft => ({
@@ -118,6 +124,9 @@ export function validateDraft(
 
   if (notes.length > LIMITS.notes) errors.notes = 'notesTooLong';
 
+  const stage = d.stage.trim();
+  if (stage !== '' && !STAGE_KEY_PATTERN.test(stage)) errors.stage = 'stageInvalid';
+
   if (!isRealDate(d.closedOn) || d.closedOn < LIMITS.minDate) errors.closedOn = 'dateInvalid';
   else {
     const limit = new Date(`${today}T00:00:00Z`);
@@ -140,12 +149,13 @@ export function validateDraft(
       closed_on: d.closedOn,
       deal_value_cents: cents,
       interview_status: d.interviewStatus,
+      stage: stage || null,.
     },
   };
 }
 
 // ---------- aggregate view (win_loss_summary) ----------
-export type SummaryDimension = 'overall' | 'competitor' | 'reason' | 'quarter';
+export type SummaryDimension = 'overall' | 'competitor' | 'reason' | 'quarter' | 'stage';.
 
 export interface SummaryRow {
   dimension: SummaryDimension;
@@ -163,10 +173,10 @@ export type GroupedSummary = Record<SummaryDimension, SummaryRow[]>;
 
 /** Buckets: quarters newest first; everything else by decided deals, then name. */
 export function groupSummary(rows: readonly SummaryRow[]): GroupedSummary {
-  const out: GroupedSummary = { overall: [], competitor: [], reason: [], quarter: [] };
+  const out: GroupedSummary = { overall: [], competitor: [], reason: [], quarter: [], stage: [] };
   for (const r of rows) if (r.dimension in out) out[r.dimension].push(r);
   out.quarter.sort((a, b) => b.bucket.localeCompare(a.bucket));
-  for (const k of ['competitor', 'reason'] as const) {
+  for (const k of ['competitor', 'reason', 'stage'] as const.) {
     out[k].sort((a, b) => b.decided + b.no_decisions - (a.decided + a.no_decisions) || a.bucket.localeCompare(b.bucket));
   }
   return out;
