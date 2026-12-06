@@ -657,6 +657,7 @@ const LocationTradePage = lazy(() => import('@/pages/LocationTradePage').then((m
 const DemoPage = lazy(() => import('@/pages/DemoPage').then((m) => ({ default: m.DemoPage })));
 const ReschedulePage = lazy(() => import('@/pages/ReschedulePage').then((m) => ({ default: m.ReschedulePage })));
 const TrackingPage = lazy(() => import('@/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })));
+const TrackingHomePage = lazy(() => import('@/pages/TrackingHomePage').then((m) => ({ default: m.TrackingHomePage })));
 const ReviewSubmitPage = lazy(() => import('@/pages/ReviewSubmitPage').then((m) => ({ default: m.ReviewSubmitPage })));
 const SurveysPage = lazy(() => import('@/pages/SurveysPage').then((m) => ({ default: m.SurveysPage })));
 const JobSummariesPage = lazy(() => import('@/pages/JobSummariesPage').then((m) => ({ default: m.JobSummariesPage })));
@@ -1171,6 +1172,7 @@ function AppRoutes() {
         <Route path="/claim/:token" element={<BackfillClaimPage />} />
         <Route path="/track/:token" element={<TrackingPage />} />
         <Route path="/project/:token" element={<ProjectProgressPage />} />
+        <Route path="/track" element={<TrackingHomePage />} />
         <Route path="/lien-waiver/:token" element={<PublicLienWaiverPage />} />
         <Route path="/review/:token" element={<ReviewSubmitPage />} />
         <Route path="/s/:token" element={<SurveyResponsePage />} />
