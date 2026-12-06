@@ -1,0 +1,111 @@
+{
+  "button": "Report",
+  "buttonLabel": "Report this content",
+  "heading": "Report this content",
+  "intro": "Tell us why you think this content is illegal or breaks our rules. We review every notice.",
+  "fields": {
+    "reason": "What is the problem?",
+    "reasonPlaceholder": "Choose a reason",
+    "explanation": "Explain why (at least {{min}} characters)",
+    "explanationHelp": "Say what the content is and why it is illegal or against our rules. Do not paste personal data of other people.",
+    "name": "Your name",
+    "email": "Your e-mail",
+    "identityOptional": "For this category your name and e-mail are optional.",
+    "identityNote": "We use your e-mail only to confirm receipt and to tell you our decision.",
+    "bonaFide": "I believe in good faith that the information in this notice is accurate and complete."
+  },
+  "reasons": {
+    "child_sexual_abuse": "Child sexual abuse material",
+    "terrorist_content": "Terrorist content",
+    "hate_or_discrimination": "Hate speech or discrimination",
+    "fraud_or_scam": "Fraud or scam",
+    "intellectual_property": "Intellectual property infringement",
+    "privacy_violation": "Privacy violation",
+    "defamation": "Defamation",
+    "consumer_protection": "Consumer protection violation",
+    "violates_terms": "Breaks the community or posting rules",
+    "other_illegal": "Other illegal content"
+  },
+  "submit": "Send report",
+  "sending": "Sending…",
+  "cancel": "Cancel",
+  "sent": "Report received. Your reference is {{reference}}. Keep it if you contact us about this report.",
+  "duplicate": "You already have an open report for this content. Your reference is {{reference}}.",
+  "errors": {
+    "reason": "Choose a reason.",
+    "explanation": "Explain the problem in {{min}}–{{max}} characters.",
+    "name": "Enter your name.",
+    "email": "Enter a valid e-mail address.",
+    "bonaFide": "Confirm the statement to continue.",
+    "bona_fide_required": "Confirm the statement to continue.",
+    "invalid_reason": "Choose a reason.",
+    "invalid_explanation": "Explain the problem in {{min}}–{{max}} characters.",
+    "invalid_url": "This page address cannot be reported.",
+    "name_required": "Enter your name.",
+    "email_required": "Enter a valid e-mail address.",
+    "invalid_target": "This content is no longer available.",
+    "rate_limited": "Too many reports right now. Please try again later.",
+    "generic": "We could not send your report. Please try again."
+  },
+  "staff": {
+    "seoTitle": "Content reports",
+    "seoDescription": "Moderator queue for content reports.",
+    "heading": "Content reports (DSA)",
+    "refresh": "Refresh",
+    "empty": "No reports in this view.",
+    "scopes": {
+      "active": "Active",
+      "closed": "Closed",
+      "all": "All"
+    },
+    "status": {
+      "open": "Open",
+      "under_review": "Under review",
+      "actioned": "Content removed",
+      "no_action": "No action"
+    },
+    "targets": {
+      "community_thread": "Community thread",
+      "community_reply": "Community reply",
+      "talent_posting": "Talent job post"
+    },
+    "received": "Received",
+    "reporter": "Reporter",
+    "anonymous": "Anonymous",
+    "explanation": "Notice text",
+    "content": "Current content",
+    "contentChanged": "The content changed after the report was filed.",
+    "contentHidden": "Content is not shown for this category. Escalate it according to the internal procedure.",
+    "open": "Open",
+    "claim": "Take this report",
+    "conflict": "You filed this report or wrote this content, so you cannot decide it.",
+    "decisionHeading": "Decision",
+    "decision": "Decision",
+    "decisions": {
+      "remove": "Remove the content",
+      "no_action": "No action"
+    },
+    "ground": "Ground",
+    "grounds": {
+      "illegal_content": "Illegal content",
+      "terms": "Breaks our rules"
+    },
+    "reason": "Category",
+    "note": "Facts and reasoning (sent to the author as part of the statement of reasons; no notifier data)",
+    "submit": "Record decision",
+    "saving": "Saving…",
+    "recorded": "Decision recorded.",
+    "errors": {
+      "decision": "Choose a decision.",
+      "ground": "Choose a ground.",
+      "reason": "Choose a category.",
+      "note": "Write at least 10 characters.",
+      "not_allowed": "You do not have access.",
+      "conflict": "You cannot act on this report.",
+      "already_decided": "This report was already decided.",
+      "claimed_by_other": "Another moderator has this report.",
+      "not_found": "Report not found.",
+      "generic": "Something went wrong. Please try again."
+    }
+  }
+}
