@@ -62,6 +62,7 @@ import { JobLineItemsCard } from '@/components/jobs/detail/JobLineItemsCard';
 import { JobCostsCard, JobInvoiceCard } from '@/components/jobs/detail/JobMoneySections';
 import { JobActivityFeed } from '@/components/jobs/detail/JobActivityFeed';
 import { JobCrewPanel } from '@/components/jobs/JobCrewPanel';
+import { JobMeasurementsPanel } from '@/components/jobs/JobMeasurementsPanel';
 import { Pill } from '@/components/jobs/detail/JobSection';
 
 // ============================================================
@@ -531,6 +532,7 @@ export function JobDetailPage() {
           <JobNotesCard job={j} canEdit={access.canEdit} onSave={saveNotes} />
           {ownerId && <JobVideoSessionPanel jobId={j.id} ownerId={ownerId} canEdit={access.canEdit} />}
           <CommentsPanel entityType="job" entityId={j.id} entityLabel={j.customer_name} />
+          <JobMeasurementsPanel jobId={j.id} canEdit={access.canEdit} />
           <JobPhotosCard job={j} canEdit={access.canEdit} uploading={uploading} onUpload={(slot, files) => void uploadPhotos(slot, files)} />
           <SiteSketchPanel jobId={j.id} canCreate={access.canEdit} />
           <JobPartsCard required={required} used={used} />
