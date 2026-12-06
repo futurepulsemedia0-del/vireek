@@ -212,6 +212,8 @@ export interface SafeFetchOptions {
   maxBytes?: number;
   timeoutMs?: number;
   userAgent?: string;
+  /** robots.txt product token to match (default: BOT_UA_TOKEN). Set it when `userAgent` is not the Sarah bot. */
+  uaToken?: string;
 }
 
 export interface FetchedPage {
@@ -338,7 +340,7 @@ export async function loadRobots(origin: URL, opts: SafeFetchOptions = {}): Prom
       if (res.status === 404 || res.status === 410) return { rules: [] };
       if (!res.ok) return { rules: [{ allow: false, pattern: '/' }] };
       const text = await readCapped(res, 200_000);
-      return parseRobots(text);
+      return parseRobots(text, opts.uaToken);
     } finally {
       clearTimeout(timer);
     }
