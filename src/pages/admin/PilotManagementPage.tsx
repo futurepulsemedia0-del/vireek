@@ -16,6 +16,7 @@ import {
   PILOT_STATUSES, PILOT_STATUS_LABEL, describeConsent, filterPilots, formatMoney, pilotLabel, summarisePilots,
   type Pilot, type PilotStatus,
 } from '@/lib/pilotManagement';
+import { pilotEndReminder, pilotsNeedingAttention } from '@/lib/pilotEndReminder';
 import { useSEO } from '@/lib/seo';
 
 function SEO() {
@@ -44,6 +45,7 @@ export function PilotManagementPage() {
   const rows = useMemo(() => pilots.data ?? [], [pilots.data]);
   const summary = useMemo(() => summarisePilots(rows), [rows]);
   const visible = useMemo(() => filterPilots(rows, status, search), [rows, status, search]);
+  const ending = useMemo(() => pilotsNeedingAttention(rows), [rows]);
 
   const onSaved = () => { setFormState(null); void pilots.reload(); };
 
@@ -108,6 +110,20 @@ export function PilotManagementPage() {
                 </div>
               )}
 
+              {ending.length > 0 && (
+                <div role="status" aria-label="Pilots ending soon" className="mt-6 rounded-xl border border-warning/30 bg-warning-subtle px-4 py-3 text-sm text-text-primary">
+                  <p className="font-semibold">Pilots that need an end-of-pilot decision</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {ending.map(({ pilot, reminder }) => (
+                      <li key={pilot.id} className="flex flex-wrap items-center gap-2">
+                        <Pill tone={reminder.state === 'overdue' ? 'danger' : 'warning'}>{reminder.label}</Pill>
+                        <span className="break-words font-medium">{pilotLabel(pilot)}</span>
+                        <span className="text-xs text-text-secondary">planned end {formatDate(pilot.planned_end_on)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
                 <Stat label="Active pilots" value={`${summary.active} of ${summary.total}`} />
                 <Stat label="Revenue recovered" value={formatMoney(summary.recovered_cents)} tone="success" hint="Across all pilots, since each started" />
@@ -130,6 +146,7 @@ export function PilotManagementPage() {
                   <ul className="space-y-4">
                     {visible.map((p) => {
                       const consent = describeConsent(p.consent.status);
+                      const end = pilotEndReminder(p);
                       const open = selectedId === p.id;
                       return (
                         <li key={p.id} className="rounded-2xl border border-border bg-bg-secondary p-4 sm:p-5">
@@ -139,6 +156,7 @@ export function PilotManagementPage() {
                                 <h2 className="break-words text-base font-semibold text-text-primary">{pilotLabel(p)}</h2>
                                 <Pill tone={STATUS_TONE[p.status]}>{PILOT_STATUS_LABEL[p.status]}</Pill>
                                 <Pill tone={consent.tone}>{consent.label}</Pill>
+                                {end.label && <Pill tone={end.state === 'overdue' ? 'danger' : 'warning'}>{end.label}</Pill>}
                               </div>
                               <p className="mt-0.5 break-all text-xs text-text-secondary">
                                 {p.tenant_email}{p.plan ? ` · ${p.plan}` : ''} · started {formatDate(p.started_on)}
