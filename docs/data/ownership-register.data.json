@@ -345,6 +345,16 @@
       "ownership": "customer",
       "counsel": "Call audio, transcripts and caller identity are third-party personal data (data-map D1-D4); recording and AI-disclosure duties vary by region."
     },
+    "competitor_watch": {
+      "dataClass": "vireek_internal",
+      "steward": "data",
+      "ownership": "vireek"
+    },
+    "competitor_watch_snapshots": {
+      "dataClass": "vireek_internal",
+      "steward": "data",
+      "ownership": "vireek"
+    },
     "compliance_controls": {
       "dataClass": "compliance_evidence",
       "steward": "compliance",
