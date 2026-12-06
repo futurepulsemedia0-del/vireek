@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['mobile-v*']
-
+permissions:
+  contents: read
 concurrency:
   group: mobile-${{ github.ref }}
   cancel-in-progress: false
@@ -17,6 +18,8 @@ jobs:
     name: Android release bundle (.aab)
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    outputs:
+      aab_sha256: ${{ steps.aabhash.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -78,13 +81,45 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew bundleRelease --no-daemon
-
+      - name: Hash the bundle
+        id: aabhash
+        run: |
+          set -eu
+          shopt -s nullglob
+          files=(android/app/build/outputs/bundle/release/*.aab)
+          test "${#files[@]}" -eq 1 || { echo "::error::expected exactly one .aab"; exit 1; }
+          echo "sha256=$(sha256sum "${files[0]}" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: vireek-field-android-aab
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
+  attest-android:
+    name: Attest Android bundle (provenance)
+    needs: android-bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write      # OIDC token for Sigstore signing
+      attestations: write  # store the attestation
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vireek-field-android-aab
+          path: aab
 
+      - name: Confirm the artifact is the one the build job hashed
+        env:
+          EXPECTED: ${{ needs.android-bundle.outputs.aab_sha256 }}
+        run: |
+          set -eu
+          actual="$(sha256sum aab/*.aab | cut -d' ' -f1)"
+          test -n "$EXPECTED" && test "$actual" = "$EXPECTED" || { echo "::error::artifact digest mismatch"; exit 1; }
+
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: aab/*.aab
   android-e2e:
     name: Android smoke test (Maestro, emulator)
     runs-on: ubuntu-latest
