@@ -191,6 +191,8 @@
     "brand:screenshots": "node scripts/brand/capture-pwa-screenshots.mjs",
     "brand:gallery": "node scripts/brand/build-gallery.mjs",
     "check:pwa": "node scripts/brand/check-pwa.mjs",
+    "brand:owners": "node scripts/brand-audit/check-owners.mjs",
+    "test:scripts:brand-owners": "node --test scripts/brand-audit/check-owners.test.mjs",
     "brand:domains": "node scripts/brand/domain-variants.mjs --check",
     "test:scripts:domain-variants": "node --test scripts/brand/domain-variants.test.mjs",
     "test:scripts:community-program": "node --test scripts/community/community-program-doc.test.mjs",
