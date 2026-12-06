@@ -1,0 +1,1 @@
+export const x = <p>We don't publish a SOC 2 report.</p>;
