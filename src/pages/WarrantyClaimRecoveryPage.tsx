@@ -7,6 +7,7 @@ import { DashboardLayout } from '@/components/DashboardNav';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { WarrantyClaimActions } from '@/components/WarrantyClaimActions';
 import { WarrantyReimbursementPanel } from '@/components/WarrantyReimbursementPanel';
+import { ManufacturerExportPanel } from '@/components/warranty/ManufacturerExportPanel';
 import { supabase, WarrantyClaim } from '@/lib/supabase';
 import { downloadWarrantyClaimPacketPdf } from '@/lib/pdf';
 import {
@@ -526,6 +527,7 @@ export function WarrantyClaimRecoveryPage() {
                           </div>
                         </div>
                       </div>
+                      <ManufacturerExportPanel claim={claim} />
                     </motion.div>
                   );
                 })}
