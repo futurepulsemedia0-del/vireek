@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars (git-ignored). NON-SECRET values only; tokens go in TF_VAR_* env vars.
+# Everything below is a placeholder. Take real values from the live dashboards, never from memory.
+
+# cloudflare_zone_id = "TODO(owner)"
+#
+# dns_records = {
+#   # one entry per record in the live zone, e.g. (illustrative shape only):
+#   # example_label = { name = "TODO(owner)", type = "TXT", content = "TODO(owner)" }
+# }
+#
+# supabase_project_ref   = "TODO(owner)"
+# supabase_auth_settings = {
+#   site_url       = "TODO(owner)"
+#   uri_allow_list = ["TODO(owner)"]
+# }
+#
+# vercel_project_id = "TODO(owner)"
+# vercel_domains    = []
