@@ -15,7 +15,11 @@ import {
   type ReportFull,
   type SignatureInfo,
 } from '@/lib/inspectionReports';
+import { SOURCE_LABEL, TYPE_LABEL, describeMeasurement, type TempUnit } from '@/lib/jobMeasurements';
 
+/** jsPDF Helvetica has no glyphs for subscripts/Greek: map them to plain text. */
+export const pdfSafe = (t: string): string =>
+  t.replace(/CO₂/g, 'CO2').replace(/Δ°/g, '°').replace(/ΔT/g, 'Delta T').replace(/ε/g, 'emissivity').replace(/−/g, '-').replace(/[^\x20-\x7e\u00a0-\u00ff\n]/g, '?');
 const ACCENT: [number, number, number] = [32, 58, 216];
 const INK: [number, number, number] = [23, 23, 23];
 const MUTED: [number, number, number] = [110, 110, 120];
@@ -77,7 +81,7 @@ export async function buildInspectionReportPdf(input: {
   shareUrl?: string | null;
 }): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  const { report, businessName, photos, signature, shareUrl } = input;
+  const { report, businessName, photos, signature, shareUrl, measurements = [], tempUnit = 'C' } = input;
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   let y = 0;
 
@@ -177,7 +181,21 @@ export async function buildInspectionReportPdf(input: {
     if (report.evidence.summary) write(report.evidence.summary, { size: 10 });
     if (report.evidence.safety_flag_count > 0) write(`${report.evidence.safety_flag_count} safety flag(s) were raised.`, { size: 10, color: DANGER });
   }
-
+  // ---------- Measurements ----------
+  const printable = measurements.filter((m) => m.include);
+  if (printable.length > 0) {
+    heading('Measurements');
+    for (const m of printable) {
+      write(pdfSafe(`${TYPE_LABEL[m.type]}${m.location_label ? ` - ${m.location_label}` : ''}`), { size: 10, bold: true, gap: 1 });
+      write(pdfSafe(describeMeasurement(m, tempUnit)), { size: 10, gap: 1 });
+      write(
+        pdfSafe(`${formatDateTime(m.measured_at)} - ${SOURCE_LABEL[m.source]}${m.device_label ? ` - ${m.device_label}` : ''}${m.image ? ` - image SHA-256 ${m.image.sha256.slice(0, 16)}...` : ''}`),
+        { size: 8, color: MUTED, gap: m.note ? 1 : 6 },
+      );
+      if (m.note) write(pdfSafe(m.note), { size: 9, gap: 6 });
+    }
+    write('Values are shown as recorded. They have not been rated against any standard.', { size: 8, color: MUTED });
+  }
   // ---------- Photos ----------
   if (photos.length > 0) {
     heading('Photos');
