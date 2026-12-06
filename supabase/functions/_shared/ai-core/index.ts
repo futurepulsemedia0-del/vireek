@@ -639,7 +639,11 @@ export async function askVireekAiStream(
   );
 
   const tail = rehydrator?.flush();
-  if (tail) onDelta(tail);
+  if (tail) replyStream.push(tail);
+  replyStream.finish();
+  const streamDlp = replyStream.summary();
+  if (streamDlp.total) dlp.onDlp({ outcome: replyStream.outcome(), summary: streamDlp });
+  dlp.report();
 
   void logUsage({
     accountId,
