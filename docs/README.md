@@ -12,6 +12,7 @@
 | Mobile | `MOBILE_RELEASE.md`, `store/*`, `../android/README.md`, `../ios/README.md` |
 | Security & compliance | `../SECURITY.md`, `security/*`, `compliance/SOC2_READINESS.md`, `compliance/policies/`, `compliance/PUBLIC_CLAIMS_INVENTORY.md`, `claims-register.json`, `ai-governance/*` |
 | Brand / design | `brand/BRAND_ARCHITECTURE.md`, `../BRAND_GOVERNANCE.md`, `../BRAND_MOTION.md`, `design/*`, `brand/`, `voice-and-tone.md`, `VOICE_PERSONA_BIBLE.md` |
+| Press / IP | `comms/press-process.md`, `comms/press-release-template.md`, `ip/README.md`, `ip/trademark-clearance.md` |
 | Platform / M&A | `platform/18-ma-readiness.md` |
 | Pricing research | `pricing/wtp-study.md` (Van Westendorp willingness-to-pay kit: method only, no results), `pricing/pricing-research.md` (interview and survey plan, question bank, sample size, path to the pricing page: plan only), `../scripts/pricing/van-westendorp.mjs` |
 | Governance | `governance/board-and-advisors.md` (board, advisory board, audit committee options and triggers; no board is assumed) |
