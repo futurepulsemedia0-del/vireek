@@ -53,6 +53,8 @@ import {
 } from '@/lib/inspectionReports';
 import { buildInspectionReportPdf, prepareReportPhotos } from '@/lib/inspectionReportPdf';
 import { ResultPill, StatusPill } from '@/components/inspection/pills';
+import { ReportMeasurementsSection } from '@/components/inspection/ReportMeasurementsSection';
+import { describeMeasurement, type TempUnit } from '@/lib/jobMeasurements';
 
 interface FormState {
   title: string;
@@ -90,6 +92,7 @@ export function InspectionReportDetail({
   const [busy, setBusy] = useState<Busy>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [shareDays, setShareDays] = useState(30);
+  const [tempUnit, setTempUnit] = useState<TempUnit>('C');
   const [copied, setCopied] = useState(false);
   const [signer, setSigner] = useState({ name: '', email: '', phone: '' });
   const [signerTouched, setSignerTouched] = useState(false);
@@ -157,10 +160,15 @@ export function InspectionReportDetail({
     if (!detail || !report) return;
     setBusy('pdf');
     try {
-      const prepared = await prepareReportPhotos(detail.photos);
+      const thermal = detail.measurements
+        .filter((m) => m.include && m.image && m.image_url)
+        .map((m) => ({ bucket: 'job-evidence-photos' as const, path: m.image!.path, section: 'evidence' as const, caption: `Thermal image - ${describeMeasurement(m, tempUnit)}`.slice(0, 200), include: true, url: m.image_url }));
+      const prepared = await prepareReportPhotos([...detail.photos, ...thermal]);
       const blob = await buildInspectionReportPdf({
         report,
         businessName: detail.businessName,
+        measurements: detail.measurements,
+        tempUnit,
         photos: prepared,
         signature: detail.signature,
         shareUrl: report.status === 'draft' ? null : getShareUrl(report.share_token),
