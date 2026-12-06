@@ -586,6 +586,7 @@ const StaffTrustAdminPage = lazy(() => import('@/pages/StaffTrustAdminPage').the
 const StaffTerritoriesPage = lazy(() => import('@/pages/StaffTerritoriesPage').then((m) => ({ default: m.StaffTerritoriesPage })));
 const TerritoriesPage = lazy(() => import('@/pages/TerritoriesPage').then((m) => ({ default: m.TerritoriesPage })));
 const StaffChurnSavePage = lazy(() => import('@/pages/StaffChurnSavePage').then((m) => ({ default: m.StaffChurnSavePage })));
+const StaffRenewalsPage = lazy(() => import('@/pages/StaffRenewalsPage').then((m) => ({ default: m.StaffRenewalsPage })));
 const StaffTelemarketingRegistrationsPage = lazy(() => import('@/pages/StaffTelemarketingRegistrationsPage').then((m) => ({ default: m.StaffTelemarketingRegistrationsPage })));
 const StaffTelecomProvidersPage = lazy(() => import('@/pages/StaffTelecomProvidersPage').then((m) => ({ default: m.StaffTelecomProvidersPage })));
 const StaffChangeCalendarPage = lazy(() => import('@/pages/StaffChangeCalendarPage').then((m) => ({ default: m.StaffChangeCalendarPage })));
@@ -912,6 +913,7 @@ function AppRoutes() {
         <Route path="/staff/trust-admin" element={<StaffRoute><StaffTrustAdminPage /></StaffRoute>} />
         <Route path="/staff/territories" element={<StaffRoute><StaffTerritoriesPage /></StaffRoute>} />
         <Route path="/staff/churn-save" element={<StaffRoute><StaffChurnSavePage /></StaffRoute>} />
+        <Route path="/staff/renewals" element={<StaffRoute><StaffRenewalsPage /></StaffRoute>} />
         <Route path="/staff/telemarketing-registrations" element={<StaffRoute><StaffTelemarketingRegistrationsPage /></StaffRoute>} />
         <Route path="/staff/telecom-providers" element={<StaffRoute><StaffTelecomProvidersPage /></StaffRoute>} />
         <Route path="/staff/change-calendar" element={<StaffRoute><StaffChangeCalendarPage /></StaffRoute>} />
