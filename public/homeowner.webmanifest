@@ -1,0 +1,23 @@
+{
+  "id": "/track/",
+  "name": "Vireek — My Appointment",
+  "short_name": "My Appointment",
+  "description": "See when your technician arrives and get notified when they are on the way.",
+  "lang": "en",
+  "dir": "auto",
+  "start_url": "/track/?source=pwa",
+  "scope": "/track/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#FAF9F5",
+  "background_color": "#FAF9F5",
+  "categories": ["utilities", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/monochrome-512.png", "sizes": "512x512", "type": "image/png", "purpose": "monochrome" }
+  ]
+}
