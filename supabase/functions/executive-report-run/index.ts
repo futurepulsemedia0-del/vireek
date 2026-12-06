@@ -14,6 +14,9 @@ import { renderReportEmail } from "../_shared/executive-report/render.ts";
 import { buildExecutiveReportPdf } from "../_shared/executive-report/pdf.ts";
 import { sendReportEmail } from "../_shared/executive-report/email.ts";
 import { logSensitiveRead } from "../_shared/privacy/readLog.ts";
+import { applyToJson } from "../_shared/dlp/scanner.ts";
+import { describeFindings } from "../_shared/dlp/policy.ts";
+import { loadDlpPolicy, recordDlpEvent } from "../_shared/dlp/store.ts";
 import type {
   Commentary, ExecutiveMetrics, ReportData, ReportPeriod, ReportSettings,
 } from "../_shared/executive-report/types.ts";
@@ -129,8 +132,24 @@ interface StoredReport {
 
 async function generateReport(admin: Admin, s: ReportSettings, period: ReportPeriod, companyName: string, trigger: "scheduled" | "manual"): Promise<{ report: StoredReport; pdf: Uint8Array }> {
   const data = await loadReportData(admin, s.user_id, period);
-  const metrics = computeExecutiveMetrics(period, data, s);
-  const commentary = await generateCommentary(metrics, s.ai_commentary_enabled);
+  const computedMetrics = computeExecutiveMetrics(period, data, s);
+  const rawCommentary = await generateCommentary(computedMetrics, s.ai_commentary_enabled);
+
+  // DLP: the PDF and stored report are emailed and kept, so scan metrics + commentary before either is produced.
+  const dlpPolicy = await loadDlpPolicy(() => admin, s.user_id);
+  const dlp = applyToJson({ metrics: computedMetrics, commentary: rawCommentary }, dlpPolicy, "report");
+  if (dlp.summary.total) {
+    await recordDlpEvent(() => admin, {
+      ownerId: s.user_id, surface: "report", outcome: dlp.outcome, summary: dlp.summary,
+      source: "executive_report", targetTable: "executive_reports",
+    });
+  }
+  if (dlp.outcome === "blocked") {
+    throw new Error(`Blocked by your data-protection policy: the report contains ${describeFindings(dlp.summary)}.`);
+  }
+  const safe = dlp.value as { metrics: ExecutiveMetrics; commentary: Commentary };
+  const metrics = safe.metrics;
+  const commentary = safe.commentary;
   const pdf = buildExecutiveReportPdf(jsPDF as never, { companyName, metrics, commentary, generatedAt: new Date() });
 
   const ym = period.start.slice(0, 7);
