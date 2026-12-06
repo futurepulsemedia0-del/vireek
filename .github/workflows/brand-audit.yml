@@ -36,6 +36,12 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
+      - name: Brand owners named (fails only when repo variable BRAND_OWNERS_ENFORCED is true)
+        env:
+          BRAND_OWNERS_ENFORCED: ${{ vars.BRAND_OWNERS_ENFORCED }}
+        run: |
+          node --test scripts/brand-audit/check-owners.test.mjs
+          node scripts/brand-audit/check-owners.mjs
       - name: Token ratchet (no new raw colors / sizes)
         run: npm run lint:tokens
       - name: Static brand audit (gate uses scripts/brand-audit/baselines/scores.json)
