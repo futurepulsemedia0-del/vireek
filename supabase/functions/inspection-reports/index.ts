@@ -31,6 +31,13 @@ import {
   type EvidenceSummary,
   type ReportPhoto,
 } from "../_shared/inspection/reportEngine.ts";
+import {
+  MEASUREMENT_IMAGE_BUCKET,
+  buildMeasurementSnapshot,
+  mergeMeasurementEdits,
+  readReportMeasurements,
+  type MeasurementRow,
+} from "../_shared/inspection/measurements.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -145,7 +152,24 @@ Deno.serve(async (req: Request) => {
     }
     return photos.map((p) => ({ ...p, url: urls.get(`${p.bucket}/${p.path}`) ?? null }));
   }
+  async function loadMeasurementRows(jobId: string): Promise<MeasurementRow[]> {
+    const { data, error } = await admin
+      .from("job_measurements").select("*")
+      .eq("job_id", jobId).eq("user_id", accountOwnerId)
+      .order("measured_at", { ascending: true }).limit(500);
+    if (error) throw error;
+    return (data ?? []) as MeasurementRow[];
+  }
 
+  async function signMeasurementImages(items: ReturnType<typeof readReportMeasurements>) {
+    const withImage = items.filter((m) => m.image && m.image.path.startsWith(`${accountOwnerId}/`));
+    const urls = new Map<string, string>();
+    if (withImage.length > 0) {
+      const { data } = await admin.storage.from(MEASUREMENT_IMAGE_BUCKET).createSignedUrls(withImage.map((m) => m.image!.path), SIGNED_URL_TTL);
+      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(row.path, row.signedUrl);
+    }
+    return items.map((m) => ({ ...m, image_url: m.image ? urls.get(m.image.path) ?? null : null }));
+  }
   async function signedPdfUrl(path: string | null) {
     if (!path) return null;
     const { data } = await admin.storage.from(PDF_BUCKET).createSignedUrl(path, SIGNED_URL_TTL);
@@ -162,7 +186,8 @@ Deno.serve(async (req: Request) => {
       signedPdfUrl(report.pdf_path),
     ]);
     const { data: owner } = await admin.from("profiles").select("company_name").eq("id", accountOwnerId).maybeSingle();
-    return { report, photos, signature, pdfUrl, businessName: owner?.company_name ?? null };
+    const measurements = await signMeasurementImages(readReportMeasurements(report.measurements));
+    return { report, photos, measurements, signature, pdfUrl, businessName: owner?.company_name ?? null };
   }
 
   const nowIso = () => new Date().toISOString();
@@ -231,6 +256,7 @@ Deno.serve(async (req: Request) => {
             : Promise.resolve({ data: null as { email: string | null } | null }),
         ]);
 
+        const measurements = buildMeasurementSnapshot(await loadMeasurementRows(job.id));
         const checklist = buildChecklistSnapshot(templates ?? [], completions ?? []);
         const latest = checks?.[0] ?? null;
         const evidence: EvidenceSummary | null = latest
@@ -303,6 +329,7 @@ Deno.serve(async (req: Request) => {
             summary: clip(args.summary, SUMMARY_MAX) || null,
             overall_result: result ?? null,
             photos: mergePhotoEdits((report.photos ?? []) as ReportPhoto[], args.photos),
+            measurements: mergeMeasurementEdits(readReportMeasurements(report.measurements), args.measurements),
             updated_at: nowIso(),
           })
           .eq("id", report.id)
@@ -310,7 +337,28 @@ Deno.serve(async (req: Request) => {
         if (error) throw error;
         return json(await detail(report.id));
       }
+      case "update_measurements": {
+        const report = await loadReport(args.id);
+        if (!report) return fail(404, "NOT_FOUND", "Report not found.");
+        if (report.status !== "draft") return fail(409, "LOCKED", "Shared reports can't be edited. Void it and create a new one if something is wrong.");
+        const { error } = await admin.from("inspection_reports")
+          .update({ measurements: mergeMeasurementEdits(readReportMeasurements(report.measurements), args.measurements), updated_at: nowIso() })
+          .eq("id", report.id).eq("user_id", accountOwnerId).eq("status", "draft");
+        if (error) throw error;
+        return json(await detail(report.id));
+      }
 
+      case "refresh_measurements": {
+        const report = await loadReport(args.id);
+        if (!report) return fail(404, "NOT_FOUND", "Report not found.");
+        if (report.status !== "draft") return fail(409, "LOCKED", "Shared reports can't be edited. Void it and create a new one if something is wrong.");
+        const snapshot = buildMeasurementSnapshot(await loadMeasurementRows(report.job_id as string), readReportMeasurements(report.measurements));
+        const { error } = await admin.from("inspection_reports")
+          .update({ measurements: snapshot, updated_at: nowIso() })
+          .eq("id", report.id).eq("user_id", accountOwnerId).eq("status", "draft");
+        if (error) throw error;
+        return json(await detail(report.id));
+      }
       case "publish": {
         const report = await loadReport(args.id);
         if (!report) return fail(404, "NOT_FOUND", "Report not found.");
