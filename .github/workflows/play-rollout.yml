@@ -25,6 +25,7 @@ on:
 permissions:
   contents: read
   actions: read
+  attestations: read
 
 jobs:
   upload:
@@ -46,7 +47,18 @@ jobs:
           run-id: ${{ inputs.mobile_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: aab
-
+      - name: Verify build provenance (fail closed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          n=0
+          for f in aab/*.aab; do
+            gh attestation verify "$f" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/mobile.yml"
+            n=$((n+1))
+          done
+          test "$n" -ge 1
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1
         with:
