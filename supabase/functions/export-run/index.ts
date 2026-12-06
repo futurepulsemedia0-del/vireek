@@ -38,6 +38,9 @@ import {
   type FilterableQuery,
 } from "../_shared/exports/engine.ts";
 import { readGateStatus } from "../_shared/privacy/readLog.ts";
+import { applyToRows } from "../_shared/dlp/scanner.ts";
+import { describeFindings } from "../_shared/dlp/policy.ts";
+import { loadDlpPolicy, recordDlpEvent } from "../_shared/dlp/store.ts";
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
@@ -163,8 +166,35 @@ async function runJob(
     const truncated = rows.length > cap;
     const finalRows = truncated ? rows.slice(0, cap) : rows;
 
+    // DLP: scan the rows before any file exists. Blocked = nothing is written; masked = the file holds masked cells.
+    const dlpPolicy = await loadDlpPolicy(() => service, ownerId);
+    const dlp = applyToRows(finalRows, dlpPolicy, "export");
+    if (dlp.summary.total) {
+      await recordDlpEvent(() => service, {
+        ownerId,
+        surface: "export",
+        outcome: dlp.outcome,
+        summary: dlp.summary,
+        source: req.dataset,
+        targetTable: "export_jobs",
+        targetId: jobId,
+        locations: dlp.locations,
+      });
+    }
+    if (dlp.outcome === "blocked") {
+      await service
+        .from("export_jobs")
+        .update({
+          status: "failed",
+          error_message: `Blocked by your data-protection policy: the data contains ${describeFindings(dlp.summary)}. Remove those values, or ask the account owner to review Settings, Data protection.`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", jobId);
+      return;
+    }
+
     const generatedAt = new Date();
-    const bytes = buildExportFile(req, finalRows, { generatedAt, truncated });
+    const bytes = buildExportFile(req, dlp.value, { generatedAt, truncated });
     const path = exportStoragePath(ownerId, jobId, req.format);
 
     const { error: upErr } = await service.storage.from(BUCKET).upload(path, bytes, {
