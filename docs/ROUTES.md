@@ -39,6 +39,7 @@ Routes found: **683**.
 | `/staff/feature-flags` | `FeatureFlagsAdminPage` | StaffRoute |
 | `/dev/emails` | `EmailPreviewPage` | ProtectedRoute |
 | `/staff/pilots` | `PilotManagementPage` | StaffRoute |
+| `/staff/renewals` | `StaffRenewalsPage` | StaffRoute |
 | `/privacy` | `PrivacyPage` | public |
 | `/cookies` | `CookiePolicyPage` | public |
 | `/terms` | `TermsPage` | public |
