@@ -54,3 +54,13 @@ storybook-static/
 reports/board-pack/
 reports/market-entry/
 reports/finance/
+# Terraform (infra/terraform): state and variable files never belong in git
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+infra/terraform/terraform.tfvars
+infra/terraform/*.auto.tfvars
+infra/terraform/backend.hcl
+crash.log
