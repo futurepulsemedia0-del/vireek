@@ -6,6 +6,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { SOURCE_LABEL, TYPE_LABEL, describeMeasurement, type TempUnit } from '../../supabase/functions/_shared/inspection/measurements';
 import { useParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Circle, Clock3, Download, FileSignature, ImageOff } from 'lucide-react';
 import { Header } from '@/components/Header';
@@ -78,6 +79,8 @@ export function InspectionReportPublicPage() {
 
 function ReportView({ data }: { data: Extract<PublicReportResult, { ok: true }>['data'] }) {
   const { report, businessName, photos, pdfUrl, signature } = data;
+  const measurements = data.measurements ?? [];
+  const [tempUnit, setTempUnit] = useState<TempUnit>('C');
   const progress = checklistProgress(report.checklist);
   const signed = report.status === 'signed' || signature?.status === 'completed';
   const awaiting = !signed && signature && ['sent', 'viewed', 'partially_signed'].includes(signature.status);
@@ -165,6 +168,34 @@ function ReportView({ data }: { data: Extract<PublicReportResult, { ok: true }>[
 
       {photos.length > 0 && (
         <Card className="space-y-4 p-5 sm:p-8">
+      {measurements.length > 0 && (
+        <Card className="space-y-4 p-5 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-text-primary">Measurements</h2>
+            <div role="group" aria-label="Temperature unit" className="flex gap-1">
+              {(['C', 'F'] as const).map((u) => (
+                <Button key={u} type="button" size="sm" variant={tempUnit === u ? 'primary' : 'secondary'} aria-pressed={tempUnit === u} onClick={() => setTempUnit(u)}>°{u}</Button>
+              ))}
+            </div>
+          </div>
+          <ul className="space-y-3">
+            {measurements.map((m, i) => (
+              <li key={i} className="flex gap-3 rounded-xl border border-border p-3 text-sm">
+                {m.image_url && <img src={m.image_url} alt={`Thermal image${m.location_label ? ` — ${m.location_label}` : ''}`} loading="lazy" className="h-24 w-32 shrink-0 rounded-lg object-cover" />}
+                <div className="min-w-0 space-y-1">
+                  <p className="font-medium text-text-primary">{TYPE_LABEL[m.type]}{m.location_label ? ` · ${m.location_label}` : ''}</p>
+                  <p className="break-words text-text-primary">{describeMeasurement(m, tempUnit)}</p>
+                  {m.note && <p className="break-words text-text-secondary">{m.note}</p>}
+                  <p className="text-xs text-text-secondary">
+                    {new Date(m.measured_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · {SOURCE_LABEL[m.source]}{m.device_label ? ` · ${m.device_label}` : ''}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-text-secondary">Values are shown as recorded by the inspector and have not been rated against any standard.</p>
+        </Card>
+      )}
           <h2 className="text-lg font-semibold text-text-primary">Photos</h2>
           <ul className="grid gap-4 sm:grid-cols-2">
             {photos.map((p, i) => (
