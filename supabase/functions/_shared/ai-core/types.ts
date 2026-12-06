@@ -51,6 +51,8 @@ export type TaskType =
   | "job_autopsy"
   | "inbound_auto_reply"
   | "switching_shield_plan"
+  | "job_compliance_review"
+  | "permit_packet_draft"
   | "bank_categorization"
   | "review_reply"
   | "onboarding_extract"
@@ -69,6 +71,8 @@ export interface NormalizedChatRequest {
   jsonMode?: boolean;
   timeoutMs?: number;
   /** Leading characters of `system` that are identical across calls (cache breakpoint). Optional hint. */
+  /** Gemini structured-output schema (other providers ignore it and rely on jsonMode). */
+  responseSchema?: Record<string, unknown>;
   stablePrefixChars?: number;
 }
 
