@@ -11,7 +11,7 @@
 //     data plane and FAILS CLOSED — it never falls back to another region.
 //   * A tenant on a dedicated plan gets its own data plane (own project/endpoint).
 
-export const REGION_CODES = ['us', 'eu', 'ca'] as const;
+export const REGION_CODES = ['us', 'eu', 'ca', 'uk', 'au'] as const;
 export type RegionCode = (typeof REGION_CODES)[number];
 export const DEFAULT_REGION: RegionCode = 'us';
 
@@ -26,6 +26,8 @@ export const REGIONS: Record<RegionCode, RegionInfo> = {
   us: { code: 'us', label: 'United States', jurisdiction: 'United States', frameworks: ['CCPA / CPRA'] },
   eu: { code: 'eu', label: 'European Union', jurisdiction: 'European Union', frameworks: ['GDPR'] },
   ca: { code: 'ca', label: 'Canada', jurisdiction: 'Canada', frameworks: ['PIPEDA'] },
+  uk: { code: 'uk', label: 'United Kingdom', jurisdiction: 'United Kingdom', frameworks: ['UK GDPR', 'Data Protection Act 2018'] },
+  au: { code: 'au', label: 'Australia', jurisdiction: 'Australia', frameworks: ['Privacy Act 1988 (APPs)'] },
 };
 
 export function isRegionCode(value: unknown): value is RegionCode {
