@@ -1,0 +1,124 @@
+name: Release provenance (web bundle)
+
+# On every published release: build the web bundle in an unprivileged job, then sign a SLSA-style
+# build-provenance attestation for the exact tarball in a separate job that holds the OIDC token.
+# The privileged job never runs `npm ci` or any project code.
+# How to verify: docs/security/build-provenance.md
+#
+# ACTION PINS: every third-party action must be a full commit SHA. The `PIN-ME` placeholders are
+# resolved by `node scripts/supply-chain/pin-actions.mjs --write .github/workflows/release-provenance.yml`
+# (needs network). The "Verify action pins" step fails the run while any placeholder remains.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-provenance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build web bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read # checkout only: no id-token, no attestations
+    outputs:
+      sha256: ${{ steps.hash.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@PIN-ME # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@PIN-ME # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Verify action pins
+        run: node scripts/supply-chain/pin-actions.mjs --check .github/workflows/release-provenance.yml
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium (SEO prerender)
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Package dist deterministically
+        id: hash
+        run: |
+          set -eu
+          test -d dist && test -n "$(ls -A dist)"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          mkdir -p out
+          tar --sort=name --mtime="@${SOURCE_DATE_EPOCH}" --owner=0 --group=0 --numeric-owner -cf - dist | gzip -n > out/vireek-web-dist.tar.gz
+          (cd out && sha256sum vireek-web-dist.tar.gz | tee vireek-web-dist.tar.gz.sha256)
+          echo "sha256=$(sha256sum out/vireek-web-dist.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@PIN-ME # v4.6.2
+        with:
+          name: web-dist-${{ github.sha }}
+          path: |
+            out/vireek-web-dist.tar.gz
+            out/vireek-web-dist.tar.gz.sha256
+          if-no-files-found: error
+          retention-days: 90
+
+  attest:
+    name: Attest provenance
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write      # OIDC token for Sigstore signing
+      attestations: write  # store the attestation
+    steps:
+      - uses: actions/download-artifact@PIN-ME # v4.3.0
+        with:
+          name: web-dist-${{ github.sha }}
+          path: out
+
+      - name: Confirm the artifact is the one the build job hashed
+        env:
+          EXPECTED: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -eu
+          actual="$(sha256sum out/vireek-web-dist.tar.gz | cut -d' ' -f1)"
+          test -n "$EXPECTED" && test "$actual" = "$EXPECTED" || { echo "::error::artifact digest mismatch"; exit 1; }
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@PIN-ME # v2.4.0
+        with:
+          subject-path: out/vireek-web-dist.tar.gz
+
+  publish:
+    name: Attach bundle to the release
+    if: github.event_name == 'release'
+    needs: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # upload release assets only; no id-token here
+    steps:
+      - uses: actions/download-artifact@PIN-ME # v4.3.0
+        with:
+          name: web-dist-${{ github.sha }}
+          path: out
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: gh release upload "$TAG" out/vireek-web-dist.tar.gz out/vireek-web-dist.tar.gz.sha256 --repo "$REPO" --clobber
