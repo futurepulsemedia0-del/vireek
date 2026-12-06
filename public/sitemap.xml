@@ -577,6 +577,12 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://vireek.com/speak-up</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://vireek.com/data-request</loc>
     <lastmod>2026-10-08</lastmod>
     <changefreq>monthly</changefreq>
