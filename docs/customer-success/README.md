@@ -9,6 +9,7 @@ Four playbooks that turn the signals Vireek **already computes** into repeatable
 | [At-risk](./at-risk.md) | Any active account | `computeSuccessRisk()` level `high` / `medium` |
 | [Churn-save](./churn-save.md) | Billing trouble or cancel intent | `profiles.dunning_stage`, `subscription_cancellations` |
 | [Expansion](./expansion.md) | Healthy, growing accounts | usage factor, `nps_responses`, `success_feature_catalog` |
+| [Renewal](./renewal-playbook.md) | 120 days before a renewal | `staff_renewal_forecast()` at `/staff/renewals` |
 
 ## Where the signals come from
 
