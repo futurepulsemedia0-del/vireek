@@ -79,7 +79,7 @@ export function ConsentManager() {
   }, [announcement]);
 
   // --- Banner timing: never at first paint, never on excluded routes, never right after a dismissal. ---
-  const bannerAllowed = !pathname.startsWith('/wallboard/');
+  const bannerAllowed = !pathname.startsWith('/wallboard/') && pathname !== '/kiosk' && !pathname.startsWith('/kiosk/');
   const eligible = consent.needsPrompt && bannerAllowed && !dismissed;
   const revealed = useBannerReveal(eligible);
   const wantBanner = eligible && revealed && !centerOpen;
