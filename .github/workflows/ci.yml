@@ -60,7 +60,10 @@ jobs:
 
       - name: Motion policy guard (reduced-motion ratchet)
         run: npm run lint:motion
-
+      - name: Vulnerability SLA numbers (single source, no stray numbers in public copy)
+        run: |
+          node --test scripts/security/check-vuln-sla.test.mjs
+          npm run check:vuln-sla
       - name: Public claims gate
         run: npm run claims:check
       - name: Claims substantiation gate (numeric and comparative claims need current evidence)
