@@ -181,3 +181,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.status-api]
 verify_jwt = false
+[functions.ethics-report]
+verify_jwt = false
