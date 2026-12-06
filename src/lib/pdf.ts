@@ -1,3 +1,42 @@
+// Manufacturer-specific claim sheet. Layout comes from an export profile; absent data prints "Not on file".
+// Returns the SHA-256 of the PDF bytes for the export log.
+export async function downloadWarrantyManufacturerPdf(
+  model: { title: string; fields: { label: string; value: string }[]; partHeaders: string[]; parts: string[][]; missing: { header: string }[] },
+  fileName: string,
+): Promise<string> {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  let y = drawHeader(doc, 'Manufacturer Warranty Claim', model.title);
+  const nf = (v: string) => (v === '' ? 'Not on file' : v);
+  const room = (need: number) => { if (y + need > 780) { doc.addPage(); y = 60; } };
+
+  y = drawSectionLabel(doc, 'Claim details', y);
+  for (const f of model.fields) {
+    room(26);
+    y = drawParagraph(doc, `${f.label}: ${nf(f.value)}`, y);
+  }
+  if (model.partHeaders.length > 0) {
+    y += 10;
+    room(48);
+    y = drawSectionLabel(doc, 'Parts', y);
+    y = drawParagraph(doc, model.partHeaders.join('  |  '), y, { size: 9, color: MUTED });
+    if (model.parts.length === 0) y = drawParagraph(doc, 'No parts recorded for this job.', y);
+    for (const row of model.parts) {
+      room(22);
+      y = drawParagraph(doc, row.map(nf).join('  |  '), y, { size: 9.5 });
+    }
+  }
+  if (model.missing.length > 0) {
+    y += 10;
+    room(48);
+    y = drawSectionLabel(doc, 'Missing before submission', y);
+    y = drawParagraph(doc, model.missing.map((m) => `- ${m.header}`).join('\n'), y);
+  }
+  drawFooter(doc, 'Generated from job records only. Check the manufacturer\u2019s own claim form before sending.');
+  const bytes = doc.output('arraybuffer');
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  doc.save(fileName);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 // PASTE into src/lib/pdf.ts directly ABOVE the line:  export function downloadWarrantyClaimPacketPdf
 // Also add near the other type imports at the top:   import type { ClaimPacket } from '@/lib/warrantyClaimToCash';
 // Every value comes from wcc_packet() (database facts only); absent data prints "Not on file" and is listed as missing.
