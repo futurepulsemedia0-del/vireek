@@ -28,6 +28,7 @@
 // Secrets: GEMINI_API_KEY (optional), GEMINI_MODEL (optional).
 
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+import { callLlmJson, isLlmAvailable } from "../_shared/ai-core/llmRouter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -211,9 +212,7 @@ Deno.serve(async (req: Request) => {
     let aiStatus: "ok" | "unavailable" | "skipped" = "skipped";
 
     // ---- 2) Optional AI layer -------------------------------------------------------
-    const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
-    if (apiKey) {
-      const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
+    if (isLlmAvailable("permit_packet_draft")) {
       const jobData = [
         `permit_type: ${app.permit_type}`,
         `service_type: ${clean(job.service_type, 200)}`,
@@ -224,28 +223,22 @@ Deno.serve(async (req: Request) => {
         `technician_diagnosis: ${clean(job.technician_diagnosis, 800)}`,
       ].join("\n");
       try {
-        const res = await fetch(`${GEMINI_BASE}/v1beta/models/${model}:generateContent`, {
-          method: "POST",
-          headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: [{ role: "user", parts: [{ text: `<job_data>\n${jobData}\n</job_data>` }] }],
-            generationConfig: {
-              temperature: 0.2,
-              maxOutputTokens: 900,
-              responseMimeType: "application/json",
-              responseSchema: RESPONSE_SCHEMA,
-            },
-          }),
-          signal: AbortSignal.timeout(25_000),
+        const out = await callLlmJson({
+          task: "permit_packet_draft",
+          system: SYSTEM_PROMPT,
+          prompt: `<job_data>\n${jobData}\n</job_data>`,
+          maxTokens: 900,
+          temperature: 0.2,
+          timeoutMs: 25_000,
+          responseSchema: RESPONSE_SCHEMA,
+          accountId: ownerId,
+          source: "permit-transaction-agent",
         });
-        if (!res.ok) {
-          console.error("[permit-transaction-agent] Gemini error", res.status, (await res.text().catch(() => "")).slice(0, 300));
+        if (!out.ok) {
+          console.error("[permit-transaction-agent] LLM call failed", out.reason, out.code ?? "");
           aiStatus = "unavailable";
         } else {
-          const data = await res.json();
-          const raw: string = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
-          const parsed = data?.promptFeedback?.blockReason ? null : extractJson(raw);
+          const parsed = extractJson(out.text);
           const draft = parsed ? clean(parsed.scope_draft, 900) : "";
           if (parsed && draft) {
             aiStatus = "ok";
@@ -259,7 +252,7 @@ Deno.serve(async (req: Request) => {
           }
         }
       } catch (err) {
-        console.error("[permit-transaction-agent] Gemini call failed", err);
+        console.error("[permit-transaction-agent] LLM call failed", err);
         aiStatus = "unavailable";
       }
     }
