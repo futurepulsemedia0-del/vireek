@@ -1,0 +1,72 @@
+{
+  "title": "Conflict-of-interest declarations",
+  "subtitle": "Declare anything that could influence, or look like it influences, your work for Vireek. Reviewers see declarations; other staff do not.",
+  "loadError": "Could not load your declarations.",
+  "status": {
+    "never": "You have not made your annual declaration yet.",
+    "current": "Your annual declaration is current until {{date}}.",
+    "due_soon": "Your annual declaration is due by {{date}}.",
+    "overdue": "Your annual declaration was due on {{date}} and is overdue."
+  },
+  "attest": {
+    "title": "Annual declaration",
+    "body": "Confirm that every interest you have is listed below, or that you have none to declare. Repeat every year and whenever your situation changes.",
+    "confirm": "I confirm my declarations are complete and current",
+    "submit": "Submit annual declaration",
+    "done": "Annual declaration recorded.",
+    "error": "Could not record the declaration."
+  },
+  "form": {
+    "title": "Declare an interest",
+    "type": "Type of interest",
+    "typePlaceholder": "Select a type",
+    "counterparty": "Person or organisation involved",
+    "description": "What is the interest, and how could it relate to your work?",
+    "descriptionHelp": "Between 10 and 2,000 characters. Keep it factual.",
+    "submit": "Submit declaration",
+    "done": "Declaration submitted for review.",
+    "error": "Could not submit the declaration.",
+    "invalid": {
+      "interestType": "Choose a type of interest.",
+      "counterparty": "Enter 2 to 200 characters.",
+      "description": "Enter 10 to 2,000 characters."
+    }
+  },
+  "types": {
+    "financial_stake": "Financial stake",
+    "outside_employment": "Outside employment",
+    "board_or_advisory_role": "Board or advisory role",
+    "family_or_close_relationship": "Family or close relationship",
+    "vendor_or_customer_tie": "Vendor or customer tie",
+    "gift_or_hospitality": "Gift or hospitality",
+    "other": "Other"
+  },
+  "statuses": {
+    "pending_review": "Pending review",
+    "cleared": "Cleared",
+    "mitigation_required": "Mitigation required",
+    "mitigated": "Mitigated",
+    "withdrawn": "Withdrawn"
+  },
+  "list": {
+    "mine": "Your declarations",
+    "all": "All declarations",
+    "empty": "No declarations yet.",
+    "declaredOn": "Declared {{date}}",
+    "attestation": "Annual declaration",
+    "selfReviewed": "Reviewed by the declarant (not independent)",
+    "reviewNote": "Reviewer note: {{note}}"
+  },
+  "actions": {
+    "withdraw": "Withdraw",
+    "withdrawDone": "Declaration withdrawn.",
+    "withdrawError": "Could not withdraw the declaration.",
+    "review": "Review",
+    "moveTo": "Set status",
+    "note": "Note",
+    "noteRequired": "A note is required for this status.",
+    "save": "Save review",
+    "reviewDone": "Review saved.",
+    "reviewError": "Could not save the review."
+  }
+}
