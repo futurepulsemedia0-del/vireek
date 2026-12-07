@@ -183,3 +183,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.ethics-report]
 verify_jwt = false
+[functions.churn-risk-weekly]
+verify_jwt = false
