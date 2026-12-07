@@ -44,6 +44,11 @@ function PlatformCard({
   const connect = () =>
     run(`connect-${info.platform}`, async () => {
       if (info.platform === 'yelp') return connectYelp(yelpId);
+      if (info.platform === 'birdeye') {
+        const out = await connectBirdeye(birdeyeId, birdeyeKey);
+        setBirdeyeKey('');
+        return out;
+      }
       const { url } = await startOAuth(info.platform as 'google' | 'facebook');
       window.location.assign(url);
     });
@@ -96,7 +101,18 @@ function PlatformCard({
           )}
 
           {isOwner ? (
-            info.platform === 'yelp' ? (
+            info.platform === 'birdeye' ? (
+              <div className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input label="Birdeye business ID" inputMode="numeric" autoComplete="off" value={birdeyeId} placeholder="e.g. 123456789" onChange={(e) => setBirdeyeId(e.target.value)} />
+                  <Input label="Birdeye API key" type="password" autoComplete="off" value={birdeyeKey} placeholder="Paste your key" helperText="Stored encrypted. Paste a new key here to fix a Reconnect-needed status." onChange={(e) => setBirdeyeKey(e.target.value)} />
+                </div>
+                <Button type="button" size="sm" onClick={connect} disabled={busy !== null || !birdeyeId.trim() || !birdeyeKey.trim()}>
+                  {busy === 'connect-birdeye' ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Plug size={16} aria-hidden="true" />}
+                  {connections.length ? 'Add or update' : 'Connect Birdeye'}
+                </Button>
+              </div>
+            ) : info.platform === 'yelp' ? (
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1">
                   <Input label="Yelp business page or alias" value={yelpId} placeholder="https://www.yelp.com/biz/your-business" onChange={(e) => setYelpId(e.target.value)} />
