@@ -94,7 +94,7 @@ An **entered** spend of 0 is a measured zero: CAC = 0 and payback = 0.00 (tested
 - Accounts that never matched a profile (`stripe_customer_id` and `metadata.supabase_user_id` both missing) are not in `subscription_facts` and so are not in any metric; `staff_growth_data_quality()` reports them.
 - **Performance is unmeasured.** The month grid is subscriptions × months, one indexed lookup each. Run `EXPLAIN ANALYZE` on a staging copy **[VERIFY]**.
 - Nothing here is audited or reconciled to Stripe. Treat the figures as management information until reconciled.
-- **No UI** was added. Staff read the data through `staff_metrics_saas`, `board-pack.mjs` or SQL.
+- The staff UI is the **SaaS metrics** tab of `/staff` growth analytics (`src/components/staff/growth/SaasMetricsTab.tsx`); SQL and `board-pack.mjs` read the same views.
 
 ## 8. Use
 
@@ -118,3 +118,32 @@ Check `metrics_data_health_v` first (`history_start`, `spend_rows`, `gross_margi
 | Existing `growth_analytics.test.sql` on the same database | 30 of 30 passed (no regression) |
 | Tests detect deliberately broken rules (GRR without floor; reactivation counted as new logo) | 3 and 1 tests failed as intended |
 | Real Supabase stack (`supabase test db`), production data, production-scale performance | **Not run** |
+
+## 10. Rule of 40 and Magic Number (migration `20290314000001`, code `src/lib/growth/saasMetrics.ts`)
+
+SQL supplies recorded raw numbers (`metrics_rule40_magic_inputs_v`, `staff_metrics_rule40_magic`); every ratio and every "insufficient" decision is in `saasMetrics.ts` and covered by `scripts/finance/saas-metrics.test.mjs`.
+
+| Metric | Formula | Label | Unit |
+|---|---|---|---|
+| **ARR growth (YoY)** | ARR at month end ÷ ARR at the same month-end a year earlier − 1 | measured | fraction |
+| **Rule of 40** | ARR growth (YoY) + profit margin of the month | **estimated** (margin is typed in by staff) | fraction, 0.40 = "40" |
+| **Magic Number** (ARR-based variant) | (ARR end of quarter − ARR end of previous quarter) ÷ sales and marketing spend of the **previous** quarter | measured | ratio, 2 decimals |
+
+Quarter = the three months ending in the displayed month (m-2..m); previous quarter spend = months m-5..m-3. Heuristic reading (not a promise): above about 0.75 spend converts efficiently, below about 0.5 it does not. Negative values are real (ARR shrank).
+
+| Reason code | Meaning |
+|---|---|
+| `no_history` / `history_too_short` | No ARR for the month, or the ledger does not reach back 12 months (Rule of 40) or 3 months (Magic Number). |
+| `no_prior_arr` | ARR a year ago was 0, so growth is undefined. |
+| `no_profit_margin` | No row in `growth_profit_margin_inputs` for the month. Growth alone is shown as a component, never as the score. |
+| `invalid_profit_margin` | Outside -1000% .. +100%. |
+| `no_spend_recorded` / `incomplete_spend_quarter` | No spend row, or fewer than 3 of the 3 previous-quarter months have one. A missing month is not a free month. |
+| `zero_spend` | Previous-quarter spend entered as 0: the ratio is undefined. |
+| `partial_month` | The month is in progress; ARR can still change. |
+
+Limits, stated plainly:
+1. **Profit margin has no ledger.** `cost_ledger` is provider usage cost (variable COGS), not operating cost, and gross margin is not a profit margin. Which basis is used (operating, EBITDA or free cash flow) is a finance decision: `TODO(owner)`; use the same basis every month.
+2. **Magic Number is ARR-based.** The textbook variant uses recognised quarterly revenue, which these tables do not hold. Refunds, usage fees and one-off charges are not in ARR.
+3. **Spend completeness is unknown.** `growth_marketing_spend` is "S&M" only if staff also enter sales cost, for example as channel `sales` **[VERIFY]**.
+4. Per currency, no conversion; ARR here is the subscription ledger only (no payment-processing or marketplace revenue).
+5. NRR and GRR in the tab use the 12-month window; CAC payback is the month's value from `metrics_cac_payback_monthly_v`.
