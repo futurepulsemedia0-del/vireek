@@ -2,7 +2,8 @@
 // and src/pages/PartnerApplyPage.tsx). Table/RPC names come from
 // supabase/migrations/20261203000000_partner_portal.sql.
 
-export type PartnerTier = 'affiliate' | 'agency';
+/** 'affiliate' | 'agency' are the original tiers; further slugs come from partner_tier_definitions. */
+export type PartnerTier = 'affiliate' | 'agency' | (string & Record<never, never>);
 export type PartnerStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 export type ReferralStatus = 'signed_up' | 'converted' | 'churned' | 'rejected';
 export type CommissionStatus = 'pending' | 'approved' | 'paid' | 'void';
@@ -56,7 +57,7 @@ export interface PartnerDashboardStats {
 
 /** localStorage key used to remember a clicked referral code until signup. */
 export const PARTNER_REF_STORAGE_KEY = 'vireek_partner_ref';
-const PARTNER_REF_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days, matches the "real tracking window" copy on /affiliate
+export const PARTNER_REF_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days, matches the "real tracking window" copy on /affiliate
 
 export function storePartnerReferralCode(code: string) {
   try {
@@ -74,6 +75,19 @@ export function readPartnerReferralCode(): string | null {
     const parsed = JSON.parse(raw) as { code: string; savedAt: number };
     if (!parsed?.code || Date.now() - parsed.savedAt > PARTNER_REF_MAX_AGE_MS) return null;
     return parsed.code;
+  } catch {
+    return null;
+  }
+}
+
+/** ISO time of the click that stored the code, while still inside the tracking window; sent to the server as a hint only (the server re-checks). */
+export function readPartnerReferralClickedAt(): string | null {
+  try {
+    const raw = localStorage.getItem(PARTNER_REF_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { code: string; savedAt: number };
+    if (!parsed?.code || typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > PARTNER_REF_MAX_AGE_MS) return null;
+    return new Date(parsed.savedAt).toISOString();
   } catch {
     return null;
   }
