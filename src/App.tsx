@@ -134,6 +134,8 @@ const StaffFounderKpisPage = lazy(() => import('@/pages/StaffFounderKpisPage').t
 const StaffInvestorUpdatePage = lazy(() => import('@/pages/StaffInvestorUpdatePage').then((m) => ({ default: m.StaffInvestorUpdatePage })));
 const StaffActivationFunnelPage = lazy(() => import('@/pages/StaffActivationFunnelPage').then((m) => ({ default: m.StaffActivationFunnelPage })));
 const StaffWinLossPage = lazy(() => import('@/pages/StaffWinLossPage').then((m) => ({ default: m.StaffWinLossPage })));
+const StaffDecisionLogPage = lazy(() => import('@/pages/StaffDecisionLogPage').then((m) => ({ default: m.StaffDecisionLogPage })));
+const StaffSalesPipelinePage = lazy(() => import('@/pages/StaffSalesPipelinePage').then((m) => ({ default: m.StaffSalesPipelinePage })));
 const StaffCustomerReferencesPage = lazy(() => import('@/pages/StaffCustomerReferencesPage').then((m) => ({ default: m.StaffCustomerReferencesPage })));
 const StaffCorporateDataRoomPage = lazy(() => import('@/pages/StaffCorporateDataRoomPage').then((m) => ({ default: m.StaffCorporateDataRoomPage })));
 const StaffCapTablePage = lazy(() => import('@/pages/StaffCapTablePage').then((m) => ({ default: m.StaffCapTablePage })));
@@ -941,6 +943,8 @@ function AppRoutes() {
         <Route path="/staff/investor-update" element={<StaffRoute><StaffInvestorUpdatePage /></StaffRoute>} />
         <Route path="/staff/activation" element={<StaffRoute><StaffActivationFunnelPage /></StaffRoute>} />
         <Route path="/staff/win-loss" element={<StaffRoute><StaffWinLossPage /></StaffRoute>} />
+        <Route path="/staff/decision-log" element={<StaffRoute><StaffDecisionLogPage /></StaffRoute>} />
+        <Route path="/staff/sales-pipeline" element={<StaffRoute><StaffSalesPipelinePage /></StaffRoute>} />
         <Route path="/staff/customer-references" element={<StaffRoute><StaffCustomerReferencesPage /></StaffRoute>} />
         <Route path="/staff/corporate-data-room" element={<StaffRoute><StaffCorporateDataRoomPage /></StaffRoute>} />
         <Route path="/staff/cap-table" element={<StaffRoute><StaffCapTablePage /></StaffRoute>} />
