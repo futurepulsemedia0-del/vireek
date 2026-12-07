@@ -13,6 +13,11 @@ const FILES = [
   'supabase/functions/manage-subscription-cancellation/index.ts',
   'supabase/functions/_shared/billing/churnSaveLogic.ts',
   'supabase/functions/_shared/billing/planCatalog.ts',
+  'supabase/functions/_shared/billing/currencyPricing.ts',
+  'supabase/functions/_shared/billing/billingProfile.ts',
+  'supabase/functions/_shared/billing/planOnboardingCheckout.ts',
+  'supabase/functions/create-checkout-session/index.ts',
+  'supabase/functions/billing-profile/index.ts',
   'supabase/functions/_shared/fraud/planLimits.ts',
 ];
 
