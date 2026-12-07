@@ -5,9 +5,10 @@ import { AcquisitionTab } from '@/components/staff/growth/AcquisitionTab';
 import { PlansChurnTab } from '@/components/staff/growth/PlansChurnTab';
 import { ExperimentsTab } from '@/components/staff/growth/ExperimentsTab';
 import { OperationsTab } from '@/components/staff/growth/OperationsTab';
+import { SaasMetricsTab } from '@/components/staff/growth/SaasMetricsTab';
 import { NorthStarTreeCard } from '@/components/staff/growth/NorthStarTreeCard';
 
-const TABS = ['revenue', 'acquisition', 'plans', 'experiments', 'operations'] as const;
+const TABS = ['revenue', 'acquisition', 'plans', 'saas', 'experiments', 'operations'] as const;
 type Tab = (typeof TABS)[number];
 const RANGES = ['d30', 'd90', 'd180', 'm3', 'm6'] as const;
 type Range = (typeof RANGES)[number];
@@ -29,7 +30,7 @@ export function GrowthAnalyticsPage() {
   const [tab, setTab] = useState<Tab>('revenue');
   const [range, setRange] = useState<Range>('m3');
   const { from, to } = useMemo(() => resolveRange(range, new Date()), [range]);
-  const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ revenue: null, acquisition: null, plans: null, experiments: null, operations: null });
+  const refs = useRef<Record<Tab, HTMLButtonElement | null>>({ revenue: null, acquisition: null, plans: null, saas: null, experiments: null, operations: null });
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const next = e.key === 'ArrowRight' ? (i + 1) % TABS.length : e.key === 'ArrowLeft' ? (i + TABS.length - 1) % TABS.length : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : -1;
@@ -68,7 +69,7 @@ export function GrowthAnalyticsPage() {
             </button>
           ))}
         </div>
-        {tab !== 'experiments' && tab !== 'operations' && (
+        {tab !== 'experiments' && tab !== 'operations' && tab !== 'saas' && (
           <div className="flex items-center gap-2">
             <label htmlFor="g-range" className="text-xs text-text-secondary">{t('page.range')}</label>
             <select id="g-range" value={range} onChange={(e) => setRange(e.target.value as Range)} className="focus-ring rounded-lg border border-border bg-bg-secondary px-2 py-1 text-sm text-text-primary">
@@ -82,6 +83,7 @@ export function GrowthAnalyticsPage() {
         {tab === 'revenue' && <RevenueTab from={from} to={to} />}
         {tab === 'acquisition' && <AcquisitionTab from={from} to={to} />}
         {tab === 'plans' && <PlansChurnTab from={from} to={to} />}
+        {tab === 'saas' && <SaasMetricsTab />}
         {tab === 'experiments' && <ExperimentsTab />}
         {tab === 'operations' && <OperationsTab />}
       </div>
