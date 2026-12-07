@@ -126,6 +126,8 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Calendar Feeds', href: '/dashboard/calendar-feeds', icon: Calendar },
   { label: 'My Jobs', href: '/dashboard/jobs', icon: Wrench },
   { label: 'Inspection Reports', href: '/dashboard/inspection-reports', icon: ClipboardCheck, requiresPermission: 'can_view_all_jobs' },
+  { label: 'Inspection Checklists', href: '/dashboard/inspection-checklists', icon: ClipboardCheck },
+  { label: 'Payer Claims', href: '/dashboard/payer-claims', icon: Building2, requiresPermission: 'can_view_billing' },
   { label: 'Job Summaries', href: '/dashboard/job-summaries', icon: ClipboardCheck, requiresPermission: 'can_view_all_jobs' },
   { label: 'Findings Packages', href: '/dashboard/findings', icon: Camera },
   { label: 'Win Cards', href: '/dashboard/win-cards', icon: Trophy },
