@@ -9,16 +9,18 @@
 // rows — never estimated. A reply is only marked "replied via api" when the
 // provider call actually succeeded.
 
-export type Platform = "google" | "yelp" | "facebook";
+export type Platform = "google" | "yelp" | "facebook" | "podium" | "birdeye";
 export type ReviewStatus = "new" | "replied" | "dismissed";
 export type Sentiment = "positive" | "neutral" | "negative";
 
-export const PLATFORMS: Platform[] = ["google", "yelp", "facebook"];
+... ["google", "yelp", "facebook", "podium", "birdeye"];
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
   google: "Google",
   yelp: "Yelp",
   facebook: "Facebook",
+  podium: "Podium",
+  birdeye: "Birdeye",
 };
 
 /**
@@ -32,6 +34,8 @@ export const PROVIDER_CAPS: Record<Platform, { sync: boolean; reply: boolean; oa
   google: { sync: true, reply: true, oauth: true, note: "Reviews sync automatically and replies post straight to Google." },
   yelp: { sync: true, reply: false, oauth: false, note: "Yelp only shares your 3 most recent review excerpts and doesn't allow replies by API. Reply on Yelp, then mark it replied here." },
   facebook: { sync: true, reply: false, oauth: true, note: "Recommendations sync automatically. Replies must be posted on Facebook, then marked replied here." },
+  podium: { sync: true, reply: false, oauth: true, note: "Imports the reviews Podium collects for each location. Reply in Podium (or on the original site), then mark it replied here. If Google is also connected directly, the same review can appear twice." },
+  birdeye: { sync: true, reply: false, oauth: false, note: "Imports the reviews Birdeye collects for your business, using your own Birdeye API key. Reply in Birdeye (or on the original site), then mark it replied here. If Google is also connected directly, the same review can appear twice." },
 };
 
 export interface NormalizedReview {
@@ -44,6 +48,7 @@ export interface NormalizedReview {
   review_url: string | null;
   /** A reply the business already posted on the platform (so we never ask to reply twice). */
   existing_reply: { text: string; at: string | null } | null;
+  origin_site?: string | null;
 }
 
 export const REPLY_MAX = 4096;
@@ -346,6 +351,8 @@ export function computeTrends(rows: TrendRow[], now: Date, months = 12): Trends 
       google: { count: byPlat.google.length, average: avg(byPlat.google) },
       yelp: { count: byPlat.yelp.length, average: avg(byPlat.yelp) },
       facebook: { count: byPlat.facebook.length, average: avg(byPlat.facebook) },
+      podium: { count: byPlat.podium.length, average: avg(byPlat.podium) },
+      birdeye: { count: byPlat.birdeye.length, average: avg(byPlat.birdeye) },
     },
   };
 }
