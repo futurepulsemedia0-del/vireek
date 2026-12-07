@@ -394,6 +394,13 @@
       "steward": "data",
       "ownership": "customer"
     },
+    "customer_references": {
+      "dataClass": "compliance_evidence",
+      "steward": "compliance",
+      "ownership": "customer",
+      "retentionRef": "docs/marketing/reference-program.md#retention-and-removal",
+      "counsel": "Consent evidence for using a customer as a reference, plus contact name and email. Retention period, whether it must outlive the customer account, and whether the contact fields need their own basis are undefined."
+    },
     "data_product_review_events": {
       "dataClass": "compliance_evidence",
       "steward": "compliance",
