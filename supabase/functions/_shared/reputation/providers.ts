@@ -16,7 +16,7 @@
 //   Meta    https://developers.facebook.com/docs/graph-api/reference/page/ratings/  (Page ratings;
 //           needs app review for pages_read_user_content)
 // Required keys are documented in docs/reputation-integrations.md.
-
+import { PODIUM, fetchBirdeyeReviews, fetchPodiumReviews, listPodiumLocations, lookupBirdeyeBusiness, podiumAuthUrl, podiumTokenBody, type Http } from "./adapters.ts";
 import { fetchJson, encryptToken, decryptToken } from "../ads/common.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 import {
@@ -34,6 +34,8 @@ const REQUIRED: Record<Platform, string[]> = {
   google: ["GOOGLE_BUSINESS_CLIENT_ID", "GOOGLE_BUSINESS_CLIENT_SECRET", "REPUTATION_STATE_SECRET", "ADS_TOKEN_ENCRYPTION_KEY"],
   facebook: ["META_APP_ID", "META_APP_SECRET", "REPUTATION_STATE_SECRET", "ADS_TOKEN_ENCRYPTION_KEY"],
   yelp: ["YELP_API_KEY"],
+  podium: ["PODIUM_CLIENT_ID", "PODIUM_CLIENT_SECRET", "PODIUM_OAUTH_SCOPES", "REPUTATION_STATE_SECRET", "ADS_TOKEN_ENCRYPTION_KEY"],
+  birdeye: ["ADS_TOKEN_ENCRYPTION_KEY"],
 };
 
 export function platformConfig(): Record<Platform, { configured: boolean; missing: string[] }> {
@@ -194,6 +196,19 @@ export async function fetchFacebookRatings(pageToken: string, pageId: string): P
   return (r.data ?? []).map(normalizeFacebookRating).filter((x): x is NormalizedReview => !!x);
 }
 
+const adapterHttp: Http = (url, init) => fetchJson(url, init, 2);
+const podiumToken = (body: URLSearchParams) =>
+  fetchJson<{ access_token: string; expires_in?: number; refresh_token?: string }>(PODIUM.tokenUrl, {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body,
+  }, 1);
+export const podiumAuthUrlFor = (redirectUri: string, state: string) =>
+  podiumAuthUrl({ clientId: env("PODIUM_CLIENT_ID"), redirectUri, state, scopes: env("PODIUM_OAUTH_SCOPES") });
+export const exchangePodiumCode = (code: string, redirectUri: string) =>
+  podiumToken(podiumTokenBody(env("PODIUM_CLIENT_ID"), env("PODIUM_CLIENT_SECRET"), { code, redirectUri }));
+const refreshPodium = (refreshToken: string) =>
+  podiumToken(podiumTokenBody(env("PODIUM_CLIENT_ID"), env("PODIUM_CLIENT_SECRET"), { refreshToken }));
+export const listPodiumLocationsFor = (token: string) => listPodiumLocations(adapterHttp, token);
+export const lookupBirdeyeBusinessFor = (apiKey: string, businessId: string) => lookupBirdeyeBusiness(adapterHttp, apiKey, businessId);
 // ---------------------------------------------------------------------
 // Credentials vault + unified fetch / reply
 // ---------------------------------------------------------------------
@@ -229,13 +244,10 @@ export async function accessTokenFor(admin: SupabaseClient, conn: ConnectionRow)
   if (!cred?.encrypted_access_token) throw new ReauthRequiredError("No credentials stored; reconnect required.");
   const expiresAt = cred.access_expires_at ? new Date(cred.access_expires_at).getTime() : Infinity;
   if (expiresAt - Date.now() > 120_000) return decryptToken(cred.encrypted_access_token);
-  if (conn.platform !== "google" || !cred.encrypted_refresh_token) throw new ReauthRequiredError("Token expired; reconnect required.");
-  const fresh = await refreshGoogle(await decryptToken(cred.encrypted_refresh_token));
-  await saveCredentials(admin, conn.id, conn.user_id, {
-    access: fresh.access_token,
-    refresh: await decryptToken(cred.encrypted_refresh_token),
-    expiresInSec: fresh.expires_in,
-  });
+  if ((conn.platform !== "google" && conn.platform !== "podium") || !cred.encrypted_refresh_token) throw new ReauthRequiredError("Token expired; reconnect required.");
+  const oldRefresh = await decryptToken(cred.encrypted_refresh_token);
+  const fresh = conn.platform === "google" ? await refreshGoogle(oldRefresh) : await refreshPodium(oldRefresh);
+  await saveCredentials(admin, conn.id, conn.user_id, { access: fresh.access_token, refresh: fresh.refresh_token ?? oldRefresh, expiresInSec: fresh.expires_in });
   return fresh.access_token;
 }
 
@@ -243,7 +255,10 @@ export async function fetchReviewsFor(admin: SupabaseClient, conn: ConnectionRow
   assertConfigured(conn.platform);
   if (conn.platform === "yelp") return fetchYelpReviews(conn.external_id);
   const token = await accessTokenFor(admin, conn);
-  return conn.platform === "google" ? fetchGoogleReviews(token, conn.external_id) : fetchFacebookRatings(token, conn.external_id);
+  if (conn.platform === "google") return fetchGoogleReviews(token, conn.external_id);
+  if (conn.platform === "podium") return fetchPodiumReviews(adapterHttp, token, conn.external_id);
+  if (conn.platform === "birdeye") return fetchBirdeyeReviews(adapterHttp, token, conn.external_id);
+  return fetchFacebookRatings(token, conn.external_id);
 }
 
 export async function postReplyFor(
