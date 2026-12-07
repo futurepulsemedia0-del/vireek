@@ -389,6 +389,12 @@
       "ownership": "derived",
       "counsel": "AI-derived facts about identifiable end customers: personal data of the tenant’s customer, or Vireek-derived output? Decide owner and erasure behaviour."
     },
+    "customer_memory_embeddings": {
+      "dataClass": "derived_analytics",
+      "steward": "data",
+      "ownership": "derived",
+      "counsel": "Vector embeddings of customer_memory facts (derived from personal data of the tenant’s customer). Follows customer_memory ownership and erasure (deleted with the memory row); confirm whether embeddings count as personal data."
+    },
     "customers": {
       "dataClass": "personal_contact",
       "steward": "data",
