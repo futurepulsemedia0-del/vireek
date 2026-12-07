@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { HealthBadge } from './HealthBadge';
 import { ImpersonateDialog } from './ImpersonateDialog';
 import { AccountSuccessSection } from './AccountSuccessSection';
+import { ExecSponsorSection } from './ExecSponsorSection';
 import { AccountSuccessPlanSection } from './AccountSuccessPlanSection';
 import { LegalAcceptanceHistorySection } from './LegalAcceptanceHistorySection';
 import { AUDIT_ACTION_LABELS, fetchAccountDetail, type AccountDetail, type DailyUsage, type StaffAccount } from '@/lib/staffCustomers';
@@ -102,6 +103,7 @@ export function AccountDetailPanel({ account, onClose }: AccountDetailPanelProps
       </Card>
     
       <AccountSuccessSection account={account} />
+      <ExecSponsorSection accountId={account.id} />
       <AccountSuccessPlanSection accountId={account.id} />
       {loading ? (
         <Card className="space-y-3 p-5 hover:translate-y-0" aria-busy="true">
