@@ -18,6 +18,11 @@ export interface ChecklistItem {
   label: string;
   done: boolean;
   completed_at: string | null;
+  /** Inspection-checklist fields (optional: older reports and the quality-gate checklist omit them). */
+  section?: string;
+  result?: "pass" | "fail" | "na" | null;
+  note?: string;
+  photo_count?: number;
 }
 
 export interface ReportPhoto {
@@ -107,6 +112,8 @@ export function checklistProgress(items: ChecklistItem[]): { done: number; total
 export function deriveOverallResult(items: ChecklistItem[], evidence: Pick<EvidenceSummary, "verdict"> | null): OverallResult | null {
   if (items.length === 0 && !evidence) return null;
   if (evidence?.verdict === "fail") return "fail";
+  // A failed inspection-checklist item is a finding: suggest "fail" (staff can still change it before sharing).
+  if (items.some((i) => i.result === "fail")) return "fail";
   const incomplete = items.some((i) => !i.done);
   if (incomplete || evidence?.verdict === "needs_attention") return "attention";
   return "pass";
