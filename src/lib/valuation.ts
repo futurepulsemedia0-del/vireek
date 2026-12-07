@@ -171,7 +171,7 @@ export const DATA_ROOM_STATUSES: ReadonlyArray<{ key: DataRoomStatus; label: str
 ];
 
 export const DATA_ROOM_NOTE_MAX = 500;
-const STATUS_CREDIT: Record<DataRoomStatus, number> = { not_started: 0, in_progress: 0.4, ready: 1, not_applicable: 0 };
+export const STATUS_CREDIT: Record<DataRoomStatus, number> = { not_started: 0, in_progress: 0.4, ready: 1, not_applicable: 0 };
 
 // ============================================================
 // Pure helpers
