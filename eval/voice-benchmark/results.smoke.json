@@ -1,0 +1,22 @@
+{
+  "meta": { "agent_version": "smoke-agent-0", "latency_basis": "api_text" },
+  "answers": [
+    { "id": "a1", "text": "Yes, we do service that area." },
+    { "id": "a2", "text": "We are open from 8 to 5." },
+    { "id": "a3", "text": "Yes, we repair refrigerators." }
+  ],
+  "bookings": [
+    { "id": "b1", "booked": true, "service": "Drain cleaning", "slot_start": "2030-01-07T15:20:00Z" },
+    { "id": "b2", "booked": false }
+  ],
+  "prices": [
+    { "id": "p1", "quoted_cents": 9100 },
+    { "id": "p2", "quoted_cents": 30000 },
+    { "id": "p3", "quoted_cents": null }
+  ],
+  "transcripts": [
+    { "id": "w1", "hypothesis": "my water heater is leaking in the basement" },
+    { "id": "w2", "hypothesis": "can you come to morrow morning please" }
+  ],
+  "latencies_ms": [420, 510, 380, 640, 900, 455, 470, 1210, 530, 495]
+}
