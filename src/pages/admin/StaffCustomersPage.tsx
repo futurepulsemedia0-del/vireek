@@ -9,6 +9,7 @@ import { HealthBadge } from '@/components/staff/HealthBadge';
 import { AccountDetailPanel } from '@/components/staff/AccountDetailPanel';
 import { StaffAuditLog } from '@/components/staff/StaffAuditLog';
 import { AtRiskAccountsPanel } from '@/components/staff/AtRiskAccountsPanel';
+import { ExecSponsorRemindersPanel } from '@/components/staff/ExecSponsorRemindersPanel';
 import { TtvCard } from '@/components/staff/TtvCard';
 import { ExpansionCandidatesPanel } from '@/components/staff/ExpansionCandidatesPanel';
 import {
@@ -148,7 +149,10 @@ export function StaffCustomersPage() {
 
           <div className="mt-6" role="tabpanel">
             {tab === 'at_risk' && !loading && !error && accounts.length > 0 ? (
+<div className="space-y-4">
+  <ExecSponsorRemindersPanel onOpen={(id) => { setTab('accounts'); select(id); }} />
   <AtRiskAccountsPanel accounts={accounts} onOpen={(id) => { setTab('accounts'); select(id); }} />
+</div>
 ) : tab === 'onboarding' ? (
               <TtvCard onOpen={(id) => { setTab('accounts'); select(id); }} />
             ) : tab === 'expansion' ? (
