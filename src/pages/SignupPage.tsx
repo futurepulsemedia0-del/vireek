@@ -8,7 +8,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { supabase } from '@/lib/supabase';
-import { readPartnerReferralCode, clearPartnerReferralCode } from '@/lib/partnerPortal';
+import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
 import {
   AuthShell,
   AuthSidePanel,
@@ -184,6 +184,7 @@ useEffect(() => {
           p_code: partnerRefCode,
           p_user_id: data.user.id,
           p_email: email.trim(),
+          p_clicked_at: readPartnerReferralClickedAt(),
         }).then(() => clearPartnerReferralCode());
       }
 
