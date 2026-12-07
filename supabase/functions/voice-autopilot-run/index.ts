@@ -20,6 +20,7 @@ import {
 } from "../_shared/voice-autopilot/decision.ts";
 import { checkVariantText, EXPERIMENT_DIMENSIONS, type ExperimentDimension } from "../_shared/voice-autopilot/locks.ts";
 import { K_LOOKS, lookThresholds } from "../_shared/voice-autopilot/stats.ts";
+import { isModelImprovementAllowed } from "../_shared/model-improvement/guard.ts";
 import { buildWeeklyReport, planNextTest, type ConcludedExperiment, type RunningExperiment } from "../_shared/voice-autopilot/report.ts";
 
 const cors = {
@@ -168,7 +169,7 @@ async function processExperiment(admin: SupabaseClient, e: ExperimentRow): Promi
   {
     const { data: st } = await admin.from("voice_autopilot_settings").select("pooled_priors_opt_in").eq("user_id", e.user_id).maybeSingle();
     const pc = ev.primary.control;
-    if ((st as { pooled_priors_opt_in?: boolean } | null)?.pooled_priors_opt_in && pc.kind === "binary" && ["promoted", "stopped", "stop_harm", "inconclusive", "rolled_back"].includes(outcome)) {
+    if ((st as { pooled_priors_opt_in?: boolean } | null)?.pooled_priors_opt_in && (await isModelImprovementAllowed(admin, e.user_id)) && pc.kind === "binary" && ["promoted", "stopped", "stop_harm", "inconclusive", "rolled_back"].includes(outcome)) {
       await admin.from("voice_prior_contributions").upsert(
         { experiment_id: e.id, user_id: e.user_id, scenario: e.scenario, metric: e.prereg.primaryMetric, successes: pc.t.k, trials: pc.t.n },
         { onConflict: "experiment_id", ignoreDuplicates: true });
