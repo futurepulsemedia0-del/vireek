@@ -163,6 +163,8 @@ const ProcurementNetworkPage = lazy(() => import('@/pages/ProcurementNetworkPage
 const SupplierPortalPage = lazy(() => import('@/pages/SupplierPortalPage').then((m) => ({ default: m.SupplierPortalPage })));
 const CommunityModerationPage = lazy(() => import('@/pages/CommunityModerationPage').then((m) => ({ default: m.CommunityModerationPage })));
 const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then((m) => ({ default: m.StaffWebVitalsPage })));
+const StaffPricingGovernancePage = lazy(() => import('@/pages/StaffPricingGovernancePage').then((m) => ({ default: m.StaffPricingGovernancePage })));
+const StaffDataRightsPage = lazy(() => import('@/pages/StaffDataRightsPage').then((m) => ({ default: m.StaffDataRightsPage })));
 const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
 const StaffDisputeRatioPage = lazy(() => import('@/pages/StaffDisputeRatioPage').then((m) => ({ default: m.StaffDisputeRatioPage })));
 const StaffAssistantGapsPage = lazy(() => import('@/pages/StaffAssistantGapsPage').then((m) => ({ default: m.StaffAssistantGapsPage })));
@@ -902,6 +904,8 @@ function AppRoutes() {
         <Route path="/staff/community-moderation" element={<StaffRoute><CommunityModerationPage /></StaffRoute>} />
         <Route path="/staff/dispute-ratio" element={<StaffRoute><StaffDisputeRatioPage /></StaffRoute>} />
         <Route path="/staff/legal-terms" element={<StaffRoute><StaffLegalTermsPage /></StaffRoute>} />
+        <Route path="/staff/pricing-governance" element={<StaffRoute><StaffPricingGovernancePage /></StaffRoute>} />
+        <Route path="/staff/data-rights" element={<StaffRoute><StaffDataRightsPage /></StaffRoute>} />
         <Route path="/staff/assistant-gaps" element={<StaffRoute><StaffAssistantGapsPage /></StaffRoute>} />
         <Route path="/staff/abuse" element={<StaffRoute><StaffAbusePage /></StaffRoute>} />
         <Route path="/staff/customer-health" element={<StaffRoute><StaffCustomerHealthPage /></StaffRoute>} />
