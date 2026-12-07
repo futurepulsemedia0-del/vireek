@@ -13,6 +13,13 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000c0b1', 'b@xtl.test'),
   ('00000000-0000-0000-0000-00000000c0c1', 'c@xtl.test');
 
+-- Training-data pledge (20290312000100): the switch is a necessary condition on top of the SDE consent. It is ON for these
+-- fixtures so this file keeps testing the SDE-consent gate on its own; the switch itself is tested in model_improvement_pledge.test.sql.
+insert into public.model_improvement_settings (user_id, allow_model_improvement) values
+  ('00000000-0000-0000-0000-00000000c0a1', true),
+  ('00000000-0000-0000-0000-00000000c0b1', true),
+  ('00000000-0000-0000-0000-00000000c0c1', true);
+  
 create or replace function pg_temp.def_has(p_fn text, p_needle text) returns boolean language sql as $$
   select coalesce(bool_or(position(p_needle in pg_get_functiondef(p.oid)) > 0), false)
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
