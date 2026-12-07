@@ -17,6 +17,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import {
+  MAX_PHOTOS,
   SUMMARY_MAX,
   TITLE_MAX,
   buildChecklistSnapshot,
@@ -31,6 +32,7 @@ import {
   type EvidenceSummary,
   type ReportPhoto,
 } from "../_shared/inspection/reportEngine.ts";
+import { buildReportFeed, type JobChecklistRow } from "../_shared/inspection/checklistEngine.ts";
 import {
   MEASUREMENT_IMAGE_BUCKET,
   buildMeasurementSnapshot,
@@ -257,7 +259,17 @@ Deno.serve(async (req: Request) => {
         ]);
 
         const measurements = buildMeasurementSnapshot(await loadMeasurementRows(job.id));
-        const checklist = buildChecklistSnapshot(templates ?? [], completions ?? []);
+                // Inspection checklists attached to this job (template builder) feed the report:
+        // every item with its result/section/note, plus photos of failed / photo-required items.
+        const { data: jobChecklists, error: jobChecklistsError } = await admin
+          .from("job_inspection_checklists")
+          .select("id, template_name, schema, answers, status")
+          .eq("job_id", job.id)
+          .eq("user_id", accountOwnerId)
+          .order("created_at", { ascending: true });
+        if (jobChecklistsError) throw jobChecklistsError;
+        const feed = buildReportFeed((jobChecklists ?? []) as JobChecklistRow[]);
+        const checklist = [...buildChecklistSnapshot(templates ?? [], completions ?? []), ...feed.items];
         const latest = checks?.[0] ?? null;
         const evidence: EvidenceSummary | null = latest
           ? {
@@ -273,6 +285,15 @@ Deno.serve(async (req: Request) => {
           after: job.after_photos,
           evidence: (checks ?? []).flatMap((c) => c.photo_paths ?? []),
         });
+        for (const fp of feed.photos) {
+          const existing = photos.find((p) => p.bucket === fp.bucket && p.path === fp.path);
+          if (existing) {
+            if (!existing.caption) existing.caption = fp.caption;
+            continue;
+          }
+          if (photos.length >= MAX_PHOTOS) break;
+          photos.push({ bucket: fp.bucket, path: fp.path, section: "evidence", caption: fp.caption, include: true });
+        }
         const notes = [job.work_performed_notes, job.completion_notes, job.diagnosis_notes]
           .map((n) => (typeof n === "string" ? n.trim() : ""))
           .filter(Boolean)
