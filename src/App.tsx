@@ -787,6 +787,8 @@ const NavigationCenterPage = lazy(() => import('@/pages/NavigationCenterPage').t
 const ApiKeysPage = lazy(() => import('@/pages/ApiKeysPage').then((m) => ({ default: m.ApiKeysPage })));
 const VoicePlatformPage = lazy(() => import('@/pages/VoicePlatformPage').then((m) => ({ default: m.VoicePlatformPage })));
 const InspectionReportsPage = lazy(() => import('@/pages/InspectionReportsPage').then((m) => ({ default: m.InspectionReportsPage })));
+const InspectionChecklistsPage = lazy(() => import('@/pages/InspectionChecklistsPage').then((m) => ({ default: m.InspectionChecklistsPage })));
+const PayerClaimsPage = lazy(() => import('@/pages/PayerClaimsPage').then((m) => ({ default: m.PayerClaimsPage })));
 const FindingsPackagesPage = lazy(() => import('@/pages/FindingsPackagesPage').then((m) => ({ default: m.FindingsPackagesPage })));
 const InHomeSalesPage = lazy(() => import('@/pages/InHomeSalesPage').then((m) => ({ default: m.InHomeSalesPage })));
 const SalesPresentationPage = lazy(() => import('@/pages/SalesPresentationPage').then((m) => ({ default: m.SalesPresentationPage })));
@@ -1850,6 +1852,22 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <InspectionReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/payer-claims"
+          element={
+            <ProtectedRoute>
+              <PayerClaimsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/inspection-checklists"
+          element={
+            <ProtectedRoute>
+              <InspectionChecklistsPage />
             </ProtectedRoute>
           }
         />
