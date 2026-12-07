@@ -151,6 +151,7 @@ const AskVireekPage = lazy(() => import('@/pages/AskVireekPage').then((m) => ({ 
 const CsrDeskPage = lazy(() => import('@/pages/CsrDeskPage').then((m) => ({ default: m.CsrDeskPage })));
 const InterpreterSettingsPage = lazy(() => import('@/pages/InterpreterSettingsPage').then((m) => ({ default: m.InterpreterSettingsPage })));
 const LeadAssignmentPage = lazy(() => import('@/pages/LeadAssignmentPage').then((m) => ({ default: m.LeadAssignmentPage })));
+const LeadScoringPage = lazy(() => import('@/pages/LeadScoringPage').then((m) => ({ default: m.LeadScoringPage })));
 const TechnicianLeaderboardPage = lazy(() => import('@/pages/TechnicianLeaderboardPage').then((m) => ({ default: m.TechnicianLeaderboardPage })));
 const CausalWorldSimulatorPage = lazy(() => import('@/pages/CausalWorldSimulatorPage').then((m) => ({ default: m.CausalWorldSimulatorPage })));
 const PartsMarketPage = lazy(() => import('@/pages/PartsMarketPage').then((m) => ({ default: m.PartsMarketPage })));
@@ -3408,6 +3409,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <LeadAssignmentPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/lead-scoring"
+          element={
+            <ProtectedRoute>
+              <LeadScoringPage />
             </ProtectedRoute>
           }
         />
