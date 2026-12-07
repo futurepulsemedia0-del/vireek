@@ -466,6 +466,13 @@
       "ownership": "derived",
       "counsel": "Cross-tenant aggregate; contributor consent runs through the Service Data Exchange (docs/compliance/cross-tenant-data-flows.md). Who owns the aggregate, and the licence terms for any external release, are open."
     },
+    "exit_interviews": {
+      "dataClass": "vireek_internal",
+      "steward": "compliance",
+      "ownership": "vireek",
+      "retentionRef": "docs/hr/exit-interview.md#7-data-handling",
+      "counsel": "Employee-data law for aggregate exit-interview themes: notice, lawful basis, retention, works-council involvement per jurisdiction."
+    },
     "failure_patterns": {
       "dataClass": "derived_analytics",
       "steward": "data",
