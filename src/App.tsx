@@ -177,6 +177,7 @@ const StaffMarginsPage = lazy(() => import('@/pages/admin/StaffMarginsPage').the
 const StaffPartnerCommissionsPage = lazy(() => import('@/pages/admin/StaffPartnerCommissionsPage').then((m) => ({ default: m.StaffPartnerCommissionsPage })));
 const LegalReacceptancePage = lazy(() => import('@/pages/LegalReacceptancePage').then((m) => ({ default: m.LegalReacceptancePage })));
 const StaffPartnerPayoutsPage = lazy(() => import('@/pages/admin/StaffPartnerPayoutsPage').then((m) => ({ default: m.StaffPartnerPayoutsPage })));
+const StaffPartnerTiersPage = lazy(() => import('@/pages/admin/StaffPartnerTiersPage').then((m) => ({ default: m.StaffPartnerTiersPage })));
 const FeatureFlagsAdminPage = lazy(() => import('@/pages/admin/FeatureFlagsAdminPage').then((m) => ({ default: m.FeatureFlagsAdminPage })));
 const EntitlementsAdminPage = lazy(() => import('@/pages/admin/EntitlementsAdminPage').then((m) => ({ default: m.EntitlementsAdminPage })));
 const ReleaseSafetyAdminPage = lazy(() => import('@/pages/admin/ReleaseSafetyAdminPage').then((m) => ({ default: m.ReleaseSafetyAdminPage })));
@@ -730,6 +731,8 @@ const PartnerPortalDashboardPage = lazy(() => import('@/pages/PartnerPortalDashb
 const PartnerPortalReferralsPage = lazy(() => import('@/pages/PartnerPortalReferralsPage').then((m) => ({ default: m.PartnerPortalReferralsPage })));
 const PartnerPortalResourcesPage = lazy(() => import('@/pages/PartnerPortalResourcesPage').then((m) => ({ default: m.PartnerPortalResourcesPage })));
 const PartnerPortalCertificationPage = lazy(() => import('@/pages/PartnerPortalCertificationPage').then((m) => ({ default: m.PartnerPortalCertificationPage })));
+const PartnerPortalTierPage = lazy(() => import('@/pages/PartnerPortalTierPage').then((m) => ({ default: m.PartnerPortalTierPage })));
+const PartnerPortalStatementsPage = lazy(() => import('@/pages/PartnerPortalStatementsPage').then((m) => ({ default: m.PartnerPortalStatementsPage })));
 const PartnerCertificatePage = lazy(() => import('@/pages/PartnerCertificatePage').then((m) => ({ default: m.PartnerCertificatePage })));
 const PartnerReferralRedirectPage = lazy(() => import('@/pages/PartnerReferralRedirectPage').then((m) => ({ default: m.PartnerReferralRedirectPage })));
 const PartnerApplicationsAdminPage = lazy(() => import('@/pages/admin/PartnerApplicationsAdminPage').then((m) => ({ default: m.PartnerApplicationsAdminPage })));
@@ -895,6 +898,7 @@ function AppRoutes() {
         <Route path="/staff/customer-health" element={<StaffRoute><StaffCustomerHealthPage /></StaffRoute>} />
         <Route path="/staff/partner-commissions" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerCommissionsPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-payouts" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerPayoutsPage /></Suspense></StaffRoute>} />
+        <Route path="/staff/partner-tiers" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerTiersPage /></Suspense></StaffRoute>} />
         <Route
           path="/staff/support-inbox"
           element={
@@ -1309,6 +1313,22 @@ function AppRoutes() {
           element={
             <PartnerRoute>
               <PartnerPortalCertificationPage />
+            </PartnerRoute>
+          }
+        />
+        <Route
+          path="/partner-portal/tier"
+          element={
+            <PartnerRoute>
+              <PartnerPortalTierPage />
+            </PartnerRoute>
+          }
+        />
+        <Route
+          path="/partner-portal/statements"
+          element={
+            <PartnerRoute>
+              <PartnerPortalStatementsPage />
             </PartnerRoute>
           }
         />
