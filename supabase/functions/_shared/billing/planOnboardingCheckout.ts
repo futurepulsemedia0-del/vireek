@@ -13,6 +13,8 @@
 //   * Rate limited per user. Logs carry no email, name or card data.
 
 import { checkoutTaxParams, isAutomaticTaxEnabled, priceTaxVerdict } from "./stripeTax.ts";
+import { chooseBillingCurrency, parseEnabledCurrencies, priceCurrencyMatches, priceEnvNameFor, type BillingCurrency } from "./currencyPricing.ts";
+import { checkoutLocaleFor } from "./billingProfile.ts";
 import { isPurchasablePlan, PURCHASABLE_PLANS, type PurchasablePlanId } from "./planCatalog.ts";
 import { TRIAL_DAYS } from "./trialLifecycle.ts";
 
@@ -43,9 +45,9 @@ export function isBilling(v: unknown): v is Billing {
 }
 
 /** Secret name holding the Stripe price id: STRIPE_PRICE_STARTER (monthly) / STRIPE_PRICE_STARTER_ANNUAL (annual). */
-export function priceEnvName(plan: PurchasablePlanId, billing: Billing): string {
+export function priceEnvName(plan: PurchasablePlanId, billing: Billing, currency: BillingCurrency = "usd"): string {
   const base = PURCHASABLE_PLANS.find((p) => p.id === plan)!.priceEnv;
-  return billing === "annual" ? `${base}_ANNUAL` : base;
+  return priceEnvNameFor(base, billing, currency);
 }
 
 export function emailKey(email: string | null | undefined): string | null {
@@ -69,7 +71,7 @@ export function idempotencyKey(userId: string, plan: string, billing: Billing, t
 
 export async function runOnboardingCheckout(
   d: OnboardingDeps,
-  input: { userId: string; planId: unknown; billing: unknown; promoCode?: unknown },
+  input: { userId: string; planId: unknown; billing: unknown; promoCode?: unknown; currency?: unknown; language?: unknown },
 ): Promise<OnboardingOutcome> {
   const log = d.log ?? (() => {});
   const { userId } = input;
@@ -82,7 +84,7 @@ export async function runOnboardingCheckout(
   const rl = await d.limiter.hit(`onb_checkout:${userId}`, 8, 60).catch(() => ({ allowed: true, retryAfter: 0 }));
   if (!rl.allowed) return { status: 429, body: { error: "Too many attempts. Please wait a moment.", code: "rate_limited", retryAfter: rl.retryAfter } };
 
-  const priceId = d.readEnv(priceEnvName(plan, billing));
+  let priceId = d.readEnv(priceEnvName(plan, billing));
   if (!priceId) {
     log("onboarding_price_missing", { plan, billing });
     return err(billing === "annual" ? 409 : 500, billing === "annual" ? "annual_unavailable" : "not_configured", "This billing option isn't available yet.");
@@ -90,7 +92,7 @@ export async function runOnboardingCheckout(
 
   const { data: profile } = await d.admin
     .from("profiles")
-    .select("stripe_customer_id, stripe_subscription_id, email, full_name, role, trial_used_at, trial_state")
+    .select("stripe_customer_id, stripe_subscription_id, email, full_name, role, trial_used_at, trial_state, billing_currency")
     .eq("id", userId)
     .maybeSingle();
   if (!profile || profile.role !== "owner") return err(403, "not_eligible", "Only the account owner can choose a plan.");
@@ -136,10 +138,34 @@ export async function runOnboardingCheckout(
     if (!promoId) return err(400, "promo_invalid", "That promo code isn't valid.");
   }
 
+  // 4b) Currency: the Stripe customer's currency lock wins, then an explicit request, then the saved preference, then USD.
+  let lockedCurrency: string | null = null;
+  if (profile.stripe_customer_id) {
+    try {
+      const c = await d.stripe.customers.retrieve(profile.stripe_customer_id);
+      lockedCurrency = c?.deleted ? null : (c?.currency ?? null);
+    } catch (e) {
+      log("onboarding_customer_currency_lookup_failed", { error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+  const choice = chooseBillingCurrency({
+    requested: input.currency,
+    profile: profile.billing_currency,
+    customerCurrency: lockedCurrency,
+    enabled: parseEnabledCurrencies(d.readEnv("STRIPE_BILLING_CURRENCIES")),
+    hasPrice: (c) => Boolean(d.readEnv(priceEnvName(plan, billing, c))),
+  });
+  if (!choice.ok) return err(409, choice.code, choice.message);
+  priceId = d.readEnv(priceEnvName(plan, billing, choice.currency))!;
+
   // 5) Tax: same opt-in and tax-inclusive guard as the existing checkout.
   const taxEnabled = isAutomaticTaxEnabled(d.readEnv("STRIPE_AUTOMATIC_TAX"));
   if (taxEnabled) {
     const price = await d.stripe.prices.retrieve(priceId);
+    if (typeof price.currency === "string" && !priceCurrencyMatches(price.currency, choice.currency)) {
+      log("price_currency_mismatch", { plan, billing, expected: choice.currency });
+      return err(500, "not_configured", "This plan's price is not configured correctly yet. Please contact support.");
+    }
     if (priceTaxVerdict(price.tax_behavior) === "inclusive") {
       log("price_tax_inclusive_blocked", { plan, billing });
       return err(500, "not_configured", "This plan's price is not configured correctly yet. Please contact support.");
@@ -164,6 +190,7 @@ export async function runOnboardingCheckout(
       mode: "subscription",
       customer: customerId,
       client_reference_id: userId,
+      locale: checkoutLocaleFor(input.language),
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${d.siteUrl}/onboarding/plan?checkout=success`,
       cancel_url: `${d.siteUrl}/onboarding/plan?checkout=cancelled`,
