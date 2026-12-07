@@ -49,6 +49,8 @@ import {
   parseTopupQuantity,
 } from "../_shared/billing/topup.ts";
 import { minutesIncludedAfterPlanChange, type TrialState } from "../_shared/billing/trialLifecycle.ts";
+import { chooseBillingCurrency, normalizeCurrency, parseEnabledCurrencies, priceEnvNameFor, type BillingCurrency } from "../_shared/billing/currencyPricing.ts";
+import { checkoutLocaleFor } from "../_shared/billing/billingProfile.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -85,6 +87,7 @@ interface OwnerProfile {
   stripe_customer_id: string | null;
   stripe_subscription_id: string | null;
   trial_state: TrialState | null;
+  billing_currency: string | null;
 }
 
 interface BillingContext {
@@ -103,7 +106,7 @@ function iso(unixSeconds: number): string {
 }
 
 const OWNER_COLUMNS =
-  "id, email, full_name, plan, subscription_status, stripe_customer_id, stripe_subscription_id, trial_state";
+  "id, email, full_name, plan, subscription_status, stripe_customer_id, stripe_subscription_id, trial_state, billing_currency";
 
 async function resolveBillingContext(admin: SupabaseClient, userId: string): Promise<BillingContext> {
   const { data: me } = await admin.from("profiles").select("id, email, role").eq("id", userId).maybeSingle();
@@ -206,13 +209,19 @@ async function scheduledChangeOf(
   return { scheduleId, planId, effectiveAt: iso(next.start_date) };
 }
 
-function priceIdFor(plan: PurchasablePlanId): string {
+function priceIdFor(plan: PurchasablePlanId, currency: BillingCurrency = "usd"): string {
   const def = getPlanDef(plan);
-  const priceId = Deno.env.get(def.priceEnv);
+  const envName = priceEnvNameFor(def.priceEnv, "monthly", currency);
+  const priceId = Deno.env.get(envName);
   if (!priceId) {
-    throw new HttpError(500, `Billing is not configured yet (missing ${def.priceEnv}).`, "NOT_CONFIGURED");
+    throw new HttpError(500, `Billing is not configured yet (missing ${envName}).`, "NOT_CONFIGURED");
   }
   return priceId;
+}
+
+/** A plan change must use a price in the subscription's own currency (Stripe locks the currency). */
+function subscriptionCurrency(sub: Stripe.Subscription | null): BillingCurrency {
+  return normalizeCurrency(sub?.items.data[0]?.price.currency) ?? "usd";
 }
 
 function discountsOf(sub: Stripe.Subscription): number {
@@ -243,7 +252,7 @@ async function computePreview(
   targetPlan: PurchasablePlanId,
   prorationDate: number,
 ): Promise<PreviewResult> {
-  const targetPriceId = priceIdFor(targetPlan);
+  const targetPriceId = priceIdFor(targetPlan, subscriptionCurrency(sub));
   const targetPrice = await stripe.prices.retrieve(targetPriceId);
   const base = {
     targetPlanId: targetPlan,
@@ -375,6 +384,8 @@ Deno.serve(async (req: Request) => {
       prorationDate?: number;
       expectedDueNowMinor?: number;
       quantity?: unknown;
+      currency?: unknown;
+      language?: unknown;
     };
 
     const ctx = await resolveBillingContext(admin, userData.user.id);
@@ -390,7 +401,7 @@ Deno.serve(async (req: Request) => {
     if (body.action === "state") {
       const priceEntries = await Promise.all(
         PURCHASABLE_PLANS.map(async (plan) => {
-          const priceId = Deno.env.get(plan.priceEnv);
+          const priceId = Deno.env.get(priceEnvNameFor(plan.priceEnv, "monthly", sub ? subscriptionCurrency(sub) : (normalizeCurrency(ctx.owner.billing_currency) ?? "usd")));
           if (!priceId) return [plan.id, null] as const;
           try {
             const price = await stripe.prices.retrieve(priceId);
@@ -433,7 +444,7 @@ Deno.serve(async (req: Request) => {
       requireOwner(ctx);
       if (!isPurchasablePlan(body.planId)) throw new HttpError(400, "Unknown plan.", "BAD_PLAN");
       if (sub) throw new HttpError(409, "You already have an active subscription.", "HAS_SUBSCRIPTION");
-      const priceId = priceIdFor(body.planId);
+      let priceId = priceIdFor(body.planId);
       const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
 
       let customerId = ctx.owner.stripe_customer_id;
@@ -446,7 +457,19 @@ Deno.serve(async (req: Request) => {
         customerId = customer.id;
         await admin.from("profiles").update({ stripe_customer_id: customerId }).eq("id", ctx.owner.id);
       }
-            // Stripe Tax is opt-in (STRIPE_AUTOMATIC_TAX=true). Plans are priced tax-exclusive.
+      const planBaseEnv = getPlanDef(body.planId).priceEnv;
+      const customerNow = await stripe.customers.retrieve(customerId);
+      const lockedCurrency = "deleted" in customerNow && customerNow.deleted ? null : (customerNow as Stripe.Customer).currency ?? null;
+      const choice = chooseBillingCurrency({
+        requested: body.currency,
+        profile: ctx.owner.billing_currency,
+        customerCurrency: lockedCurrency,
+        enabled: parseEnabledCurrencies(Deno.env.get("STRIPE_BILLING_CURRENCIES")),
+        hasPrice: (c) => Boolean(Deno.env.get(priceEnvNameFor(planBaseEnv, "monthly", c))),
+      });
+      if (!choice.ok) throw new HttpError(409, choice.message, choice.code.toUpperCase());
+      priceId = priceIdFor(body.planId, choice.currency);
+      // Stripe Tax is opt-in (STRIPE_AUTOMATIC_TAX=true). Plans are priced tax-exclusive.
       const taxEnabled = isAutomaticTaxEnabled(Deno.env.get("STRIPE_AUTOMATIC_TAX"));
       if (taxEnabled) {
         const price = await stripe.prices.retrieve(priceId);
@@ -459,6 +482,7 @@ Deno.serve(async (req: Request) => {
         mode: "subscription",
         customer: customerId,
         line_items: [{ price: priceId, quantity: 1 }],
+        locale: checkoutLocaleFor(body.language),
         success_url: `${siteUrl}/dashboard/billing/plans?checkout=success`,
         cancel_url: `${siteUrl}/dashboard/billing/plans?checkout=cancelled`,
         allow_promotion_codes: true,
@@ -576,7 +600,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const item = sub.items.data[0];
-      const targetPriceId = priceIdFor(body.planId);
+      const targetPriceId = priceIdFor(body.planId, subscriptionCurrency(sub));
       const currentPlan = preview.currentPlanId as string;
       const existingSchedule = await scheduledChangeOf(stripe, sub);
 
