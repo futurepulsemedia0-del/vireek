@@ -8,6 +8,10 @@
 export const FORECAST_CATEGORIES = ['pipeline', 'best_case', 'commit', 'omitted'] as const;
 export type ForecastCategory = (typeof FORECAST_CATEGORIES)[number];
 
+export const DEAL_SOURCES = ['inbound', 'outbound', 'referral', 'partner', 'event', 'other'] as const;
+export type DealSource = (typeof DEAL_SOURCES)[number];
+export const isDealSource = (s: unknown): s is DealSource => typeof s === 'string' && (DEAL_SOURCES as readonly string[]).includes(s);
+
 export const APPROVAL_LEVELS = ['auto', 'manager', 'owner'] as const;
 export type ApprovalLevel = (typeof APPROVAL_LEVELS)[number];
 
@@ -36,6 +40,8 @@ export interface PipelineDeal {
   close_date: string | null; // YYYY-MM-DD
   discount_pct: number;
   updated_at: string;
+  source?: DealSource | null;
+  owner_user_id?: string | null;
 }
 
 export interface DealDeskSettings {
