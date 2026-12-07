@@ -65,6 +65,8 @@ import { CloseoutJobPanel } from '@/components/closeout/CloseoutJobPanel';
 import { isCloseoutGateError, closeoutGateMessage } from '@/lib/installCloseoutLogic';
 import { JobRegulationSnapshotPanel } from '@/components/jobs/JobRegulationSnapshotPanel';
 import { JobCloseoutPanel } from '@/components/jobs/JobCloseoutPanel';
+import { JobInspectionChecklistPanel } from '@/components/jobs/JobInspectionChecklistPanel';
+import { JobPayerPanel } from '@/components/jobs/JobPayerPanel';
 import { useComplianceStartGuard } from '@/components/jobs/ComplianceStartGuard';
 import { useBulkTable } from '@/hooks/useBulkTable';
 import { applyRowPatches } from '@/lib/bulk/engine';
@@ -602,6 +604,8 @@ function JobDetailPanel({
         <PermitTransactionPanel job={job} />
         <CloseoutJobPanel job={job} />
         <JobCloseoutPanel job={job} />
+        <JobInspectionChecklistPanel job={job} />
+        <JobPayerPanel job={job} />
         <JobRegulationSnapshotPanel job={job} />
         <ServiceTwinPanel job={job} />
         <TelemetryPrepPanel job={job} />
