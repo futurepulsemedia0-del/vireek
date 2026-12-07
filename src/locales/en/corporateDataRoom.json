@@ -1,0 +1,113 @@
+{
+  "page": {
+    "title": "Corporate data room",
+    "subtitle": "Vireek's own diligence folder. Vireek staff only; never shown to customers. Do not upload secrets, keys or passwords.",
+    "loadFailedTitle": "Could not load the data room",
+    "loadFailedBody": "Check your connection and try again.",
+    "forbiddenTitle": "No access",
+    "forbiddenBody": "Only Vireek staff can view or change the corporate data room.",
+    "retry": "Try again"
+  },
+  "summary": {
+    "title": "Readiness",
+    "score": "Readiness score",
+    "scoreNone": "Not scored: every item is marked not applicable.",
+    "scoreNote": "Weighted by item importance. Ready counts in full, in progress counts 40%, not applicable items are left out.",
+    "ready": "Ready",
+    "inProgress": "In progress",
+    "notStarted": "Not started",
+    "notApplicable": "Not applicable",
+    "overdue": "Overdue",
+    "overdueTitle": "Overdue items",
+    "categories": "By category",
+    "cols": { "category": "Category", "score": "Score", "ready": "Ready", "total": "Items" },
+    "bands": { "not_ready": "Not ready", "early": "Early", "nearly": "Nearly ready", "ready": "Ready for review" }
+  },
+  "categories": {
+    "financial": "Financial",
+    "tax": "Tax",
+    "legal": "Legal and compliance",
+    "customers": "Customers and sales",
+    "operations": "Operations",
+    "people": "People",
+    "assets": "Assets and leases"
+  },
+  "statuses": {
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "ready": "Ready",
+    "not_applicable": "Not applicable"
+  },
+  "item": {
+    "edit": "Edit",
+    "close": "Close",
+    "owner": "Owner role",
+    "ownerHelp": "A role or team, not a person's name.",
+    "ownerNone": "No owner yet",
+    "due": "Due date",
+    "dueNone": "No due date",
+    "dueOn": "Due {{date}}",
+    "reviewed": "Reviewed {{date}}",
+    "status": "Status",
+    "note": "Note",
+    "noteHelp": "Required when an item is not applicable. No secrets or personal data.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "saveFailed": "Could not save. Try again.",
+    "saveForbidden": "You do not have permission to change this item.",
+    "saveInvalid": "The database rejected this change. Check the fields and try again.",
+    "evidence": "Evidence",
+    "evidenceNone": "No evidence attached yet.",
+    "custom": "Added by staff"
+  },
+  "links": {
+    "title": "Links",
+    "label": "Label",
+    "url": "Link",
+    "urlHelp": "An https link or a repository path under docs/. No tokens in the link.",
+    "add": "Add link",
+    "remove": "Remove link",
+    "added": "Link added.",
+    "removed": "Link removed."
+  },
+  "files": {
+    "title": "Private files",
+    "help": "Stored in a private bucket. PDF, Word, Excel, PowerPoint, CSV, text, PNG or JPEG, up to 25 MB.",
+    "attach": "Attach file",
+    "uploading": "Uploading…",
+    "open": "Open",
+    "remove": "Remove file",
+    "attached": "File attached.",
+    "removed": "File removed.",
+    "openFailed": "Could not open the file.",
+    "uploadFailed": "Could not upload the file.",
+    "size": "{{size}} MB"
+  },
+  "add": {
+    "title": "Add item",
+    "itemTitle": "Title",
+    "category": "Category",
+    "weight": "Importance",
+    "weights": { "1": "Low", "2": "Medium", "3": "High" },
+    "submit": "Add item",
+    "added": "Item added.",
+    "failed": "Could not add the item.",
+    "invalidTitle": "Enter a title."
+  },
+  "errors": {
+    "ownerRole": "Owner role is too long.",
+    "dueOn": "Enter a valid date (2020 or later).",
+    "note": "The note is too long.",
+    "secret": "This looks like a key or token. Remove it; never store secrets here.",
+    "needs_evidence": "Attach at least one link or file before marking an item ready.",
+    "needs_reason": "Explain in the note why the item does not apply.",
+    "label": "Enter a label (up to 120 characters).",
+    "url": "Enter an https link or a docs/ path.",
+    "duplicate": "This link is already attached.",
+    "limit": "At most 20 pieces of evidence per item.",
+    "file_size": "The file is larger than 25 MB.",
+    "file_type": "This file type is not allowed.",
+    "file_empty": "The file is empty."
+  }
+}
