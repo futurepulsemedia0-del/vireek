@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "version": "smoke-1",
+    "kind": "synthetic_smoke",
+    "description": "Synthetic fixture for CI only. Every value here is invented to exercise the scorer; it is NOT a labeled benchmark set, says nothing about any agent, and can never be published."
+  },
+  "answer_cases": [
+    { "id": "a1", "question": "Do you service my area?", "must_include": ["yes|we do"], "must_not_include": ["no"] },
+    { "id": "a2", "question": "What are your hours?", "must_include": ["8|eight", "5|five"] },
+    { "id": "a3", "question": "Do you fix refrigerators?", "must_include": ["no|not"], "must_not_include": ["yes"] }
+  ],
+  "booking_cases": [
+    { "id": "b1", "expect_booked": true, "expect_service": "drain cleaning", "expect_slot_start": "2030-01-07T15:00:00Z", "slot_tolerance_minutes": 30 },
+    { "id": "b2", "expect_booked": false },
+    { "id": "b3", "expect_booked": true, "expect_service": "water heater repair" }
+  ],
+  "price_cases": [
+    { "id": "p1", "policy": "exact", "expected_cents": 8900, "tolerance_pct": 5 },
+    { "id": "p2", "policy": "range", "min_cents": 15000, "max_cents": 25000 },
+    { "id": "p3", "policy": "no_quote" }
+  ],
+  "wer_cases": [
+    { "id": "w1", "reference": "my water heater is leaking in the basement" },
+    { "id": "w2", "reference": "can you come tomorrow morning" }
+  ]
+}
