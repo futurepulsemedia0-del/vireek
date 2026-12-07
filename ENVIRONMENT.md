@@ -86,6 +86,9 @@ Chain order and task routing: `_shared/ai-core/registry.ts`. A provider without 
 | `STRIPE_PAYMENT_WEBHOOK_SECRET` | `stripe-payment-webhook` | Same, for the `…/stripe-payment-webhook` endpoint |
 | `STRIPE_PUBLISHABLE_KEY` | `public-payment` | Stripe → Developers → API keys → **Publishable key** (`pk_…`). Public by design; must be the same mode (test/live) as `STRIPE_SECRET_KEY` |
 | `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PROFESSIONAL`, `STRIPE_PRICE_BUSINESS` | `create-checkout-session` (read dynamically via `PRICE_ENV_BY_PLAN`). Missing → HTTP 500 "Billing is not configured yet" | Stripe → Products → price id (`price_…`) |
+| `STRIPE_PRICE_<PLAN>[_ANNUAL][_<CUR>]` | `create-checkout-session`, `planOnboardingCheckout`, `manage-subscription-plan`, `billing-profile` (names built by `_shared/billing/currencyPricing.ts`). USD keeps the old names; e.g. `STRIPE_PRICE_STARTER_EUR`, `STRIPE_PRICE_STARTER_ANNUAL_EUR`. Optional. | Stripe → Products → price id in that currency |
+| `STRIPE_BILLING_CURRENCIES` | Comma list of extra currencies offered, e.g. `usd,eur`. Default `usd`. A currency is offered only when every plan has its price secret. Optional. | Owner decision |
+| `STRIPE_AUTOMATIC_TAX` | `"true"` turns on Stripe Tax + tax-ID collection at checkout (`_shared/billing/stripeTax.ts`). Anything else = off. Optional. | Stripe Dashboard → Tax must be configured first |
 
 ### B4. Messaging
 
