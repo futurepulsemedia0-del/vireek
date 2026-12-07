@@ -11,6 +11,7 @@ import type { BridgeRaw } from '@/lib/growth/growthMetrics';
 import type { ArmCounts, ExperimentMeta, ExperimentResultsRaw, GrowthAlpha, GrowthMetric } from '@/lib/growth/growthExperiments';
 import type { SendArgs } from '@/lib/growth/growthAttribution';
 import { parseNorthStar, type NorthStarRaw } from '@/lib/growth/northStar';
+import { parseInputRow, type CacPaybackRow, type RetentionRow, type SaasInputRow } from '@/lib/growth/saasMetrics';
 
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec => (typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Rec) : {});
@@ -245,3 +246,60 @@ export async function recordSignupAttribution(a: SendArgs): Promise<void> {
 /* ---------- North Star metric tree (staff only; docs/analytics/north-star.md) ---------- */
 export const fetchNorthStar = async (weeks = 12): Promise<NorthStarRaw> =>
   parseNorthStar(await call('staff_north_star_tree', { p_weeks: weeks }));
+
+/* ---------- Company SaaS metrics (staff only; docs/finance/metrics-definitions.md) ---------- */
+export type ProfitBasis = 'operating' | 'ebitda' | 'fcf';
+export interface ProfitMarginRow { month: string; marginBp: number; basis: ProfitBasis; note: string | null }
+export interface RetentionMonthRow extends RetentionRow { month: string; currency: string; windowMonths: number }
+export interface CacMonthRow extends CacPaybackRow { month: string; currency: string }
+export interface SaasMetricsData {
+  inputs: SaasInputRow[];
+  retention: RetentionMonthRow[];
+  cac: CacMonthRow[];
+  margins: ProfitMarginRow[];
+  historyStart: Date | null;
+  spendRows: number;
+}
+const isBasis = (v: unknown): v is ProfitBasis => v === 'operating' || v === 'ebitda' || v === 'fcf';
+const nullableNum = (v: unknown): number | null => (v === null || v === undefined ? null : num(v, Number.NaN)) as number | null;
+const finiteOrNull = (v: number | null): number | null => (v !== null && Number.isFinite(v) ? v : null);
+
+/** Reads the two staff RPCs in parallel. Malformed rows are dropped; malformed numbers become null (never 0). */
+export async function fetchSaasMetrics(from: Date, to: Date): Promise<SaasMetricsData> {
+  const args = { p_from: isoDay(from), p_to: isoDay(to) };
+  const [base, extra] = await Promise.all([call('staff_metrics_saas', args), call('staff_metrics_rule40_magic', args)]);
+  const b = rec(base);
+  const x = rec(extra);
+  const health = rec(x.health);
+  return {
+    inputs: arr(x.inputs).map(parseInputRow).filter((r): r is SaasInputRow => r !== null),
+    retention: arr(b.retention).map((v) => {
+      const r = rec(v);
+      return {
+        month: str(r.month), currency: str(r.currency), windowMonths: num(r.window_months),
+        nrr_bp: finiteOrNull(nullableNum(r.nrr_bp)), grr_bp: finiteOrNull(nullableNum(r.grr_bp)),
+        cohort_accounts: num(r.cohort_accounts), availability: str(r.availability, 'unknown'), is_partial: bool(r.is_partial),
+      };
+    }).filter((r) => r.month !== ''),
+    cac: arr(b.cac_payback).map((v) => {
+      const r = rec(v);
+      return {
+        month: str(r.month), currency: str(r.currency),
+        cac_cents: finiteOrNull(nullableNum(r.cac_cents)), payback_months: finiteOrNull(nullableNum(r.payback_months)),
+        new_logos: num(r.new_logos), availability: str(r.availability, 'unknown'), is_partial: bool(r.is_partial),
+      };
+    }).filter((r) => r.month !== ''),
+    margins: arr(x.margins).map((v) => {
+      const r = rec(v);
+      return { month: str(r.month), marginBp: num(r.margin_bp), basis: isBasis(r.basis) ? r.basis : 'operating', note: strOrNull(r.note) } as ProfitMarginRow;
+    }).filter((r) => r.month !== ''),
+    historyStart: date(health.history_start),
+    spendRows: num(health.spend_rows),
+  };
+}
+export async function upsertProfitMargin(p: { month: string; marginBp: number; basis: ProfitBasis; note: string }): Promise<void> {
+  await call('staff_growth_profit_margin_upsert', { p_month: p.month, p_margin_bp: Math.round(p.marginBp), p_basis: p.basis, p_note: p.note });
+}
+export async function deleteProfitMargin(month: string): Promise<void> {
+  await call('staff_growth_profit_margin_delete', { p_month: month });
+}
