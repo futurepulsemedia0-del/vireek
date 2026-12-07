@@ -1,0 +1,71 @@
+{
+  "page": {
+    "title": "Decision log",
+    "subtitle": "Why we decided what we decided. Append-only: an edit is saved as a new version and the old one stays visible.",
+    "forbiddenTitle": "Staff only",
+    "forbiddenBody": "This page is only for Vireek staff.",
+    "loadFailedTitle": "Could not load the decision log",
+    "loadFailedBody": "Check your connection and try again.",
+    "retry": "Try again",
+    "truncated": "Showing the {{count}} most recent decisions."
+  },
+  "list": {
+    "title": "Decisions",
+    "search": "Search title, decider or ADR path",
+    "allStatuses": "All statuses",
+    "statusFilter": "Status",
+    "empty": "No decisions logged yet. Record the first one below.",
+    "noMatch": "No decision matches this filter.",
+    "cols": { "title": "Decision", "status": "Status", "decided": "Decided", "decider": "Decider", "reversal": "Reversal date", "adr": "ADR file", "versions": "Versions" },
+    "reversalDue": "Reversal date reached",
+    "none": "—",
+    "open": "Open history",
+    "newVersion": "Edit as new version"
+  },
+  "status": { "proposed": "Proposed", "accepted": "Accepted", "rejected": "Rejected", "superseded": "Superseded", "deprecated": "Deprecated", "reversed": "Reversed" },
+  "history": {
+    "title": "History: {{title}}",
+    "close": "Close history",
+    "version": "Version {{n}}",
+    "savedOn": "Saved {{date}}",
+    "changeNote": "Why it changed",
+    "empty": "No versions found."
+  },
+  "form": {
+    "newTitle": "Record a decision",
+    "versionTitle": "New version of “{{title}}”",
+    "versionHelp": "The earlier version is kept as it is. Say what changed and why.",
+    "title": "Title (state the decision, not the topic)",
+    "context": "Context",
+    "contextHelp": "What forces were at play? What is known, and what is assumed?",
+    "decision": "Decision",
+    "alternatives": "Alternatives considered",
+    "decider": "Decider (a role or team, not a private person)",
+    "decidedOn": "Decision date",
+    "status": "Status",
+    "reversalDate": "Reversal date",
+    "reversalHelp": "Planned or actual date this will be revisited or was reversed. Required when the status is Reversed.",
+    "adrPath": "ADR file path",
+    "adrHelp": "Optional. For example docs/adr/NNNN-short-title.md. The file is not checked here; npm run adr:check checks the ADR folder.",
+    "changeNote": "What changed in this version",
+    "submitNew": "Save decision",
+    "submitVersion": "Save new version",
+    "cancel": "Cancel",
+    "saved": "Decision saved.",
+    "versionSaved": "New version saved.",
+    "personalData": "Do not write personal data here. Entries cannot be edited or deleted."
+  },
+  "errors": {
+    "required": "Required.",
+    "too_long": "Too long.",
+    "invalid": "Enter a valid value.",
+    "before_min": "Date is too early.",
+    "reversal_required": "A reversed decision needs a reversal date."
+  },
+  "api": {
+    "forbidden": "You do not have permission for this action.",
+    "invalid": "The value was rejected. Check the fields and try again.",
+    "conflict": "Someone saved a newer version at the same time. Reload and try again.",
+    "unknown": "Something went wrong. Try again."
+  }
+}
