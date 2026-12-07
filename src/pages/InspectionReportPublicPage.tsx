@@ -153,7 +153,16 @@ function ReportView({ data }: { data: Extract<PublicReportResult, { ok: true }>[
             {report.checklist.map((item, i) => (
               <li key={`${item.label}-${i}`} className="flex items-start gap-3 py-2.5">
                 {item.done ? <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success" aria-label="Completed" /> : <Circle size={18} className="mt-0.5 shrink-0 text-warning" aria-label="Not completed" />}
-                <span className="min-w-0 flex-1 break-words text-sm text-text-primary">{item.label}</span>
+                                <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
+                  {item.section && <span className="block text-xs text-text-secondary">{item.section}</span>}
+                  {item.label}
+                  {item.result && (
+                    <span className={`ml-2 inline-block rounded-full px-2 py-0.5 text-xs font-medium ${item.result === 'fail' ? 'bg-danger/10 text-danger' : 'bg-bg-tertiary text-text-secondary'}`}>
+                      {item.result === 'pass' ? 'Pass' : item.result === 'fail' ? 'Fail' : 'N/A'}
+                    </span>
+                  )}
+                  {item.note && <span className="mt-0.5 block text-xs text-text-secondary">{item.note}</span>}
+                </span>
               </li>
             ))}
           </ul>
