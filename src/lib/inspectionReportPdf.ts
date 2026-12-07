@@ -170,7 +170,9 @@ export async function buildInspectionReportPdf(input: {
         doc.line(M + 4, y - 1.2, M + 7.6, y - 6.6);
         doc.setLineWidth(1);
       }
-      write(item.label + (item.done ? '' : '  (not completed)'), { size: 10, indent: 18, gap: 2, color: item.done ? INK : WARNING });
+      const resultTag = item.result === 'pass' ? '  [Pass]' : item.result === 'fail' ? '  [FAIL]' : item.result === 'na' ? '  [N/A]' : '';
+      write((item.section ? `${item.section} — ` : '') + item.label + resultTag + (item.done ? '' : '  (not completed)'), { size: 10, indent: 18, gap: item.note ? 0 : 2, color: item.done ? INK : WARNING });
+      if (item.note) write(item.note, { size: 9, indent: 30, gap: 2, color: MUTED });
     }
   }
 
