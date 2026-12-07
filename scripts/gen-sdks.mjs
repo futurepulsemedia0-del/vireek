@@ -1,0 +1,421 @@
+#!/usr/bin/env node
+/**
+ * Generates the Python and Go SDK models + resource clients from public/openapi.json.
+ *
+ *   node scripts/gen-sdks.mjs audit      spec completeness report (exit 1 on blocking gaps)
+ *   node scripts/gen-sdks.mjs generate   write the generated files
+ *   node scripts/gen-sdks.mjs check      exit 1 if committed generated files differ (CI)
+ *   options: --spec <path>   (default public/openapi.json)
+ *
+ * Only the files named below are generated (header says DO NOT EDIT). Transport, retry, auth
+ * and error handling are hand-written, reviewed code that the generated code builds on.
+ * Needs Node >= 18 and, for the Go target, `gofmt` on PATH (CI installs Go).
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { auditSpec, listOperations, loadSpec, normType, resolveRef } from './sdk/spec.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const specArg = process.argv.indexOf('--spec');
+const SPEC_PATH = resolve(ROOT, specArg > 0 ? process.argv[specArg + 1] : 'public/openapi.json');
+const PY_OUT = resolve(ROOT, 'packages/sdk-python/src/vireek/_generated.py');
+const GO_DIR = resolve(ROOT, 'packages/sdk-go');
+const GO_MODELS = resolve(GO_DIR, 'models_gen.go');
+const GO_SERVICES = resolve(GO_DIR, 'services_gen.go');
+
+/* ------------------------------ model extraction ------------------------------ */
+
+const snakeToPascal = (s) => s.split(/[_\-\s]+/).filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join('');
+const INITIALISMS = new Set(['id', 'url', 'uuid', 'api', 'http', 'ip', 'sms', 'uri']);
+const goField = (s) => s.split('_').filter(Boolean).map((p) => (INITIALISMS.has(p.toLowerCase()) ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1))).join('');
+const refName = (node) => node?.$ref?.split('/').pop();
+const q = JSON.stringify;
+
+function buildModel(spec) {
+  const ops = listOperations(spec);
+  const resources = [];
+  const schemaNames = new Set();
+  const groups = new Map();
+  for (const op of ops) {
+    if (!groups.has(op.tag)) groups.set(op.tag, []);
+    groups.get(op.tag).push(op);
+  }
+  for (const [tag, tagOps] of groups) {
+    const list = tagOps.find((o) => !o.path.includes('{'));
+    const get = tagOps.find((o) => o.path.includes('{id}'));
+    if (!list || !get) throw new Error(`Tag ${tag}: expected one list and one get-by-id operation`);
+    const listSchema = resolveRef(spec, list.successSchema);
+    const itemRef = refName(listSchema.properties?.data?.items);
+    if (!itemRef) throw new Error(`${list.operationId}: list schema has no data.items $ref`);
+    schemaNames.add(itemRef);
+    const query = list.params.filter((p) => p.in === 'query').map((p) => {
+      const n = normType(p.schema ?? {});
+      return { name: p.name, type: n.type, description: p.description ?? '' };
+    });
+    resources.push({
+      tag,
+      name: tag.toLowerCase(),
+      model: itemRef,
+      path: list.path.replace(/\/$/, ''),
+      listOp: list,
+      getOp: get,
+      query,
+      scope: list.scope,
+    });
+  }
+  const models = [...schemaNames].map((name) => {
+    const s = resolveRef(spec, { $ref: `#/components/schemas/${name}` });
+    const required = new Set(s.required ?? []);
+    const fields = Object.entries(s.properties ?? {}).map(([fname, raw]) => {
+      const fs = resolveRef(spec, raw);
+      const n = normType(fs);
+      return {
+        name: fname,
+        type: n.type,
+        format: fs.format,
+        nullable: n.nullable,
+        required: required.has(fname),
+        itemType: fs.items ? normType(fs.items).type : undefined,
+        description: (fs.description ?? '').replace(/\s+/g, ' ').trim(),
+      };
+    });
+    return { name, description: (s.description ?? '').replace(/\s+/g, ' ').trim(), fields };
+  });
+  const errSchema = spec.components?.schemas?.Error;
+  const errorCodes = errSchema?.properties?.code?.enum ?? [];
+  return {
+    apiVersion: spec.info.version,
+    baseUrl: spec.servers[0].url,
+    resources,
+    models,
+    errorCodes,
+  };
+}
+
+/* ---------------------------------- Python ------------------------------------ */
+
+const pyType = (f) => {
+  let base;
+  if (f.type === 'string') base = 'str';
+  else if (f.type === 'integer') base = 'int';
+  else if (f.type === 'number') base = 'float';
+  else if (f.type === 'boolean') base = 'bool';
+  else if (f.type === 'array') base = `List[${f.itemType === 'string' ? 'str' : 'Any'}]`;
+  else base = 'Dict[str, Any]';
+  return f.nullable || !f.required ? `Optional[${base}]` : base;
+};
+const pyParamType = (t) => (t === 'integer' ? 'int' : t === 'boolean' ? 'bool' : 'str');
+const pyDoc = (s) => s.replaceAll('\\', '\\\\').replaceAll('"""', "'''");
+
+function renderPython(m) {
+  const out = [];
+  out.push(`# GENERATED by scripts/gen-sdks.mjs from public/openapi.json — DO NOT EDIT.
+# API contract version ${m.apiVersion}. Regenerate with: node scripts/gen-sdks.mjs generate
+"""Typed models and resource clients for the Vireek API."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, Iterator, List, Literal, Optional, Sequence, Tuple
+
+from ._resource import Page, Resource
+
+API_VERSION = ${q(m.apiVersion)}
+DEFAULT_BASE_URL = ${q(m.baseUrl)}
+`);
+  if (m.errorCodes.length) {
+    out.push(`ErrorCode = Literal[${m.errorCodes.map(q).join(', ')}]
+ERROR_CODES: Tuple[str, ...] = (${m.errorCodes.map(q).join(', ')},)
+`);
+  } else {
+    out.push('ErrorCode = str\nERROR_CODES: Tuple[str, ...] = ()\n');
+  }
+
+  for (const model of m.models) {
+    const req = model.fields.filter((f) => f.required);
+    const opt = model.fields.filter((f) => !f.required);
+    out.push(`
+@dataclass(frozen=True)
+class ${model.name}:
+    """${pyDoc(model.description)}
+
+    Fields are None when the API omits them (for example when you pass \`fields=\`).
+    Unknown fields the API adds later are kept in \`extra\`.
+    """
+`);
+    for (const f of req) out.push(`    ${f.name}: ${pyType(f)}  # ${pyDoc(f.description)}`);
+    for (const f of opt) out.push(`    ${f.name}: ${pyType(f)} = None  # ${pyDoc(f.description)}`);
+    out.push(`    extra: Dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "${model.name}":
+        known = ${model.fields.length ? `(${model.fields.map((f) => q(f.name)).join(', ')},)` : '()'}
+        values: Dict[str, Any] = {k: data.get(k) for k in known}
+        extra = {k: v for k, v in data.items() if k not in known}
+        return cls(**values, extra=extra)
+`);
+  }
+
+  for (const r of m.resources) {
+    const params = r.query.map((p) => {
+      if (p.name === 'fields') return 'fields: Optional[Sequence[str]] = None';
+      return `${p.name}: Optional[${pyParamType(p.type)}] = None`;
+    });
+    const iterParams = params.filter((p) => !p.startsWith('before'));
+    const mapping = r.query.map((p) => `${q(p.name)}: ${p.name}`).join(', ');
+    const iterMapping = r.query.filter((p) => p.name !== 'before').map((p) => `${q(p.name)}: ${p.name}`).join(', ');
+    const doc = (s) => pyDoc(s.split('.')[0]);
+    out.push(`
+class ${snakeToPascal(r.name)}Resource(Resource[${r.model}]):
+    """${pyDoc(r.listOp.description.split('Requires')[0].trim())} Requires the \`${r.scope}\` scope."""
+
+    def list(self, *, ${params.join(', ')}) -> Page[${r.model}]:
+        """${doc(r.listOp.summary)}. Pass the previous page's \`next_before\` as \`before\`."""
+        return self._list({${mapping}})
+
+    def get(self, id: str) -> ${r.model}:
+        """${doc(r.getOp.summary)}. Raises VireekError (code \`record_not_found\`) when it does not exist."""
+        return self._get(id)
+
+    def iterate(self, *, ${iterParams.filter((p) => !p.startsWith('before')).join(', ')}) -> Iterator[${r.model}]:
+        """Yields every record, newest first, following \`next_before\` until the last page."""
+        return self._iterate({${iterMapping}})
+`);
+  }
+
+  out.push(`
+class ResourcesMixin:
+    """Attaches one typed resource client per API resource. Used by \`vireek.Vireek\`."""
+`);
+  for (const r of m.resources) out.push(`    ${r.name}: ${snakeToPascal(r.name)}Resource`);
+  out.push(`
+    def _init_resources(self, request: Callable[..., Any]) -> None:`);
+  for (const r of m.resources) out.push(`        self.${r.name} = ${snakeToPascal(r.name)}Resource(request, ${q(r.path)}, ${r.model}.from_dict)`);
+  out.push('');
+  return out.join('\n');
+}
+
+/* ----------------------------------- Go --------------------------------------- */
+
+function goType(f) {
+  let base;
+  if (f.type === 'string') base = f.format === 'date-time' ? 'time.Time' : 'string';
+  else if (f.type === 'integer') base = 'int64';
+  else if (f.type === 'number') base = 'float64';
+  else if (f.type === 'boolean') base = 'bool';
+  else if (f.type === 'array') base = f.itemType === 'string' ? '[]string' : '[]any';
+  else base = 'map[string]any';
+  const pointerable = !base.startsWith('[]') && !base.startsWith('map');
+  return (f.nullable || !f.required) && pointerable ? `*${base}` : base;
+}
+const goComment = (s) => s.replace(/\s+/g, ' ').trim();
+
+function renderGoModels(m) {
+  const out = [];
+  out.push(`// Code generated by scripts/gen-sdks.mjs from public/openapi.json; DO NOT EDIT.
+// API contract version ${m.apiVersion}.
+
+package vireek
+
+import (
+	"encoding/json"
+	"time"
+)
+
+// APIVersion is the API contract version these types were generated from.
+const APIVersion = ${q(m.apiVersion)}
+
+// DefaultBaseURL is the server URL declared in the OpenAPI spec.
+const DefaultBaseURL = ${q(m.baseUrl)}
+`);
+  if (m.errorCodes.length) {
+    out.push('// Error codes returned in Error.Code. Branch on these, never on the message.\nconst (');
+    for (const c of m.errorCodes) out.push(`\tErrCode${snakeToPascal(c)} = ${q(c)}`);
+    out.push(')\n');
+  }
+  const uses = [];
+  for (const model of m.models) {
+    const known = `${model.name[0].toLowerCase()}${model.name.slice(1)}KnownFields`;
+    out.push(`// ${model.name}: ${goComment(model.description)}
+// Optional and nullable fields are pointers; unknown fields added by the API later land in Extra.
+type ${model.name} struct {`);
+    for (const f of model.fields) {
+      const tag = f.required && !f.nullable ? f.name : `${f.name},omitempty`;
+      out.push(`\t// ${goComment(f.description)}\n\t${goField(f.name)} ${goType(f)} \`json:${q(tag)}\``);
+    }
+    out.push(`\t// Extra holds response fields not (yet) modelled above.\n\tExtra map[string]json.RawMessage \`json:"-"\`\n}\n`);
+    out.push(`var ${known} = []string{${model.fields.map((f) => q(f.name)).join(', ')}}
+
+// UnmarshalJSON decodes the known fields and keeps the rest in Extra.
+func (m *${model.name}) UnmarshalJSON(data []byte) error {
+	type plain ${model.name}
+	var p plain
+	if err := json.Unmarshal(data, &p); err != nil {
+		return err
+	}
+	extra, err := extraFields(data, ${known})
+	if err != nil {
+		return err
+	}
+	*m = ${model.name}(p)
+	m.Extra = extra
+	return nil
+}
+`);
+    uses.push(model.name);
+  }
+  out.push('var _ = time.Time{}\n');
+  return out.join('\n');
+}
+
+function renderGoServices(m) {
+  const out = [];
+  out.push(`// Code generated by scripts/gen-sdks.mjs from public/openapi.json; DO NOT EDIT.
+// API contract version ${m.apiVersion}.
+
+package vireek
+
+import (
+	"context"
+	"net/url"
+	"strconv"
+	"strings"
+)
+
+var (
+	_ = strconv.Itoa
+	_ = strings.Join
+)
+`);
+  for (const r of m.resources) {
+    const S = `${snakeToPascal(r.name)}Service`;
+    const P = `List${snakeToPascal(r.name)}Params`;
+    out.push(`// ${P} are the query parameters of ${r.listOp.operationId}.
+type ${P} struct {`);
+    for (const p of r.query) {
+      const desc = goComment(p.description);
+      if (p.type === 'integer') out.push(`\t// ${desc}\n\t${goField(p.name)} int`);
+      else if (p.type === 'boolean') out.push(`\t// ${desc}\n\t${goField(p.name)} *bool`);
+      else if (p.name === 'fields') out.push(`\t// ${desc}\n\tFields []string`);
+      else out.push(`\t// ${desc}\n\t${goField(p.name)} string`);
+    }
+    out.push('}\n');
+    out.push(`func (p *${P}) values() url.Values {
+	v := url.Values{}
+	if p == nil {
+		return v
+	}`);
+    for (const p of r.query) {
+      const f = goField(p.name);
+      if (p.type === 'integer') out.push(`\tif p.${f} > 0 {\n\t\tv.Set(${q(p.name)}, strconv.Itoa(p.${f}))\n\t}`);
+      else if (p.type === 'boolean') out.push(`\tif p.${f} != nil {\n\t\tv.Set(${q(p.name)}, strconv.FormatBool(*p.${f}))\n\t}`);
+      else if (p.name === 'fields') out.push(`\tif len(p.Fields) > 0 {\n\t\tv.Set("fields", strings.Join(p.Fields, ","))\n\t}`);
+      else out.push(`\tif p.${f} != "" {\n\t\tv.Set(${q(p.name)}, p.${f})\n\t}`);
+    }
+    out.push(`	return v
+}
+
+// ${S} — ${goComment(r.listOp.description.split('Requires')[0])} Requires the ${r.scope} scope.
+type ${S} struct{ c *Client }
+
+// List returns one page, newest first. Pass the previous page's NextBefore as Before.
+func (s *${S}) List(ctx context.Context, p *${P}) (*Page[${r.model}], error) {
+	var out Page[${r.model}]
+	meta, err := s.c.get(ctx, ${q(r.path)}, p.values(), &out)
+	if err != nil {
+		return nil, err
+	}
+	out.RequestID = meta.RequestID
+	return &out, nil
+}
+
+// Get returns one record by id. The error has Code "record_not_found" when it does not exist.
+func (s *${S}) Get(ctx context.Context, id string) (*${r.model}, error) {
+	if id == "" {
+		return nil, errEmptyID
+	}
+	var env struct {
+		Data ${r.model} \`json:"data"\`
+	}
+	if _, err := s.c.get(ctx, ${q(r.path)}+"/"+url.PathEscape(id), nil, &env); err != nil {
+		return nil, err
+	}
+	return &env.Data, nil
+}
+
+// Iterate walks every record, newest first, following NextBefore until the last page.
+// Usage: it := client.${snakeToPascal(r.name)}.Iterate(nil); for it.Next(ctx) { use(it.Item()) }; if err := it.Err(); ...
+func (s *${S}) Iterate(p *${P}) *Iterator[${r.model}] {
+	base := ${P}{}
+	if p != nil {
+		base = *p
+	}
+	return newIterator(func(ctx context.Context, before string) (*Page[${r.model}], error) {
+		q := base
+		q.Before = before
+		return s.List(ctx, &q)
+	})
+}
+`);
+  }
+  out.push('// services wires every resource client onto a Client.\ntype services struct {');
+  for (const r of m.resources) out.push(`\t${snakeToPascal(r.name)} *${snakeToPascal(r.name)}Service`);
+  out.push('}\n\nfunc newServices(c *Client) services {\n\treturn services{');
+  for (const r of m.resources) out.push(`\t\t${snakeToPascal(r.name)}: &${snakeToPascal(r.name)}Service{c: c},`);
+  out.push('\t}\n}\n');
+  return out.join('\n');
+}
+
+function gofmt(src) {
+  const r = spawnSync('gofmt', [], { input: src, encoding: 'utf8' });
+  if (r.error) throw new Error('gofmt not found on PATH (install Go to generate or check the Go SDK)');
+  if (r.status !== 0) throw new Error(`gofmt failed:\n${r.stderr}`);
+  return r.stdout;
+}
+
+/* ----------------------------------- main ------------------------------------- */
+
+function main() {
+  const mode = process.argv[2];
+  if (!['audit', 'generate', 'check'].includes(mode)) {
+    console.error('Usage: node scripts/gen-sdks.mjs <audit|generate|check> [--spec path]');
+    process.exit(2);
+  }
+  const spec = loadSpec(SPEC_PATH);
+  const { errors, warnings } = auditSpec(spec);
+  warnings.forEach((w) => console.warn(`⚠ ${w}`));
+  if (errors.length) {
+    errors.forEach((e) => console.error(`✖ ${e}`));
+    process.exit(1);
+  }
+  if (mode === 'audit') {
+    console.log(`✔ Spec is complete enough to generate SDKs (${warnings.length} warning(s))`);
+    return;
+  }
+  const model = buildModel(spec);
+  const files = [
+    [PY_OUT, renderPython(model)],
+    [GO_MODELS, gofmt(renderGoModels(model))],
+    [GO_SERVICES, gofmt(renderGoServices(model))],
+  ];
+  let stale = false;
+  for (const [path, content] of files) {
+    const rel = path.slice(ROOT.length + 1);
+    if (mode === 'generate') {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, content);
+      console.log(`✔ wrote ${rel}`);
+    } else if (!existsSync(path) || readFileSync(path, 'utf8') !== content) {
+      console.error(`✖ ${rel} is out of date. Run: node scripts/gen-sdks.mjs generate`);
+      stale = true;
+    }
+  }
+  if (mode === 'check') {
+    if (stale) process.exit(1);
+    console.log('✔ Python and Go SDK generated files match public/openapi.json');
+  }
+}
+
+main();
