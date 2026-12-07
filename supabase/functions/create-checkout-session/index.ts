@@ -15,6 +15,8 @@ import Stripe from "npm:stripe@17.4.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { withCors } from "../_shared/http/cors.ts";
 import { checkoutTaxParams, isAutomaticTaxEnabled, priceTaxVerdict } from "../_shared/billing/stripeTax.ts";
+import { chooseBillingCurrency, normalizeCurrency, parseEnabledCurrencies, priceCurrencyMatches, priceEnvNameFor } from "../_shared/billing/currencyPricing.ts";
+import { checkoutLocaleFor } from "../_shared/billing/billingProfile.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,11 +63,11 @@ if (isOnboarding) {
   };
   const out = body?.action === "reconcile"
     ? await reconcileOnboardingCheckout(deps, userData.user.id)
-    : await runOnboardingCheckout(deps, { userId: userData.user.id, planId, billing: body?.billing, promoCode: body?.promoCode });
+    : await runOnboardingCheckout(deps, { userId: userData.user.id, planId, billing: body?.billing, promoCode: body?.promoCode, currency: body?.currency, language: body?.language });
   return jsonResponse(out.body, out.status);
 }
     const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
-    const priceId = Deno.env.get(priceEnvKey);
+    let priceId = Deno.env.get(priceEnvKey);
     if (!stripeSecretKey || !priceId) {
       return jsonResponse({ error: `Billing is not configured yet (missing STRIPE_SECRET_KEY or ${priceEnvKey}).` }, 500);
     }
@@ -74,7 +76,7 @@ if (isOnboarding) {
 
     const { data: profile } = await admin
       .from("profiles")
-      .select("stripe_customer_id, stripe_subscription_id, email, full_name")
+      .select("stripe_customer_id, stripe_subscription_id, email, full_name, billing_currency")
       .eq("id", userData.user.id)
       .maybeSingle();
 
@@ -93,14 +95,35 @@ if (isOnboarding) {
     if (existingSubscriptionId) {
       const subscription = await stripe.subscriptions.retrieve(existingSubscriptionId);
       const currentItem = subscription.items.data[0];
+      // The price must be in the subscription's own currency, or Stripe rejects the switch.
+      const switchPriceId = Deno.env.get(priceEnvNameFor(priceEnvKey, "monthly", normalizeCurrency(currentItem.price.currency) ?? "usd"));
+      if (!switchPriceId) return jsonResponse({ error: "This plan is not available in your billing currency yet.", code: "currency_unavailable" }, 409);
       await stripe.subscriptions.update(existingSubscriptionId, {
-        items: [{ id: currentItem.id, price: priceId }],
+        items: [{ id: currentItem.id, price: switchPriceId }],
         proration_behavior: "create_prorations",
         metadata: { ...subscription.metadata, plan_id: planId },
       });
       await admin.from("profiles").update({ plan: planId }).eq("id", userData.user.id);
       return jsonResponse({ switched: true });
     }
+    // Currency: the Stripe customer's currency lock wins, then an explicit request, then the saved preference, then USD.
+    const customerNow = await stripe.customers.retrieve(customerId);
+    const lockedCurrency = "deleted" in customerNow && customerNow.deleted ? null : (customerNow as Stripe.Customer).currency ?? null;
+    const choice = chooseBillingCurrency({
+      requested: body?.currency,
+      profile: profile?.billing_currency,
+      customerCurrency: lockedCurrency,
+      enabled: parseEnabledCurrencies(Deno.env.get("STRIPE_BILLING_CURRENCIES")),
+      hasPrice: (c) => Boolean(Deno.env.get(priceEnvNameFor(priceEnvKey, "monthly", c))),
+    });
+    if (!choice.ok) return jsonResponse({ error: choice.message, code: choice.code }, 409);
+    priceId = Deno.env.get(priceEnvNameFor(priceEnvKey, "monthly", choice.currency))!;
+    const chosenPrice = await stripe.prices.retrieve(priceId);
+    if (!priceCurrencyMatches(chosenPrice.currency, choice.currency)) {
+      console.error(JSON.stringify({ event: "price_currency_mismatch", price_id: priceId, expected: choice.currency }));
+      return jsonResponse({ error: "This plan's price is not configured correctly yet. Please contact support." }, 500);
+    }
+
     // Stripe Tax is opt-in (STRIPE_AUTOMATIC_TAX=true). Plans are priced tax-exclusive.
     const taxEnabled = isAutomaticTaxEnabled(Deno.env.get("STRIPE_AUTOMATIC_TAX"));
     if (taxEnabled) {
@@ -120,6 +143,7 @@ if (isOnboarding) {
       success_url: `${siteUrl}/dashboard/billing?checkout=success`,
       cancel_url: `${siteUrl}/dashboard/billing?checkout=cancelled`,
       allow_promotion_codes: true,
+      locale: checkoutLocaleFor(body?.language),
       // Renewal terms next to the pay button. [COUNSEL] approve wording.
       custom_text: {
         submit: {
