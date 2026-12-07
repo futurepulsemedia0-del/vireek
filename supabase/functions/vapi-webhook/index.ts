@@ -110,6 +110,13 @@ import { loadTierConfig } from "../_shared/voice-security/riskTiers.ts";
 import { deriveCallKind } from "../_shared/voice-security/toolPolicy.ts";
 import { neutralizeUntrusted } from "../_shared/voice-security/outputFilter.ts";
 import { scanPromptInjection } from "../_shared/ai-core/aiSecurity.ts";
+import { EMBEDDING_ADAPTER } from "../_shared/ai-core/registry.ts";
+import {
+  embedFact,
+  findNearDuplicate,
+  readConfig as readMemoryEmbeddingsConfig,
+  storeMemoryEmbedding,
+} from "../_shared/customer-memory/embeddings.ts";
 import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { renderScript } from "../_shared/voice-brand/scripts.ts";
 import { decideTextFallback } from "../_shared/voice-accessibility/accessibility.ts";
@@ -522,14 +529,37 @@ async function saveCustomerMemoryFact(
     .limit(1);
   if (existing && existing.length > 0) return; // already noted, skip duplicate
 
-  await admin.from("customer_memory").insert({
-    user_id: userId,
-    customer_phone: customerPhone,
-    category: MEMORY_CATEGORIES.has(category) ? category : "note",
-    fact: cleanFact,
-    source,
-    call_id: callId,
-  });
+  // Semantic near-duplicate check + embedding. Flag CUSTOMER_MEMORY_EMBEDDINGS, default OFF; fail-soft.
+  const embedCfg = readMemoryEmbeddingsConfig((k) => Deno.env.get(k));
+  const embedded =
+    embedCfg.enabled && EMBEDDING_ADAPTER.isConfigured()
+      ? await embedFact(
+          async (texts, o) => {
+            const r = await EMBEDDING_ADAPTER.embed({ input: texts, inputType: "search_document", timeoutMs: o.timeoutMs });
+            return { vectors: r.vectors, model: r.model };
+          },
+          cleanFact,
+          embedCfg.timeoutMs,
+        )
+      : null;
+  if (embedded) {
+    const dup = await findNearDuplicate(admin, { userId, customerPhone, embedded, threshold: embedCfg.dedupeThreshold });
+    if (dup) return; // the same fact is already stored under different wording
+  }
+
+  const { data: inserted } = await admin
+    .from("customer_memory")
+    .insert({
+      user_id: userId,
+      customer_phone: customerPhone,
+      category: MEMORY_CATEGORIES.has(category) ? category : "note",
+      fact: cleanFact,
+      source,
+      call_id: callId,
+    })
+    .select("id")
+    .single();
+  if (embedded && inserted?.id) await storeMemoryEmbedding(admin, String(inserted.id), cleanFact, embedded);
 
   const { data: allRows } = await admin
     .from("customer_memory")
