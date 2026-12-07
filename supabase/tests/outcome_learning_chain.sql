@@ -155,7 +155,9 @@ DECLARE
 BEGIN
   INSERT INTO outcome_learning_settings (user_id, capture_enabled, share_cross_tenant)
   VALUES (t1, true, true), (t2, true, true), (t3, true, true), (t4, true, true), (t5, true, true), (t6, true, false);
-
+  -- Training-data pledge (20290312000100): consenting tenants must also have allow_model_improvement; t6 deliberately does not.
+  INSERT INTO model_improvement_settings (user_id, allow_model_improvement)
+  VALUES (t1, true), (t2, true), (t3, true), (t4, true), (t5, true);
   -- t1..t4: 20 learnable outcomes each (15 success, 5 failure)
   WITH ins AS (
     INSERT INTO agent_action_log (user_id, action_slug, agent_source, status, executed_at)
