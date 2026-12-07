@@ -9,6 +9,8 @@
 // and FREE_MINUTES_INCLUDED with FREE_MINUTES in ../fraud/planLimits.ts. A Vitest test
 // (src/lib/planConstants.agreement.test.ts) fails if they drift apart.
 
+import { allPriceEnvNames } from "./currencyPricing.ts";
+
 export type PurchasablePlanId = "starter" | "professional" | "business";
 export type KnownPlanId = "free" | PurchasablePlanId | "enterprise";
 export type PlanChangeKind = "new" | "same" | "upgrade" | "downgrade";
@@ -75,7 +77,9 @@ export function planIdFromPriceId(
 ): PurchasablePlanId | null {
   if (!priceId) return null;
   for (const plan of PURCHASABLE_PLANS) {
-    if (readEnv(plan.priceEnv) === priceId) return plan.id;
+    for (const envName of allPriceEnvNames(plan.priceEnv)) {
+      if (readEnv(envName) === priceId) return plan.id;
+    }
   }
   return null;
 }
