@@ -63,6 +63,7 @@ const CommunityThreadPage = lazy(() => import('@/pages/CommunityThreadPage').the
 const AmbassadorPage = lazy(() => import('@/pages/AmbassadorPage').then((m) => ({ default: m.AmbassadorPage })));
 const SupportInboxPage = lazy(() => import('@/pages/SupportInboxPage').then((m) => ({ default: m.SupportInboxPage })));
 const StaffCustomerHealthPage = lazy(() => import('@/pages/StaffCustomerHealthPage').then((m) => ({ default: m.StaffCustomerHealthPage })));
+const StaffChurnRiskPage = lazy(() => import('@/pages/StaffChurnRiskPage').then((m) => ({ default: m.StaffChurnRiskPage })));
 const PricingPage = lazy(() => import('@/pages/PricingPage').then((m) => ({ default: m.PricingPage })));
 const DashboardHome = lazy(() => import('@/pages/DashboardHome').then((m) => ({ default: m.DashboardHome })));
 const SupportTicketsPage = lazy(() => import('@/pages/SupportTicketsPage').then((m) => ({ default: m.SupportTicketsPage })));
@@ -898,6 +899,7 @@ function AppRoutes() {
         <Route path="/staff/assistant-gaps" element={<StaffRoute><StaffAssistantGapsPage /></StaffRoute>} />
         <Route path="/staff/abuse" element={<StaffRoute><StaffAbusePage /></StaffRoute>} />
         <Route path="/staff/customer-health" element={<StaffRoute><StaffCustomerHealthPage /></StaffRoute>} />
+        <Route path="/staff/churn-risk" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffChurnRiskPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-commissions" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerCommissionsPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-payouts" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerPayoutsPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-tiers" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerTiersPage /></Suspense></StaffRoute>} />
