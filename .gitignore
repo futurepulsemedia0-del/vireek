@@ -64,3 +64,7 @@ infra/terraform/terraform.tfvars
 infra/terraform/*.auto.tfvars
 infra/terraform/backend.hcl
 crash.log
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+*.egg-info/
