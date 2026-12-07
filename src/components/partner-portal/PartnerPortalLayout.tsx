@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, BookOpen, GraduationCap, LogOut, Handshake } from 'lucide-react';
+import { LayoutDashboard, Users, BookOpen, GraduationCap, LogOut, Handshake, Layers, FileText } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { label: 'Referrals', href: '/partner-portal/referrals', icon: Users },
   { label: 'Resources', href: '/partner-portal/resources', icon: BookOpen },
   { label: 'Certification', href: '/partner-portal/certification', icon: GraduationCap },
+  { label: 'Tier', href: '/partner-portal/tier', icon: Layers },
+  { label: 'Statements', href: '/partner-portal/statements', icon: FileText },
 ];
 
 export function PartnerPortalLayout({ children }: { children: ReactNode }) {
