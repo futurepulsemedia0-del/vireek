@@ -10,6 +10,7 @@ import { useKeyboardShortcut } from '@/lib/hooks';
 import { formatMoney } from '@/lib/currency';
 import { calculateVat } from '@/lib/tax';
 import { RenewalDisclosure } from '@/components/billing/RenewalDisclosure';
+import { BillingProfileCard } from '@/components/billing/BillingProfileCard';
 import type { CurrencyCode } from '@/lib/currency';
 
 // ============================================================
@@ -427,6 +428,8 @@ export function BillingPage() {
           )}
         </div>
       </div>
+
+      <BillingProfileCard />
 
       {/* SECTION 2: Customer Invoices */}
 <div className="mb-8 printable-invoice" id="invoice-print-area">
