@@ -32,6 +32,13 @@
       "cleanup": "Permanent internal ops switch for staff CS follow-up tasks; if retired, remove CsTasksPanel, the sync effect in AtRiskAccountsPanel, csTasks*.ts, the staff_*_cs_task(s) functions, staff_cs_tasks and the flag row."
     },
     {
+      "key": "hr_exit_interviews",
+      "kind": "ops",
+      "owner": "TBD",
+      "created": "2026-12-05",
+      "cleanup": "Permanent internal ops switch for optional exit-interview theme recording; if retired, remove the staff_*_exit_interview* functions, exit_interviews and the flag row."
+    },
+    {
       "key": "public_api_v2",
       "kind": "release",
       "owner": "api-platform",
