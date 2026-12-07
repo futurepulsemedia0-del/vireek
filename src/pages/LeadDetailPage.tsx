@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { LeadPriorityCard } from '@/components/leads/LeadPriorityCard';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { EmptyState } from '@/components/EmptyState';
@@ -164,6 +165,7 @@ function PageSkeleton() {
           <Skeleton className="h-72 w-full" />
         </div>
         <div className="space-y-4">
+          <LeadPriorityCard leadId={lead.id} canManage={isOwner || permissions.can_manage_team === true} />
           <Skeleton className="h-56 w-full" />
           <Skeleton className="h-40 w-full" />
         </div>
