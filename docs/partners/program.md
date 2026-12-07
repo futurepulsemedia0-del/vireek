@@ -28,6 +28,8 @@ The public `/partners` page offers three tracks: affiliate, reseller/white-label
 
 Why only these tiers: the portal has no volume-based tiers and no tier above `agency`. Adding Silver/Gold levels now would be a promise the product cannot keep. Revisit after the first partners have real, converted referrals to measure.
 
+**Tier framework (Built, `20290315000000_partner_tiers.sql`; no commercial value is set):** tiers are rows in `partner_tier_definitions`. The two existing tiers are seeded with every requirement empty and `config_status = 'todo_owner'`; a tier that is not confirmed and active cannot be requested or proposed. Requirements the owner may configure: minimum active referrals, minimum active recurring revenue, minimum days as an approved partner, certification, active agreement, and an informational default revenue share. A tier change only happens through an approved `partner_tier_change_requests` row (partner-initiated, or staff-proposed with a reason); the decider can never be the requester; decisions are immutable; a database trigger rejects any other change of `partners.tier`. A tier change never changes commission terms: those stay in `partner_agreements`. Partners see their tier at `/partner-portal/tier` and released statements at `/partner-portal/statements`; staff work in `/staff/partner-tiers`. **TODO(owner):** every requirement value, every default revenue share and any new tier name.
+
 ## 2. Commission rules (Built)
 
 Source: `20290303000000_affiliate_commission_guardrails.sql` and `20290303000100_affiliate_commission_ledger.sql`. Numbers there are marked *proposed defaults, unvalidated*.
@@ -110,7 +112,7 @@ How it is enforced (all covered by `scripts/db-tests/partner-scope.pglite.mjs`, 
 
 **[COUNSEL] before the UI ships:** showing a referred customer's business name and plan to the partner that referred them is a disclosure to a third party. Confirm the legal basis, what referred customers are told at signup, whether they can opt out, and how long access-log rows are kept.
 
-**[VERIFY]:** `attribute_partner_referral(p_code, p_user_id, p_email)` is executable by `anon` and trusts the caller-supplied `p_user_id`. A caller who knows a partner code and another user's id could attribute that user to the partner. Practical risk is low because ids are unguessable, but attribution should be derived from the authenticated session. This was left unchanged on purpose and is reported rather than fixed here.
+**Fixed in `20290315000100_partner_attribution_hardening.sql`:** `attribute_partner_referral` no longer trusts the caller-supplied `p_user_id`. The referred auth user must be at most 120 minutes old, a signed-in caller must be that user, an account with an active subscription cannot be attributed, a click older than the 30-day window is refused, and first touch wins. The old 3-argument function is dropped. The grace period and window are **PROPOSED** defaults. [VERIFY] with the owner. Staff re-assignment of an attribution is not built.
 
 ## 7. Support service levels (PROPOSED)
 
