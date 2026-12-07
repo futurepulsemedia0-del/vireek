@@ -68,7 +68,8 @@
     "acquisition": "Acquisition & activation",
     "plans": "Plans & churn",
     "experiments": "Experiments",
-    "operations": "Operations"
+    "operations": "Operations",
+    "saas": "SaaS metrics"
   },
   "ranges": {
     "d30": "Last 30 days",
@@ -88,10 +89,19 @@
     "no_new_customers": "No new paying customers in this period.",
     "no_spend_recorded": "No spend recorded for this channel and period.",
     "missing_inputs": "Missing inputs.",
-  "missing_inputs": "Missing inputs.",
-  "no_calls_in_window": "No handled calls in the last complete weeks.",
-  "no_resolved_jobs_in_window": "No booked job has been resolved (completed, cancelled or past due) yet.",
-  "no_accounts_with_calls": "No account received a handled call in that week."
+    "no_calls_in_window": "No handled calls in the last complete weeks.",
+    "no_resolved_jobs_in_window": "No booked job has been resolved (completed, cancelled or past due) yet.",
+    "no_accounts_with_calls": "No account received a handled call in that week.",
+    "no_history": "No ARR recorded yet for this month.",
+    "no_prior_arr": "There was no ARR twelve months ago, so growth is undefined.",
+    "no_profit_margin": "Profit margin for this month has not been entered.",
+    "invalid_profit_margin": "The entered profit margin is outside the allowed range.",
+    "incomplete_spend_quarter": "Marketing spend is missing for at least one month of the previous quarter.",
+    "zero_spend": "Spend for the previous quarter is zero, so the ratio is undefined.",
+    "partial_month": "This month is still in progress.",
+    "no_cohort": "No paying accounts at the start of the window.",
+    "no_new_mrr": "New customers carry no recurring revenue yet.",
+    "no_gross_margin": "Gross margin for this month has not been entered."
   },
   "revenue": {
     "bridge": "MRR bridge",
@@ -240,9 +250,21 @@
     "create": "Create draft",
     "invalid": "Check the fields: key format, name, hypothesis length, share 5–95, runtime 7–90 days.",
     "createFailed": "Could not create the experiment (is the key already used?).",
-    "surfaces": { "onboarding": "Onboarding", "trial": "Trial", "pricing": "Pricing" },
-    "metrics": { "activated_7d": "Activated within 7 days", "trial_to_paid": "Trial to paid" },
-    "status": { "draft": "Draft", "running": "Running", "concluded": "Concluded", "archived": "Archived" },
+    "surfaces": {
+      "onboarding": "Onboarding",
+      "trial": "Trial",
+      "pricing": "Pricing"
+    },
+    "metrics": {
+      "activated_7d": "Activated within 7 days",
+      "trial_to_paid": "Trial to paid"
+    },
+    "status": {
+      "draft": "Draft",
+      "running": "Running",
+      "concluded": "Concluded",
+      "archived": "Archived"
+    },
     "assignedN": "{{n}} accounts assigned",
     "results": "Results",
     "priceIntegrity": "I confirm the price shown to every arm equals the price charged, and that pricing/legal review is done.",
@@ -250,7 +272,11 @@
     "start": "Start",
     "archive": "Archive",
     "decision": "Decision",
-    "decisions": { "adopt": "Adopt", "iterate": "Iterate", "reject": "Reject" },
+    "decisions": {
+      "adopt": "Adopt",
+      "iterate": "Iterate",
+      "reject": "Reject"
+    },
     "conclude": "Conclude",
     "transitionFailed": "That change is not allowed.",
     "verdict": {
@@ -291,7 +317,12 @@
     "srmFail": "failed",
     "guardrail": "Guardrail {{name}}: {{status}}",
     "guardrailCancel": "cancellation requests",
-    "guardrailStatus": { "ok": "ok", "watch": "watch", "breached": "breached", "unknown": "not enough data" }
+    "guardrailStatus": {
+      "ok": "ok",
+      "watch": "watch",
+      "breached": "breached",
+      "unknown": "not enough data"
+    }
   },
   "ops": {
     "alerts": "Alerts",
@@ -343,5 +374,34 @@
     "distinct_currencies": "Currencies in use",
     "unsupported_interval_active": "Active subscriptions with an unsupported interval",
     "stripe_live_reconciliation": "Live Stripe reconciliation"
+  },
+  "saas": {
+    "title": "Company SaaS metrics",
+    "hint": "Computed from the Stripe subscription ledger and the spend you entered. Anything that cannot be computed from recorded data says so instead of showing a number.",
+    "noHistory": "No subscription history yet, so none of these metrics can be computed.",
+    "latestComplete": "Latest complete month: {{month}}",
+    "onlyPartial": "Only the month in progress has data so far. Metrics appear once a month has closed.",
+    "growthOnly": "ARR growth over twelve months is {{growth}}. Rule of 40 needs a profit margin as well.",
+    "month": "Month",
+    "tableCaption": "SaaS metrics by month",
+    "ruleOf40": "Rule of 40",
+    "ruleOf40Formula": "ARR growth over twelve months + profit margin (margin entered by staff)",
+    "magic": "Magic Number",
+    "magicFormula": "(ARR now − ARR three months ago) ÷ sales and marketing spend of the previous quarter. ARR-based variant.",
+    "nrr12": "NRR, 12 months",
+    "grr12": "GRR, 12 months",
+    "payback": "CAC payback",
+    "footnote": "ARR is MRR × 12, a run-rate. Spend comes from the Acquisition tab. Currencies are never converted or summed together.",
+    "marginTitle": "Profit margin (manual)",
+    "marginHint": "One figure per month. The repository has no operating-cost ledger, so the profit half of the Rule of 40 depends on this entry. Use the same basis every month.",
+    "marginPercent": "Margin (%)",
+    "marginPercentHelp": "Negative for a loss, for example -12.5",
+    "basis": "Basis",
+    "basis_operating": "Operating margin",
+    "basis_ebitda": "EBITDA margin",
+    "basis_fcf": "Free cash flow margin",
+    "marginEmpty": "No profit margin entered yet.",
+    "marginInvalid": "Check the fields: a month that is not in the future and a margin between -1000 and 100.",
+    "marginSaveFailed": "Could not save the profit margin."
   }
 }
