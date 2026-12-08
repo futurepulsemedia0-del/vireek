@@ -16,5 +16,6 @@
 | Platform / M&A | `platform/18-ma-readiness.md` |
 | Pricing research | `pricing/wtp-study.md` (Van Westendorp willingness-to-pay kit: method only, no results), `pricing/pricing-research.md` (interview and survey plan, question bank, sample size, path to the pricing page: plan only), `../scripts/pricing/van-westendorp.mjs` |
 | Governance | `governance/board-and-advisors.md` (board, advisory board, audit committee options and triggers; no board is assumed) |
+| Positioning / advisory board | `brand/positioning.md`, `cs/customer-advisory-board.md`, `customer-advisory/*` |
 | Planning | `ROADMAP.md`, `../CHANGELOG.md`, `_audit/DOCUMENTATION_GAP_REPORT.md` |
 | Regenerate catalogs | `python3 scripts/docs/gen-catalogs.py && python3 scripts/docs/gen-routes.py` |
