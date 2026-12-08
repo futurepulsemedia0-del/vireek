@@ -11,6 +11,7 @@
 | Testing | `TESTING.md`, `../e2e/README.md`, `../load/README.md`, `../supabase/tests/README.md` |
 | Mobile | `MOBILE_RELEASE.md`, `store/*`, `../android/README.md`, `../ios/README.md` |
 | Security & compliance | `../SECURITY.md`, `security/*`, `compliance/SOC2_READINESS.md`, `compliance/policies/`, `compliance/PUBLIC_CLAIMS_INVENTORY.md`, `claims-register.json`, `ai-governance/*` |
+| Governance & people (drafts) | `governance/code-of-ethics.md`, `hr/anti-harassment-policy.md`, `compliance/ethics-channel.md`, `../CODE_OF_CONDUCT.md` |
 | Brand / design | `brand/BRAND_ARCHITECTURE.md`, `../BRAND_GOVERNANCE.md`, `../BRAND_MOTION.md`, `design/*`, `brand/`, `voice-and-tone.md`, `VOICE_PERSONA_BIBLE.md` |
 | Press / IP | `comms/press-process.md`, `comms/press-release-template.md`, `ip/README.md`, `ip/trademark-clearance.md` |
 | Platform / M&A | `platform/18-ma-readiness.md` |
