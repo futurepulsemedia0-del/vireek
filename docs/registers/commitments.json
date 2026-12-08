@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "note": "Customer commitments register (decision D-10). Real rows are transcribed by the owner from SIGNED documents; the register is empty on purpose until then. Rows with \"example\": true are documentation only: they never count as coverage and must not be used for breach-notice or SLA decisions. Format and rules: docs/registers/README.md. Check: npm run registers:commitments.",
+  "commitments": [
+    {
+      "id": "example-acme-hvac-msa",
+      "example": true,
+      "exampleNote": "Documentation only. Acme HVAC is a made-up customer and every value below is invented to show the format. Delete this row once a real entry exists, or keep it as a reference.",
+      "customer": "Acme HVAC (fictional)",
+      "types": ["sla", "dpa", "residency", "breach_notification", "renewal"],
+      "summary": "EXAMPLE: custom uptime credit schedule, DPA annex, US-only hosting, 48-hour breach notice, 60-day non-renewal notice.",
+      "terms": {
+        "uptimePct": 99.5,
+        "creditCapPct": 20,
+        "residencyRegion": "US",
+        "breachNoticeHours": 48,
+        "renewalNoticeDays": 60
+      },
+      "source": {
+        "document": "EXAMPLE Master Services Agreement and Order Form",
+        "link": "https://example.com/not-a-real-document",
+        "signedOn": "2026-01-15",
+        "effectiveUntil": "2027-01-14"
+      },
+      "contractFiles": ["example-acme-hvac-msa.md"],
+      "owner": "TODO(owner): person accountable for this customer's commitments",
+      "reviewedOn": "2026-01-15"
+    }
+  ]
+}
