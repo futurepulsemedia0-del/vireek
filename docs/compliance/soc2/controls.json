@@ -217,6 +217,9 @@
         "supabase/migrations/20261103000000_enterprise_identity_security.sql",
         "src/components/StaffRoute.tsx",
         "docs/compliance/soc2/templates/access-review-signoff.md"
+        "supabase/migrations/20290403000000_periodic_access_review.sql",
+        "src/pages/admin/StaffAccessReviewPage.tsx",
+        "supabase/functions/access-review-reminder/index.ts"
       ],
       "collectors": [
         "supabase.access_review",
