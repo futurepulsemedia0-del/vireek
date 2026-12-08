@@ -185,7 +185,9 @@ export function RefundPolicyContent() {
               <ul className="ml-1 space-y-1.5">
                 <li>• Paid plans are billed in advance, either monthly or annually depending on the billing cycle you select.</li>
                 <li>• Subscriptions renew automatically at the end of each billing period unless canceled beforehand.</li>
+                <li>• Annual billing, where it is offered for a plan, charges for twelve months up front and renews once a year.</li>
                 <li>• Usage beyond your plan's included minutes is billed at the overage rate listed on your plan.</li>
+                <li>• Extra call minutes can be bought separately in packs of 100 minutes.</li>
               </ul>
             </SectionBody>
 
@@ -199,6 +201,14 @@ export function RefundPolicyContent() {
                 again afterward.
               </p>
               <p>There are no long-term contracts and no early-termination fees.</p>
+              <ul className="ml-1 space-y-1.5">
+                <li>• Only the account owner can cancel.</li>
+                <li>• Cancelling does not by itself create a refund or a credit for the unused part of the period you already paid for. This is also true for annual plans: access continues until the end of the paid year.</li>
+                <li>• Until the period ends you can undo the cancellation from the same page, and your subscription then keeps renewing as before.</li>
+                <li>• While a cancellation is scheduled, the plan cannot be changed.</li>
+                <li>• When the period ends, the account is suspended. Before that, you can download your customers, jobs and calls as CSV files from the cancellation page.</li>
+                <li>• Instead of cancelling, you may be offered a pause of 1 to 3 months, a discount, or a lower plan. No charges are collected during a pause.</li>
+              </ul>
             </SectionBody>
 
             <div className="mt-10">
@@ -229,18 +239,26 @@ export function RefundPolicyContent() {
             <SectionHeading id="free-trial" number="5" title="Free Trial & Onboarding Period" />
             <SectionBody>
               <p>
-                If you start on a free plan or a free trial, you are not charged until you actively
-                choose to upgrade to a paid plan. Because no payment is collected during a free
-                trial, there is nothing to refund for that period.
+                A free plan never charges you. Where a free trial is offered, it lasts 14 days, asks
+                for a payment card, and caps voice minutes at 60 for the whole trial. If you cancel
+                before the trial ends you are not charged. If you do not, the trial converts to a
+                paid plan and the first invoice is charged to your card.
+              </p>
+              <p>
+                No payment is collected during the trial itself, so there is nothing to refund for
+                that period. A charge made after the trial converts is covered by Section 4.
               </p>
             </SectionBody>
 
             <SectionHeading id="plan-changes" number="6" title="Upgrades, Downgrades & Plan Changes" />
             <SectionBody>
               <ul className="ml-1 space-y-1.5">
-                <li>• Upgrading takes effect immediately; any price difference is prorated for the remainder of the current billing period.</li>
+                <li>• Upgrading takes effect immediately. The amount due is the new plan's price for the rest of the current period, minus a credit for the unused time on your current plan. It is invoiced and charged right away, not at the next renewal.</li>
+                <li>• Before you confirm an upgrade you see the exact amount. If it changes, or the preview is more than 10 minutes old, you are asked to review it again.</li>
                 <li>• Downgrading takes effect at the start of your next billing period; you keep your current plan's features until then.</li>
                 <li>• We do not refund the difference in price when you downgrade mid-period.</li>
+                <li>• Plan changes are paused while a payment needs attention, and while a cancellation is scheduled.</li>
+                <li>• Only the account owner can change the plan. Switching between monthly and annual billing is not available in the dashboard; contact us to switch.</li>
               </ul>
             </SectionBody>
 
@@ -251,6 +269,10 @@ export function RefundPolicyContent() {
                 amount, or a charge after you already canceled — contact us right away. Verified
                 billing errors are corrected and refunded in full, regardless of the general policy
                 in Section 4.
+              </p>
+              <p>
+                If a payment for a pack of extra minutes is refunded or disputed, the minutes that
+                purchase added are reversed.
               </p>
             </SectionBody>
 
