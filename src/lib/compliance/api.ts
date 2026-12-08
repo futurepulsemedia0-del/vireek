@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { allInProgress, resolveClaims, type ClaimView } from '@/lib/compliance/trustClaims';
 import type { ControlRow, EvidenceRow } from '@/lib/compliance/controlStatus';
 import type { AckMatrix, PolicyOverview } from '@/lib/compliance/policyApproval';
+import type { Decision, ItemsPage, ReviewKind, ReviewOverview } from '@/lib/compliance/accessReview';
 import type { RecordInput, WorkforceOverview } from '@/lib/compliance/workforce';
 
 /** Staff-only (RLS). Non-staff callers get zero rows. */
@@ -66,3 +67,12 @@ export const addWorkforceRecord = (i: RecordInput) =>
     p_external_ref: i.externalRef.trim() || null,
   });
 export const setWorkforceRequirement = (key: string, required: boolean) => call<null>('staff_workforce_set_requirement', { p_key: key, p_required: required });
+
+// ---------------------------------------------------------------- periodic access review (staff only, ACC-03)
+export const fetchAccessReviewOverview = () => call<ReviewOverview>('staff_access_review_overview');
+export const fetchAccessReviewItems = (year: number, quarter: number, kind: ReviewKind | null, limit: number, offset: number) =>
+  call<ItemsPage>('staff_access_review_items', { p_year: year, p_quarter: quarter, p_kind: kind, p_limit: limit, p_offset: offset });
+export const decideAccessReviewItem = (year: number, quarter: number, kind: ReviewKind, subject: string, decision: Decision, note: string) =>
+  call<{ ok: boolean }>('staff_access_review_decide', { p_year: year, p_quarter: quarter, p_kind: kind, p_subject: subject, p_decision: decision, p_note: note.trim() || null });
+export const signOffAccessReview = (year: number, quarter: number, note: string) =>
+  call<{ ok: boolean; outcome: string; items_confirmed: number; items_revoked: number }>('staff_access_review_sign_off', { p_year: year, p_quarter: quarter, p_note: note.trim() || null });
