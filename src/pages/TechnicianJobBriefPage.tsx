@@ -16,6 +16,9 @@ import { JobUnknownsPanel } from '@/components/jobs/JobUnknownsPanel';
 import { JobPaymentPanel } from '@/components/technician/JobPaymentPanel';
 import { TechnicianTagPanel } from '@/components/technician/../tags/TechnicianTagPanel';
 import { NameplateScanCard } from '@/components/technician/NameplateScanCard';
+import { ArAssistCard } from '@/components/technician/ArAssistCard';
+import { useFeatureFlag } from '@/hooks/useFeatureFlag';
+import { AR_ASSIST_FLAG_KEY } from '@/lib/arAssist';
 import { PreJobBriefCard } from '@/components/technician/PreJobBriefCard';
 import { HandsFreeBrief } from '@/components/technician/HandsFreeBrief';
 import { InvoiceAssistPanel } from '@/components/technician/InvoiceAssistPanel';
@@ -30,7 +33,7 @@ export function TechnicianJobBriefPage() {
   const [busy, setBusy] = useState(false);
   const navigate2 = useNavigate();
   const { guardStart, complianceDialog } = useComplianceStartGuard();
-
+  const arEnabled = useFeatureFlag(AR_ASSIST_FLAG_KEY);
   const load = () => {
     if (!jobId) return;
     fetchJobBrief(jobId).then(setBrief);
@@ -136,6 +139,7 @@ export function TechnicianJobBriefPage() {
         )}
 
        <NameplateScanCard jobId={job.id} onCreated={load} /> 
+       {arEnabled && <ArAssistCard jobId={job.id} />}
        <VoiceLogPanel jobId={job.id} />
         <TechSalesLeadButton jobId={job.id} />
         <TechnicianTagPanel equipment={equipment} onAssigned={load} />
