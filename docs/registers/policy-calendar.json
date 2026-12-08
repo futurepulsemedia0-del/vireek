@@ -1,0 +1,166 @@
+{
+  "schema": "vireek.policy-calendar/v1",
+  "disclaimer": "Ownership and review-cadence register for the draft policies in docs/compliance/policies/. Every owner and date is a placeholder (TODO(owner)) until a named person fills it. No policy here is approved: approvals are recorded against the exact policy text at /staff/compliance-policies and are not evidence that a policy is followed. Review dates become real only after an approval effective date exists (next_review = effective date + review_interval_days). Not a SOC 2 report or certification.",
+  "entries": [
+    {
+      "slug": "acceptable-use",
+      "title": "Acceptable use policy (workforce)",
+      "source_path": "docs/compliance/policies/acceptable-use.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "access-control",
+      "title": "Access control and review policy",
+      "source_path": "docs/compliance/policies/access-control.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "quarterly",
+      "review_interval_days": 90,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "ai-incident-response",
+      "title": "AI incident response policy",
+      "source_path": "docs/compliance/policies/ai-incident-response.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "backup-disaster-recovery",
+      "title": "Backup and disaster recovery policy",
+      "source_path": "docs/compliance/policies/backup-disaster-recovery.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "business-continuity",
+      "title": "Business continuity policy",
+      "source_path": "docs/compliance/policies/business-continuity.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "change-management",
+      "title": "Change management policy",
+      "source_path": "docs/compliance/policies/change-management.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "data-classification-retention",
+      "title": "Data classification and retention policy",
+      "source_path": "docs/compliance/policies/data-classification-retention.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "incident-response",
+      "title": "Incident response policy",
+      "source_path": "docs/compliance/policies/incident-response.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "information-security",
+      "title": "Information security policy",
+      "source_path": "docs/compliance/policies/information-security.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "logging-monitoring",
+      "title": "Logging and monitoring policy",
+      "source_path": "docs/compliance/policies/logging-monitoring.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "onboarding-offboarding",
+      "title": "Onboarding and offboarding policy",
+      "source_path": "docs/compliance/policies/onboarding-offboarding.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "risk-assessment",
+      "title": "Risk assessment policy",
+      "source_path": "docs/compliance/policies/risk-assessment.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "secrets-key-rotation",
+      "title": "Secrets and key rotation policy",
+      "source_path": "docs/compliance/policies/secrets-key-rotation.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "security-training",
+      "title": "Security awareness training policy",
+      "source_path": "docs/compliance/policies/security-training.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "vendor-management",
+      "title": "Vendor and sub-processor management policy",
+      "source_path": "docs/compliance/policies/vendor-management.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "annual",
+      "review_interval_days": 365,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    },
+    {
+      "slug": "vulnerability-management",
+      "title": "Vulnerability management policy",
+      "source_path": "docs/compliance/policies/vulnerability-management.md",
+      "owner": "TODO(owner)",
+      "review_cadence": "quarterly",
+      "review_interval_days": 90,
+      "next_review": "TODO(owner)",
+      "status": "draft"
+    }
+  ]
+}
