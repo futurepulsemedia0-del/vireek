@@ -1,0 +1,95 @@
+// ---------------------------------------------------------------------------------------------
+// Price-change notice + gate (task 64)
+// ---------------------------------------------------------------------------------------------
+describe('price-change notice and charge gate', () => {
+  const UP = { amount_cents: 32900, previous_amount_cents: 29900 };
+
+  it('records the price-change notice when the regular reminder (which states both prices) is sent', async () => {
+    const { admin, tables } = fakeAdmin({ memberships: [member()], membership_renewal_cycles: [cycle({ ...UP })] });
+    const { d, sms } = deps();
+    await runRenewalPipeline(admin, d);
+    expect(tables.membership_renewal_cycles[0].price_change_notice_sent_at).toBe(NOW.toISOString());
+    const text = (sms.mock.calls[0] as unknown as [string, string])[1];
+    expect(text).toContain('$329');
+    expect(text).toContain('$299');
+  });
+
+  it('sends one dedicated price notice when no regular reminder is due, and never repeats it', async () => {
+    const { admin, tables } = fakeAdmin({ memberships: [member()], membership_renewal_cycles: [cycle({ ...UP, notices_sent: ['60'] })] });
+    const { d, sms } = deps();
+    await runRenewalPipeline(admin, d);
+    expect(sms).toHaveBeenCalledTimes(1);
+    expect((sms.mock.calls[0] as unknown as [string, string])[1]).toContain('(currently $299)');
+    expect(tables.membership_renewal_cycles[0].price_change_notice_sent_at).toBe(NOW.toISOString());
+    await runRenewalPipeline(admin, d);
+    expect(sms).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not record a price notice when the price is unchanged, or the member turned auto-renew off', async () => {
+    const a = fakeAdmin({ memberships: [member()], membership_renewal_cycles: [cycle()] });
+    await runRenewalPipeline(a.admin, deps().d);
+    expect(a.tables.membership_renewal_cycles[0].price_change_notice_sent_at).toBeUndefined();
+    const m = member({ auto_renew: false });
+    const b = fakeAdmin({ memberships: [m], membership_renewal_cycles: [cycle({ ...UP, memberships: m, quote_status: 'declined' })] });
+    const { d, sms } = deps();
+    await runRenewalPipeline(b.admin, d);
+    expect(sms).not.toHaveBeenCalled();
+    expect(b.tables.membership_renewal_cycles[0].price_change_notice_sent_at).toBeUndefined();
+  });
+
+  describe('off-session charge', () => {
+    const due = () => member({ current_period_end: iso(-0.1), ...CARD });
+    const setup = (cycleOver: Row) => {
+      const m = due();
+      return fakeAdmin({
+        memberships: [m],
+        stripe_connect_accounts: CONNECT,
+        membership_renewal_cycles: [cycle({ memberships: m, stage: 'due', payment_route: 'card_on_file', notices_sent: ['60', '30', '7'], ...cycleOver })],
+      });
+    };
+    const ok = () => vi.fn(async (i: any) => ({ outcome: 'succeeded' as const, intent: { id: 'pi_1', status: 'succeeded', metadata: i.metadata } }));
+    const fin = () => vi.fn(async () => ({ handled: true, status: 'paid' }));
+
+    it('HOLDS a higher-priced renewal with no timely notice: no charge, pay link sent, no retries', async () => {
+      const { admin, tables } = setup({ ...UP });
+      const charge = ok();
+      const { d, sms } = deps({ charge, finalize: fin() });
+      const counts = await runRenewalPipeline(admin, d);
+      expect(charge).not.toHaveBeenCalled();
+      expect(counts.charged).toBe(0);
+      expect(counts.charge_requires_action).toBe(1);
+      expect(tables.membership_renewal_cycles[0]).toMatchObject({ payment_route: 'pay_link', last_charge_error: 'price_change_unconfirmed', charge_attempts: 3 });
+      expect(tables.memberships[0].status).toBe('active');
+      expect((sms.mock.calls[0] as unknown as [string, string])[1]).toContain("haven't charged");
+      await runRenewalPipeline(admin, d);
+      expect(charge).not.toHaveBeenCalled();
+    });
+
+    it('holds when the notice came too late', async () => {
+      const { admin } = setup({ ...UP, price_change_notice_sent_at: iso(-0.1 - 10) });
+      const charge = ok();
+      await runRenewalPipeline(admin, deps({ charge, finalize: fin() }).d);
+      expect(charge).not.toHaveBeenCalled();
+    });
+
+    it('charges the higher price when notice was sent 30+ days before the renewal date', async () => {
+      const { admin } = setup({ ...UP, price_change_notice_sent_at: iso(-0.1 - 45) });
+      const charge = ok();
+      const counts = await runRenewalPipeline(admin, deps({ charge, finalize: fin() }).d);
+      expect(counts.charged).toBe(1);
+      expect((charge.mock.calls[0][0] as any).amountCents).toBe(32900);
+    });
+
+    it('charges the higher price when the member explicitly accepted the quote', async () => {
+      const { admin } = setup({ ...UP, quote_status: 'accepted' });
+      const charge = ok();
+      expect((await runRenewalPipeline(admin, deps({ charge, finalize: fin() }).d)).charged).toBe(1);
+    });
+
+    it('a price decrease is charged normally', async () => {
+      const { admin } = setup({ amount_cents: 19900, previous_amount_cents: 29900 });
+      const charge = ok();
+      expect((await runRenewalPipeline(admin, deps({ charge, finalize: fin() }).d)).charged).toBe(1);
+    });
+  });
+});
