@@ -10,7 +10,7 @@ import { Leaf } from 'lucide-react';
 import { useLandscapingAccess } from '@/lib/landscapingApi';
 import {
   BarChart3, Ruler, FileUp, LayoutTemplate, Globe, Globe2, BookOpen, BookMarked, ClipboardCheck, Link2, QrCode,
-  ScrollText, Home, Phone, LogOut, Menu, X, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
+  ScrollText, Home, Phone, PhoneForwarded, LogOut, Menu, X, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
   PhoneMissed, Inbox, Target, Users, Wrench, Medal, BookUser, Settings, Lightbulb, GraduationCap,
   BookOpenCheck, Gauge, Compass, Hourglass, Waves, ShieldCheck, Scale, BadgePercent, Tags, TicketPercent,
   FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronDown, ChevronRight, ChevronLeft, ChevronsUpDown, Search, Keyboard,
@@ -208,6 +208,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Truck Operations', href: '/dashboard/inventory/trucks', icon: Truck },
   { label: 'Phone Numbers', href: '/dashboard/phone-numbers', icon: Phone },
   { label: 'Phone Resilience', href: '/dashboard/voice-resilience', icon: ShieldCheck, requiresPermission: 'can_edit_business_profile' },
+  { label: 'Phone Integrations', href: '/dashboard/phone-integrations', icon: PhoneForwarded, requiresPermission: 'can_edit_business_profile' },
   { label: 'Number Reputation', href: '/dashboard/phone-numbers/reputation', icon: ShieldCheck, requiresPermission: 'can_manage_numbers' },
   { label: 'Voice Platform', href: '/dashboard/voice-platform', icon: Mic, requiresPermission: 'can_manage_numbers' },
   { label: 'Blocklist & DNC', href: '/dashboard/blocklist', icon: Ban, requiresPermission: 'can_manage_numbers' },
