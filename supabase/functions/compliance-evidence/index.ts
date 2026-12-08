@@ -211,6 +211,57 @@ const EDGE: Record<string, Collector> = {
     const overdue = Number(d.deletion_requests_overdue ?? 0);
     return envelope('supabase.retention', 'collected', overdue === 0 ? 'pass' : 'fail', { policies: d.policies ?? {}, deletionRequestsOverdue: overdue }, { deletionRequestsByStatus: d.deletion_requests_by_status ?? [] }, ref, now);
   },
+
+  // Counts only. 'pass' needs every policy approved, unchanged, hash-synced, acknowledged and NOT self-approved.
+  'supabase.policy_approvals': async (admin, now, ref) => {
+    const d = await rpc<Record<string, Json>>(admin, 'compliance_policy_summary');
+    const n = (k: string) => Number(d[k] ?? 0);
+    const total = n('policies_total');
+    const clean = total > 0 && n('never_approved') === 0 && n('content_changed') === 0 && n('overdue') === 0 && n('unsynced_hashes') === 0 && n('pending_acknowledgements') === 0 && n('self_approved_current') === 0;
+    return envelope(
+      'supabase.policy_approvals',
+      'collected',
+      clean ? 'pass' : 'fail',
+      { policiesTotal: total, activeStaff: n('active_staff'), neverApproved: n('never_approved'), contentChanged: n('content_changed'), overdue: n('overdue'), reviewDue: n('review_due'), current: n('current'), selfApprovedCurrent: n('self_approved_current'), pendingAcknowledgements: n('pending_acknowledgements'), unsyncedHashes: n('unsynced_hashes') },
+      { byPolicy: d.by_policy ?? [] },
+      ref,
+      now,
+    );
+  },
+
+  // 'info' while no requirement is marked required (or no active staff): nothing can be judged yet.
+  'supabase.workforce_records': async (admin, now, ref) => {
+    const d = await rpc<{ active_staff?: number; requirements?: { requirement_key: string; required: boolean; current: number; waived: number; expired: number; missing: number }[] }>(admin, 'compliance_workforce_summary');
+    const reqs = d.requirements ?? [];
+    const required = reqs.filter((r) => r.required);
+    const gaps = required.reduce((a, r) => a + Number(r.expired ?? 0) + Number(r.missing ?? 0), 0);
+    const activeStaff = Number(d.active_staff ?? 0);
+    return envelope(
+      'supabase.workforce_records',
+      'collected',
+      required.length === 0 || activeStaff === 0 ? 'info' : gaps === 0 ? 'pass' : 'fail',
+      { activeStaff, requirements: reqs.length, requiredRequirements: required.length, missingOrExpiredRecords: gaps },
+      { requirements: reqs as unknown as Json[] },
+      ref,
+      now,
+    );
+  },
+
+  // No report received => 'fail'. An absent pentest is not a pass.
+  'supabase.pentest_findings': async (admin, now, ref) => {
+    const d = await rpc<Record<string, Json>>(admin, 'compliance_pentest_summary');
+    const n = (k: string) => Number(d[k] ?? 0);
+    const ok = n('reports_received') > 0 && n('overdue') === 0 && n('retest_overdue') === 0;
+    return envelope(
+      'supabase.pentest_findings',
+      'collected',
+      ok ? 'pass' : 'fail',
+      { engagements: n('engagements_total'), reportsReceived: n('reports_received'), lastReportReceivedOn: (d.last_report_received_on as string | null) ?? null, findingsTotal: n('findings_total'), overdue: n('overdue'), overdueCriticalOrHigh: n('overdue_critical_or_high'), awaitingRetest: n('awaiting_retest'), retestOverdue: n('retest_overdue') },
+      { engagementsByStatus: d.engagements_by_status ?? [], openBySeverity: d.open_by_severity ?? [] },
+      ref,
+      now,
+    );
+  },
 };
 
 // ------------------------------------------------------------------ persistence
@@ -317,6 +368,13 @@ Deno.serve(async (req: Request) => {
       case 'sync_controls':
         return await syncControls(admin, body.registry);
 
+      case 'sync_policies': {
+        const items = Array.isArray(body.policies) ? body.policies : null;
+        if (!items || items.length === 0 || items.length > 100) return json({ error: 'policies must contain 1..100 items' }, 400);
+        const { data, error } = await admin.rpc('compliance_sync_policy_hashes', { p_items: items });
+        if (error) return json({ error: `policies: ${error.message}` }, error.code === '22023' ? 400 : 500);
+        return json({ ok: true, ...((data as Record<string, unknown> | null) ?? {}) });
+      }
       case 'ingest': {
         const records = Array.isArray(body.records) ? body.records : null;
         if (!records || records.length === 0 || records.length > MAX_RECORDS_PER_REQUEST) return json({ error: `records must contain 1..${MAX_RECORDS_PER_REQUEST} items` }, 400);
