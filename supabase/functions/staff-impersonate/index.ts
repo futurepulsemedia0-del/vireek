@@ -24,6 +24,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 import { jwtAal, mfaEnforcementActive } from "../_shared/security/aal.ts";
+import { approvalDeniedBody, requireApproval } from "../_shared/approvals/requireApproval.ts";
 import {
   IMPERSONATION_MAX_PER_HOUR,
   IMPERSONATION_MINUTES,
@@ -138,7 +139,16 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: "A support session is already open for this account." }, 409);
       }
     }
-
+    // Dual approval: when `impersonation_grant` is enforced, a SECOND staff member must have approved this exact
+    // session (same account, same duration). Off by default; see docs/security/dual-approval.md.
+    const approval = await requireApproval(
+      { admin, log: (e) => console.error(JSON.stringify(e)) },
+      { action: "impersonation_grant", actorId: staffId, targetType: "account", targetId: accountId, params: { minutes: IMPERSONATION_MINUTES } },
+    );
+    if (!approval.ok) {
+      await audit(admin, { staff_id: staffId, staff_email: staffEmail, action: "impersonation_denied", target_account_id: accountId, reason, metadata: { why: approval.code } });
+      return jsonResponse(approvalDeniedBody(approval), approval.status);
+    }
     const expiresAt = new Date(Date.now() + IMPERSONATION_MINUTES * 60_000).toISOString();
     const { data: session, error: sessionError } = await admin
       .from("staff_impersonation_sessions")
