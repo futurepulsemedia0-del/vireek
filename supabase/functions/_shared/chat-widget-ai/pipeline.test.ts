@@ -82,6 +82,29 @@ describe("safety", () => {
     expect(wantsHuman("با اپراتور صحبت کنم")).toBe(true);
     expect(wantsHuman("how much is a tune-up")).toBe(false);
   });
+  it("covers French, German and Arabic emergencies, without firing on detectors", () => {
+    expect(detectEmergency("il y a une odeur de gaz")).toBe(true);
+    expect(detectEmergency("je vois de la fumée")).toBe(true);
+    expect(detectEmergency("ich rieche Gasgeruch")).toBe(true);
+    expect(detectEmergency("es gibt Rauch im Keller")).toBe(true);
+    expect(detectEmergency("هناك رائحة غاز في المطبخ")).toBe(true);
+    expect(detectEmergency("يوجد حريق")).toBe(true);
+    expect(detectEmergency("Installez-vous un détecteur de fumée ?")).toBe(false);
+    expect(detectEmergency("Installieren Sie Rauchmelder?")).toBe(false);
+    expect(detectEmergency("¿instalan un detector de humo?")).toBe(false);
+    expect(detectEmergency("هل تركبون كاشف دخان")).toBe(false);
+  });
+  it("detects requests for a person in French, German and Arabic", () => {
+    expect(wantsHuman("je voudrais parler à un humain")).toBe(true);
+    expect(wantsHuman("ich möchte mit einem Menschen sprechen")).toBe(true);
+    expect(wantsHuman("أريد التحدث إلى شخص")).toBe(true);
+  });
+  it("tells Persian from Arabic and detects fr/de", () => {
+    expect(detectLanguage("چطور می‌توانم تماس بگیرم")).toBe("fa");
+    expect(detectLanguage("هناك رائحة غاز")).toBe("ar");
+    expect(detectLanguage("bonjour, j'ai besoin d'aide")).toBe("fr");
+    expect(detectLanguage("hallo, ich brauche Hilfe")).toBe("de");
+  });
   it("detects language", () => {
     expect(detectLanguage("سلام")).toBe("fa");
     expect(detectLanguage("hola, necesito ayuda")).toBe("es");
