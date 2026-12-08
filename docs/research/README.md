@@ -10,6 +10,7 @@ This folder holds the materials to run and record usability research with field 
 | [CONSENT_FORM_TEMPLATE.md](CONSENT_FORM_TEMPLATE.md) | Obtain informed consent (written or verbal). **Needs legal review `[COUNSEL]` before first use** |
 | [FIELD_USABILITY_TEST_SCRIPT.md](FIELD_USABILITY_TEST_SCRIPT.md) | Facilitate sessions under gloves, glare, a noisy truck and weak signal |
 | [FINDINGS_REPOSITORY_TEMPLATE.md](FINDINGS_REPOSITORY_TEMPLATE.md) | Record sessions, findings and hypotheses with evidence and severity |
+| [user-research-program.md](user-research-program.md) | Run continuous research: cadence, recruiting from consenting accounts, interview guide, the `research_insights` repository (staff-only) |
 | [`../../e2e/tech-field-conditions.spec.ts`](../../e2e/tech-field-conditions.spec.ts) | Automated **proxy** check of core technician flows under throttled network and CPU |
 
 ## What the automated test can and cannot tell us
