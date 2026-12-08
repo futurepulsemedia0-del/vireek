@@ -137,6 +137,8 @@
     "claims:check": "node scripts/check-claims.mjs",
     "claims:gate": "node scripts/claims-gate/check-claims-gate.mjs",
     "test:scripts:claims-gate": "node --test scripts/claims-gate/claims-gate.test.mjs",
+    "registers:commitments": "node scripts/registers/check-commitments.mjs",
+    "test:scripts:commitments": "node --test scripts/registers/commitments.test.mjs",
     "claims:src": "node scripts/claims-gate/check-src-claims.mjs",
     "claims:src:baseline": "node scripts/claims-gate/check-src-claims.mjs --write-baseline",
     "test:scripts:claims-src": "node --test scripts/claims-gate/src-claims.test.mjs",
