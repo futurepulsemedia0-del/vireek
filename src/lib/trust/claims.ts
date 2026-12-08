@@ -53,6 +53,10 @@ export interface Claim {
   assertive?: string[];
   /** What the owner must provide to move the claim forward. */
   needs?: string;
+  /** ISO date (YYYY-MM-DD): the evidence is no longer valid ON this day (first expired day). Optional; the review-age rule always applies too. */
+  expiresOn?: string;
+  /** Wording public pages show while a 'verified' claim is not live (expired / incomplete). Falls back to IN_PROGRESS_FALLBACK. */
+  inProgressStatement?: string;
 }
 
 export const MAX_REVIEW_AGE_DAYS = 180;
@@ -149,6 +153,56 @@ export const CLAIMS: Claim[] = [
     reviewedOn: '2026-11-01',
     owner: 'ali',
     assertive: ['ISO[ /-]?(?:IEC )?27001(?:[- ]certified|[- ]compliant|[- ]aligned)?(?=[^.]*\\b(?:certified|compliant|aligned)\\b)'],
+  },
+  {
+    id: 'security.encryption',
+    category: 'security',
+    statement: 'Encryption in transit and at rest: the supporting evidence is being compiled and will be linked here once it is on file.',
+    status: 'in_progress',
+    kind: 'fact',
+    reviewedOn: '2026-12-06',
+    owner: 'ali',
+    needs: 'TODO(owner): confirm the claim is true, then add evidence { label, href } (for example the matching section of /security/whitepaper), set status to verified and update reviewedOn.',
+  },
+  {
+    id: 'security.tenant-isolation',
+    category: 'security',
+    statement: 'Account isolation: the supporting evidence is being compiled and will be linked here once it is on file.',
+    status: 'in_progress',
+    kind: 'fact',
+    reviewedOn: '2026-12-06',
+    owner: 'ali',
+    needs: 'TODO(owner): link proof that row-level security isolates accounts (for example the passing isolation test run or the whitepaper section), then set status to verified.',
+  },
+  {
+    id: 'security.role-based-access',
+    category: 'security',
+    statement: 'Role-based team access: the supporting evidence is being compiled and will be linked here once it is on file.',
+    status: 'in_progress',
+    kind: 'fact',
+    reviewedOn: '2026-12-06',
+    owner: 'ali',
+    needs: 'TODO(owner): link proof (permission model documentation or tests), then set status to verified.',
+  },
+  {
+    id: 'security.customer-controls',
+    category: 'security',
+    statement: 'Customer controls over what Vireek says and does: the supporting evidence is being compiled and will be linked here once it is on file.',
+    status: 'in_progress',
+    kind: 'fact',
+    reviewedOn: '2026-12-06',
+    owner: 'ali',
+    needs: 'TODO(owner): link proof (settings documentation or tests), then set status to verified.',
+  },
+  {
+    id: 'trust.data-handling-docs',
+    category: 'compliance',
+    statement: 'Data-handling documentation: the supporting evidence is being compiled and will be linked here once it is on file.',
+    status: 'in_progress',
+    kind: 'fact',
+    reviewedOn: '2026-12-06',
+    owner: 'ali',
+    needs: 'TODO(owner): link the published Privacy Policy and Terms (for example /privacy), then set status to verified.',
   },
   {
     id: 'security.pentest',
@@ -289,6 +343,9 @@ export function validateClaims(claims: Claim[] = CLAIMS, now: Date = new Date())
     }
     if (!c.owner.trim()) errors.push(`${c.id}: owner is required`);
     if (!c.statement.trim()) errors.push(`${c.id}: statement is required`);
+    if (c.expiresOn !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(c.expiresOn) || Number.isNaN(Date.parse(c.expiresOn)))) {
+      errors.push(`${c.id}: expiresOn must be a valid YYYY-MM-DD date`);
+    }
     if (c.status === 'verified') {
       if (!c.evidence?.href) errors.push(`${c.id}: verified claims need evidence.href`);
       if (isStale(c, now)) errors.push(`${c.id}: verified claim not reviewed in ${MAX_REVIEW_AGE_DAYS} days`);
