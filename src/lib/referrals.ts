@@ -2,7 +2,7 @@
 // Types
 // ============================================================
 
-export type RewardType = 'credit' | 'discount' | 'cash';
+export type RewardType = 'credit' | 'discount' | 'cash' | 'gift_card';
 export type ConversionStatus = 'pending' | 'converted' | 'rewarded';
 export type PayoutMethod =
   | 'account_credit'
@@ -58,6 +58,12 @@ export interface ConversionDetail {
   payout_id: string | null;
   payout_method: PayoutMethod | null;
   payout_paid_at: string | null;
+  /** Booking (job) that started the referral. Null for referrals made before attribution existed. */
+  attributed_job_id?: string | null;
+  held_at?: string | null;
+  hold_reasons?: HoldReason[] | null;
+  hold_resolution?: 'released' | 'rejected' | null;
+  hold_note?: string | null;
 }
 
 // ============================================================
@@ -68,6 +74,7 @@ export const REWARD_TYPE_LABELS: Record<RewardType, string> = {
   credit: 'Account credit',
   discount: 'Percent discount',
   cash: 'Cash',
+  gift_card: 'Gift card',
 };
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
@@ -112,7 +119,8 @@ export function formatMoney(n: number): string {
 
 export function formatReward(type: RewardType, value: number): string {
   if (type === 'discount') return `${Number(value.toFixed(2))}% off`;
-  return `${formatMoney(value)} ${type === 'credit' ? 'account credit' : 'cash'}`;
+  const noun = { credit: 'account credit', cash: 'cash', gift_card: 'gift card', discount: 'discount' }[type];
+  return `${formatMoney(value)} ${noun}`;
 }
 
 export function referrerLabel(row: { referrer_name: string | null; code: string }): string {
@@ -297,9 +305,20 @@ export function summarizeBoard(rows: LeaderboardRow[]) {
 
 export type PayoutFilter = 'to_pay' | 'pending' | 'paid' | 'all';
 
-export const isPayable = (c: Pick<ConversionDetail, 'status' | 'reward_type'>): boolean =>
-  c.status === 'converted' && c.reward_type !== null;
+export type HoldState = 'none' | 'review' | 'released' | 'rejected';
 
+export function holdState(c: Pick<ConversionDetail, 'held_at' | 'hold_resolution'>): HoldState {
+  if (!c.held_at) return 'none';
+  if (c.hold_resolution === 'released') return 'released';
+  if (c.hold_resolution === 'rejected') return 'rejected';
+  return 'review';
+}
+
+/** Mirrors record_referral_payouts: converted, priced and not held (or released after review). */
+export const isPayable = (c: Pick<ConversionDetail, 'status' | 'reward_type' | 'held_at' | 'hold_resolution'>): boolean => {
+  const h = holdState(c);
+  return c.status === 'converted' && c.reward_type !== null && (h === 'none' || h === 'released');
+};
 export function filterConversions(
   list: ConversionDetail[],
   { tab, query }: { tab: PayoutFilter; query: string },
@@ -339,5 +358,150 @@ export function sumPayable(list: Pick<ConversionDetail, 'reward_type' | 'reward_
 
 export function defaultMethodFor(types: RewardType[]): PayoutMethod {
   if (types.length === 0 || new Set(types).size > 1) return 'other';
-  return { credit: 'account_credit', cash: 'cash', discount: 'invoice_discount' }[types[0]] as PayoutMethod;
+  return { credit: 'account_credit', cash: 'cash', discount: 'invoice_discount', gift_card: 'gift_card' }[types[0]] as PayoutMethod;
+}
+
+// ============================================================
+// Fraud limits + review queue
+// ============================================================
+
+export type HoldReason = 'self_referral' | 'duplicate_contact' | 'referrer_30_day_limit' | 'referrer_lifetime_limit' | 'monthly_budget';
+
+export const HOLD_REASON_LABELS: Record<HoldReason, string> = {
+  self_referral: 'The referrer and the new customer share a phone number or e-mail',
+  duplicate_contact: 'The same phone or e-mail was already referred by this person',
+  referrer_30_day_limit: 'This person reached the 30-day reward limit',
+  referrer_lifetime_limit: 'This person reached the lifetime reward limit',
+  monthly_budget: 'The monthly reward budget would be exceeded',
+};
+
+export function describeHoldReasons(reasons: readonly string[] | null | undefined): string[] {
+  return (reasons ?? []).map((r) => HOLD_REASON_LABELS[r as HoldReason] ?? 'Flagged for review');
+}
+
+export interface FraudSettings {
+  fraud_checks_enabled: boolean;
+  max_rewards_per_referrer_30d: number;
+  max_rewards_per_referrer_total: number;
+  monthly_reward_budget: number | null;
+}
+
+/** Same defaults as the SQL trigger when an account has no settings row. */
+export const DEFAULT_FRAUD_SETTINGS: FraudSettings = {
+  fraud_checks_enabled: true,
+  max_rewards_per_referrer_30d: 5,
+  max_rewards_per_referrer_total: 50,
+  monthly_reward_budget: null,
+};
+
+export interface FraudSettingsForm {
+  enabled: boolean;
+  max30d: string;
+  maxTotal: string;
+  monthlyBudget: string;
+}
+export type FraudSettingsErrors = Partial<Record<'max30d' | 'maxTotal' | 'monthlyBudget', string>>;
+
+export function settingsToForm(s: FraudSettings): FraudSettingsForm {
+  return {
+    enabled: s.fraud_checks_enabled,
+    max30d: String(s.max_rewards_per_referrer_30d),
+    maxTotal: String(s.max_rewards_per_referrer_total),
+    monthlyBudget: s.monthly_reward_budget === null ? '' : String(s.monthly_reward_budget),
+  };
+}
+
+const wholeNumber = (v: string, max: number): number | null => {
+  const t = v.trim();
+  if (!/^\d{1,5}$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 1 && n <= max ? n : null;
+};
+
+/** Same bounds as the table CHECK constraints. */
+export function validateFraudSettings(f: FraudSettingsForm): FraudSettingsErrors {
+  const e: FraudSettingsErrors = {};
+  if (wholeNumber(f.max30d, 1000) === null) e.max30d = 'Enter a whole number from 1 to 1000.';
+  if (wholeNumber(f.maxTotal, 10000) === null) e.maxTotal = 'Enter a whole number from 1 to 10000.';
+  if (f.monthlyBudget.trim() !== '') {
+    const b = parseDecimal(f.monthlyBudget);
+    if (b === null || b <= 0 || b > 10_000_000) e.monthlyBudget = 'Enter a dollar amount, or leave it empty for no cap.';
+  }
+  return e;
+}
+
+export function settingsFromForm(f: FraudSettingsForm): FraudSettings {
+  return {
+    fraud_checks_enabled: f.enabled,
+    max_rewards_per_referrer_30d: wholeNumber(f.max30d, 1000) ?? DEFAULT_FRAUD_SETTINGS.max_rewards_per_referrer_30d,
+    max_rewards_per_referrer_total: wholeNumber(f.maxTotal, 10000) ?? DEFAULT_FRAUD_SETTINGS.max_rewards_per_referrer_total,
+    monthly_reward_budget: f.monthlyBudget.trim() === '' ? null : parseDecimal(f.monthlyBudget),
+  };
+}
+
+export const needsReview = (c: Pick<ConversionDetail, 'status' | 'held_at' | 'hold_resolution'>): boolean =>
+  c.status === 'converted' && holdState(c) === 'review';
+
+// ============================================================
+// Homeowner ledger (customer portal)
+// ============================================================
+
+export type LedgerState = 'signed_up' | 'earned' | 'under_review' | 'paid' | 'declined';
+
+export interface LedgerEntry {
+  id: string;
+  friend: string;
+  state: LedgerState;
+  reward_type: RewardType | null;
+  reward_value: number | null;
+  reward_amount: number | null;
+  method: PayoutMethod | null;
+  date: string;
+}
+
+export interface CustomerReferralLedger {
+  code: string | null;
+  reward_type: RewardType | null;
+  reward_value: number | null;
+  clicks: number;
+  entries: LedgerEntry[];
+  totals: { friends: number; paid: number; pending: number; under_review: number };
+}
+
+export const LEDGER_STATE_LABELS: Record<LedgerState, string> = {
+  signed_up: 'Signed up',
+  earned: 'Reward earned',
+  under_review: 'Being reviewed',
+  paid: 'Paid',
+  declined: 'Not eligible',
+};
+
+export function normalizeLedger(raw: unknown): CustomerReferralLedger | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const t = (r.totals ?? {}) as Record<string, unknown>;
+  const n = (v: unknown): number => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  const nOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : n(v));
+  const entries = Array.isArray(r.entries) ? (r.entries as Record<string, unknown>[]) : [];
+  return {
+    code: typeof r.code === 'string' ? r.code : null,
+    reward_type: (r.reward_type as RewardType | null) ?? null,
+    reward_value: nOrNull(r.reward_value),
+    clicks: n(r.clicks),
+    entries: entries.map((e) => ({
+      id: String(e.id),
+      friend: typeof e.friend === 'string' && e.friend ? e.friend : 'A friend',
+      state: (e.state as LedgerState) in LEDGER_STATE_LABELS ? (e.state as LedgerState) : 'signed_up',
+      reward_type: (e.reward_type as RewardType | null) ?? null,
+      reward_value: nOrNull(e.reward_value),
+      reward_amount: nOrNull(e.reward_amount),
+      method: (e.method as PayoutMethod | null) ?? null,
+      date: String(e.date ?? ''),
+    })),
+    totals: { friends: n(t.friends), paid: n(t.paid), pending: n(t.pending), under_review: n(t.under_review) },
+  };
+}
+
+export function ledgerEntryReward(e: Pick<LedgerEntry, 'reward_type' | 'reward_value'>): string {
+  return e.reward_type && e.reward_value !== null ? formatReward(e.reward_type, e.reward_value) : 'No reward set';
 }
