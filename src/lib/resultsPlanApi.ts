@@ -3,6 +3,7 @@
  * Reads go through RLS; writes only through edge functions / SECURITY DEFINER RPCs.
  */
 import { supabase } from '@/lib/supabase';
+import type { EconomicsAccountInput, EconomicsRowInput } from '../../supabase/functions/_shared/results-plan/economics';
 import { statementCsv, summarize, type StatementLine, type Summary } from '../../supabase/functions/_shared/results-plan/statement';
 
 export { statementCsv, summarize };
@@ -130,3 +131,10 @@ export async function staffPendingJobFlags(): Promise<Array<{ id: string; user_i
 export const staffResolveDispute = async (id: string, uphold: boolean, note: string) => { const { error } = await supabase.rpc('rp_staff_resolve_dispute', { p_id: id, p_uphold: uphold, p_note: note }); if (error) throw error; };
 export const staffResolveJobFlag = async (id: string, accept: boolean) => { const { error } = await supabase.rpc('rp_staff_resolve_job_flag', { p_id: id, p_accept: accept }); if (error) throw error; };
 export const staffSetStatus = async (userId: string, status: 'paused' | 'active', reason: string) => { const { error } = await supabase.rpc('rp_staff_set_status', { p_user: userId, p_status: status, p_reason: reason }); if (error) throw error; };
+
+export async function staffEconomics(from: string, to: string): Promise<{ accounts: EconomicsAccountInput[]; rows: EconomicsRowInput[] }> {
+  const { data, error } = await supabase.rpc('rp_staff_economics', { p_from: from, p_to: to });
+  if (error) throw error;
+  const d = (data ?? {}) as { accounts?: EconomicsAccountInput[]; rows?: EconomicsRowInput[] };
+  return { accounts: d.accounts ?? [], rows: d.rows ?? [] };
+}
