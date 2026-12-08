@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, PenLine, Type } from 'lucide-react';
 import { Input } from '@/components/ui/Input';
 import type { SignatureType } from '@/lib/signatures';
+import type { PointerKind } from '@/lib/signatureEvidence';
 import { loadSignatureFonts } from '@/lib/loadSignatureFonts';
 
 export const TYPED_SIGNATURE_FONTS: { id: string; label: string; family: string }[] = [
@@ -36,17 +37,26 @@ export function SignaturePad({ defaultName = '', onChange }: SignaturePadProps) 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(false);
   const lastPoint = useRef<{ x: number; y: number } | null>(null);
+  const hasInk = useRef(false);
+  const lastWidth = useRef(0);
+  const pointerKind = useRef<PointerKind>('mouse');
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange; // a parent passing an inline callback must not re-size (and wipe) the canvas
+  });
 
   const setupCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0) return; // hidden or not laid out yet: sizing now would zero the canvas
+    lastWidth.current = rect.width;
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -69,7 +79,9 @@ export function SignaturePad({ defaultName = '', onChange }: SignaturePadProps) 
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    pointerKind.current = e.pointerType === 'touch' || e.pointerType === 'pen' ? e.pointerType : 'mouse';
     drawing.current = true;
     lastPoint.current = pointerPos(e);
   };
