@@ -23,6 +23,10 @@ import {
 } from "../_shared/property-vision/taxonomy.ts";
 import { cleanText, extractJson, normalizeAnalysis } from "../_shared/property-vision/normalize.ts";
 import {
+  AERIAL_PROMPT_VERSION, AERIAL_RESPONSE_SCHEMA, AERIAL_SYSTEM_PROMPT, aerialCapturedAtIso, buildAerialUserText,
+  parseAerialProvenance, type AerialProvenance,
+} from "../_shared/property-vision/aerial.ts";
+import {
   buildAssetInsert, buildMemoryContext, findingKey, notifiableEvents, planAssetUpdate, reconcileFindings, resolveAssets,
   type ContextFinding, type EventDraft, type ExistingFinding, type KnownAsset,
 } from "../_shared/property-vision/memory.ts";
@@ -157,13 +161,14 @@ function parseCaptures(raw: unknown, ownerId: string): CaptureInput[] | string {
 
 async function callGemini(
   apiKey: string, model: string, parts: unknown[],
+  cfg: { systemPrompt: string; schema: unknown } = { systemPrompt: SYSTEM_PROMPT, schema: RESPONSE_SCHEMA },
 ): Promise<{ text: string; inputTokens: number | null; outputTokens: number | null; finishReason: string | null }> {
   const base = {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: [{ role: "user", parts }],
   };
   const attempts = [
-    { generationConfig: { temperature: 0.2, maxOutputTokens: 6000, responseMimeType: "application/json", responseSchema: RESPONSE_SCHEMA, thinkingConfig: { thinkingBudget: 1024 } } },
+    { generationConfig: { temperature: 0.2, maxOutputTokens: 6000, responseMimeType: "application/json", responseSchema: cfg.schema, thinkingConfig: { thinkingBudget: 1024 } } },
     // Some models reject schema/thinking options: retry once with a plain JSON-mode config.
     { generationConfig: { temperature: 0.2, maxOutputTokens: 6000, responseMimeType: "application/json" } },
   ];
@@ -243,6 +248,14 @@ Deno.serve(async (req: Request) => {
     const { data: ownerId } = await callerClient.rpc("get_account_owner_id");
     if (!ownerId || typeof ownerId !== "string") return json({ error: "Account not found." }, 403);
 
+    if (body.imageKind != null && body.imageKind !== "ground" && body.imageKind !== "aerial") return json({ error: "Invalid image type." }, 400);
+    // Aerial imagery is flag-gated on the server too, not only in the UI (flags are evaluated per tenant).
+    const isAerial = body.imageKind === "aerial";
+    if (isAerial) {
+      const { data: flagRows, error: flagErr } = await callerClient.rpc("get_my_feature_flags");
+      const enabled = !flagErr && Array.isArray(flagRows) && flagRows.some((r: Row) => r?.flag_key === AERIAL_FLAG_KEY);
+      if (!enabled) return json({ error: "Aerial image analysis is not enabled for your account." }, 403);
+    }
     const customerIdIn = typeof body.customerId === "string" && UUID_RE.test(body.customerId) ? body.customerId : null;
     const jobIdIn = typeof body.jobId === "string" && UUID_RE.test(body.jobId) ? body.jobId : null;
     const assetIdIn = typeof body.assetId === "string" && UUID_RE.test(body.assetId) ? body.assetId : null;
@@ -252,6 +265,16 @@ Deno.serve(async (req: Request) => {
     const parsed = parseCaptures(body.captures, ownerId);
     if (typeof parsed === "string") return json({ error: parsed }, 400);
     const captureInputs = parsed;
+
+    // Aerial: provenance is declared by the uploader; the device clock and device GPS are irrelevant, so the server
+    // pins the capture time to the declared date and never stores device coordinates for aerial images.
+    let aerial: AerialProvenance | null = null;
+    if (isAerial) {
+      const pr = parseAerialProvenance(body.aerial, Date.now());
+      if (!pr.ok) return json({ error: pr.error }, 400);
+      aerial = pr.value;
+      for (const c of captureInputs) { c.capturedAt = aerialCapturedAtIso(aerial); c.latitude = null; c.longitude = null; }
+    }
 
     adminDb = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
 
@@ -315,6 +338,11 @@ Deno.serve(async (req: Request) => {
         location_label: locationLabel, storage_path: c.path, sha256: c.sha256, mime_type: c.mime, byte_size: c.bytes,
         captured_at: c.capturedAt, latitude: c.latitude, longitude: c.longitude, captured_by: user.id,
         status: "pending", error: null,
+        // Only sent for aerial, so the ground path keeps working even before the aerial migration is applied.
+        ...(aerial ? {
+          image_kind: "aerial", aerial_source: aerial.source, aerial_captured_on: aerial.capturedOn,
+          aerial_latitude: aerial.latitude, aerial_longitude: aerial.longitude,
+        } : {}),
       };
       const q = prior
         ? adminDb.from("property_vision_captures").update(row).eq("id", prior.id).select("id").single()
