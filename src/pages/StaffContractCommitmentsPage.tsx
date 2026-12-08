@@ -4,7 +4,7 @@
  * Contract-commitments register: per customer, the SLA, DPA version, data-residency region, renewal date and notice
  * period Vireek committed to. Staff-only (RLS); the UI gate is a convenience. Renewal alerts (90/60/30 days) come from
  * the database job `contract_commitments_check_renewals`. Not legal advice and not a source of truth for the contract
- * itself: it records what staff entered. Schema: docs/registers/commitments.json.
+ * itself: it records what staff entered. Schema: docs/registers/commitments.schema.json.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { FileText, WifiOff } from 'lucide-react';
