@@ -273,7 +273,9 @@ export function normalizeAnalysis(
     scene_summary: cleanText(r.scene_summary, 500),
     photo_quality,
     equipment,
-    area_findings: mapFindings(r.area_hazards, "hazard", HAZARD_CODES).slice(0, MAX_AREA_FINDINGS),
+    area_findings: aerial
+      ? mapFindings(r.roof_findings, "condition_indicator", ROOF_CONDITION_CODES).map(capAerialSeverity).slice(0, MAX_AREA_FINDINGS)
+      : mapFindings(r.area_hazards, "hazard", HAZARD_CODES).slice(0, MAX_AREA_FINDINGS),
     prior_review,
   };
 }
