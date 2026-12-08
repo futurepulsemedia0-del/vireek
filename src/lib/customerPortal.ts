@@ -48,7 +48,7 @@ export interface PortalQuote {
 
 export interface PortalReferral {
   code: string;
-  reward_type: 'credit' | 'discount' | 'cash';
+    reward_type: 'credit' | 'discount' | 'cash' | 'gift_card';
   reward_value: number;
   clicks: number;
 }
@@ -96,6 +96,7 @@ export function getReferralLink(code: string): string {
 export function formatRewardLabel(referral: PortalReferral): string {
   if (referral.reward_type === 'credit') return `$${referral.reward_value.toFixed(0)} account credit`;
   if (referral.reward_type === 'discount') return `${referral.reward_value.toFixed(0)}% discount`;
+  if (referral.reward_type === 'gift_card') return `$${referral.reward_value.toFixed(0)} gift card`;
   return `$${referral.reward_value.toFixed(0)} cash reward`;
 }
 
