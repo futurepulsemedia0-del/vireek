@@ -7,13 +7,15 @@ const rules = [{ id: "hours", keywords: ["opening hours"], answer: "Mon-Fri 9-18
 
 function setup(over: Partial<AccountConfig> = {}, depsOver: Partial<TurnDeps> = {}) {
   const saved: TurnRow[] = [];
-  const calls = { generate: 0, retrieve: 0, gaps: 0 };
+  const calls = { generate: 0, retrieve: 0, gaps: 0, reserve: 0, refund: 0 };
   const cfg: AccountConfig = {
     ownerId: "owner-1", allowedDomains: [], businessName: "Acme HVAC", mode: "rag", brief: "We fix furnaces.", rules, dailyCap: 200, ...over,
   };
   const deps: TurnDeps = {
     loadAccount: async (k) => (k === KEY ? cfg : null),
-    counts: async () => ({ session: 0, ip: 0, aiToday: 0 }),
+    counts: async () => ({ session: 0, ip: 0 }),
+    reserve: async () => { calls.reserve++; return "ok"; },
+    refund: async () => { calls.refund++; },
     recentTurns: async () => [],
     retrieve: async () => { calls.retrieve++; return { tier: "confident", passages: [{ title: "Warranty", text: "12 month warranty." }] }; },
     generate: async () => { calls.generate++; return { text: "## Our warranty is 12 months.", provider: "gemini", model: "m", latencyMs: 40 }; },
@@ -79,6 +81,38 @@ describe("rate limits", () => {
   });
 });
 
+describe("atomic model-call reservation", () => {
+  it("platform cap and a failing reservation both hand off without calling the model", async () => {
+    const g = setup({}, { reserve: async () => "global_cap" });
+    expect((await g.req("how long is the warranty")).body.status).toBe("handoff");
+    expect(g.calls.generate).toBe(0);
+    const e = setup({}, { reserve: async () => { throw new Error("db down"); } });
+    expect((await e.req("how long is the warranty")).body.status).toBe("handoff");
+    expect(e.calls.generate).toBe(0);
+  });
+  it("reserves exactly once per model call and never for rules, emergencies or handoffs", async () => {
+    const ok = setup();
+    await ok.req("how long is the warranty");
+    expect(ok.calls.reserve).toBe(1);
+    expect(ok.calls.refund).toBe(0);
+    const free = setup();
+    await free.req("what are your opening hours");
+    await free.req("I smell gas");
+    await free.req("let me talk to a person");
+    expect(free.calls.reserve).toBe(0);
+    const none = setup({}, { retrieve: async () => ({ tier: "no_coverage", passages: [] }) });
+    await none.req("do you fix boilers");
+    expect(none.calls.reserve).toBe(0);
+  });
+  it("refunds the slot when the provider call fails, but not when it returned empty text", async () => {
+    const f = setup({}, { generate: async () => { throw new Error("all providers failed"); } });
+    await f.req("how long is the warranty");
+    expect(f.calls.refund).toBe(1);
+    const e = setup({}, { generate: async () => ({ text: " ", provider: "p", model: "m", latencyMs: 1 }) });
+    await e.req("how long is the warranty");
+    expect(e.calls.refund).toBe(0);
+  });
+});
 describe("modes", () => {
   it("emergency: fixed reply, no retrieval, no model", async () => {
     const t = setup();
