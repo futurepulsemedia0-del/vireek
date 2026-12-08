@@ -61,6 +61,26 @@ export const ROOM_TYPES = [
   "exterior", "roof", "utility", "electrical_area", "other",
 ] as const;
 
+// ------------------------------------------------------------------
+// Aerial (drone / satellite / aircraft) imagery — roof condition tags
+// ------------------------------------------------------------------
+
+export const IMAGE_KINDS = ["ground", "aerial"] as const;
+export type ImageKind = (typeof IMAGE_KINDS)[number];
+
+/** Feature flag that gates every aerial code path (UI + edge function). Seeded OFF by migration. */
+export const AERIAL_FLAG_KEY = "aerial_roof_analysis";
+
+/** Where an aerial image came from. Declared by the uploader, never verified by Vireek. */
+export const AERIAL_SOURCES = ["drone_own", "drone_vendor", "satellite", "manned_aircraft", "other"] as const;
+export type AerialSource = (typeof AERIAL_SOURCES)[number];
+
+/** Roof-level condition indicators visible from above. Advisory tags, not an inspection conclusion. */
+export const ROOF_CONDITION_CODES = [
+  "missing_or_displaced_shingles", "granule_loss", "cracking_or_curling", "ponding_water", "flashing_defect",
+  "moss_or_algae", "debris_accumulation", "sagging_or_deformation", "membrane_damage", "patch_or_tarp_visible",
+  "penetration_seal_defect", "gutter_defect", "other",
+] as const;
 export type FindingType = "hazard" | "installation_issue" | "condition_indicator" | "component";
 export type ComponentOrigin = "original" | "appears_replaced" | "unknown";
 export type PriorStatus = "still_visible" | "no_longer_visible" | "not_in_frame";
