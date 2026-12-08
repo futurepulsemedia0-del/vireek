@@ -27,12 +27,12 @@ const SECURITY_FEATURES: SecurityFeature[] = [
   {
     icon: Lock,
     title: 'Encryption in transit and at rest',
-    body: 'Every call and message is encrypted in transit and at rest. Customer data never sits exposed.',
+    body: 'Data is protected in transit and at rest on our hosting platform.',
   },
   {
     icon: ShieldCheck,
     title: 'Privacy-First AI',
-    body: 'Sarah processes conversations to do her job, but your data is never sold or shared with third parties.',
+    body: 'Sarah processes conversations to do her job. Your data is not sold. It is processed by the service providers that help run Vireek, listed on our sub-processor page.',
   },
   {
     icon: FileCheck,
