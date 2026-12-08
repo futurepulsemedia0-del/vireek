@@ -1,0 +1,275 @@
+--- a/src/lib/mfaEnforcementLogic.ts
++++ b/src/lib/mfaEnforcementLogic.ts
+@@ -8,6 +8,11 @@
+   enforced: boolean;
+   grace_ends_at: string | null;
+   days_left: number | null;
++  /** Roles that must use MFA (mfa_enforcement_policy.mfa_required_roles). Informational for the client. */
++  required_roles: string[];
++  /** Staff only: an audited, unexpired break-glass grant exempts the enrolment block. */
++  break_glass_active: boolean;
++  break_glass_expires_at: string | null;
+ }
+ 
+ export type MfaEnforcementDecision = 'allow' | 'grace' | 'must_enroll';
+@@ -24,6 +29,9 @@
+     enforced: r.enforced === true,
+     grace_ends_at: typeof r.grace_ends_at === 'string' ? r.grace_ends_at : null,
+     days_left: typeof r.days_left === 'number' ? r.days_left : null,
++    required_roles: Array.isArray(r.required_roles) ? r.required_roles.filter((x): x is string => typeof x === 'string') : [],
++    break_glass_active: r.break_glass_active === true,
++    break_glass_expires_at: typeof r.break_glass_expires_at === 'string' ? r.break_glass_expires_at : null,
+   };
+ }
+ 
+@@ -32,3 +40,32 @@
+   if (!s || !s.required || !s.policy_active || s.enrolled) return 'allow';
+   return s.enforced ? 'must_enroll' : 'grace';
+ }
++
++/** What the Supabase client says about the CURRENT session (auth.mfa.getAuthenticatorAssuranceLevel). null = unknown (SDK/network error). */
++export interface MfaAssurance {
++  currentLevel: string | null;
++  nextLevel: string | null;
++}
++
++export type MfaAccessDecision = 'allow' | 'grace' | 'must_enroll' | 'must_step_up' | 'break_glass';
++
++/**
++ * Single decision for ProtectedRoute and StaffRoute.
++ *  must_step_up  a verified factor exists but this session is AAL1 -> /mfa (everyone with a factor, as before)
++ *  must_enroll   required role, policy active, grace over, no factor, no break-glass -> security settings
++ *  break_glass   staff, no factor, audited unexpired grant: let through, show a banner
++ *  grace         required role inside the grace window: let through, show a banner
++ *  allow         nothing to do
++ * Unknown inputs fail OPEN (a network blip never locks anyone out); server-side AAL2 checks stay authoritative.
++ */
++export function decideMfaAccess(state: MfaEnforcementState | null, assurance: MfaAssurance | null): MfaAccessDecision {
++  if (assurance) {
++    if (assurance.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2') return 'must_step_up';
++  } else if (state && state.required && state.policy_active && state.enrolled && state.aal !== 'aal2') {
++    // SDK check failed, but the server says this required user has a factor and the JWT is not AAL2.
++    return 'must_step_up';
++  }
++  const base = decideMfaEnforcement(state);
++  if (base !== 'allow' && state?.break_glass_active) return 'break_glass';
++  return base;
++}
+--- a/src/hooks/useMfaEnforcement.ts
++++ b/src/hooks/useMfaEnforcement.ts
+@@ -5,6 +5,16 @@
+ /** Fails OPEN on network errors (the server-side checks, e.g. staff-impersonate AAL2, stay authoritative). */
+ export function useMfaEnforcement(userId: string | null) {
+   const [res, setRes] = useState<{ loading: boolean; state: MfaEnforcementState | null }>({ loading: true, state: null });
++  const [nonce, setNonce] = useState(0);
++
++  // Re-read the server state after a factor is verified (enrolment finished), so the user is not stuck on a stale "must enrol".
++  useEffect(() => {
++    if (!userId) return;
++    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
++      if (event === 'MFA_CHALLENGE_VERIFIED') setNonce((n) => n + 1);
++    });
++    return () => sub.subscription.unsubscribe();
++  }, [userId]);
+ 
+   useEffect(() => {
+     if (!userId) {
+@@ -12,7 +22,8 @@
+       return;
+     }
+     let cancelled = false;
+-    setRes((p) => ({ ...p, loading: true }));
++    // Only the first load blocks the UI; a silent refresh must not unmount a page mid-enrolment.
++    setRes((p) => (nonce === 0 ? { ...p, loading: true } : p));
+     supabase.rpc('mfa_enforcement_state').then(
+       ({ data, error }) => {
+         if (!cancelled) setRes({ loading: false, state: error ? null : parseMfaEnforcementState(data) });
+@@ -24,7 +35,7 @@
+     return () => {
+       cancelled = true;
+     };
+-  }, [userId]);
++  }, [userId, nonce]);
+ 
+   return { loading: res.loading, state: res.state, decision: decideMfaEnforcement(res.state) };
+ }
+--- a/src/components/ProtectedRoute.tsx
++++ b/src/components/ProtectedRoute.tsx
+@@ -1,12 +1,13 @@
+-import { ReactNode, useEffect, useState } from 'react';
++import { ReactNode, useEffect } from 'react';
+ import { Navigate, useLocation } from 'react-router-dom';
+ import { useAuth } from '@/contexts/AuthContext';
+ import { supabase } from '@/lib/supabase';
+ import { RouteFallback } from '@/components/loading/RouteFallback';
+ import { useLoginAlert } from '@/hooks/useLoginAlert';
+-import { useMfaEnforcement } from '@/hooks/useMfaEnforcement';
++import { useMfaAccess } from '@/hooks/useMfaAccess';
+ import { useLegalAcceptance } from '@/hooks/useLegalAcceptance';
+ import { MfaGraceBanner } from '@/components/security/MfaGraceBanner';
++import { MfaBreakGlassBanner } from '@/components/security/MfaBreakGlassBanner';
+ import { LegalGraceBanner } from '@/components/security/LegalGraceBanner';
+ import { graceDeadline } from '@/lib/legalAcceptance';
+ import { SECURITY_SETTINGS_PATH } from '@/lib/mfaChallenge';
+@@ -67,37 +68,12 @@
+   }, [enabled]);
+ }
+ 
+-/** true = signed in at AAL1 but the account has a verified authenticator, so /mfa must run first. null = still checking. */
+-function useMfaPending(userId: string | null): boolean | null {
+-  const [pending, setPending] = useState<boolean | null>(null);
+-  useEffect(() => {
+-    if (!userId) {
+-      setPending(null);
+-      return;
+-    }
+-    let cancelled = false;
+-    supabase.auth.mfa
+-      .getAuthenticatorAssuranceLevel()
+-      .then(({ data }) => {
+-        if (!cancelled) setPending(!!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2');
+-      })
+-      .catch(() => {
+-        if (!cancelled) setPending(false); // fail open on a network blip, like the policy checks above
+-      });
+-    return () => {
+-      cancelled = true;
+-    };
+-  }, [userId]);
+-  return pending;
+-}
+-
+ export function ProtectedRoute({ children }: { children: ReactNode }) {
+   const { session, loading } = useAuth();
+   const location = useLocation();
+ 
+   useSessionPolicyEnforcement(Boolean(session));
+-  const mfaPending = useMfaPending(session?.user?.id ?? null);
+-  const enforcement = useMfaEnforcement(session?.user?.id ?? null);
++  const mfa = useMfaAccess(session?.user?.id ?? null);
+   const legal = useLegalAcceptance(session?.user?.id ?? null, location.pathname);
+   useLoginAlert(Boolean(session));
+ 
+@@ -108,14 +84,14 @@
+   if (!session) {
+     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+   }
+-  if (mfaPending === null || enforcement.loading || legal.loading) {
++  if (mfa.loading || legal.loading) {
+     return <RouteFallback variant="data" fullScreen />;
+   }
+ 
+-  if (mfaPending) {
++  if (mfa.decision === 'must_step_up') {
+     return <Navigate to="/mfa" state={{ from: location.pathname + location.search }} replace />;
+   }
+-  if (enforcement.decision === 'must_enroll' && !location.pathname.startsWith(SECURITY_SETTINGS_PATH)) {
++  if (mfa.decision === 'must_enroll' && !location.pathname.startsWith(SECURITY_SETTINGS_PATH)) {
+     return <Navigate to={`${SECURITY_SETTINGS_PATH}?mfa=required`} replace />;
+   }
+   if (legal.decision === 'must_accept') {
+@@ -124,7 +100,8 @@
+   }
+   return (
+     <>
+-      {enforcement.decision === 'grace' && <MfaGraceBanner daysLeft={enforcement.state?.days_left ?? null} />}
++      {mfa.decision === 'grace' && <MfaGraceBanner daysLeft={mfa.state?.days_left ?? null} />}
++      {mfa.decision === 'break_glass' && <MfaBreakGlassBanner expiresAt={mfa.state?.break_glass_expires_at ?? null} />}
+       {legal.decision !== 'must_accept' && !location.pathname.startsWith('/legal/accept') && <LegalGraceBanner deadline={graceDeadline(legal.state)} />}
+       {children}
+     </>
+--- a/src/components/StaffRoute.tsx
++++ b/src/components/StaffRoute.tsx
+@@ -3,11 +3,16 @@
+ import { useAuth } from '@/contexts/AuthContext';
+ import { supabase } from '@/lib/supabase';
+ import { RouteFallback } from '@/components/loading/RouteFallback';
++import { useMfaAccess } from '@/hooks/useMfaAccess';
++import { MfaGraceBanner } from '@/components/security/MfaGraceBanner';
++import { MfaBreakGlassBanner } from '@/components/security/MfaBreakGlassBanner';
++import { MFA_PATH, SECURITY_SETTINGS_PATH } from '@/lib/mfaChallenge';
+ 
+ export function StaffRoute({ children }: { children: ReactNode }) {
+   const { session, user, loading: authLoading } = useAuth();
+   const location = useLocation();
+   const [isStaff, setIsStaff] = useState<boolean | null>(null);
++  const mfa = useMfaAccess(session?.user?.id ?? null);
+ 
+   useEffect(() => {
+     if (!user) {
+@@ -28,12 +33,26 @@
+     };
+   }, [user]);
+ 
+-  if (authLoading || (session && isStaff === null)) {
++  if (authLoading || (session && (isStaff === null || mfa.loading))) {
+     return <RouteFallback variant="app" fullScreen />;
+   }
+ 
+   if (!session) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+   if (!isStaff) return <Navigate to="/dashboard" replace />;
+ 
+-  return <>{children}</>;
++  // Staff pages are the most sensitive surface: same MFA gate as ProtectedRoute (this route is not wrapped by it).
++  if (mfa.decision === 'must_step_up') {
++    return <Navigate to={MFA_PATH} state={{ from: location.pathname + location.search }} replace />;
++  }
++  if (mfa.decision === 'must_enroll') {
++    return <Navigate to={`${SECURITY_SETTINGS_PATH}?mfa=required`} replace />;
++  }
++
++  return (
++    <>
++      {mfa.decision === 'grace' && <MfaGraceBanner daysLeft={mfa.state?.days_left ?? null} />}
++      {mfa.decision === 'break_glass' && <MfaBreakGlassBanner expiresAt={mfa.state?.break_glass_expires_at ?? null} />}
++      {children}
++    </>
++  );
+ }
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -156,6 +156,8 @@
+ const CommunityModerationPage = lazy(() => import('@/pages/CommunityModerationPage').then((m) => ({ default: m.CommunityModerationPage })));
+ const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then((m) => ({ default: m.StaffWebVitalsPage })));
+ const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
++const StaffMfaPolicyPage = lazy(() => import('@/pages/StaffMfaPolicyPage').then((m) => ({ default: m.StaffMfaPolicyPage })));
++const StaffPrivacyRequestsPage = lazy(() => import('@/pages/StaffPrivacyRequestsPage').then((m) => ({ default: m.StaffPrivacyRequestsPage })));
+ const StaffDisputeRatioPage = lazy(() => import('@/pages/StaffDisputeRatioPage').then((m) => ({ default: m.StaffDisputeRatioPage })));
+ const StaffAssistantGapsPage = lazy(() => import('@/pages/StaffAssistantGapsPage').then((m) => ({ default: m.StaffAssistantGapsPage })));
+ const StaffAbusePage = lazy(() => import('@/pages/admin/StaffAbusePage').then((m) => ({ default: m.StaffAbusePage })));
+@@ -879,6 +881,8 @@
+         <Route path="/staff/community-moderation" element={<StaffRoute><CommunityModerationPage /></StaffRoute>} />
+         <Route path="/staff/dispute-ratio" element={<StaffRoute><StaffDisputeRatioPage /></StaffRoute>} />
+         <Route path="/staff/legal-terms" element={<StaffRoute><StaffLegalTermsPage /></StaffRoute>} />
++        <Route path="/staff/mfa-policy" element={<StaffRoute><StaffMfaPolicyPage /></StaffRoute>} />
++        <Route path="/staff/privacy-requests" element={<StaffRoute><StaffPrivacyRequestsPage /></StaffRoute>} />
+         <Route path="/staff/assistant-gaps" element={<StaffRoute><StaffAssistantGapsPage /></StaffRoute>} />
+         <Route path="/staff/abuse" element={<StaffRoute><StaffAbusePage /></StaffRoute>} />
+         <Route path="/staff/customer-health" element={<StaffRoute><StaffCustomerHealthPage /></StaffRoute>} />
+--- a/docs/data/ownership-register.data.json
++++ b/docs/data/ownership-register.data.json
+@@ -285,6 +285,24 @@
+     }
+   ],
+   "entries": {
++    "mfa_audit_events": {
++      "dataClass": "audit_security_log",
++      "steward": "security",
++      "ownership": "vireek",
++      "counsel": "Append-only MFA policy and break-glass evidence keeps staff email addresses after a staff account is deleted. Confirm retention and the legal basis."
++    },
++    "privacy_request_events": {
++      "dataClass": "compliance_evidence",
++      "steward": "compliance",
++      "ownership": "vireek",
++      "counsel": "Append-only handling timeline for privacy and legal requests. Notes can contain personal data. Confirm retention and whether it must follow the request record."
++    },
++    "privacy_response_rules": {
++      "dataClass": "compliance_evidence",
++      "steward": "compliance",
++      "ownership": "vireek",
++      "counsel": "Per-jurisdiction response parameters. Seeded values are placeholders (confirmed = false) until counsel signs off."
++    },
+     "ai_disclosure_versions": {
+       "dataClass": "compliance_evidence",
+       "steward": "compliance",
