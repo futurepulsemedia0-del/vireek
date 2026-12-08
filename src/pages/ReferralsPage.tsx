@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Search,
   Share2,
+  ShieldCheck,
   SlidersHorizontal,
   Trash2,
   TriangleAlert,
@@ -21,6 +22,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { ReferralSafeguardsTab } from '@/components/referrals/ReferralSafeguardsTab';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
@@ -87,12 +89,13 @@ import {
 // SHARED PIECES
 // ============================================================
 
-type TabKey = 'leaderboard' | 'links' | 'rules' | 'payouts';
+type TabKey = 'leaderboard' | 'links' | 'rules' | 'payouts' | 'safeguards';
 const TABS: { key: TabKey; label: string; icon: typeof Trophy }[] = [
   { key: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { key: 'links', label: 'Links', icon: Link2 },
   { key: 'rules', label: 'Reward rules', icon: SlidersHorizontal },
   { key: 'payouts', label: 'Payouts', icon: Wallet },
+  { key: 'safeguards', label: 'Safeguards', icon: ShieldCheck },
 ];
 
 const selectClass =
