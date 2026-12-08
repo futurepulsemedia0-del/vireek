@@ -2,6 +2,7 @@ import { PortalJobSummaries } from '@/components/portal/PortalJobSummaries';
 import { PortalWalletCard } from '@/components/portal/PortalWalletCard';
 import { PortalLoyaltyCard } from '@/components/portal/PortalLoyaltyCard';
 import { PortalContactsCard } from '@/components/portal/PortalContactsCard';
+import { PortalReferralLedger } from '@/components/portal/PortalReferralLedger';
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -444,6 +445,7 @@ export function CustomerPortalPage() {
                         </button>
                       </div>
                       <p className="mt-3 text-xs text-text-secondary">{bundle.referral.clicks} people have clicked your link so far.</p>
+                      {token && <PortalReferralLedger token={token} />}
                     </>
                   ) : (
                     <p className="mt-3 text-sm text-text-secondary">Your referral link isn't ready yet — check back shortly.</p>
