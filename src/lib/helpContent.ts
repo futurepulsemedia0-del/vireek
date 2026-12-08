@@ -163,6 +163,16 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         q: 'An integration shows as disconnected. What should I do?',
         a: 'Reconnecting usually resolves an expired authorization.\n\n1. Go to Dashboard → Integrations.\n2. Reconnect the integration.\n3. If it reconnects and then drops again, contact support so we can check the connection logs on our side.',
       },
+      {
+        slug: 'chat-widget-answer-modes',
+        q: 'How do the website chat widget’s answer modes work?',
+        a: 'Dashboard → Chat Widget → Answer mode decides who replies to visitors on your website. There are five modes, and you can change them at any time.\n\n- Human only: visitors leave a message and your team replies. No AI is involved. This is the default.\n- Rules only: you write keyword rules such as “opening hours” with a fixed reply. No AI and no usage cost. Anything that matches no rule is passed to your team.\n- AI from your brief: an AI answers using only the business brief you write. Rules are checked first.\n- AI from your knowledge base: an AI answers only from your published knowledge articles. If nothing matches, your team answers instead of the AI guessing.\n- AI draft, human approves: an AI drafts each reply and a team member approves, edits or rejects it before the visitor sees it.\n\nIn every mode a visitor who mentions a gas smell, smoke, fire, sparking, flooding or a carbon-monoxide alarm gets a fixed safety message, and a visitor who asks for a person is offered the message form. Neither case waits for an AI.\n\nWhenever an AI is involved the widget tells the visitor they are chatting with an AI assistant. The widget never books appointments, confirms prices or promises arrival times; it can only answer questions and pass the visitor to your team. Visitors’ questions are stored with emails, phone numbers and addresses masked so you can review them, and you can cap how many AI replies are sent per day.',
+      },
+      {
+        slug: 'chat-widget-handed-to-team',
+        q: 'Why did the chat widget pass a question to my team instead of answering?',
+        a: 'In the AI modes the widget hands a visitor to your team on purpose in these cases:\n\n- The visitor asked for a person.\n- In “Rules only” mode, no rule matched.\n- In “AI from your knowledge base” mode, none of your published articles covered the question. Add or publish an article for it and the next visitor gets an answer. These misses are logged in your knowledge gaps.\n- The daily AI reply limit was reached.\n- The AI service was unavailable or returned nothing.\n\nArticles marked for your team only are never used to answer visitors. To see what is being asked, open the Answer mode card; in the human-approval mode, pending drafts appear there too.',
+      },
     ],
   },
   {
