@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, TriangleAlert as AlertTriangle } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/Button';
+import { PostIncidentEditor } from '@/components/status/PostIncidentEditor';
 import { supabase } from '@/lib/supabase';
 import { useSEO } from '@/lib/seo';
 import {
@@ -275,6 +276,8 @@ export function StaffReliabilityPage() {
             </table>
           </div>
         </section>
+
+        <PostIncidentEditor />
       </main>
     </div>
   );
