@@ -35,6 +35,7 @@ import {
   winBackEventData,
   type BillingInterval,
 } from "./logic.ts";
+import { priceChangeConfirmMessage, priceChangeGate, priceChangeNoticeMessage } from "./priceChange.ts";
 import { finalizePaymentRequestFromIntent } from "../payments/finalizeIntent.ts";
 import { buildIntentMetadata } from "../payments/paymentIntent.ts";
 
@@ -362,7 +363,15 @@ async function chargeDueCycles(admin: any, deps: PipelineDeps, counts: RenewalCo
 
       await admin.from("membership_renewal_cycles").update({ payment_request_id: request.id, updated_at: now.toISOString() }).eq("id", c.id);
       await admin.from("memberships").update({ last_payment_request_id: request.id }).eq("id", c.membership_id);
-
+      // Price-increase gate: no off-session charge at a higher price without a timely notice or explicit acceptance.
+      if (priceChangeGate({ amountCents: c.amount_cents, previousCents: c.previous_amount_cents, noticeSentAt: c.price_change_notice_sent_at, periodEnd: c.period_end, quoteStatus: c.quote_status }) === "hold") {
+        await admin.from("membership_renewal_cycles").update({ charge_attempts: MAX_CHARGE_ATTEMPTS, last_charge_error: "price_change_unconfirmed", payment_route: "pay_link", last_charge_attempt_at: now.toISOString(), updated_at: now.toISOString() }).eq("id", c.id);
+        const held = priceChangeConfirmMessage({ customerName: m.customer_name, planName: plan.name, amountCents: c.amount_cents, previousCents: c.previous_amount_cents, payUrl: `${deps.siteUrl}/pay/${request.token}` });
+        await notify(deps, { phone: m.customer_phone, email: m.customer_email }, held.subject, held.text, c.user_id);
+        deps.log?.("membership_renewal_price_change_held", { cycle: c.id });
+        counts.charge_requires_action++; // same outcome class: the member must act; no separate counter to keep the response shape stable
+        continue;
+      }
       const result = await deps.charge({
         amountCents: c.amount_cents,
         customerId: m.stripe_customer_id,
