@@ -10,7 +10,8 @@
 //          200 { status: "handoff", reply, turnId }          (show the existing leave-a-message form)
 //          400 bad input | 403 unavailable | 429 rate limited
 //
-// Optional secret: CHAT_WIDGET_IP_SALT (salts the stored IP hash). Falls back to a project-derived salt.
+// Optional secrets: CHAT_WIDGET_IP_SALT (salts the stored IP hash; falls back to a project-derived salt) and
+// CHAT_WIDGET_AI_GLOBAL_DAILY_CAP (platform-wide model calls per UTC day; unset or 0 = no platform cap).
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { askVireekAi } from "../_shared/ai-core/index.ts";
@@ -103,17 +104,28 @@ Deno.serve(async (req: Request) => {
 
       async counts(ownerId, session, ipHashValue) {
         const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
-        const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
         const base = () => admin.from("chat_widget_ai_turns").select("id", { count: "exact", head: true }).eq("account_owner_id", ownerId);
-        const [s, i, d] = await Promise.all([
+        const [s, i] = await Promise.all([
           base().eq("session_id", session).gte("created_at", hourAgo),
           base().eq("ip_hash", ipHashValue).gte("created_at", hourAgo),
-          base().in("source", ["kb", "llm"]).gte("created_at", dayAgo),
         ]);
         // If counting fails we FAIL CLOSED (report the limit as reached) rather than allow unbounded spend.
-        if (s.error || i.error || d.error) return { session: 1e9, ip: 1e9, aiToday: 1e9 };
-        return { session: s.count ?? 0, ip: i.count ?? 0, aiToday: d.count ?? 0 };
+        if (s.error || i.error) return { session: 1e9, ip: 1e9 };
+        return { session: s.count ?? 0, ip: i.count ?? 0 };
       },
+
+      async reserve(ownerId, dailyCap) {
+        const raw = Number(Deno.env.get("CHAT_WIDGET_AI_GLOBAL_DAILY_CAP") ?? "0");
+        const globalCap = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0; // 0 = no platform-wide cap
+        const { data, error } = await admin.rpc("chat_widget_ai_reserve", { p_owner: ownerId, p_owner_cap: dailyCap, p_global_cap: globalCap });
+        if (error || (data !== "ok" && data !== "owner_cap" && data !== "global_cap")) return "owner_cap"; // fail closed
+        return data;
+      },
+
+      async refund(ownerId) {
+        await admin.rpc("chat_widget_ai_refund", { p_owner: ownerId });
+      },
+
 
       async recentTurns(ownerId, session) {
         const { data } = await admin
