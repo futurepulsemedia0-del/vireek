@@ -10,6 +10,8 @@ import { CookieConsent } from '@/components/CookieConsent';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
+import { GatedPillar } from '@/components/trust/GatedClaim';
+import { ClaimsExpiryBanner } from '@/components/trust/ClaimsExpiryBanner';
 
 // ============================================================
 // CONTENT
@@ -75,6 +77,7 @@ export function SecurityPage() {
       <SEO />
       <Header />
       <main className="min-h-screen overflow-hidden bg-bg-primary pt-24">
+        <ClaimsExpiryBanner />
         <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
           <div className="mx-auto max-w-3xl text-center">
@@ -107,8 +110,7 @@ export function SecurityPage() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
                     <Icon size={20} />
                   </span>
-                  <h3 className="mt-4 text-lg font-semibold text-text-primary">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{body}</p>
+                  <GatedPillar title={title} body={body} />
                 </Card>
               </motion.div>
             ))}
