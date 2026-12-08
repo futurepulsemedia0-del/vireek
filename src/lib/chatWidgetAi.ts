@@ -152,7 +152,53 @@ export async function fetchPendingTurns(accountOwnerId: string): Promise<Pending
   if (error) throw error;
   return (data ?? []) as PendingTurn[];
 }
+export interface AiStats {
+  days: number;
+  total: number;
+  rule: number;
+  kb: number;
+  llm: number;
+  emergency: number;
+  handoff: number;
+  pending: number;
+  approved: number;
+  edited: number;
+  rejected: number;
+  ungrounded_model: number;
+}
 
+const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+
+export function normalizeAiStats(raw: unknown): AiStats {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  return {
+    days: num(r.days) || 30,
+    total: num(r.total),
+    rule: num(r.rule),
+    kb: num(r.kb),
+    llm: num(r.llm),
+    emergency: num(r.emergency),
+    handoff: num(r.handoff),
+    pending: num(r.pending),
+    approved: num(r.approved),
+    edited: num(r.edited),
+    rejected: num(r.rejected),
+    ungrounded_model: num(r.ungrounded_model),
+  };
+}
+
+/** Share of conversations that ended without a person, 0..100 (rounded). Null when there is no data. */
+export function selfServePercent(s: AiStats): number | null {
+  if (s.total <= 0) return null;
+  const answered = Math.min(s.rule + s.kb + s.llm + s.emergency, s.total);
+  return Math.round((answered / s.total) * 100);
+}
+
+export async function fetchAiStats(days = 30): Promise<AiStats> {
+  const { data, error } = await supabase.rpc('get_chat_widget_ai_stats', { p_days: days });
+  if (error) throw error;
+  return normalizeAiStats(data);
+}
 export async function reviewTurn(turnId: string, action: 'approve' | 'edit' | 'reject', text?: string): Promise<void> {
   const { error } = await supabase.rpc('review_chat_widget_turn', { p_turn_id: turnId, p_action: action, p_text: text ?? null });
   if (error) throw error;
