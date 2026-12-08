@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "versions": [
+    {
+      "version": 1,
+      "change_ref": "PC-2026-0001",
+      "summary": "Baseline: price book as of the introduction of the price-book ledger (not a price change).",
+      "snapshot": {
+        "schema": 1,
+        "trial": {
+          "days": 14,
+          "minutes": 60,
+          "cardRequired": true
+        },
+        "plans": [
+          {
+            "id": "starter",
+            "rank": 1,
+            "monthlyCents": 9900,
+            "annualCents": 99000,
+            "quoted": false,
+            "minutesIncluded": 200,
+            "overageCentsPerMin": 25,
+            "seats": 2,
+            "locations": 1
+          },
+          {
+            "id": "professional",
+            "rank": 2,
+            "monthlyCents": 24900,
+            "annualCents": 249000,
+            "quoted": false,
+            "minutesIncluded": 600,
+            "overageCentsPerMin": 25,
+            "seats": 5,
+            "locations": 1
+          },
+          {
+            "id": "business",
+            "rank": 3,
+            "monthlyCents": 54900,
+            "annualCents": 549000,
+            "quoted": false,
+            "minutesIncluded": 1500,
+            "overageCentsPerMin": 25,
+            "seats": 15,
+            "locations": 3
+          },
+          {
+            "id": "enterprise",
+            "rank": 4,
+            "monthlyCents": 179900,
+            "annualCents": null,
+            "quoted": true,
+            "minutesIncluded": 6000,
+            "overageCentsPerMin": 20,
+            "seats": null,
+            "locations": null
+          }
+        ],
+        "stripe": {
+          "priceEnv": {
+            "starter": "STRIPE_PRICE_STARTER",
+            "professional": "STRIPE_PRICE_PROFESSIONAL",
+            "business": "STRIPE_PRICE_BUSINESS"
+          },
+          "paymentLinks": {
+            "starter": {
+              "monthly": "https://buy.stripe.com/fZu4gyfNI4CFbda3YI5wI01",
+              "annual": "https://buy.stripe.com/eVqcN48lg9WZ80Y1QA5wI02"
+            },
+            "professional": {
+              "monthly": "https://buy.stripe.com/dRm5kC30W4CFgxu0Mw5wI03",
+              "annual": "https://buy.stripe.com/9B614mato8SV3KI1QA5wI04"
+            },
+            "business": {
+              "monthly": "https://buy.stripe.com/6oU14mfNI5GJ4OM8eY5wI05",
+              "annual": "https://buy.stripe.com/7sY5kCgRM2ux1CAfHq5wI06"
+            }
+          }
+        }
+      },
+      "snapshot_sha256": "481479c515e068057fe8401ba67daf7357be4e01e6bb5eaa75a8dc698894a48c",
+      "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entry_hash": "4e1f08b31ab77a822a57e61a3cebd6207065a832bf5c2ce769da8be99702c20c"
+    }
+  ]
+}
