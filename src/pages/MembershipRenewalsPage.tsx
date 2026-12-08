@@ -135,6 +135,9 @@ export function MembershipRenewalsPage() {
               Every agreement is quoted 60 days out, reminded at 30 and 7, and charged to the card on file on the renewal date. Anyone who doesn’t renew enters the win-back sequence.
             </p>
           </div>
+          <Link to="/dashboard/memberships/renewals/campaign" className="focus-ring ms-auto shrink-0 rounded-xl border border-border px-3 py-2 text-sm font-medium text-text-primary hover:bg-bg-secondary">
+            Campaign list
+          </Link>
         </div>
 
         {error ? (
