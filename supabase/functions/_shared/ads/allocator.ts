@@ -19,7 +19,7 @@
 
 export interface CampaignEconomics {
   campaignId: string;
-  platform: 'google_ads' | 'meta_ads' | 'google_lsa';
+  platform: 'google_ads' | 'meta_ads' | 'google_lsa' | 'microsoft_ads' | 'linkedin_ads' | 'tiktok_ads';
   name: string;
   market: string | null;
   status: 'enabled' | 'paused' | 'removed' | 'unknown';
