@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "DRAFT, NOT LOADED BY ANY CHECK",
+  "note": "Draft entries for docs/claims-register.json. They are kept in this separate file on purpose: the live register validator fails on any entry whose evidence.url, owner or dates are not real, so a TODO entry in the live file would break CI. To activate an entry, the owner supplies real proof, replaces every TODO(owner) value, then moves the object into docs/claims-register.json. Do not move an entry without real proof; fix the copy instead. Nothing here is evidence.",
+  "claims": [
+    {
+      "id": "sla.uptime-99-9",
+      "claim": "99.9% monthly uptime",
+      "match": [
+        "targeting 99.9% monthly uptime under our published SLA",
+        "99.9% Uptime SLA",
+        "Uptime SLA 99.9% Target",
+        "99.9% monthly uptime commitment with service credits"
+      ],
+      "evidenceInRepo": [
+        "src/components/sections/SlaContent.tsx (public SLA text, section 2 and 5)",
+        "src/lib/trust/claims.ts id sla.uptime-commitment (status verified, kind commitment)",
+        "src/lib/trustPack/sla.ts (credit tiers, floors the percentage)",
+        "public/llms-full.txt line 26 (states it is a commitment, not a measurement)"
+      ],
+      "evidenceKind": "commitment",
+      "evidence": {
+        "type": "TODO(owner): e.g. published SLA document; a commitment is not proof of measured uptime",
+        "url": "TODO(owner): absolute https:// URL of the public SLA (or the signed template) once the owner confirms it is the right proof",
+        "owner": "TODO(owner)",
+        "issuedAt": "TODO(owner): YYYY-MM-DD the SLA text was last approved",
+        "expiresAt": "TODO(owner): YYYY-MM-DD, at most 540 days after issuedAt"
+      },
+      "openQuestions": [
+        "[COUNSEL] SlaContent section 2 says Vireek \"targets\" 99.9%, section 5 pays credits when uptime falls below \"the commitment in Section 2\", and src/lib/trust/claims.ts calls it a commitment. Counsel should choose one wording; the code does not decide it.",
+        "TrustBar says \"99.9% Uptime SLA\" while SecurityPrivacy says \"99.9% Target\". Same figure, two different strengths of promise."
+      ]
+    }
+  ],
+  "exemptions": []
+}
