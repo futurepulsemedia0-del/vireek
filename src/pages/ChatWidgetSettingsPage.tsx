@@ -5,6 +5,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
 import { ChatWidgetPreview, type PreviewState, type PreviewTheme } from '@/components/chatWidget/ChatWidgetPreview';
+import { AnswerModeCard } from '@/components/chatWidget/AnswerModeCard';
 import {
   DAY_LABELS,
   DAY_ORDER,
@@ -254,6 +255,7 @@ export function ChatWidgetSettingsPage() {
             </Card>
 
             <Card className="space-y-4 p-5">
+            {accountOwnerId && <AnswerModeCard accountOwnerId={accountOwnerId} widgetSaved={row !== null} />}
               <h2 className="text-sm font-semibold text-text-primary">Appearance</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Brand color" error={showErr('brand_color')}>
