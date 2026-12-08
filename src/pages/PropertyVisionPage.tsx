@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonCardList, SkeletonStatGrid } from '@/components/Skeleton';
 import { PropertyVisionScanner } from '@/components/property-vision/PropertyVisionScanner';
+import { AerialUploadPanel } from '@/components/property-vision/AerialUploadPanel';
+import { useFeatureFlag } from '@/hooks/useFeatureFlag';
+import { AERIAL_FLAG_KEY } from '@/lib/aerialImagery';
 import { AssetDetailPanel } from '@/components/property-vision/AssetDetailPanel';
 import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
@@ -27,6 +30,8 @@ export function PropertyVisionPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<Filter>('all');
   const [scanning, setScanning] = useState(false);
+  const [aerialOpen, setAerialOpen] = useState(false);
+  const aerialEnabled = useFeatureFlag(AERIAL_FLAG_KEY);
   const [rescan, setRescan] = useState<PvAsset | null>(null);
   const [lastResult, setLastResult] = useState<PvAnalyzeResult | null>(null);
 
@@ -112,6 +117,11 @@ export function PropertyVisionPage() {
             </select>
             <Button size="sm" disabled={!canScan} onClick={() => { setRescan(null); setScanning(true); }} title={canScan ? undefined : 'Pick a customer first'}>
               <ScanEye size={16} /> New scan
+            {aerialEnabled && (
+              <Button size="sm" variant="secondary" disabled={!canScan} onClick={() => { setScanning(false); setRescan(null); setAerialOpen(true); }} title={canScan ? undefined : 'Pick a customer first'}>
+                Aerial image
+              </Button>
+            )}
             </Button>
           </div>
         </div>
@@ -128,7 +138,32 @@ export function PropertyVisionPage() {
           </div>
         )}
 
-        {lastResult && !lastResult.already_analyzed && (
+        {aerialEnabled && aerialOpen && canScan && (
+          <div className="mb-6">
+            <AerialUploadPanel scope={scanScope} onDone={onScanDone} onCancel={() => setAerialOpen(false)} />
+          </div>
+        )}
+
+        {lastResult && !lastResult.already_analyzed && lastResult.image_kind === 'aerial' && (
+          <div role="status" className="mb-6 rounded-2xl border border-border bg-bg-secondary p-4 text-sm">
+            <p className="font-semibold text-text-primary">Roof analysis complete.</p>
+            {lastResult.findings.new.length + lastResult.findings.worsened.length === 0 ? (
+              <p className="mt-1 text-text-secondary">No new roof conditions were tagged from this image.</p>
+            ) : (
+              <ul className="mt-2 space-y-1">
+                {[...lastResult.findings.new, ...lastResult.findings.worsened].map((f, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${SEVERITY_STYLES[f.severity]}`}>{humanize(f.severity)}</span>
+                    <span className="text-text-secondary">{f.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 text-xs text-text-secondary">Possible indicators seen from above. Verify on site before quoting or advising.</p>
+          </div>
+        )}
+
+        {lastResult && !lastResult.already_analyzed && lastResult.image_kind !== 'aerial' && (
           <div role="status" className={`mb-6 rounded-2xl border p-4 text-sm ${urgent.length ? 'border-danger/30 bg-danger-subtle' : 'border-border bg-bg-secondary'}`}>
             <p className="font-semibold text-text-primary">
               Scan complete — {lastResult.assets.length} unit{lastResult.assets.length === 1 ? '' : 's'} recognized
