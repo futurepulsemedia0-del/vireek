@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Bot, Check, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { Card } from '@/components/ui/Card';
+import { AiStatsPanel } from '@/components/chatWidget/AiStatsPanel';
 import {
   AI_LIMITS,
   MODE_INFO,
@@ -265,6 +266,8 @@ export function AnswerModeCard({ accountOwnerId, widgetSaved }: { accountOwnerId
         </button>
         {dirty && <span className="text-xs text-text-secondary">Unsaved changes</span>}
       </div>
+
+      {saved.answer_mode !== 'human_support' && <AiStatsPanel showReview={saved.answer_mode === 'hitl'} />}
 
       {saved.answer_mode === 'hitl' && <ReviewQueue accountOwnerId={accountOwnerId} />}
     </Card>
