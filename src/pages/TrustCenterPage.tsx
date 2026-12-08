@@ -17,6 +17,8 @@ import { TRUST_DEEP } from '@/lib/deepContent/securityDeep';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
 import { SUBPROCESSOR_CATEGORIES } from '@/lib/subprocessors';
 import { TrustClaimsSection } from '@/components/compliance/TrustClaimsSection';
+import { GatedPillar, GatedClaimText } from '@/components/trust/GatedClaim';
+import { ClaimsExpiryBanner } from '@/components/trust/ClaimsExpiryBanner';
 
 // ============================================================
 // CONTENT
@@ -210,6 +212,7 @@ export function TrustCenterPage() {
     <>
       <Header />
       <main className="min-h-screen overflow-hidden bg-bg-primary pt-20 sm:pt-24">
+        <ClaimsExpiryBanner />
         {/* Hero */}
         <section className="relative bg-gradient-mesh bg-noise px-5 py-16 sm:px-6 sm:py-20 lg:py-28">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
@@ -245,8 +248,7 @@ export function TrustCenterPage() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
                     <Icon size={20} />
                   </span>
-                  <h3 className="mt-4 text-lg font-semibold text-text-primary">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{body}</p>
+                  <GatedPillar title={title} body={body} />
                 </Card>
               </motion.div>
             ))}
