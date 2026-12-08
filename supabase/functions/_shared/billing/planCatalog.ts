@@ -11,6 +11,7 @@
 
 import { allPriceEnvNames } from "./currencyPricing.ts";
 
+import { CATALOG_PLANS } from "./pricingCatalog.ts";
 export type PurchasablePlanId = "starter" | "professional" | "business";
 export type KnownPlanId = "free" | PurchasablePlanId | "enterprise";
 export type PlanChangeKind = "new" | "same" | "upgrade" | "downgrade";
@@ -25,11 +26,22 @@ export interface PlanDef {
 
 export const FREE_MINUTES_INCLUDED = 60;
 
-export const PURCHASABLE_PLANS: readonly PlanDef[] = [
-  { id: "starter", rank: 1, priceEnv: "STRIPE_PRICE_STARTER", minutesIncluded: 200 },
-  { id: "professional", rank: 2, priceEnv: "STRIPE_PRICE_PROFESSIONAL", minutesIncluded: 600 },
-  { id: "business", rank: 3, priceEnv: "STRIPE_PRICE_BUSINESS", minutesIncluded: 1500 },
-];
+const PRICE_ENV_BY_PLAN: Record<PurchasablePlanId, string> = {
+  starter: "STRIPE_PRICE_STARTER",
+  professional: "STRIPE_PRICE_PROFESSIONAL",
+  business: "STRIPE_PRICE_BUSINESS",
+};
+
+// Rank, minutes and price come from pricingCatalog.ts (single source of truth); only the Stripe secret names live here.
+export const PURCHASABLE_PLANS: readonly PlanDef[] = CATALOG_PLANS.filter(
+  (p): p is typeof p & { id: PurchasablePlanId } => p.id !== "enterprise",
+).map((p) => ({
+  id: p.id,
+  rank: p.rank,
+  priceEnv: PRICE_ENV_BY_PLAN[p.id],
+  minutesIncluded: p.minutesIncluded,
+  monthlyPriceCents: p.monthlyCents,
+}));
 
 const RANKS: Record<KnownPlanId, number> = {
   free: 0,
