@@ -98,3 +98,7 @@ jobs:
 
       - name: Collect Supabase-side evidence
         run: node scripts/compliance/evidence.mjs collect-remote
+      # Runs even when an earlier step failed, so one rejected CI record cannot skip a night of Supabase-side evidence.
+      - name: Collect Supabase-side evidence
+        if: ${{ !cancelled() }}
+        run: node scripts/compliance/evidence.mjs collect-remote
