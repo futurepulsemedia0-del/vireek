@@ -28,6 +28,7 @@ import {
   type DiscoveryRow,
 } from "../_shared/compliance/nonCustomerDsar.ts";
 import { computeDueAt, normalizeEmail, type DsarKind } from "../_shared/compliance/dsar.ts";
+import { approvalDeniedBody, requireApproval } from "../_shared/approvals/requireApproval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -116,6 +117,15 @@ Deno.serve(async (req: Request) => {
   }
 
   // ------------------------------------------------------------------ process
+    // Dual approval for erasure: when `account_erasure` is enforced, a SECOND staff member must have approved
+  // exactly this request first. Off by default; see docs/security/dual-approval.md.
+  if (kind === "delete") {
+    const approval = await requireApproval(
+      { admin, log: (e) => console.error(JSON.stringify(e)) },
+      { action: "account_erasure", actorId: u.user.id, targetType: "dsar_request", targetId: dsar.id, params: { kind } },
+    );
+    if (!approval.ok) return json({ ok: false, ...approvalDeniedBody(approval) }, approval.status);
+  }
   const plan = planNonCustomerActions(kind, discovery);
   const result = { suppressionAdded: false, profilesCleared: 0, layersDeleted: 0, addressSuppressionsAdded: 0, referralsOpened: 0 };
 
