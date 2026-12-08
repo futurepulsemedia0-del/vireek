@@ -10,5 +10,6 @@ Docs-only kit for running a Vireek Customer Advisory Board. Nothing here is a le
 | [agenda-template.md](agenda-template.md) | Copy-paste agenda for a 90-minute session |
 | [feedback-to-roadmap-log-template.md](feedback-to-roadmap-log-template.md) | How feedback becomes a visible roadmap decision |
 | [conflict-of-interest-rules.md](conflict-of-interest-rules.md) | Disclosure, recusal, confidentiality, gifts |
+| [../cs/customer-advisory-board.md](../cs/customer-advisory-board.md) | One-page operating view: NDA checklist, loop, members and outcomes tables |
 
 Note: CAB membership is **not** consent to be named or quoted publicly; public customer stories need their own verified, dated consent.
