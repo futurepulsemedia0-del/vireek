@@ -58,7 +58,11 @@ export interface TurnRow {
 export interface TurnDeps {
   /** Returns null when the key is unknown / the widget is disabled. */
   loadAccount(key: string): Promise<AccountConfig | null>;
-  counts(ownerId: string, session: string, ipHash: string): Promise<{ session: number; ip: number; aiToday: number }>;
+  counts(ownerId: string, session: string, ipHash: string): Promise<{ session: number; ip: number }>;
+  /** Atomically reserves one model call against the per-account and platform daily caps. */
+  reserve(ownerId: string, dailyCap: number): Promise<"ok" | "owner_cap" | "global_cap">;
+  /** Gives the reserved slot back when the provider call failed (no cost was incurred). */
+  refund(ownerId: string): Promise<void>;
   recentTurns(ownerId: string, session: string): Promise<StoredTurn[]>;
   retrieve(ownerId: string, message: string): Promise<{ tier: RetrievalTier; passages: KbPassage[] }>;
   generate(args: {
@@ -163,14 +167,16 @@ export async function handleTurn(deps: TurnDeps, req: TurnRequest): Promise<Turn
   const s2 = planStage2({ mode: cfg.mode, message, businessName: cfg.businessName, brief: cfg.brief, tier, passages });
   if (s2.kind === "handoff") return handoff("handoff");
 
-  // Per-account daily ceiling on model calls (cost control). Over the cap = a person answers.
-  if (counts.aiToday >= cfg.dailyCap) return handoff("handoff");
+  // Atomic daily ceilings (per account + platform). Fail closed: if the reservation itself errors, a person answers.
+  const slot = await deps.reserve(cfg.ownerId, cfg.dailyCap).catch(() => "owner_cap" as const);
+  if (slot !== "ok") return handoff("handoff");
 
   const history = historyFromStoredTurns(await deps.recentTurns(cfg.ownerId, session).catch(() => []));
   let generated: Awaited<ReturnType<TurnDeps["generate"]>>;
   try {
     generated = await deps.generate({ ownerId: cfg.ownerId, system: s2.system, history, message });
   } catch {
+    await deps.refund(cfg.ownerId).catch(() => undefined);
     return handoff("handoff");
   }
   const reply = finalizeReply(generated.text);
