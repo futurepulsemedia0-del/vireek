@@ -707,6 +707,7 @@ const StaffReliabilityPage = lazy(() => import('@/pages/admin/StaffReliabilityPa
 const StaffFairnessAuditPage = lazy(() => import('@/pages/admin/StaffFairnessAuditPage').then((m) => ({ default: m.StaffFairnessAuditPage })));
 const StaffComplianceControlsPage = lazy(() => import('@/pages/admin/StaffComplianceControlsPage').then((m) => ({ default: m.StaffComplianceControlsPage })));
 const StaffPolicyApprovalsPage = lazy(() => import('@/pages/admin/StaffPolicyApprovalsPage').then((m) => ({ default: m.StaffPolicyApprovalsPage })));
+const StaffAccessReviewPage = lazy(() => import('@/pages/admin/StaffAccessReviewPage').then((m) => ({ default: m.StaffAccessReviewPage })));
 const StaffPentestProgramPage = lazy(() => import('@/pages/admin/StaffPentestProgramPage').then((m) => ({ default: m.StaffPentestProgramPage })));
 const StaffVoiceObservabilityPage = lazy(() => import('@/pages/admin/StaffVoiceObservabilityPage').then((m) => ({ default: m.StaffVoiceObservabilityPage })));
 const OfflinePage = lazy(() => import('@/pages/OfflinePage').then((m) => ({ default: m.OfflinePage })));
@@ -1021,6 +1022,16 @@ function AppRoutes() {
             <StaffRoute>
               <Suspense fallback={<PageLoader />}>
                 <StaffPolicyApprovalsPage />
+              </Suspense>
+            </StaffRoute>
+          }
+        />
+        <Route
+          path="/staff/access-review"
+          element={
+            <StaffRoute>
+              <Suspense fallback={<PageLoader />}>
+                <StaffAccessReviewPage />
               </Suspense>
             </StaffRoute>
           }
