@@ -31,6 +31,7 @@ import {
   sendConversions,
   setCampaignMarket,
   startConnect,
+  isLiveVerified,
   syncNow,
   DEFAULT_SETTINGS,
   type AdAccount,
@@ -255,6 +256,15 @@ export function DemandOsPage() {
                     <button type="button" className={btnClass} onClick={() => act('cm', () => startConnect('meta'), '')}>
                       <Link2 size={14} /> Connect Meta
                     </button>
+                    <button type="button" className={btnClass} onClick={() => act('cms', () => startConnect('microsoft'), '')}>
+                      <Link2 size={14} /> Connect Microsoft
+                    </button>
+                    <button type="button" className={btnClass} onClick={() => act('cli', () => startConnect('linkedin'), '')}>
+                      <Link2 size={14} /> Connect LinkedIn
+                    </button>
+                    <button type="button" className={btnClass} onClick={() => act('ctt', () => startConnect('tiktok'), '')}>
+                      <Link2 size={14} /> Connect TikTok
+                    </button>
                   </div>
                 )}
               </div>
@@ -271,6 +281,11 @@ export function DemandOsPage() {
                         <span className="ml-2 text-xs text-text-secondary">
                           {a.last_synced_at ? `synced ${new Date(a.last_synced_at).toLocaleString()}` : 'not synced yet'}
                         </span>
+                        {!isLiveVerified(a) && (
+                          <span className="ml-2 rounded-full border border-warning/40 px-2 py-0.5 text-xs text-warning" title="Import only. This integration has not been verified against a live account yet; check the numbers against the ad platform.">
+                            not live-verified
+                          </span>
+                        )}
                       </span>
                       <span className="flex items-center gap-3">
                         <span className={`text-xs font-semibold ${a.status === 'active' ? 'text-success' : a.status === 'needs_reauth' ? 'text-warning' : 'text-danger'}`}>
