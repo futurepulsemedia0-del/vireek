@@ -1,6 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildReferralLink,
+  DEFAULT_FRAUD_SETTINGS,
+  describeHoldReasons,
+  holdState,
+  ledgerEntryReward,
+  needsReview,
+  normalizeLedger,
+  settingsFromForm,
+  settingsToForm,
+  validateFraudSettings,
   conversionRate,
   countConversionTabs,
   defaultMethodFor,
@@ -176,5 +185,87 @@ describe('payouts', () => {
     expect(defaultMethodFor(['discount'])).toBe('invoice_discount');
     expect(defaultMethodFor(['credit', 'cash'])).toBe('other');
     expect(defaultMethodFor([])).toBe('other');
+  });
+});
+
+describe('gift card rewards', () => {
+  it('labels and formats gift cards', () => {
+    expect(formatReward('gift_card', 50)).toBe('$50 gift card');
+  });
+  it('suggests the gift card payout method', () => {
+    expect(defaultMethodFor(['gift_card'])).toBe('gift_card');
+  });
+  it('counts gift cards as dollars, not discounts', () => {
+    expect(sumPayable([{ reward_type: 'gift_card', reward_amount: 25 }, { reward_type: 'discount', reward_amount: null }])).toEqual({ cash: 25, discounts: 1 });
+  });
+});
+
+describe('holds and payable state', () => {
+  const held = { status: 'converted' as const, reward_type: 'credit' as const };
+  it('derives the hold state', () => {
+    expect(holdState({ held_at: null, hold_resolution: null })).toBe('none');
+    expect(holdState({ held_at: '2027-01-01T00:00:00Z', hold_resolution: null })).toBe('review');
+    expect(holdState({ held_at: '2027-01-01T00:00:00Z', hold_resolution: 'released' })).toBe('released');
+    expect(holdState({ held_at: '2027-01-01T00:00:00Z', hold_resolution: 'rejected' })).toBe('rejected');
+  });
+  it('does not allow paying held or rejected referrals, mirroring the database', () => {
+    expect(isPayable({ ...held, held_at: null, hold_resolution: null })).toBe(true);
+    expect(isPayable({ ...held, held_at: '2027-01-01T00:00:00Z', hold_resolution: null })).toBe(false);
+    expect(isPayable({ ...held, held_at: '2027-01-01T00:00:00Z', hold_resolution: 'rejected' })).toBe(false);
+    expect(isPayable({ ...held, held_at: '2027-01-01T00:00:00Z', hold_resolution: 'released' })).toBe(true);
+  });
+  it('queues only open holds', () => {
+    expect(needsReview({ status: 'converted', held_at: '2027-01-01T00:00:00Z', hold_resolution: null })).toBe(true);
+    expect(needsReview({ status: 'rewarded', held_at: '2027-01-01T00:00:00Z', hold_resolution: null })).toBe(false);
+    expect(needsReview({ status: 'converted', held_at: null, hold_resolution: null })).toBe(false);
+  });
+  it('turns reasons into plain language and tolerates unknown codes', () => {
+    expect(describeHoldReasons(['self_referral'])[0]).toMatch(/phone number or e-mail/);
+    expect(describeHoldReasons(['something_new'])).toEqual(['Flagged for review']);
+    expect(describeHoldReasons(null)).toEqual([]);
+  });
+});
+
+describe('fraud settings form', () => {
+  it('round-trips the defaults', () => {
+    expect(settingsFromForm(settingsToForm(DEFAULT_FRAUD_SETTINGS))).toEqual(DEFAULT_FRAUD_SETTINGS);
+  });
+  it('rejects out-of-range and non-numeric values like the table constraints', () => {
+    const base = settingsToForm(DEFAULT_FRAUD_SETTINGS);
+    expect(validateFraudSettings({ ...base, max30d: '0' }).max30d).toBeTruthy();
+    expect(validateFraudSettings({ ...base, max30d: '1001' }).max30d).toBeTruthy();
+    expect(validateFraudSettings({ ...base, maxTotal: '10001' }).maxTotal).toBeTruthy();
+    expect(validateFraudSettings({ ...base, maxTotal: '1e3' }).maxTotal).toBeTruthy();
+    expect(validateFraudSettings({ ...base, monthlyBudget: '-5' }).monthlyBudget).toBeTruthy();
+    expect(validateFraudSettings({ ...base, monthlyBudget: '' })).toEqual({});
+    expect(validateFraudSettings({ ...base, monthlyBudget: '1,500.50' })).toEqual({});
+  });
+  it('parses an optional budget', () => {
+    expect(settingsFromForm({ enabled: false, max30d: '3', maxTotal: '9', monthlyBudget: '1,500.50' })).toEqual({
+      fraud_checks_enabled: false, max_rewards_per_referrer_30d: 3, max_rewards_per_referrer_total: 9, monthly_reward_budget: 1500.5,
+    });
+  });
+});
+
+describe('homeowner ledger', () => {
+  it('returns null for empty or malformed payloads', () => {
+    expect(normalizeLedger(null)).toBeNull();
+    expect(normalizeLedger('x')).toBeNull();
+  });
+  it('normalises numbers, masks nothing extra and defaults unknown states', () => {
+    const l = normalizeLedger({
+      code: 'ABC', reward_type: 'gift_card', reward_value: '25', clicks: '3',
+      totals: { friends: 2, paid: '25.00', pending: 0, under_review: 1 },
+      entries: [
+        { id: 'e1', friend: 'Sam P.', state: 'paid', reward_type: 'gift_card', reward_value: 25, reward_amount: 25, method: 'gift_card', date: '2027-01-02T00:00:00Z' },
+        { id: 'e2', friend: '', state: 'weird', reward_type: null, reward_value: null, reward_amount: null, method: null, date: '' },
+      ],
+    })!;
+    expect(l.reward_value).toBe(25);
+    expect(l.totals.paid).toBe(25);
+    expect(l.entries[1].friend).toBe('A friend');
+    expect(l.entries[1].state).toBe('signed_up');
+    expect(ledgerEntryReward(l.entries[0])).toBe('$25 gift card');
+    expect(ledgerEntryReward(l.entries[1])).toBe('No reward set');
   });
 });
