@@ -1,0 +1,106 @@
+"accessReview": {
+    "title": "Periodic access review",
+    "subtitle": "Quarterly review of privileged access: staff, staff devices, staff API keys and customer admins.",
+    "notice": "Readiness tracking, not an attestation. Decisions and sign-offs are append-only. You cannot decide your own access; another staff member must.",
+    "refresh": "Refresh",
+    "loading": "Loading…",
+    "export": "Export CSV",
+    "none": "—",
+    "period": {
+      "label": "Review period",
+      "current": "Current quarter",
+      "previous": "Previous quarter"
+    },
+    "banner": {
+      "completed": "{{period}} review signed off on {{date}}.",
+      "due": "The {{period}} review is due by {{date}}.",
+      "overdue": "The {{period}} review is overdue: it was due on {{date}} ({{days}} day(s) ago). A reminder e-mail repeats until it is signed off."
+    },
+    "kind": {
+      "all": "All",
+      "staff": "Staff users",
+      "staff_device": "Staff trusted devices",
+      "staff_api_key": "Staff API keys",
+      "team_admin": "Customer admins and custom roles"
+    },
+    "kindHint": {
+      "team_admin": "Confirm only. Vireek cannot revoke a customer’s own users."
+    },
+    "progress": "{{decided}} of {{total}} decided",
+    "table": {
+      "caption": "Privileged access in scope for the selected period",
+      "subject": "Subject",
+      "kind": "Type",
+      "role": "Role",
+      "lastLogin": "Last login / use",
+      "decision": "Decision",
+      "actions": "Actions"
+    },
+    "decision": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "revoked": "Revoked",
+      "by": "by {{who}} on {{date}}"
+    },
+    "action": {
+      "confirm": "Confirm",
+      "revoke": "Revoke",
+      "self": "Another staff member must review your access",
+      "cancel": "Cancel",
+      "revokeConfirm": "Revoke access",
+      "signOff": "Sign off review"
+    },
+    "revoke": {
+      "title": "Revoke access",
+      "body": "This takes effect immediately and is recorded in the review log. Give the reason (10–500 characters).",
+      "note": "Reason"
+    },
+    "signOff": {
+      "title": "Quarterly sign-off",
+      "body": "Signing off records you as the reviewer for {{period}}. It needs every item decided and cannot be changed afterwards.",
+      "note": "Notes (required if any access was revoked)",
+      "pending": "{{count}} item(s) still need a decision."
+    },
+    "records": {
+      "title": "Sign-off history",
+      "empty": "No review has been signed off yet.",
+      "reviewer": "Reviewer",
+      "date": "Reviewed on",
+      "period": "Period",
+      "outcome": "Outcome",
+      "confirmed": "Confirmed",
+      "revoked": "Revoked",
+      "completed": "Completed",
+      "completed_with_exceptions": "Completed with exceptions"
+    },
+    "empty": {
+      "title": "Nothing in scope",
+      "body": "No privileged access was found for this filter."
+    },
+    "paging": {
+      "prev": "Previous",
+      "next": "Next",
+      "range": "{{from}}–{{to}} of {{total}}"
+    },
+    "success": {
+      "decided": "Decision recorded.",
+      "signedOff": "Review signed off."
+    },
+    "errors": {
+      "generic": "The action failed. Try again.",
+      "stepUp": "Re-verify your identity (step-up) and try again.",
+      "forbidden": "Staff access is required.",
+      "ownAccess": "You cannot review your own access.",
+      "alreadyDecided": "This item already has a decision for this period.",
+      "alreadySignedOff": "This period has already been signed off.",
+      "lastStaff": "The last active staff user cannot be revoked.",
+      "itemsPending": "Every item needs a decision before sign-off.",
+      "nothingToReview": "There is nothing to review.",
+      "noteTooShort": "The reason needs at least 10 characters.",
+      "noteTooLong": "The note is longer than 500 characters.",
+      "exceptionsNoteRequired": "A note (at least 10 characters) is required when access was revoked.",
+      "notRevocable": "This item cannot be revoked from here.",
+      "notFound": "This item no longer exists. Refresh the list.",
+      "load": "Could not load the review."
+    }
+  }
