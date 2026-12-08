@@ -22,6 +22,7 @@
     "lint:motion": "node scripts/check-motion.mjs",
     "test:motion": "node --test scripts/motion/codemod-lib.test.mjs && playwright test e2e/reduced-motion.spec.ts",
     "compliance:check": "node scripts/compliance/validate-controls.mjs --check",
+    "test:scripts:access-review": "node --experimental-strip-types --no-warnings --test scripts/compliance/access-review.test.mjs",
     "compliance:voice-disclosure": "node scripts/compliance/voice-disclosure-check.mjs",
     "test:scripts:voice-disclosure": "node --test scripts/compliance/voice-disclosure.test.mjs",
     "test:scripts:state-dnc": "node --experimental-strip-types --no-warnings --test scripts/compliance/state-dnc.test.mjs",
