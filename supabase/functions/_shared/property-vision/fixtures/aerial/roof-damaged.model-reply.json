@@ -1,0 +1,70 @@
+{
+  "scene_summary": "Gable roof with a pale patch on the left slope and dark growth on the right slope.",
+  "photo_quality": [
+    {
+      "photo_index": 0,
+      "usable": true,
+      "issues": []
+    }
+  ],
+  "roof_findings": [
+    {
+      "code": "Missing or Displaced Shingles",
+      "locus": "West Slope",
+      "severity": "emergency",
+      "description": "Pale patch where shingles seem to be missing.",
+      "region": [
+        560,
+        280,
+        760,
+        420
+      ]
+    },
+    {
+      "code": "moss_or_algae",
+      "locus": "east slope",
+      "severity": "low",
+      "description": "Dark growth near the lower edge.",
+      "region": [
+        600,
+        620,
+        760,
+        760
+      ]
+    },
+    {
+      "code": "roof_is_haunted",
+      "locus": "",
+      "severity": "high",
+      "description": "Unknown thing.",
+      "region": null
+    },
+    {
+      "code": "flashing_defect",
+      "locus": "chimney base",
+      "severity": "urgent",
+      "description": "Flashing gap.",
+      "region": [
+        430,
+        430,
+        640,
+        520
+      ]
+    }
+  ],
+  "area_hazards": [
+    {
+      "code": "active_leak",
+      "locus": "ceiling",
+      "severity": "emergency",
+      "description": "must be ignored in aerial mode"
+    }
+  ],
+  "equipment": [
+    {
+      "kind": "furnace",
+      "make": "Acme",
+      "serial": "ZZ12345"
+    }
+  ]
+}
