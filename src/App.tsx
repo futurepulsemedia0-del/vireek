@@ -197,6 +197,8 @@ const FeatureFlagsAdminPage = lazy(() => import('@/pages/admin/FeatureFlagsAdmin
 const EntitlementsAdminPage = lazy(() => import('@/pages/admin/EntitlementsAdminPage').then((m) => ({ default: m.EntitlementsAdminPage })));
 const ReleaseSafetyAdminPage = lazy(() => import('@/pages/admin/ReleaseSafetyAdminPage').then((m) => ({ default: m.ReleaseSafetyAdminPage })));
 const PilotManagementPage = lazy(() => import('@/pages/admin/PilotManagementPage').then((m) => ({ default: m.PilotManagementPage })));
+const DesignPartnersPage = lazy(() => import('@/pages/admin/DesignPartnersPage').then((m) => ({ default: m.DesignPartnersPage })));
+const ResearchInsightsPage = lazy(() => import('@/pages/admin/ResearchInsightsPage').then((m) => ({ default: m.ResearchInsightsPage })));
 const TruckRollEliminationPage = lazy(() => import('@/pages/TruckRollEliminationPage').then((m) => ({ default: m.TruckRollEliminationPage })));
 const EmergencyNetworkPage = lazy(() => import('@/pages/EmergencyNetworkPage').then((m) => ({ default: m.EmergencyNetworkPage })));
 const AiReliabilityPage = lazy(() => import('@/pages/AiReliabilityPage').then((m) => ({ default: m.AiReliabilityPage })));
@@ -1126,6 +1128,8 @@ function AppRoutes() {
             </StaffRoute>
           }
         />
+        <Route path="/staff/design-partners" element={<StaffRoute><DesignPartnersPage /></StaffRoute>} />
+        <Route path="/staff/research" element={<StaffRoute><ResearchInsightsPage /></StaffRoute>} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/cookies" element={<CookiePolicyPage />} />
         <Route path="/terms" element={<TermsPage />} />
