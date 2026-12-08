@@ -6,7 +6,7 @@
 -- It stores only what staff type or import. Nothing is seeded and nothing is inferred.
 --
 -- TODO(owner): which SLA tiers, DPA version labels and residency regions exist is business data; the columns are free
---   text on purpose (see docs/registers/commitments.json). Do not add a closed list here without the real list.
+--   text on purpose (see docs/registers/commitments.schema.json). Do not add a closed list here without the real list.
 -- TODO(owner): confirm that 90 / 60 / 30 days BEFORE THE RENEWAL DATE is the alert rule you want (it is what was asked for).
 --
 -- Contents: table + guard trigger, RLS, alerts table, staff-checked CSV import RPC, renewal alert job.
