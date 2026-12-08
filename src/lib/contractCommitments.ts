@@ -6,7 +6,7 @@
  * Not the call-promise `commitments` table (src/lib/commitments.ts).
  *
  * Field list and limits mirror supabase/migrations/20290401000001_contract_commitments_register.sql and
- * docs/registers/commitments.json (contractCommitments.test.ts fails if they drift apart).
+ * docs/registers/commitments.schema.json (contractCommitments.test.ts fails if they drift apart).
  * TODO(owner): SLA tiers, DPA version labels and residency regions are free text until you supply the real lists.
  */
 import { parseCsv } from '@/lib/csvPreview';
