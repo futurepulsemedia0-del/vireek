@@ -13,6 +13,10 @@ export type AdPlatform = 'google_ads' | 'meta_ads' | 'google_lsa' | 'microsoft_a
 export type ConnectPlatform = 'google' | 'meta' | 'microsoft' | 'linkedin' | 'tiktok';
 export type DemandOsMode = 'off' | 'recommend' | 'autopilot';
 
+import { exchangeMicrosoftCode, listMicrosoftAccounts } from "../_shared/ads/microsoft.ts";
+import { exchangeLinkedinCode, listLinkedinAdAccounts } from "../_shared/ads/linkedin.ts";
+import { exchangeTiktokCode, listTiktokAdvertisers } from "../_shared/ads/tiktok.ts";
+
 export const PLATFORM_LABEL: Record<AdPlatform, string> = {
   google_ads: 'Google Ads',
   meta_ads: 'Meta Ads',
