@@ -10,8 +10,8 @@
 
 import {
   AGE_BASES, COMPONENT_KINDS, CONDITIONS, CONDITION_CODES, EQUIPMENT_KINDS, HAZARD_CODES,
-  INSTALL_ISSUE_CODES, INSTALL_QUALITIES, ROOM_TYPES, SERIAL_LEGIBILITY, SEVERITIES,
-  type AgeBasis, type Condition, type FindingType, type InstallQuality, type NormAnalysis,
+  INSTALL_ISSUE_CODES, INSTALL_QUALITIES, ROOF_CONDITION_CODES, ROOM_TYPES, SERIAL_LEGIBILITY, SEVERITIES,
+  type AgeBasis, type Condition, type FindingType, type ImageKind, type InstallQuality, type NormAnalysis,
   type NormEquipment, type NormFinding, type PriorStatus, type Region, type SerialLegibility, type Severity,
 } from "./taxonomy.ts";
 
@@ -232,12 +232,19 @@ function normEquipment(
 // Entry point
 // ------------------------------------------------------------------
 
+/** Aerial imagery cannot establish immediate danger, so "emergency" is capped at "high". */
+function capAerialSeverity(f: NormFinding): NormFinding {
+  return f.severity === "emergency" ? { ...f, severity: "high" } : f;
+}
+
 export function normalizeAnalysis(
   raw: unknown,
-  opts: { photoCount: number; knownRefs: Set<string>; knownFindingRefs?: Set<string>; nowYear: number },
+  opts: { photoCount: number; knownRefs: Set<string>; knownFindingRefs?: Set<string>; nowYear: number; imageKind?: ImageKind },
 ): NormAnalysis {
   const r = isObj(raw) ? raw : {};
-  const equipment = arr(r.equipment)
+  const aerial = opts.imageKind === "aerial";
+  // Aerial mode never reads equipment: makes, models and serials cannot be read from above.
+  const equipment = aerial ? [] : arr(r.equipment)
     .map((e, i) => normEquipment(e, i, opts.photoCount, opts.knownRefs, opts.nowYear))
     .filter((e): e is NormEquipment => e !== null)
     .slice(0, MAX_EQUIPMENT);
