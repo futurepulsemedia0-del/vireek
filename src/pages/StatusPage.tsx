@@ -25,6 +25,9 @@ import { Card } from '@/components/ui/Card';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
 import { useLiveStatus } from '@/hooks/useLiveStatus';
 import { LiveReliabilityPanel } from '@/components/status/LiveReliabilityPanel';
+import { ComponentHistorySection, IncidentHistorySection } from '@/components/status/PublicStatusSections';
+import { usePublicStatus } from '@/hooks/usePublicStatus';
+import { formatUtcDate } from '@/lib/publicStatus';
 import { MaintenanceWindows } from '@/components/status/MaintenanceWindows';
 import { TrustSubNav } from '@/components/trust/TrustChrome';
 import { useTrustSEO } from '@/lib/trust/useTrustSEO';
@@ -187,7 +190,7 @@ const EMAIL = 'ali@vireek.com';
 function SEO() {
   useTrustSEO({
     title: 'System Status | Vireek',
-    description: /* همان description قدیمی را اینجا بچسبانید */ '',
+    description: 'Live status, 90-day history and incident reports with post-incident summaries for Vireek and the systems your business relies on.',
     path: '/status',
     crumbs: [{ name: 'Trust Center', path: '/trust' }, { name: 'System status', path: '/status' }],
   });
@@ -303,14 +306,20 @@ function SubscribeForm() {
 
 export function StatusPage() {
   const live = useLiveStatus();
+  const pub = usePublicStatus();
 
+  // Component status from the public status API wins over the hand-edited list below.
+  const pubStatusById = useMemo(
+    () => new Map((pub.summary?.components ?? []).map((c) => [c.id, c.status] as const)),
+    [pub.summary]
+  );
   const effectiveSystems = useMemo(
     () =>
       SYSTEMS.map((s) => ({
         ...s,
-        status: live.isLive && live.componentStatus[s.name] ? live.componentStatus[s.name] : s.status,
+        status: pubStatusById.get(s.id) ?? (live.isLive && live.componentStatus[s.name] ? live.componentStatus[s.name] : s.status),
       })),
-    [live.isLive, live.componentStatus]
+    [live.isLive, live.componentStatus, pubStatusById]
   );
 
   const overall = useMemo(() => overallStatus(effectiveSystems), [effectiveSystems]);
@@ -322,7 +331,11 @@ export function StatusPage() {
   );
 
   const effectiveIncidents = live.isLive && live.incidents.length > 0 ? live.incidents : INCIDENTS;
-  const effectiveLastUpdated = live.isLive && live.lastUpdated ? live.lastUpdated : LAST_UPDATED;
+  const effectiveLastUpdated = pub.summary
+    ? formatUtcDate(pub.summary.generatedAt)
+    : live.isLive && live.lastUpdated
+      ? live.lastUpdated
+      : LAST_UPDATED;
 
   return (
     <>
@@ -437,7 +450,8 @@ export function StatusPage() {
           </div>
         </section>
 
-        {/* Uptime history */}
+        {pub.summary && <ComponentHistorySection summary={pub.summary} />}
+        {!pub.summary && (
         <section className="px-6 py-16 sm:py-20">
           <div className="mx-auto max-w-4xl">
             <p className={`${eyebrowClass()} text-center`}>Uptime</p>
@@ -484,7 +498,11 @@ export function StatusPage() {
           </div>
         </section>
 
-        {/* Incident history */}
+        </section>
+        )}
+
+        {pub.summary && <IncidentHistorySection summary={pub.summary} incidents={pub.incidents} postmortems={pub.postmortems} />}
+        {!pub.summary && (
         <section className="px-6 py-16 sm:py-20">
           <div className="mx-auto max-w-4xl">
             <p className={`${eyebrowClass()} text-center`}>Incident History</p>
@@ -540,6 +558,7 @@ export function StatusPage() {
             )}
           </div>
         </section>
+        )}
 
         {/* Maintenance Archive */}
         <section className="px-6 py-16 sm:py-20">
