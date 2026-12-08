@@ -190,6 +190,8 @@ const StaffMarginsPage = lazy(() => import('@/pages/admin/StaffMarginsPage').the
 const StaffPartnerCommissionsPage = lazy(() => import('@/pages/admin/StaffPartnerCommissionsPage').then((m) => ({ default: m.StaffPartnerCommissionsPage })));
 const LegalReacceptancePage = lazy(() => import('@/pages/LegalReacceptancePage').then((m) => ({ default: m.LegalReacceptancePage })));
 const StaffPartnerPayoutsPage = lazy(() => import('@/pages/admin/StaffPartnerPayoutsPage').then((m) => ({ default: m.StaffPartnerPayoutsPage })));
+const StaffMdfPage = lazy(() => import('@/pages/admin/StaffMdfPage').then((m) => ({ default: m.StaffMdfPage })));
+const StaffPriceBookPage = lazy(() => import('@/pages/admin/StaffPriceBookPage').then((m) => ({ default: m.StaffPriceBookPage })));
 const StaffPartnerTiersPage = lazy(() => import('@/pages/admin/StaffPartnerTiersPage').then((m) => ({ default: m.StaffPartnerTiersPage })));
 const FeatureFlagsAdminPage = lazy(() => import('@/pages/admin/FeatureFlagsAdminPage').then((m) => ({ default: m.FeatureFlagsAdminPage })));
 const EntitlementsAdminPage = lazy(() => import('@/pages/admin/EntitlementsAdminPage').then((m) => ({ default: m.EntitlementsAdminPage })));
@@ -919,6 +921,8 @@ function AppRoutes() {
         <Route path="/staff/churn-risk" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffChurnRiskPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-commissions" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerCommissionsPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-payouts" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerPayoutsPage /></Suspense></StaffRoute>} />
+        <Route path="/staff/mdf" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffMdfPage /></Suspense></StaffRoute>} />
+        <Route path="/staff/price-book" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPriceBookPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-tiers" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerTiersPage /></Suspense></StaffRoute>} />
         <Route
           path="/staff/support-inbox"
