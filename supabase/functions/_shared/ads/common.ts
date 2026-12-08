@@ -125,7 +125,7 @@ export async function sha256Hex(value: string): Promise<string> {
 export interface AdAccountRow {
   id: string;
   user_id: string;
-  platform: "google_ads" | "meta_ads" | "google_lsa";
+  platform: "google_ads" | "meta_ads" | "google_lsa" | "microsoft_ads" | "linkedin_ads" | "tiktok_ads";
   external_account_id: string;
   login_customer_id: string | null;
   currency: string;
