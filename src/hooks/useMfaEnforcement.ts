@@ -5,6 +5,16 @@ import { decideMfaEnforcement, parseMfaEnforcementState, type MfaEnforcementStat
 /** Fails OPEN on network errors (the server-side checks, e.g. staff-impersonate AAL2, stay authoritative). */
 export function useMfaEnforcement(userId: string | null) {
   const [res, setRes] = useState<{ loading: boolean; state: MfaEnforcementState | null }>({ loading: true, state: null });
+  const [nonce, setNonce] = useState(0);
+
+  // Re-read the server state after a factor is verified (enrolment finished), so the user is not stuck on a stale "must enrol".
+  useEffect(() => {
+    if (!userId) return;
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'MFA_CHALLENGE_VERIFIED') setNonce((n) => n + 1);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) {
@@ -12,7 +22,8 @@ export function useMfaEnforcement(userId: string | null) {
       return;
     }
     let cancelled = false;
-    setRes((p) => ({ ...p, loading: true }));
+    // Only the first load blocks the UI; a silent refresh must not unmount a page mid-enrolment.
+    setRes((p) => (nonce === 0 ? { ...p, loading: true } : p));
     supabase.rpc('mfa_enforcement_state').then(
       ({ data, error }) => {
         if (!cancelled) setRes({ loading: false, state: error ? null : parseMfaEnforcementState(data) });
