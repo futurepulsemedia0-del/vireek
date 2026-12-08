@@ -9,13 +9,25 @@
 
 import { supabase } from '@/lib/supabase';
 
-export type AdPlatform = 'google_ads' | 'meta_ads' | 'google_lsa';
+export type AdPlatform = 'google_ads' | 'meta_ads' | 'google_lsa' | 'microsoft_ads' | 'linkedin_ads' | 'tiktok_ads';
+export type ConnectPlatform = 'google' | 'meta' | 'microsoft' | 'linkedin' | 'tiktok';
 export type DemandOsMode = 'off' | 'recommend' | 'autopilot';
 
 export const PLATFORM_LABEL: Record<AdPlatform, string> = {
   google_ads: 'Google Ads',
   meta_ads: 'Meta Ads',
   google_lsa: 'Google LSA',
+  microsoft_ads: 'Microsoft Ads',
+  linkedin_ads: 'LinkedIn Ads',
+  tiktok_ads: 'TikTok Ads',
+};
+
+export const IMPORT_ONLY_PLATFORMS: readonly AdPlatform[] = ['microsoft_ads', 'linkedin_ads', 'tiktok_ads'];
+export const isImportOnlyPlatform = (p: AdPlatform): boolean => IMPORT_ONLY_PLATFORMS.includes(p);
+
+/** True once an operator has confirmed a real sync (ad_accounts.live_verified_at is set). */
+export const isLiveVerified = (a: Pick<AdAccount, 'platform' | 'live_verified_at'>): boolean =>
+  !isImportOnlyPlatform(a.platform) || Boolean(a.live_verified_at);
 };
 
 export interface AdAccount {
@@ -303,7 +315,7 @@ async function invoke<T>(fn: string, body: Record<string, unknown> = {}): Promis
   return data as T;
 }
 
-export async function startConnect(platform: 'google' | 'meta'): Promise<void> {
+export async function startConnect(platform: ConnectPlatform): Promise<void> {
   const { url } = await invoke<{ url: string }>('ads-oauth-start', { platform });
   window.location.assign(url);
 }
