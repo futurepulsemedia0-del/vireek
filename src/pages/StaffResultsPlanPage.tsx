@@ -8,6 +8,7 @@ import {
   currentMonth, formatMoney, staffFlags, staffOpenDisputes, staffOverview, staffPendingJobFlags, staffResolveDispute, staffResolveJobFlag, staffSetStatus,
   type StaffOverviewRow,
 } from '@/lib/resultsPlanApi';
+import { EconomicsSection } from '@/components/staff/resultsPlan/EconomicsSection';
 import { UNIT_COST_DEFAULTS, directCostPerVerifiedJob } from '../../supabase/functions/_shared/results-plan/unitEconomics';
 
 export function StaffResultsPlanPage() {
@@ -30,7 +31,7 @@ export function StaffResultsPlanPage() {
 
   const direct = directCostPerVerifiedJob(UNIT_COST_DEFAULTS) * 100; // PLACEHOLDER cost model
   const margin = useMemo(() => rows.map((r) => {
-    const revenue = r.billed_cents + r.base_fee_cents - r.credited_cents;
+    const revenue = r.billed_cents + r.base_fee_cents; // billed_cents = posted only; credited charges already left that sum
     const cost = Math.round(r.verified_jobs * direct + r.billed_cents * UNIT_COST_DEFAULTS.paymentPercentFee + r.verified_jobs * UNIT_COST_DEFAULTS.paymentFixedFee * 100);
     return { ...r, revenue, cost, pct: revenue > 0 ? Math.round(((revenue - cost) / revenue) * 100) : null };
   }), [rows, direct]);
@@ -66,7 +67,7 @@ export function StaffResultsPlanPage() {
             {margin.length === 0 && <tr><td className="p-2 text-text-secondary" colSpan={9}>No Results Plan accounts.</td></tr>}
           </tbody></table></div>
       </section>
-
+      <EconomicsSection />
       <section aria-labelledby="s-disputes" className="space-y-3"><h2 id="s-disputes" className="text-lg font-semibold text-text-primary">Dispute queue ({disputes.length})</h2>
         {disputes.map((d) => (
           <Card key={d.id} interactive={false} className="space-y-2 p-4">
