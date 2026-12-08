@@ -1,12 +1,13 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { RouteFallback } from '@/components/loading/RouteFallback';
 import { useLoginAlert } from '@/hooks/useLoginAlert';
-import { useMfaEnforcement } from '@/hooks/useMfaEnforcement';
+mport { useMfaAccess } from '@/hooks/useMfaAccess';
 import { useLegalAcceptance } from '@/hooks/useLegalAcceptance';
 import { MfaGraceBanner } from '@/components/security/MfaGraceBanner';
+import { MfaBreakGlassBanner } from '@/components/security/MfaBreakGlassBanner';
 import { LegalGraceBanner } from '@/components/security/LegalGraceBanner';
 import { graceDeadline } from '@/lib/legalAcceptance';
 import { SECURITY_SETTINGS_PATH } from '@/lib/mfaChallenge';
@@ -108,14 +109,14 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (!session) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
-  if (mfaPending === null || enforcement.loading || legal.loading) {
+    if (mfa.loading || legal.loading) {
     return <RouteFallback variant="data" fullScreen />;
   }
 
-  if (mfaPending) {
+  if (mfa.decision === 'must_step_up') {
     return <Navigate to="/mfa" state={{ from: location.pathname + location.search }} replace />;
   }
-  if (enforcement.decision === 'must_enroll' && !location.pathname.startsWith(SECURITY_SETTINGS_PATH)) {
+  if (mfa.decision === 'must_enroll' && !location.pathname.startsWith(SECURITY_SETTINGS_PATH)) {
     return <Navigate to={`${SECURITY_SETTINGS_PATH}?mfa=required`} replace />;
   }
   if (legal.decision === 'must_accept') {
@@ -124,7 +125,8 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   }
   return (
     <>
-      {enforcement.decision === 'grace' && <MfaGraceBanner daysLeft={enforcement.state?.days_left ?? null} />}
+      {mfa.decision === 'grace' && <MfaGraceBanner daysLeft={mfa.state?.days_left ?? null} />}
+      {mfa.decision === 'break_glass' && <MfaBreakGlassBanner expiresAt={mfa.state?.break_glass_expires_at ?? null} />}
       {legal.decision !== 'must_accept' && !location.pathname.startsWith('/legal/accept') && <LegalGraceBanner deadline={graceDeadline(legal.state)} />}
       {children}
     </>
