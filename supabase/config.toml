@@ -185,3 +185,5 @@ verify_jwt = false
 verify_jwt = false
 [functions.churn-risk-weekly]
 verify_jwt = false
+[functions.access-review-reminder]
+verify_jwt = false
