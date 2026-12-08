@@ -13,6 +13,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import type { AerialPayload } from '@/lib/aerialImagery';
 
 // ============================================================
 // TYPES
@@ -104,6 +105,7 @@ export interface PvAnalyzeResult {
   run_id: string | null;
   duplicates: number;
   already_analyzed?: boolean;
+  image_kind?: 'ground' | 'aerial';
   scene?: { room_type: string; summary: string };
   assets: { asset_id: string; is_new: boolean; match_status: 'auto' | 'suggested' | 'new'; match_basis: string; candidate_id: string | null; local_id: string }[];
   findings: {
@@ -249,10 +251,15 @@ export function tryGetLocation(timeoutMs = 4000): Promise<{ latitude: number; lo
 }
 
 export async function analyzePropertyPhotos(
-  scope: PvScope, photos: UploadedPhoto[], opts: { locationLabel?: string; assetId?: string | null } = {},
+  scope: PvScope, photos: UploadedPhoto[],
+  opts: { locationLabel?: string; assetId?: string | null; aerial?: AerialPayload | null } = {},
 ): Promise<PvAnalyzeResult> {
   const { data, error } = await supabase.functions.invoke('property-vision-analyze', {
-    body: { customerId: scope.customerId ?? null, jobId: scope.jobId ?? null, captures: photos, locationLabel: opts.locationLabel ?? null, assetId: opts.assetId ?? null },
+    body: {
+      customerId: scope.customerId ?? null, jobId: scope.jobId ?? null, captures: photos,
+      locationLabel: opts.locationLabel ?? null, assetId: opts.assetId ?? null,
+      ...(opts.aerial ? { imageKind: 'aerial', aerial: opts.aerial } : {}),
+    },
   });
   if (error) {
     // Surface the server's friendly message instead of the generic "non-2xx" text.
