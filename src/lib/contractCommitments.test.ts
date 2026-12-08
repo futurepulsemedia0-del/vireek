@@ -227,8 +227,8 @@ describe('commitmentsToCsv', () => {
   });
 });
 
-describe('schema sync: docs/registers/commitments.json <-> module <-> migration', () => {
-  const doc = JSON.parse(readFileSync(join(process.cwd(), 'docs/registers/commitments.json'), 'utf8'));
+describe('schema sync: docs/registers/commitments.schema.json <-> module <-> migration', () => {
+  const doc = JSON.parse(readFileSync(join(process.cwd(), 'docs/registers/commitments.schema.json'), 'utf8'));
   const sql = readFileSync(join(process.cwd(), doc.migration), 'utf8');
 
   it('lists the same fields as the CSV columns', () => expect(doc.fields.map((f: { name: string }) => f.name)).toEqual([...CSV_COLUMNS]));
