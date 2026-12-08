@@ -55,6 +55,8 @@
     "test:scripts:rls-perf": "node --test scripts/security/rls-perf.test.mjs",
     "test:scripts:migrations": "node --test scripts/migrations/check-migration-versioning.test.mjs",
     "test:scripts:migration-rule": "node --test scripts/lib/migrationVersionRule.test.mjs",
+    "test:scripts:segmentation-doc": "node --test scripts/docs/segmentation-doc.test.mjs",
+    "test:scripts:analyst-relations-doc": "node --test scripts/docs/analyst-relations-doc.test.mjs",
     "test:scripts:insurance": "node --test scripts/compliance/insurance-program.test.mjs",
     "test:scripts:eu-cyber": "node --test scripts/compliance/eu-cyber-mapping.test.mjs scripts/compliance/pia-docs.test.mjs",
     "test:scripts:privacy-consent": "node --experimental-strip-types --no-warnings --test scripts/compliance/consent-evidence.test.mjs supabase/functions/_shared/compliance/pecrMarketing.test.mjs",
