@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { PartnerPortalLayout } from '@/components/partner-portal/PartnerPortalLayout';
 import { Card } from '@/components/ui/Card';
+import { PartnerEnablementChecklist } from '@/components/partner-portal/PartnerEnablementChecklist';
 import { useToast } from '@/contexts/ToastContext';
 import { useSEO } from '@/lib/seo';
 
@@ -84,7 +85,8 @@ export function PartnerPortalResourcesPage() {
       <p className="mt-1 text-sm text-text-secondary">
         Approved messaging to use when you pitch Vireek. Always check /pricing for current numbers before quoting a price.
       </p>
-
+      <PartnerEnablementChecklist />
+      
       <Card className="mt-6">
         <h2 className="text-sm font-semibold text-text-primary">One-pager pitch</h2>
         <div className="mt-3">
