@@ -23,6 +23,7 @@ import {
 } from '@/lib/prevailingWageApi';
 import { addDays, formatHours, formatMoney, isIsoDate, parseMoneyToCents, workweekEnding } from '@/lib/prevailingWage';
 import { buildLinesCsv, buildWorkersCsv, reportFileName, type ReportDeductions } from '@/lib/prevailingWageExport';
+import { buildWh347Csv, checkWh347Readiness } from '@/lib/prevailingWageWh347';
 import { generateCertifiedPayrollPdf, saveFile } from '@/lib/prevailingWagePdf';
 import { Pill, SectionTitle, Select, errMsg, todayIso } from './shared';
 
@@ -181,13 +182,18 @@ export function CertifiedPayrollTab({ canEdit, jobs, assignments, ruleSets, load
     }
   };
 
-  const exportReport = async (r: ReportRow, kind: 'lines' | 'workers' | 'pdf') => {
+  const exportReport = async (r: ReportRow, kind: 'lines' | 'workers' | 'pdf' | 'wh347') => {
     setExporting(`${r.id}:${kind}`);
     try {
       const full = await fetchReport(r.id);
       const snap = full.snapshot;
       if (kind === 'lines') saveFile(buildLinesCsv(snap, r.payrollNumber), reportFileName(snap, r.payrollNumber, 'lines', 'csv'));
       else if (kind === 'workers') saveFile(buildWorkersCsv(snap, r.payrollNumber), reportFileName(snap, r.payrollNumber, 'workers', 'csv'));
+      else if (kind === 'wh347') {
+        const blocking = checkWh347Readiness(snap).filter((i) => i.severity === 'error');
+        if (blocking.length > 0) throw new Error(`WH-347 export blocked: ${blocking[0].message}${blocking.length > 1 ? ` (+${blocking.length - 1} more)` : ''}`);
+        saveFile(buildWh347Csv(snap, r.payrollNumber), reportFileName(snap, r.payrollNumber, 'wh347', 'csv'));
+      }
       else {
         const blob = await generateCertifiedPayrollPdf(snap, r.payrollNumber, { name: r.certifiedByName ?? '', title: r.certifiedByTitle, certifiedAt: r.certifiedAt, status: r.status });
         saveFile(blob, reportFileName(snap, r.payrollNumber, 'report', 'pdf'), 'application/pdf');
@@ -467,6 +473,7 @@ export function CertifiedPayrollTab({ canEdit, jobs, assignments, ruleSets, load
                       <Button size="sm" variant="secondary" onClick={() => exportReport(rep, 'pdf')} disabled={exporting !== null}><Download size={14} /> PDF</Button>
                       <Button size="sm" variant="secondary" onClick={() => exportReport(rep, 'lines')} disabled={exporting !== null}><Download size={14} /> Lines CSV</Button>
                       <Button size="sm" variant="secondary" onClick={() => exportReport(rep, 'workers')} disabled={exporting !== null}><Download size={14} /> Workers CSV</Button>
+                      <Button size="sm" variant="secondary" onClick={() => exportReport(rep, 'wh347')} disabled={exporting !== null}><Download size={14} /> WH-347 CSV</Button>
                       {canEdit && rep.status === 'draft' && <Button size="sm" variant="ghost" onClick={() => setDiscarding(rep)}><Trash2 size={14} /> Discard</Button>}
                       {canEdit && rep.status === 'certified' && <Button size="sm" variant="ghost" onClick={() => { setVoidReason(''); setVoiding(rep); }}>Void…</Button>}
                     </div>
