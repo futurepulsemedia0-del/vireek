@@ -20,6 +20,7 @@ import {
   type PayrollConnection,
   type PayrollProvider,
 } from '@/lib/payrollConnectors';
+import { fetchPublicWorksHours, publicWorksWarningMessage } from '@/lib/publicWorksPayrollGuard';
 
 interface Props {
   ownerId: string;
@@ -65,7 +66,11 @@ export function ExportTab({ ownerId, connections, onCreated, onGoToConnections, 
     async () => (rangeValid ? getPreview(provider, range.start, range.end) : null),
     [ownerId, provider, range.start, range.end, rangeValid, connection?.id ?? 'none'],
   );
-
+  const publicWorks = useLoader(
+    async () => (rangeValid ? fetchPublicWorksHours(range.start, range.end) : null),
+    [ownerId, range.start, range.end, rangeValid],
+  );
+  const publicWorksMessage = publicWorks.data ? publicWorksWarningMessage(publicWorks.data) : null;
   const exportable = useMemo(
     () => (preview.data?.lines ?? []).filter((l) => l.external_id && (l.regular_hours > 0 || l.overtime_hours > 0 || l.commission_cents > 0 || l.tip_cents > 0)),
     [preview.data],
@@ -150,6 +155,12 @@ export function ExportTab({ ownerId, connections, onCreated, onGoToConnections, 
           <LoadError message={preview.error} onRetry={preview.reload} />
         ) : !rangeValid ? null : (
           <>
+            {publicWorksMessage && (
+              <div role="status" className="flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-text-primary">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
+                <span className="flex-1">{publicWorksMessage}</span>
+              </div>
+            )}
             {preview.data && preview.data.warnings.length > 0 && (
               <ul className="space-y-2" aria-label="Warnings">
                 {preview.data.warnings.map((w) => (
