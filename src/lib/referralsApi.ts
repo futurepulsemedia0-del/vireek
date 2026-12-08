@@ -6,12 +6,22 @@
 
 import { supabase } from '@/lib/supabase';
 import { generateReferralCode } from '@/lib/marketing';
-import type { ConversionDetail, LeaderboardRow, PayoutMethod, RewardRule, RulePayload } from '@/lib/referrals';
+import {
+  DEFAULT_FRAUD_SETTINGS,
+  normalizeLedger,
+  type ConversionDetail,
+  type CustomerReferralLedger,
+  type FraudSettings,
+  type LeaderboardRow,
+  type PayoutMethod,
+  type RewardRule,
+  type RulePayload,
+} from '@/lib/referrals';
 
 const RULE_COLUMNS =
   'id, user_id, name, reward_type, reward_value, min_invoice_amount, min_conversions, is_active, created_at, updated_at';
 const CONVERSION_COLUMNS =
-  'id, referral_code_id, code, referrer_customer_id, referrer_name, referred_customer_id, referred_name, status, created_at, converted_at, rewarded_at, reward_type, reward_value, reward_amount, qualifying_amount, payout_id, payout_method, payout_paid_at';
+  'id, referral_code_id, code, referrer_customer_id, referrer_name, referred_customer_id, referred_name, status, created_at, converted_at, rewarded_at, reward_type, reward_value, reward_amount, qualifying_amount, payout_id, payout_method, payout_paid_at, attributed_job_id, held_at, hold_reasons, hold_resolution, hold_note';
 
 interface PgError {
   code?: string;
@@ -169,4 +179,45 @@ export async function createReferralCode(ownerId: string, customer: { id: string
     if (error.code !== '23505') throw new Error('Could not create this referral link.');
   }
   throw new Error('Could not generate a unique code. Please try again.');
+}
+
+// ---------- Fraud limits + review queue ----------
+
+export async function fetchFraudSettings(ownerId: string): Promise<FraudSettings> {
+  const { data, error } = await supabase
+    .from('referral_program_settings')
+    .select('fraud_checks_enabled, max_rewards_per_referrer_30d, max_rewards_per_referrer_total, monthly_reward_budget')
+    .eq('user_id', ownerId)
+    .maybeSingle();
+  if (error) throw toError(error, 'Could not load the safeguards.');
+  if (!data) return DEFAULT_FRAUD_SETTINGS;
+  const d = data as Record<string, unknown>;
+  return {
+    fraud_checks_enabled: d.fraud_checks_enabled !== false,
+    max_rewards_per_referrer_30d: num(d.max_rewards_per_referrer_30d),
+    max_rewards_per_referrer_total: num(d.max_rewards_per_referrer_total),
+    monthly_reward_budget: numOrNull(d.monthly_reward_budget),
+  };
+}
+
+export async function saveFraudSettings(ownerId: string, s: FraudSettings): Promise<void> {
+  const { error } = await supabase.from('referral_program_settings').upsert({ user_id: ownerId, ...s }, { onConflict: 'user_id' });
+  if (error) throw toError(error, 'Could not save the safeguards.');
+}
+
+export async function resolveHold(conversionId: string, action: 'release' | 'reject', note: string): Promise<void> {
+  const { error } = await supabase.rpc('resolve_referral_hold', {
+    p_conversion_id: conversionId,
+    p_action: action,
+    p_note: note.trim() || null,
+  });
+  if (error) throw toError(error, 'Could not save the review.');
+}
+
+// ---------- Homeowner ledger (customer portal, token based) ----------
+
+export async function fetchCustomerReferralLedger(portalToken: string): Promise<CustomerReferralLedger | null> {
+  const { data, error } = await supabase.rpc('get_customer_referral_ledger', { p_token: portalToken });
+  if (error) throw new Error('Could not load your referral rewards.');
+  return normalizeLedger(data);
 }
