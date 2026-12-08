@@ -166,6 +166,8 @@ const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then(
 const StaffPricingGovernancePage = lazy(() => import('@/pages/StaffPricingGovernancePage').then((m) => ({ default: m.StaffPricingGovernancePage })));
 const StaffDataRightsPage = lazy(() => import('@/pages/StaffDataRightsPage').then((m) => ({ default: m.StaffDataRightsPage })));
 const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
+const StaffMfaPolicyPage = lazy(() => import('@/pages/StaffMfaPolicyPage').then((m) => ({ default: m.StaffMfaPolicyPage })));
+const StaffPrivacyRequestsPage = lazy(() => import('@/pages/StaffPrivacyRequestsPage').then((m) => ({ default: m.StaffPrivacyRequestsPage })));
 const StaffDisputeRatioPage = lazy(() => import('@/pages/StaffDisputeRatioPage').then((m) => ({ default: m.StaffDisputeRatioPage })));
 const StaffAssistantGapsPage = lazy(() => import('@/pages/StaffAssistantGapsPage').then((m) => ({ default: m.StaffAssistantGapsPage })));
 const StaffAbusePage = lazy(() => import('@/pages/admin/StaffAbusePage').then((m) => ({ default: m.StaffAbusePage })));
@@ -904,6 +906,8 @@ function AppRoutes() {
         <Route path="/staff/community-moderation" element={<StaffRoute><CommunityModerationPage /></StaffRoute>} />
         <Route path="/staff/dispute-ratio" element={<StaffRoute><StaffDisputeRatioPage /></StaffRoute>} />
         <Route path="/staff/legal-terms" element={<StaffRoute><StaffLegalTermsPage /></StaffRoute>} />
+        <Route path="/staff/mfa-policy" element={<StaffRoute><StaffMfaPolicyPage /></StaffRoute>} />
+        <Route path="/staff/privacy-requests" element={<StaffRoute><StaffPrivacyRequestsPage /></StaffRoute>} />
         <Route path="/staff/pricing-governance" element={<StaffRoute><StaffPricingGovernancePage /></StaffRoute>} />
         <Route path="/staff/data-rights" element={<StaffRoute><StaffDataRightsPage /></StaffRoute>} />
         <Route path="/staff/assistant-gaps" element={<StaffRoute><StaffAssistantGapsPage /></StaffRoute>} />
