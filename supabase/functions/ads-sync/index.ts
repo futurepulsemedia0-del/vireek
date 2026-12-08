@@ -5,6 +5,8 @@ import { adminClient, authenticate, corsHeaders, dateOnly, daysAgo, digits10, Ht
 import { fetchGoogleCampaigns, fetchGoogleDaily, lsaLeads } from "../_shared/ads/google.ts";
 import { fetchMetaCampaigns, fetchMetaDaily } from "../_shared/ads/meta.ts";
 import { tokenFor } from "../_shared/ads/tokens.ts";
+import { importFromPlatform } from "../_shared/ads/platforms.ts";
+import { isImportPlatform } from "../_shared/ads/importCommon.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 
 const LOOKBACK_DAYS = 45; // re-pull recent days so late-reported spend self-corrects
@@ -25,6 +27,7 @@ async function upsertDaily(admin: SupabaseClient, acc: AdAccountRow, ids: Map<st
   const payload = rows.filter((r) => ids.has(r.external_id)).map((r) => ({
     campaign_id: ids.get(r.external_id), user_id: acc.user_id, day: r.day,
     impressions: r.impressions, clicks: r.clicks, cost_cents: r.cost_cents,
+    conversions: r.conversions ?? null,
   }));
   for (let i = 0; i < payload.length; i += 500) {
     const { error } = await admin.from("ad_campaign_daily").upsert(payload.slice(i, i + 500), { onConflict: "campaign_id,day" });
@@ -46,6 +49,12 @@ async function syncAccount(admin: SupabaseClient, acc: AdAccountRow) {
     const camps = await fetchMetaCampaigns(token, acc.external_account_id);
     const ids = await upsertCampaigns(admin, acc, camps);
     await upsertDaily(admin, acc, ids, await fetchMetaDaily(token, acc.external_account_id, since, until));
+  } else if (isImportPlatform(acc.platform)) {
+    // Microsoft / LinkedIn / TikTok: READ-ONLY import of campaigns + daily spend and platform-reported conversions.
+    const token = await tokenFor(admin, acc);
+    const { campaigns, daily } = await importFromPlatform(acc.platform, token, acc, since, until);
+    const ids = await upsertCampaigns(admin, acc, campaigns);
+    await upsertDaily(admin, acc, ids, daily);
   } else {
     // google_lsa: leads only. Spend is logged by the owner (the API exposes no per-lead cost).
     const token = await tokenFor(admin, acc);
