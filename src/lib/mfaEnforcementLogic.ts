@@ -8,6 +8,11 @@ export interface MfaEnforcementState {
   enforced: boolean;
   grace_ends_at: string | null;
   days_left: number | null;
+  /** Roles that must use MFA (mfa_enforcement_policy.mfa_required_roles). Informational for the client. */
+  required_roles: string[];
+  /** Staff only: an audited, unexpired break-glass grant exempts the enrolment block. */
+  break_glass_active: boolean;
+  break_glass_expires_at: string | null;
 }
 
 export type MfaEnforcementDecision = 'allow' | 'grace' | 'must_enroll';
@@ -24,6 +29,9 @@ export function parseMfaEnforcementState(raw: unknown): MfaEnforcementState | nu
     enforced: r.enforced === true,
     grace_ends_at: typeof r.grace_ends_at === 'string' ? r.grace_ends_at : null,
     days_left: typeof r.days_left === 'number' ? r.days_left : null,
+    required_roles: Array.isArray(r.required_roles) ? r.required_roles.filter((x): x is string => typeof x === 'string') : [],
+    break_glass_active: r.break_glass_active === true,
+    break_glass_expires_at: typeof r.break_glass_expires_at === 'string' ? r.break_glass_expires_at : null,
   };
 }
 
