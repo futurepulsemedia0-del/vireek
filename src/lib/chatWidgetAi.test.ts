@@ -43,3 +43,15 @@ describe('parseKeywords / friendlyAiError', () => {
     expect(friendlyAiError(new Error('boom'))).toContain('Could not save');
   });
 });
+
+describe('stats helpers', () => {
+  it('normalizes junk and computes the self-serve share', async () => {
+    const { normalizeAiStats, selfServePercent } = await import('./chatWidgetAi');
+    expect(normalizeAiStats(null).total).toBe(0);
+    expect(selfServePercent(normalizeAiStats(null))).toBeNull();
+    const s = normalizeAiStats({ days: 30, total: 10, rule: 3, kb: 2, llm: 1, emergency: 0, handoff: 4, bad: 'x', pending: -5 });
+    expect(s.pending).toBe(0);
+    expect(selfServePercent(s)).toBe(60);
+    expect(selfServePercent(normalizeAiStats({ total: 2, rule: 9 }))).toBe(100);
+  });
+});
