@@ -10,6 +10,7 @@ Status labels used below:
 
 Owners are **TBD**: the repository names none. Nothing here is a contract.
 
+Related: [enablement.md](./enablement.md) (training, sales sheet, demo script, certification checklist) and [channel-conflict.md](./channel-conflict.md) (deal registration, territory overlap, direct vs partner, escalation).
 ---
 
 ## 1. Tracks and tiers
@@ -145,6 +146,7 @@ The repository defines no support SLA (`RUNBOOK.md` lists this as an open gap), 
 | Review who looked at which referred account | `partner_access_log` (staff and partner owner) |
 | Suspend a partner | Set status `suspended`; access to referred accounts ends immediately |
 | Add or remove partner team members | `partner_add_member`, `partner_remove_member` (owner); no UI yet |
+| Review a deal registration | `staff_list_partner_deals`, `staff_review_partner_deal` (see channel-conflict.md); no UI yet |
 
 ## 9. Open decisions
 
