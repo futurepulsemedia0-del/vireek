@@ -261,7 +261,6 @@ export function CommunityThreadPage() {
               onAccept={() => handleAccept(r.id)}
               canReport={Boolean(user && r.author_id !== user.id)}
               reportPath={reportPath}
-              canReport={Boolean(user && r.author_id !== user.id)}
               onReport={() => setReportTarget({ type: 'reply', id: r.id, subject: 'this reply' })}
               isModerator={isModerator}
               onToggleHidden={() => handleToggleHidden('reply', r.id, !r.is_hidden)}
