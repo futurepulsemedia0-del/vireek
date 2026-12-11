@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { RouteFallback } from '@/components/loading/RouteFallback';
 import { useLoginAlert } from '@/hooks/useLoginAlert';
-mport { useMfaAccess } from '@/hooks/useMfaAccess';
+import { useMfaAccess } from '@/hooks/useMfaAccess';
 import { useLegalAcceptance } from '@/hooks/useLegalAcceptance';
 import { MfaGraceBanner } from '@/components/security/MfaGraceBanner';
 import { MfaBreakGlassBanner } from '@/components/security/MfaBreakGlassBanner';
