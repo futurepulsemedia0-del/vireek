@@ -610,6 +610,8 @@ const StaffChurnSavePage = lazy(() => import('@/pages/StaffChurnSavePage').then(
 const StaffRenewalsPage = lazy(() => import('@/pages/StaffRenewalsPage').then((m) => ({ default: m.StaffRenewalsPage })));
 const StaffTelemarketingRegistrationsPage = lazy(() => import('@/pages/StaffTelemarketingRegistrationsPage').then((m) => ({ default: m.StaffTelemarketingRegistrationsPage })));
 const StaffTelecomProvidersPage = lazy(() => import('@/pages/StaffTelecomProvidersPage').then((m) => ({ default: m.StaffTelecomProvidersPage })));
+const StaffPartnerProgrammesPage = lazy(() => import('@/pages/StaffPartnerProgrammesPage').then((m) => ({ default: m.StaffPartnerProgrammesPage })));
+const StaffVendorRegisterPage = lazy(() => import('@/pages/StaffVendorRegisterPage').then((m) => ({ default: m.StaffVendorRegisterPage })));
 const StaffContractCommitmentsPage = lazy(() => import('@/pages/StaffContractCommitmentsPage').then((m) => ({ default: m.StaffContractCommitmentsPage })));
 const StaffEnterpriseRisksPage = lazy(() => import('@/pages/StaffEnterpriseRisksPage').then((m) => ({ default: m.StaffEnterpriseRisksPage })));
 const StaffContractsPage = lazy(() => import('@/pages/StaffContractsPage').then((m) => ({ default: m.StaffContractsPage })));
@@ -955,6 +957,8 @@ function AppRoutes() {
         <Route path="/staff/renewals" element={<StaffRoute><StaffRenewalsPage /></StaffRoute>} />
         <Route path="/staff/telemarketing-registrations" element={<StaffRoute><StaffTelemarketingRegistrationsPage /></StaffRoute>} />
         <Route path="/staff/telecom-providers" element={<StaffRoute><StaffTelecomProvidersPage /></StaffRoute>} />
+        <Route path="/staff/partner-programmes" element={<StaffRoute><StaffPartnerProgrammesPage /></StaffRoute>} />
+        <Route path="/staff/vendor-register" element={<StaffRoute><StaffVendorRegisterPage /></StaffRoute>} />
         <Route path="/staff/contract-commitments" element={<StaffRoute><StaffContractCommitmentsPage /></StaffRoute>} />
         <Route path="/staff/enterprise-risks" element={<StaffRoute><StaffEnterpriseRisksPage /></StaffRoute>} />
         <Route path="/staff/contracts" element={<StaffRoute><StaffContractsPage /></StaffRoute>} />
