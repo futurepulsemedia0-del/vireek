@@ -81,7 +81,7 @@ const challenger = candidate && checkVariantText(candidate.opening_line, candida
     if (!version) continue;
     const arm: Arm = challenger ? "challenger" : "control";
     const pace = paceGuidance(version.voice_pace);
-entries.push({ scenario: s.scenario, opening_line: version.opening_line, body: pace ? \${pace}\n${version.body}` : version.body });`, opening_line: version.opening_line, body: version.body });
+    entries.push({ scenario: s.scenario, opening_line: version.opening_line, body: pace ? `${pace}\n${version.body}` : version.body });
     if (callId) {
       assignments.push({
         user_id: userId,
