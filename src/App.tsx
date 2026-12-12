@@ -428,6 +428,7 @@ const WallboardPage = lazy(() => import('@/pages/WallboardPage').then((m) => ({ 
 const TodayPage = lazy(() => import('@/pages/TodayPage').then((m) => ({ default: m.TodayPage })));
 const TodayWallboardPage = lazy(() => import('@/pages/TodayWallboardPage').then((m) => ({ default: m.TodayWallboardPage })));
 const PlanStepPage = lazy(() => import('@/pages/onboarding/PlanStepPage').then((m) => ({ default: m.PlanStepPage })));
+const EmbeddedCheckoutPage = lazy(() => import('@/pages/onboarding/EmbeddedCheckoutPage').then((m) => ({ default: m.EmbeddedCheckoutPage })));
 const FirstCallPage = lazy(() => import('@/pages/onboarding/FirstCallPage').then((m) => ({ default: m.FirstCallPage })));
 const WallboardSettingsPage = lazy(() => import('@/pages/WallboardSettingsPage').then((m) => ({ default: m.WallboardSettingsPage })));
 const KioskPage = lazy(() => import('@/pages/KioskPage').then((m) => ({ default: m.KioskPage })));
@@ -908,6 +909,7 @@ function AppRoutes() {
         <Route path="/onboarding/concierge" element={<OnboardingConciergePage />} />
         <Route path="/onboarding/classic" element={<OnboardingPage />} />
         <Route path="/onboarding/plan" element={<ProtectedRoute><PlanStepPage /></ProtectedRoute>} />
+        <Route path="/checkout" element={<ProtectedRoute><Suspense fallback={<PageLoader />}><EmbeddedCheckoutPage /></Suspense></ProtectedRoute>} />
         <Route path="/onboarding/first-call" element={<ProtectedRoute><PlanStepGate><FirstCallPage /></PlanStepGate></ProtectedRoute>} />
         <Route path="/welcome-setup" element={<ProtectedRoute><WelcomeQualifyPage /></ProtectedRoute>} />
         <Route path="/onboarding-guide" element={<OnboardingGuidePage />} />
