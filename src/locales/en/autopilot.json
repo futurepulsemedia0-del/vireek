@@ -215,6 +215,11 @@
   },
   "qa": {
     "title": "Staff call QA",
+    "evidenceLoading": "Loading the call text",
+    "evidenceError": "The call text could not be loaded.",
+    "evidenceMissing": "The call text is not available to you.",
+    "caller": "Caller",
+    "legacyRubric": "Scored with an older checklist that could mistake the AI for your team member. Listen to the call before relying on it.",
     "intro": "Scores calls handled by your team on greeting, discovery, booking ask, price handling, empathy and compliance, with the exact moments that earned each score.",
     "policyTitle": "How these scores may be used",
     "policy": "Scores are a coaching aid, not a verdict. They come from an automatic checklist that can be wrong. They must not be used for discipline, pay or termination unless a person has listened to the call and confirmed the review.",
