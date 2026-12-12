@@ -17,6 +17,8 @@ import { withCors } from "../_shared/http/cors.ts";
 import { checkoutTaxParams, isAutomaticTaxEnabled, priceTaxVerdict } from "../_shared/billing/stripeTax.ts";
 import { chooseBillingCurrency, normalizeCurrency, parseEnabledCurrencies, priceCurrencyMatches, priceEnvNameFor } from "../_shared/billing/currencyPricing.ts";
 import { checkoutLocaleFor } from "../_shared/billing/billingProfile.ts";
+import { dbRateLimiter } from "../_shared/http/rateLimit.ts";
+import { reconcileOnboardingCheckout, runOnboardingCheckout } from "../_shared/billing/planOnboardingCheckout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,7 +65,7 @@ if (isOnboarding) {
   };
   const out = body?.action === "reconcile"
     ? await reconcileOnboardingCheckout(deps, userData.user.id)
-    : await runOnboardingCheckout(deps, { userId: userData.user.id, planId, billing: body?.billing, promoCode: body?.promoCode, currency: body?.currency, language: body?.language });
+    : await runOnboardingCheckout(deps, { userId: userData.user.id, planId, billing: body?.billing, promoCode: body?.promoCode, currency: body?.currency, language: body?.language, ui: body?.ui });
   return jsonResponse(out.body, out.status);
 }
     const stripeSecretKey = Deno.env.get("STRIPE_SECRET_KEY");
