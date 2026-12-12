@@ -1,0 +1,133 @@
+{
+ "setup": {
+  "title": "Rencontrez Sarah en une minute",
+  "subtitle": "Trois réponses rapides, puis elle vous appelle.",
+  "name": "Nom de l’entreprise",
+  "trade": "Métier",
+  "choose": "Choisir…",
+  "hours": "Horaires",
+  "hoursHelp": "Vous pourrez ajuster chaque jour plus tard.",
+  "errName": "Saisissez le nom de votre entreprise.",
+  "errTrade": "Choisissez votre métier.",
+  "errSave": "Enregistrement impossible. Vérifiez votre connexion et réessayez.",
+  "saving": "Enregistrement…",
+  "continue": "Continuer"
+ },
+ "call": {
+  "title": "Appelez Sarah maintenant",
+  "subtitle": "Elle répondra au nom de votre entreprise."
+ },
+ "trade": {
+  "hvac": "Chauffage et climatisation",
+  "plumbing": "Plomberie",
+  "electrical": "Électricité",
+  "roofing": "Toiture",
+  "general_home_services": "Services à domicile",
+  "other": "Autre"
+ },
+ "hours": {
+  "keep": "Conserver mes horaires actuels",
+  "weekdays": "Lun–ven, 8 h – 17 h",
+  "six": "Lun–sam, 8 h – 17 h",
+  "every": "Tous les jours, 7 h – 19 h",
+  "always": "Ouvert 24 h/24"
+ },
+ "number": {
+  "label": "Votre numéro de mobile",
+  "help": "Hors États-Unis et Canada, commencez par + et l’indicatif. En lançant l’appel, vous confirmez que c’est votre numéro.",
+  "notify": "Si mon numéro n’est pas prêt, prévenez-moi par SMS",
+  "starting": "Démarrage…",
+  "ring": "Appeler mon téléphone",
+  "invalid_number": "Ce numéro semble incomplet. Hors États-Unis et Canada, commencez par + et l’indicatif.",
+  "unsupported_destination": "Impossible d’appeler ce numéro. Parlez à Sarah dans votre navigateur."
+ },
+ "browser": {
+  "noSignal": "Pas de réseau ? Parlez à Sarah dans le navigateur",
+  "instead": "Parler dans le navigateur",
+  "error": "Connexion impossible. Vérifiez que le micro est autorisé."
+ },
+ "status": {
+  "browser": "Sarah vous écoute dans le navigateur.",
+  "ringing": "Votre téléphone sonne. Décrochez pour entendre Sarah.",
+  "connecting": "Connexion…",
+  "inCall": "Vous parlez avec Sarah.",
+  "success": "C’était Sarah répondant au nom de votre entreprise.",
+  "finished": "Appel terminé"
+ },
+ "stage": {
+  "requested": "Lancement de l’appel",
+  "ringing": "Votre téléphone sonne",
+  "answered": "Sarah est en ligne",
+  "transcribing": "Transcription en direct",
+  "booked": "Rendez-vous enregistré"
+ },
+ "fail": {
+  "voicemail": {
+   "title": "Votre messagerie a répondu",
+   "body": "Réessayez et décrochez vous-même, ou utilisez le navigateur."
+  },
+  "no_answer": {
+   "title": "Personne n’a décroché",
+   "body": "Vérifiez le réseau et réessayez, ou utilisez le navigateur."
+  },
+  "busy": {
+   "title": "Votre ligne était occupée",
+   "body": "Terminez votre autre appel et réessayez, ou utilisez le navigateur."
+  },
+  "carrier_error": {
+   "title": "Votre opérateur a bloqué l’appel",
+   "body": "Réessayez dans une minute ou utilisez le navigateur."
+  },
+  "rate_limited": {
+   "title": "Assez d’essais pour le moment",
+   "body": "Réessayez plus tard, ou parlez à Sarah dans le navigateur."
+  },
+  "number_pending": {
+   "title": "Votre numéro Sarah est en cours de configuration",
+   "body": "L’activation prend un peu de temps. Si vous avez demandé un SMS, nous l’enverrons. En attendant, utilisez le navigateur."
+  },
+  "not_configured": {
+   "title": "Les appels ne sont pas encore activés",
+   "body": "Vous pouvez parler à Sarah dans le navigateur."
+  },
+  "canceled": {
+   "title": "Appel annulé",
+   "body": "Pas de souci. Recommencez quand vous voulez."
+  },
+  "not_allowed": {
+   "title": "Vous n’avez pas l’autorisation",
+   "body": "Demandez au titulaire du compte de lancer l’appel, ou utilisez le navigateur."
+  },
+  "default": {
+   "title": "Un problème est survenu de notre côté",
+   "body": "Réessayez ou utilisez le navigateur."
+  }
+ },
+ "transcript": {
+  "label": "Transcription en direct",
+  "waiting": "En attente des premiers mots…",
+  "you": "Vous"
+ },
+ "booking": {
+  "title": "Réservé",
+  "tbc": "Heure à confirmer",
+  "note": "Rendez-vous d’essai. Annulez-le depuis",
+  "jobs": "Interventions"
+ },
+ "done": {
+  "seconds": "Terminé {{n}} s après l’inscription.",
+  "minutes": "Terminé {{n}} min après l’inscription."
+ },
+ "retryIn": "Réessayez dans environ {{n}} min.",
+ "hangUpManually": "Impossible de raccrocher d’ici. Raccrochez sur votre téléphone.",
+ "progress": "Suivi de l’appel",
+ "cancel": "Annuler",
+ "endCall": "Raccrocher",
+ "tryAgain": "Réessayer",
+ "next": {
+  "title": "Étapes suivantes",
+  "setup": "Terminer : agenda, services et accueil",
+  "forward": "Transférez votre ligne vers Sarah",
+  "today": "Voir les résultats sur l’écran Aujourd’hui"
+ }
+}
