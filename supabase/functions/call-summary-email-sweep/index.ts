@@ -5,7 +5,7 @@
 // runs never take the same row), builds the email and sends it to the account owner (and, if the owner opted in,
 // to active team members of the same account). All decisions live in _shared/call-summary-email (unit-tested).
 //
-// DEPLOYMENT (order: migration -> deploy -> secrets -> cron -> flag):
+// DEPLOYMENT (order: migrations -> deploy -> secrets -> cron -> flag):
 //   supabase functions deploy call-summary-email-sweep --no-verify-jwt
 //   supabase secrets set CRON_SECRET=<long random value>            (already set if other crons exist)
 //   RESEND_API_KEY / RESEND_FROM_EMAIL / SITE_URL: same values the notification functions use.
@@ -14,11 +14,12 @@
 //   Then turn flag `call_summary_email` on for one tenant (feature_flag_overrides), check, and unset the dry-run secret.
 // Kill switch: turn the flag off; queued rows are skipped with reason flag_off.
 // Fails CLOSED without CRON_SECRET. Work per run is bounded (25 rows, 45 s budget, 10 s per send).
+// Flood protection: max 30 emails/hour/account (emergencies up to 100); the excess is deferred 10 min, not dropped.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { requireCronAuth } from "../_shared/http/cronAuth.ts";
 import { sendEmail } from "../_shared/notify/deliver.ts";
-import { processRow, type FinishPatch, type OutboxRow, type Ports } from "../_shared/call-summary-email/sweep.ts";
+import { DEFAULT_SWEEP_LIMITS, processRow, type FinishPatch, type OutboxRow, type Ports } from "../_shared/call-summary-email/sweep.ts";
 import type { CallSummaryCall, CallSummaryPrefs } from "../_shared/call-summary-email/compose.ts";
 
 const BATCH = 25;
@@ -61,6 +62,7 @@ Deno.serve(async (req: Request) => {
     siteUrl: (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, ""),
     dryRun: Deno.env.get("CALL_SUMMARY_EMAIL_DRY_RUN") === "true",
     maxAttempts: MAX_ATTEMPTS,
+    ...DEFAULT_SWEEP_LIMITS,
   };
 
   const ports: Ports = {
@@ -98,6 +100,21 @@ Deno.serve(async (req: Request) => {
       if (error) throw new Error(`load owner failed: ${error.message}`);
       return data ?? null;
     },
+    async loadTimeZone(userId) {
+      const { data, error } = await admin.from("business_regional_settings").select("time_zone").eq("user_id", userId).maybeSingle();
+      if (error) return null; // a missing zone only means the email shows UTC; it must not block the send
+      return (data as { time_zone: string | null } | null)?.time_zone ?? null;
+    },
+    async recentSentCount(userId, sinceIso) {
+      const { count, error } = await admin
+        .from("call_summary_emails")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("status", "sent")
+        .gte("sent_at", sinceIso);
+      if (error) throw new Error(`recent count failed: ${error.message}`);
+      return count ?? 0;
+    },
     async loadTeamEmails(userId) {
       const { data, error } = await admin
         .from("team_members")
@@ -124,7 +141,7 @@ Deno.serve(async (req: Request) => {
   };
 
   const started = Date.now();
-  const counts = { claimed: 0, sent: 0, skipped: 0, failed: 0, dead: 0, released: 0 };
+  const counts = { claimed: 0, sent: 0, skipped: 0, failed: 0, dead: 0, deferred: 0, released: 0 };
 
   const { data: claimed, error: claimError } = await admin.rpc("claim_call_summary_emails", { p_limit: BATCH });
   if (claimError) {
@@ -146,8 +163,14 @@ Deno.serve(async (req: Request) => {
       counts.released += 1;
       continue;
     }
-    const outcome = await processRow({ id: row.id, user_id: row.user_id, call_id: row.call_id, attempts: row.attempts }, ports, settings);
+    const outcome = await processRow({ id: row.id, user_id: row.user_id, call_id: row.call_id, attempts: row.attempts, created_at: row.created_at }, ports, settings);
     counts[outcome] += 1;
+  }
+
+  // Retention: finished rows older than 90 days are removed (every 15th minute, bounded to 1000 rows per call).
+  if (new Date().getUTCMinutes() % 15 === 0) {
+    const { error } = await admin.rpc("purge_call_summary_emails", { p_days: 90 });
+    if (error) console.error(JSON.stringify({ event: "call_summary_email_purge_failed", error: error.message }));
   }
 
   log("call_summary_email_sweep_done", { ...counts, dry_run: settings.dryRun, ms: Date.now() - started });
