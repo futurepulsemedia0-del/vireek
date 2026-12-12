@@ -1,0 +1,133 @@
+{
+ "setup": {
+  "title": "Lernen Sie Sarah in einer Minute kennen",
+  "subtitle": "Drei kurze Antworten, dann ruft sie Sie an.",
+  "name": "Name des Betriebs",
+  "trade": "Gewerk",
+  "choose": "Auswählen…",
+  "hours": "Öffnungszeiten",
+  "hoursHelp": "Jeden Tag können Sie später anpassen.",
+  "errName": "Geben Sie den Namen Ihres Betriebs ein.",
+  "errTrade": "Wählen Sie Ihr Gewerk.",
+  "errSave": "Speichern nicht möglich. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+  "saving": "Wird gespeichert…",
+  "continue": "Weiter"
+ },
+ "call": {
+  "title": "Jetzt mit Sarah telefonieren",
+  "subtitle": "Sie meldet sich im Namen Ihres Betriebs."
+ },
+ "trade": {
+  "hvac": "Heizung, Lüftung, Klima",
+  "plumbing": "Sanitär",
+  "electrical": "Elektrik",
+  "roofing": "Dachdeckerei",
+  "general_home_services": "Allgemeine Haushaltsdienste",
+  "other": "Sonstiges"
+ },
+ "hours": {
+  "keep": "Aktuelle Zeiten beibehalten",
+  "weekdays": "Mo–Fr, 8–17 Uhr",
+  "six": "Mo–Sa, 8–17 Uhr",
+  "every": "Täglich, 7–19 Uhr",
+  "always": "Rund um die Uhr"
+ },
+ "number": {
+  "label": "Ihre Mobilnummer",
+  "help": "Außerhalb der USA und Kanadas mit + und Ländervorwahl beginnen. Mit dem Anruf bestätigen Sie, dass es Ihre Nummer ist.",
+  "notify": "Falls meine Nummer noch nicht bereit ist, per SMS benachrichtigen",
+  "starting": "Wird gestartet…",
+  "ring": "Mein Telefon anrufen",
+  "invalid_number": "Die Nummer scheint unvollständig. Außerhalb der USA und Kanadas mit + und Vorwahl beginnen.",
+  "unsupported_destination": "Diese Nummer können wir nicht anrufen. Sprechen Sie im Browser mit Sarah."
+ },
+ "browser": {
+  "noSignal": "Kein Empfang? Im Browser mit Sarah sprechen",
+  "instead": "Stattdessen im Browser sprechen",
+  "error": "Verbindung fehlgeschlagen. Prüfen Sie die Mikrofonfreigabe."
+ },
+ "status": {
+  "browser": "Sarah hört Ihnen im Browser zu.",
+  "ringing": "Ihr Telefon klingelt. Nehmen Sie ab.",
+  "connecting": "Verbindung wird hergestellt…",
+  "inCall": "Sie sprechen mit Sarah.",
+  "success": "So meldet sich Sarah für Ihren Betrieb.",
+  "finished": "Anruf beendet"
+ },
+ "stage": {
+  "requested": "Anruf wird gestartet",
+  "ringing": "Ihr Telefon klingelt",
+  "answered": "Sarah ist dran",
+  "transcribing": "Live-Mitschrift",
+  "booked": "Termin erfasst"
+ },
+ "fail": {
+  "voicemail": {
+   "title": "Die Mailbox ist rangegangen",
+   "body": "Erneut versuchen und selbst abnehmen, oder den Browser nutzen."
+  },
+  "no_answer": {
+   "title": "Niemand hat abgenommen",
+   "body": "Prüfen Sie den Empfang und versuchen Sie es erneut, oder nutzen Sie den Browser."
+  },
+  "busy": {
+   "title": "Ihre Leitung war besetzt",
+   "body": "Beenden Sie das andere Gespräch, oder nutzen Sie den Browser."
+  },
+  "carrier_error": {
+   "title": "Ihr Anbieter hat den Anruf blockiert",
+   "body": "In einer Minute erneut versuchen oder den Browser nutzen."
+  },
+  "rate_limited": {
+   "title": "Vorerst genug Versuche",
+   "body": "Später erneut versuchen oder im Browser mit Sarah sprechen."
+  },
+  "number_pending": {
+   "title": "Ihre Sarah-Nummer wird eingerichtet",
+   "body": "Die Aktivierung dauert etwas. Falls gewünscht, schicken wir eine SMS. Bis dahin können Sie den Browser nutzen."
+  },
+  "not_configured": {
+   "title": "Telefonie ist noch nicht aktiviert",
+   "body": "Im Browser können Sie schon jetzt mit Sarah sprechen."
+  },
+  "canceled": {
+   "title": "Anruf abgebrochen",
+   "body": "Kein Problem. Starten Sie jederzeit neu."
+  },
+  "not_allowed": {
+   "title": "Dafür fehlt die Berechtigung",
+   "body": "Bitten Sie den Kontoinhaber, oder nutzen Sie den Browser."
+  },
+  "default": {
+   "title": "Bei uns ist etwas schiefgelaufen",
+   "body": "Bitte erneut versuchen oder den Browser nutzen."
+  }
+ },
+ "transcript": {
+  "label": "Live-Mitschrift",
+  "waiting": "Warte auf die ersten Worte…",
+  "you": "Sie"
+ },
+ "booking": {
+  "title": "Gebucht",
+  "tbc": "Zeit wird noch bestätigt",
+  "note": "Dies ist ein Testtermin. Stornieren unter",
+  "jobs": "Aufträge"
+ },
+ "done": {
+  "seconds": "Fertig {{n}} Sek. nach der Anmeldung.",
+  "minutes": "Fertig {{n}} Min. nach der Anmeldung."
+ },
+ "retryIn": "In etwa {{n}} Min. erneut versuchen.",
+ "hangUpManually": "Von hier nicht möglich. Bitte am Telefon auflegen.",
+ "progress": "Anrufstatus",
+ "cancel": "Abbrechen",
+ "endCall": "Auflegen",
+ "tryAgain": "Erneut versuchen",
+ "next": {
+  "title": "Nächste Schritte",
+  "setup": "Einrichtung abschließen: Kalender, Leistungen, Begrüßung",
+  "forward": "Geschäftsnummer an Sarah weiterleiten",
+  "today": "Ergebnisse auf der Heute-Seite ansehen"
+ }
+}
