@@ -1,13 +1,13 @@
 // supabase/functions/_shared/csr-qa/qa.ts
 //
-// Human CSR QA — pure, deterministic rubric ("rules_v1"). It is a HEURISTIC first pass: every score carries the
+// Human CSR QA — pure, deterministic rubric ("rules_2"). It is a HEURISTIC first pass: every score carries the
 // evidence turn(s) it came from so a reviewer can verify it, and nothing here is a verdict on a person.
 // POLICY: scores are coaching input. They must not be used for discipline unless a human has reviewed the call
 // (enforced in the database: csr_qa_reviews.status = 'human_reviewed').
 
 import { splitTurns, hasRoles, computeTrend, type Turn, type ScoredPoint } from "../call-quality/logic.ts";
 
-export const QA_RUBRIC_VERSION = "rules_v1";
+export const QA_RUBRIC_VERSION = "rules_v2";
 export const QA_DIMENSIONS = ["greeting", "discovery", "booking_ask", "price_handling", "empathy", "compliance"] as const;
 export type QaDimension = (typeof QA_DIMENSIONS)[number];
 export const QA_WEIGHTS: Record<QaDimension, number> = { greeting: 0.1, discovery: 0.2, booking_ask: 0.2, price_handling: 0.15, empathy: 0.15, compliance: 0.2 };
@@ -35,7 +35,9 @@ export interface QaResult {
   clips: (QaEvidence & { dimension: QaDimension })[];
   coaching: QaCoachKey[];
   reviewable: boolean;
+  skipReason?: QaSkipReason;
 }
+export type QaSkipReason = "no_human_dialogue" | "unsupported_language";
 export type QaCoachKey =
   | "greet_with_name" | "ask_more_discovery_questions" | "ask_for_the_booking" | "route_price_to_estimate" | "acknowledge_feelings" | "state_recording_notice" | "avoid_guarantees";
 
@@ -91,11 +93,33 @@ function scoreCompliance(turns: Turn[], ctx: QaContext): QaDimensionScore {
   return { dimension: "compliance", score: clamp(score), evidence: ev };
 }
 
-export function scoreHumanCall(transcript: string | null | undefined, ctx: QaContext): QaResult {
-  const turns = splitTurns(transcript);
-  const reviewable = hasRoles(turns);
-  const empty: QaResult = { rubric: QA_RUBRIC_VERSION, scores: { greeting: null, discovery: null, booking_ask: null, price_handling: null, empathy: null, compliance: null }, overall: null, clips: [], coaching: [], reviewable: false };
-  if (!reviewable) return empty;
+// Labels the voice platform uses for the AI. splitTurns() maps them to "agent", which would score the AI as a person.
+const AI_LINE = /^[ \t]*(?:ai|assistant|bot|vireek|sarah|system)[ \t]*:[ \t]*/gim;
+const AI_MARK = "\u0001";
+const EN_WORDS = /^(the|you|your|to|is|it|and|we|for|can|my|what|this|that|of|i)$/;
+
+/** Turns spoken after the last AI turn (the handoff). Turn indices still refer to the whole transcript. */
+function humanSegment(transcript: string | null | undefined): { turns: Turn[]; handedOff: boolean } {
+  const marked = String(transcript ?? "").replace(/\r\n?/g, "\n").replace(AI_LINE, `Agent: ${AI_MARK}`);
+  const all = splitTurns(marked).filter((t) => t.text !== AI_MARK).map((t, index) => ({ ...t, index }));
+  let lastAi = -1;
+  for (const t of all) if (t.text.startsWith(AI_MARK)) lastAi = t.index;
+  return { turns: all.filter((t) => t.index > lastAi), handedOff: lastAi >= 0 };
+}
+
+/** The patterns above are English-only; scoring another language would punish the speaker for the language. */
+function looksEnglish(turns: Turn[]): boolean {
+  const words = turns.flatMap((t) => t.text.toLowerCase().match(/\p{L}+/gu) ?? []);
+  return words.length > 0 && words.filter((w) => EN_WORDS.test(w)).length / words.length >= 0.12;
+}
+
+export function scoreHumanCall(transcript: string | null | undefined, context: QaContext): QaResult {
+  const { turns, handedOff } = humanSegment(transcript);
+  // After a handoff the recording notice belongs to the opening of the call, not to the person who picked up later.
+  const ctx: QaContext = { recordingNoticeRequired: context.recordingNoticeRequired && !handedOff };
+  const skipReason: QaSkipReason | undefined = !hasRoles(turns) ? "no_human_dialogue" : !looksEnglish(turns) ? "unsupported_language" : undefined;
+  const empty: QaResult = { rubric: QA_RUBRIC_VERSION, scores: { greeting: null, discovery: null, booking_ask: null, price_handling: null, empathy: null, compliance: null }, overall: null, clips: [], coaching: [], reviewable: false, skipReason };
+  if (skipReason) return empty;
   const dims = [scoreGreeting(turns), scoreDiscovery(turns), scoreBooking(turns), scorePrice(turns), scoreEmpathy(turns), scoreCompliance(turns, ctx)];
   const scores = Object.fromEntries(dims.map((d) => [d.dimension, d.score])) as Record<QaDimension, number | null>;
   let wsum = 0, tot = 0;
