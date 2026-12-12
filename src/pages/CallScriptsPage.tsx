@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { SkeletonCard, FadeIn } from '@/components/Skeleton';
 import { ScriptEditor, type ScriptDraftState, type EditorBusy } from '@/components/call-scripts/ScriptEditor';
-import { TestCallSimulator } from '@/components/call-scripts/TestCallSimulator';
+import { TestCallSimulator } from '@/components/call-scripts/TestCallSimulatorPanel';
 import { ExperimentPanel } from '@/components/call-scripts/ExperimentPanel';
 import { VersionHistory } from '@/components/call-scripts/VersionHistory';
 import {
@@ -428,7 +428,7 @@ export function CallScriptsPage() {
                     scenario={scenario}
                     opening_line={draft.opening_line}
                     body={draft.body}
-                    sourceLabel={simulatorSource}
+                    sourceVersion={simulatorVersion}
                   />
                 ) : tab === 'experiment' ? (
                   <ExperimentPanel
