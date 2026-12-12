@@ -1,0 +1,133 @@
+{
+ "setup": {
+  "title": "Meet Sarah in about a minute",
+  "subtitle": "Three quick answers, then she rings your phone.",
+  "name": "Business name",
+  "trade": "Trade",
+  "choose": "Choose…",
+  "hours": "Hours",
+  "hoursHelp": "You can fine-tune each day later.",
+  "errName": "Enter your business name.",
+  "errTrade": "Choose your trade.",
+  "errSave": "We couldn’t save that. Check your connection and try again.",
+  "saving": "Saving…",
+  "continue": "Continue"
+ },
+ "call": {
+  "title": "Call Sarah now",
+  "subtitle": "She will answer as your business."
+ },
+ "trade": {
+  "hvac": "HVAC",
+  "plumbing": "Plumbing",
+  "electrical": "Electrical",
+  "roofing": "Roofing",
+  "general_home_services": "General home services",
+  "other": "Other"
+ },
+ "hours": {
+  "keep": "Keep my current hours",
+  "weekdays": "Mon–Fri, 8 am – 5 pm",
+  "six": "Mon–Sat, 8 am – 5 pm",
+  "every": "Every day, 7 am – 7 pm",
+  "always": "Open 24/7"
+ },
+ "number": {
+  "label": "Your mobile number",
+  "help": "Outside the US or Canada, start with + and your country code. By ringing, you confirm this is your own number.",
+  "notify": "If my number isn’t ready yet, text me when it is",
+  "starting": "Starting…",
+  "ring": "Ring my phone",
+  "invalid_number": "That doesn’t look like a full phone number. Outside the US or Canada, start with + and the country code.",
+  "unsupported_destination": "We can’t ring that number. Use your browser to talk to Sarah instead."
+ },
+ "browser": {
+  "noSignal": "No signal? Talk to Sarah in your browser",
+  "instead": "Talk in your browser instead",
+  "error": "The browser call couldn’t connect. Check that the microphone is allowed for this site."
+ },
+ "status": {
+  "browser": "Sarah is listening in your browser.",
+  "ringing": "Your phone is ringing. Pick up to hear Sarah.",
+  "connecting": "Connecting…",
+  "inCall": "You’re talking to Sarah.",
+  "success": "That was Sarah answering as your business.",
+  "finished": "Call finished"
+ },
+ "stage": {
+  "requested": "Starting the call",
+  "ringing": "Your phone is ringing",
+  "answered": "Sarah picked up",
+  "transcribing": "Live transcript",
+  "booked": "Booking captured"
+ },
+ "fail": {
+  "voicemail": {
+   "title": "Your voicemail picked up",
+   "body": "Try again and answer the call yourself, or talk to Sarah in your browser."
+  },
+  "no_answer": {
+   "title": "Your phone didn’t pick up",
+   "body": "Check you have signal, then try again, or talk to Sarah in your browser."
+  },
+  "busy": {
+   "title": "Your line was busy",
+   "body": "Finish your other call and try again, or talk to Sarah in your browser."
+  },
+  "carrier_error": {
+   "title": "Your carrier blocked the call",
+   "body": "Try again in a minute, or talk to Sarah in your browser instead."
+  },
+  "rate_limited": {
+   "title": "That’s enough tries for now",
+   "body": "You can try again a little later, or talk to Sarah in your browser, which has no limit."
+  },
+  "number_pending": {
+   "title": "Your Sarah number is being set up",
+   "body": "Activation can take a little while. If you asked for a text, we’ll send it when it’s ready. Meanwhile you can talk to her in your browser."
+  },
+  "not_configured": {
+   "title": "Phone calling isn’t switched on yet",
+   "body": "You can still talk to Sarah in your browser right now."
+  },
+  "canceled": {
+   "title": "Call cancelled",
+   "body": "No problem. Start again whenever you like."
+  },
+  "not_allowed": {
+   "title": "You don’t have permission for this",
+   "body": "Ask the account owner to place the call, or talk to Sarah in your browser."
+  },
+  "default": {
+   "title": "Something went wrong on our side",
+   "body": "Please try again, or talk to Sarah in your browser."
+  }
+ },
+ "transcript": {
+  "label": "Live transcript",
+  "waiting": "Waiting for the first words…",
+  "you": "You"
+ },
+ "booking": {
+  "title": "Booked",
+  "tbc": "Time to be confirmed",
+  "note": "This was a practice booking from your test call. Cancel it from",
+  "jobs": "Jobs"
+ },
+ "done": {
+  "seconds": "Done {{n}} sec after sign-up.",
+  "minutes": "Done {{n}} min after sign-up."
+ },
+ "retryIn": "Try again in about {{n}} min.",
+ "hangUpManually": "We couldn’t end the call from here. Please hang up on your phone.",
+ "progress": "Call progress",
+ "cancel": "Cancel",
+ "endCall": "End call",
+ "tryAgain": "Try again",
+ "next": {
+  "title": "Next steps",
+  "setup": "Finish setup: calendar, services and greeting",
+  "forward": "Forward your business line to Sarah",
+  "today": "See Sarah’s results on your Today screen"
+ }
+}
