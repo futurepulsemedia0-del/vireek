@@ -93,6 +93,8 @@ import { assignBestTechnician } from "../_shared/dispatch/assign.ts";
 import { extractVapiCostLines, recordCallCostLines } from "../_shared/billing/callCostCapture.ts";
 import { syncJobToExternalProviders } from "../_shared/dispatch/externalJobSync.ts";
 import { voiceBookingGuard, voiceCheckAvailability } from "../_shared/booking/voiceBooking.ts";
+import { bookedMessage, findVoiceBookedJob, loadTenantTimezone, localDayBoundsUtc, parseCallerDatetime, recoverBookedAfterFailure } from "../_shared/booking/voiceBookingSupport.ts";
+import { governVoiceTool, recordVoiceToolOutcome } from "../_shared/agent-run/voiceGovernance.ts";
 import { holdBookingIfNeeded, holdPriceQuoteIfNeeded } from "../_shared/governance/commitThresholds.ts";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
 import { sendSms, sendEmail } from "../_shared/notify/deliver.ts";
@@ -1394,6 +1396,7 @@ async function suggestTechnicianNote(
   tenant: TenantContext,
   serviceType: string | null,
   scheduledDatetime: string | null,
+  tz = "UTC",
 ): Promise<string | null> {
   if (!serviceType) return null;
 
@@ -1413,10 +1416,9 @@ async function suggestTechnicianNote(
   let dayStart: Date | null = null;
   let dayEnd: Date | null = null;
   if (scheduledDatetime) {
-    dayStart = new Date(scheduledDatetime);
-    dayStart.setUTCHours(0, 0, 0, 0);
-    dayEnd = new Date(dayStart);
-    dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+    const bounds = localDayBoundsUtc(Date.parse(scheduledDatetime), tz);
+    dayStart = new Date(bounds.startMs);
+    dayEnd = new Date(bounds.endMs);
   }
 
   let best: { name: string; load: number; capacity: number } | null = null;
@@ -1457,16 +1459,22 @@ async function toolBookAppointment(
     return "I need the customer's name before I can book this appointment.";
   }
 
-  const scheduledDatetime = typeof args.scheduled_datetime === "string" ? args.scheduled_datetime : null;
-  if (scheduledDatetime && Number.isNaN(Date.parse(scheduledDatetime))) {
-    return "That appointment date/time isn't valid — please confirm the date and time with the customer.";
+  // A time the caller gives without an offset is the BUSINESS's local time, never the server's.
+  const tz = await loadTenantTimezone(admin, tenant.userId);
+  const rawWhen = typeof args.scheduled_datetime === "string" ? args.scheduled_datetime.trim() : "";
+  const scheduledMs = rawWhen ? parseCallerDatetime(rawWhen, tz) : null;
+  if (rawWhen && scheduledMs === null) {
+    return "That appointment date/time isn't valid — confirm the exact day AND time of day with the customer, then send it as e.g. 2026-12-10T14:00:00 (local time).";
   }
+  if (scheduledMs !== null && scheduledMs < Date.now() - 60_000) {
+    return "That time is in the past — ask the customer for a future date and time.";
+  }
+  const scheduledDatetime = scheduledMs === null ? null : new Date(scheduledMs).toISOString();
 
   if (tenant.surgeModeEnabled && tenant.surgeMaxBookingsPerDay && scheduledDatetime) {
-    const dayStart = new Date(scheduledDatetime);
-    dayStart.setUTCHours(0, 0, 0, 0);
-    const dayEnd = new Date(dayStart);
-    dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+    const bounds = localDayBoundsUtc(Date.parse(scheduledDatetime), tz);
+    const dayStart = new Date(bounds.startMs);
+    const dayEnd = new Date(bounds.endMs);
 
     const { count } = await admin
       .from("jobs")
@@ -1505,14 +1513,12 @@ async function toolBookAppointment(
       : null;
   const serviceType = typeof args.service_type === "string" ? args.service_type : null;
 
-  // Capacity guard: refuse a time the engine would not offer; an offered time pre-assigns the technician
-  // so jobs_no_double_booking protects that technician's own calendar. Fails OPEN to legacy inside the helper.
-  const capacityGuard = await voiceBookingGuard(admin, tenant.userId, {
-    serviceType,
-    address: addressArg || null,
-    scheduledDatetime,
-  });
-  if (capacityGuard.mode === "blocked") return capacityGuard.message;
+  // Replay first: a redelivered tool call must get the answer the first delivery got. Judging it against the
+  // capacity guard would compare the booking with its own job and tell the caller the slot is taken.
+  if (vapiCallId && toolCallId) {
+    const replayed = await findVoiceBookedJob(admin, tenant.userId, `${vapiCallId}:${toolCallId}`);
+    if (replayed) return bookedMessage(customerName, replayed.scheduled_datetime, tz);
+  }
 
   // Make sure the call row exists (jobs.call_id) WITHOUT marking it booked yet: status flips only after the job is saved.
   let callId: string | null = null;
@@ -1521,7 +1527,7 @@ async function toolBookAppointment(
     callId = callRow?.id ?? null;
   }
 
-  // Duplicate delivery / model retry of the same tool call: return the existing booking, never a second job.
+  // Duplicate delivery / model retry of the same booking (new tool call id): return the existing booking, never a second job.
   if (callId) {
     const { data: existingJobs } = await admin
       .from("jobs")
@@ -1529,12 +1535,17 @@ async function toolBookAppointment(
       .eq("user_id", tenant.userId)
       .eq("call_id", callId);
     const dup = findDuplicateBooking(existingJobs ?? [], { customerName, scheduledDatetime });
-    if (dup) {
-      return dup.scheduled_datetime
-        ? `Booked for ${customerName} on ${new Date(dup.scheduled_datetime).toLocaleString()}.`
-        : `Booked for ${customerName}. Exact time still needs to be confirmed.`;
-    }
+    if (dup) return bookedMessage(customerName, dup.scheduled_datetime, tz);
   }
+
+  // Capacity guard: refuse a time the engine would not offer; an offered time pre-assigns the technician
+  // so jobs_no_double_booking protects that technician's own calendar. Fails OPEN to legacy inside the helper.
+  const capacityGuard = await voiceBookingGuard(admin, tenant.userId, {
+    serviceType,
+    address: addressArg || null,
+    scheduledDatetime,
+  });
+  if (capacityGuard.mode === "blocked") return capacityGuard.message;
   // AI commit controls: above the owner's thresholds the assistant may not promise this visit; a human decides.
   const heldBooking = await holdBookingIfNeeded(admin, {
     userId: tenant.userId,
@@ -1550,7 +1561,7 @@ async function toolBookAppointment(
     },
   });
   if (heldBooking !== null) return heldBooking;
-  const suggestedNote = await suggestTechnicianNote(admin, tenant, serviceType, scheduledDatetime);
+  const suggestedNote = await suggestTechnicianNote(admin, tenant, serviceType, scheduledDatetime, tz);
   const incidentNote = await getBookingIncidentNote(admin, tenant.userId, vapiCallId ?? null);
   const dispatchNote = [suggestedNote, areaNote, incidentNote].filter(Boolean).join(" | ") || null;
 
@@ -1606,9 +1617,7 @@ async function toolBookAppointment(
     scheduledDatetime: job.scheduled_datetime,
   });
 
-  const baseMessage = job.scheduled_datetime
-    ? `Booked for ${customerName} on ${new Date(job.scheduled_datetime).toLocaleString()}.`
-    : `Booked for ${customerName}. Exact time still needs to be confirmed.`;
+  const baseMessage = bookedMessage(customerName, job.scheduled_datetime, tz);
 
   const feeNotice: string[] = [];
   if (areaQuote && areaQuote.travelFeeCents > 0) feeNotice.push(`a ${formatCents(areaQuote.travelFeeCents)} travel fee applies`);
@@ -1652,6 +1661,31 @@ async function toolBookAppointment(
 }
 
 async function toolCheckWeather(args: Record<string, unknown>): Promise<string> {
+/**
+ * Public entry for the book_appointment voice tool. If anything throws AFTER the job row was written (call status,
+ * incident link, CRM push, dispatch), the caller is in fact booked: answer from the stored job instead of "system error",
+ * so the model neither apologises for a booking that exists nor re-books it.
+ */
+async function toolBookAppointment(
+  admin: SupabaseClient,
+  tenant: TenantContext,
+  args: Record<string, unknown>,
+  vapiCallId: string | undefined,
+  callerNumber: string | null,
+  toolCallId?: string,
+): Promise<string> {
+  try {
+    return await toolBookAppointmentInner(admin, tenant, args, vapiCallId, callerNumber, toolCallId);
+  } catch (error) {
+    const customerName = typeof args.customer_name === "string" ? args.customer_name.trim() : "";
+    const recovered = vapiCallId && toolCallId && customerName
+      ? await recoverBookedAfterFailure(admin, tenant.userId, { key: `${vapiCallId}:${toolCallId}`, customerName })
+      : null;
+    console.error(JSON.stringify({ event: "book_appointment_exception", recovered: recovered !== null, error: error instanceof Error ? error.message : String(error) }));
+    if (recovered !== null) return recovered;
+    throw error;
+  }
+}
   const location = typeof args.location === "string" ? args.location.trim() : "";
   if (!location) {
     return "I need a city or zip code to check the weather.";
@@ -2274,9 +2308,26 @@ const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId,
           case "check_availability":
             result = await voiceCheckAvailability(admin, tenant.userId, args);
             break;
-          case "book_appointment":
+          case "book_appointment": {
+            // Audit row + owner policy (migration 20281116000000). Infrastructure failure fails OPEN (see voiceGovernance.ts).
+            const gov = await governVoiceTool(admin, {
+              tool: name,
+              tenantId: tenant.userId,
+              vapiCallId: vapiCallId ?? null,
+              correlationId: `${vapiCallId ?? "no-call"}:${toolCallId || crypto.randomUUID()}`,
+              payload: {
+                customer_name: typeof args.customer_name === "string" ? args.customer_name : null,
+                phone: (typeof args.phone === "string" && args.phone) || callerNumber || null,
+                service_type: typeof args.service_type === "string" ? args.service_type : null,
+                requested_time: typeof args.scheduled_datetime === "string" ? args.scheduled_datetime : null,
+              },
+              log: (e, f) => logEvent(e, requestId, f),
+            });
+            if (!gov.allow) { result = gov.spoken; break; }
             result = await toolBookAppointment(admin, tenant, args, vapiCallId, callerNumber, toolCallId);
+            if (gov.logId) runInBackground(recordVoiceToolOutcome(admin, gov.logId, isBookingSuccess(result)));
             break;
+          }
           case "check_weather":
             result = await voiceCheckWeather(
               { admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d), allowOpenMeteo: Deno.env.get("VOICE_WEATHER_OPEN_METEO") === "on" },
@@ -2390,8 +2441,8 @@ const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId,
           attrs: { outcome, booked: name === "book_appointment" && isBookingSuccess(result) },
         }));
       }
-      return { toolCallId, result };
-      if (emergencyPrefix) result = `${emergencyPrefix}\n${result}`;
+      // Traces above classify the raw result ("Booked for …"); the safety prefix is added only to what the model hears.
+      return { toolCallId, result: withSafety(result) };
     }),
   );
 
