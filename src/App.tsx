@@ -935,6 +935,7 @@ function AppRoutes() {
         <Route path="/staff/mdf" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffMdfPage /></Suspense></StaffRoute>} />
         <Route path="/staff/price-book" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPriceBookPage /></Suspense></StaffRoute>} />
         <Route path="/staff/partner-tiers" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffPartnerTiersPage /></Suspense></StaffRoute>} />
+        <Route path="/staff/vendor-register" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffVendorRegisterPage /></Suspense></StaffRoute>} />
         <Route
           path="/staff/support-inbox"
           element={
