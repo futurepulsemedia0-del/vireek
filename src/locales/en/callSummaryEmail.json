@@ -1,0 +1,20 @@
+{
+  "title": "Call summary emails",
+  "subtitle": "An email with the summary after every finished call.",
+  "enabledTitle": "Email me after each call",
+  "enabledHint": "Sent to your account email a couple of minutes after the call ends.",
+  "teamTitle": "Also email my team",
+  "teamHint": "Active team members of this account receive the same email.",
+  "phoneTitle": "Show the caller’s phone number",
+  "phoneHint": "When off, only the last four digits appear in the email.",
+  "spamTitle": "Skip spam calls",
+  "spamHint": "Calls marked as spam do not trigger an email.",
+  "minTitle": "Skip calls shorter than",
+  "minHint": "Emergency calls are always sent.",
+  "minNever": "Never skip",
+  "minSeconds": "{{seconds}} seconds",
+  "loadError": "Could not load these settings.",
+  "retry": "Try again",
+  "saveError": "Could not save that setting. Please try again.",
+  "lastSent": "Last summary sent {{when}}."
+}
