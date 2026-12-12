@@ -167,6 +167,11 @@ export const TOOL_CATALOG: Readonly<Record<string, ToolSpec>> = Object.freeze({
   },
 
   // ---- intake: write-only capture (never reads existing data) ----
+  capture_lead: {
+    tier: "intake", kinds: ["inbound"], min: "none", below: "minimal",
+    args: { name: T(120), phone: { kind: "phone" }, address: T(300), problem: T(500) },
+    perCall: 4, perCallerDay: 12,
+  },
   capture_insurance_claim: {
     tier: "intake", kinds: PHONE_KINDS, min: "none", below: "minimal",
     args: { customer_name: T(120), phone: { kind: "phone" }, insurance_company: T(120), policy_number: T(60), claim_number: T(60), date_of_loss: T(40), damage_type: T(120), adjuster_name: T(120), adjuster_phone: { kind: "phone" }, notes: T(600) },
