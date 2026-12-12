@@ -23,6 +23,8 @@ import {
 } from "../_shared/voice-resilience/twimlFallback.ts";
 import { activeChaos, effectiveLevel, loadOrgContact, notifyInApp, recordOutcome, sendOwnerSms } from "../_shared/voice-resilience/runtime.ts";
 import { ensureMissedCallRecord, type MissedCallReason } from "../_shared/voice-resilience/missedCallGuard.ts";
+import { SEALED_UNAVAILABLE, getSealPolicy, sealField } from "../_shared/trust/vault.ts";
+import { normalizeTranscript, ownerAlertText, voicemailSummary } from "../_shared/voicemail/transcript.ts";
 
 const xml = (body: string) => new Response(body, { status: 200, headers: { "Content-Type": "text/xml; charset=utf-8" } });
 
@@ -93,18 +95,33 @@ Deno.serve(async (req: Request) => {
         return new Response(null, { status: 204 });
       }
       case "vm-transcript": {
-        const text = (params.TranscriptionText ?? "").trim();
+        const text = normalizeTranscript(params.TranscriptionText);
         const { data: fb } = await admin.from("voice_fallback_calls").select("is_emergency, caller_phone").eq("call_sid", sid).maybeSingle();
-        await upsertCall(admin, owner, sid, { caller_phone: fb?.caller_phone ?? params.From ?? null, summary: text || "Voicemail (transcription unavailable)", is_voicemail: true, is_emergency: !!fb?.is_emergency });
-        if (contact.ownerPhone) {
-          const msg = `${fb?.is_emergency ? "EMERGENCY voicemail" : "New voicemail"} from ${fb?.caller_phone ?? "unknown"}: ${text.slice(0, 220) || "(no transcript)"}`;
-          const sent = await sendOwnerSms(admin, owner, contact.ownerPhone, msg, sid);
-          if (!sent) await notifyInApp(admin, owner, "New voicemail", msg);
-        } else {
-          await notifyInApp(admin, owner, "New voicemail", text.slice(0, 300) || "Voicemail received");
+        const sealPolicy = text ? await getSealPolicy(admin, owner).catch(() => null) : null;
+        const sealed = text ? (sealPolicy === null || sealPolicy.transcripts) : false; // policy unreadable => fail closed
+        await upsertCall(admin, owner, sid, { caller_phone: fb?.caller_phone ?? params.From ?? null, summary: voicemailSummary(text, sealed), is_voicemail: true, is_emergency: !!fb?.is_emergency });
+        if (text) {
+          const { data: row } = await admin.from("calls").select("id").eq("user_id", owner).eq("vapi_call_id", `twilio:${sid}`).maybeSingle();
+          if (row?.id) {
+            let stored: string = text;
+            if (sealed) {
+              try {
+                stored = await sealField(admin, { ownerId: owner, table: "calls", rowId: row.id, column: "transcript", value: text });
+              } catch (e) {
+                stored = SEALED_UNAVAILABLE; // fail closed: plaintext is not stored
+                console.error(JSON.stringify({ event: "vm_front_door_seal_failed", error: String(e) }));
+              }
+            }
+            await admin.from("calls").update({ transcript: stored }).eq("id", row.id).eq("user_id", owner);
+          }
         }
-        return new Response(null, { status: 204 });
-      }
+        const alert = ownerAlertText({ emergency: !!fb?.is_emergency, caller: fb?.caller_phone ?? null, transcript: text, sealed });
+        if (contact.ownerPhone) {
+          const sent = await sendOwnerSms(admin, owner, contact.ownerPhone, alert, sid);
+          if (!sent) await notifyInApp(admin, owner, "New voicemail", alert);
+        } else {
+          await notifyInApp(admin, owner, "New voicemail", alert);
+        }
       default:
         return xml(wrap("<Say>Sorry, an error occurred.</Say><Hangup/>"));
     }
