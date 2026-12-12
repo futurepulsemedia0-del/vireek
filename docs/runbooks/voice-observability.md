@@ -26,7 +26,27 @@
    - `OTEL_EXPORTER_OTLP_ENDPOINT` (https only), `OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Basic ...`), `OTEL_TRACES_SAMPLE_RATIO` (default `0.1`), `OTEL_SERVICE_NAME`, `OTEL_ENVIRONMENT`.
 4. No pg_cron? Schedule `select public.synthetic_cron_tick('observability-alerts','{}')` every 2 min and `select public.obs_purge(14,30,90)` daily.
 5. Verify: open `/staff/voice-observability` as staff; place a test call; the call appears within a minute of the end-of-call report.
+## Call Inspector controls (staff only)
+Migration `20290404000000_call_inspector_hardening.sql` puts every inspector path (search, open, transcript, replay) behind `inspector_log_access()`. In order it checks: staff, kill switch, step-up, per-staff hourly cap, then writes the audit row. Any failure returns before data is read.
 
+| Control | Where | Default |
+|---|---|---|
+| Kill switch (everything) | `call_inspector_policy.enabled` | on |
+| Transcripts only | `call_inspector_policy.transcripts_enabled` | on |
+| Step-up | `call_inspector_policy.require_stepup` (uses `sensitive_read_stepup_ok()`: recent sign-in; AAL2 when the user has an MFA factor; window from `sensitive_read_policy`) | on |
+| Hourly caps per staff member | `searches_per_hour`, `views_per_hour`, `transcripts_per_hour`, `replays_per_hour` | 120 / 60 / 20 / 60 |
+
+The table has RLS enabled and no client grants; change it as an admin in the SQL editor:
+`update public.call_inspector_policy set transcripts_enabled = false, updated_at = now();`
+A missing policy row fails closed (`inspector_disabled`).
+
+Errors seen by staff: `step_up_required` (sign in again), `inspector_rate_limited` (SQLSTATE `SR429`, HTTP 429), `inspector_disabled` (HTTP 503), `forbidden` (not staff).
+
+Tenant visibility: opening a transcript also writes a `sensitive_read_log` row (actor kind `staff`, asset `transcript`, target `calls.id`, purpose `support_ticket`). The customer sees it in their access history; repeat opens of the same call within the coalescing window of `log_sensitive_read` are merged. Opening numeric traces or replays does not write it.
+
+Review who looked at what: `select created_at, actor_id, action, vapi_call_id, target_user_id, reason from public.call_inspector_audit order by created_at desc limit 100;`
+
+Rollout tip: if the staff page is not yet updated to explain `step_up_required`, set `require_stepup = false` until it is, then switch it back on.
 ## Maintenance windows
 `insert into observability_maintenance (scope_key, rule_key, starts_at, ends_at, reason) values ('*', null, now(), now() + interval '2 hours', 'planned provider migration');` (max 24 h; state keeps tracking, nothing is sent).
 
