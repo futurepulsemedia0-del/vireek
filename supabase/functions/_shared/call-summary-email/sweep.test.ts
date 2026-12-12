@@ -5,10 +5,11 @@ import type { CallSummaryCall } from './compose';
 const NOW = Date.parse('2027-04-02T10:00:00Z');
 const call: CallSummaryCall = { id: 'c1', caller_name: 'Maria', caller_phone: '+15550104477', call_datetime: '2027-04-02T09:50:00Z', duration_seconds: 90, summary: 'Needs AC repair.', status: 'new_lead', is_emergency: false };
 const row = { id: 'o1', user_id: 'u1', call_id: 'c1', attempts: 1 };
-const settings = { siteUrl: 'https://app.vireek.com', dryRun: false, maxAttempts: 5 };
+const settings = { siteUrl: 'https://app.vireek.com', dryRun: false, maxAttempts: 5, hourlyCap: 30, hardHourlyCap: 100, maxAgeMs: 24 * 3600 * 1000, deferSeconds: 600 };
 
 function ports(over: Partial<Ports> = {}) {
   const sent: string[] = [];
+  const htmls: string[] = [];
   const finished: FinishPatch[] = [];
   const loadCallArgs: Array<[string, string]> = [];
   const p: Ports = {
@@ -17,13 +18,15 @@ function ports(over: Partial<Ports> = {}) {
     loadPrefs: async () => null,
     loadOwner: async () => ({ email: 'owner@a.test', company_name: 'Acme HVAC', preferred_language: 'en' }),
     loadTeamEmails: async () => ['t1@a.test'],
-    send: async (to) => { sent.push(to); return { ok: true }; },
+    loadTimeZone: async () => null,
+    recentSentCount: async () => 0,
+    send: async (to, _s, html) => { sent.push(to); htmls.push(html); return { ok: true }; },
     finish: async (_id, patch) => { finished.push(patch); },
     now: () => NOW,
     log: () => {},
     ...over,
   };
-  return { p, sent, finished, loadCallArgs };
+  return { p, sent, htmls, finished, loadCallArgs };
 }
 
 describe('processRow', () => {
@@ -93,6 +96,52 @@ describe('processRow', () => {
     const { p, finished } = ports({ loadCall: async () => { throw new Error('db down for owner@a.test'); } });
     expect(await processRow(row, p, settings)).toBe('failed');
     expect(finished[0].last_error).toBe('db down for [email]');
+  });
+});
+
+describe('flood protection, expiry, time zone', () => {
+  it('defers (not drops) an ordinary call once the hourly cap is reached, without consuming an attempt', async () => {
+    const { p, sent, finished } = ports({ recentSentCount: async () => 30 });
+    expect(await processRow({ ...row, attempts: 2 }, p, settings)).toBe('deferred');
+    expect(sent).toEqual([]);
+    expect(finished[0]).toMatchObject({ status: 'pending', attempts: 1, last_error: null });
+    expect(finished[0].next_attempt_at).toBe(new Date(NOW + 600_000).toISOString());
+  });
+  it('lets an emergency call through the ordinary cap but not the hard cap', async () => {
+    const emergency = { ...call, is_emergency: true };
+    const a = ports({ recentSentCount: async () => 30, loadCall: async () => emergency });
+    expect(await processRow(row, a.p, settings)).toBe('sent');
+    const b = ports({ recentSentCount: async () => 100, loadCall: async () => emergency });
+    expect(await processRow(row, b.p, settings)).toBe('deferred');
+  });
+  it('asks for the recent count only for the row tenant and only for the last hour', async () => {
+    const seen: Array<[string, string]> = [];
+    const { p } = ports({ recentSentCount: async (u, since) => { seen.push([u, since]); return 0; } });
+    await processRow(row, p, settings);
+    expect(seen).toEqual([['u1', new Date(NOW - 3600_000).toISOString()]]);
+  });
+  it('dry run never touches the rate counter', async () => {
+    let asked = false;
+    const { p } = ports({ recentSentCount: async () => { asked = true; return 0; } });
+    await processRow(row, p, { ...settings, dryRun: true });
+    expect(asked).toBe(false);
+  });
+  it('skips a row that waited longer than maxAge (stale summaries are not sent)', async () => {
+    const { p, sent, finished } = ports();
+    const old = { ...row, created_at: new Date(NOW - 25 * 3600_000).toISOString() };
+    expect(await processRow(old, p, settings)).toBe('skipped');
+    expect(sent).toEqual([]);
+    expect(finished[0].skip_reason).toBe('expired');
+    const fresh = ports();
+    expect(await processRow({ ...row, created_at: new Date(NOW - 3600_000).toISOString() }, fresh.p, settings)).toBe('sent');
+  });
+  it("renders the time in the owner's zone when one is set, UTC otherwise", async () => {
+    const withTz = ports({ loadTimeZone: async () => 'America/Chicago' });
+    await processRow(row, withTz.p, settings);
+    expect(withTz.htmls[0]).not.toContain(' UTC');
+    const noTz = ports();
+    await processRow(row, noTz.p, settings);
+    expect(noTz.htmls[0]).toContain(' UTC');
   });
 });
 
