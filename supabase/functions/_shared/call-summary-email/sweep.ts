@@ -17,6 +17,8 @@ export interface OutboxRow {
   user_id: string;
   call_id: string;
   attempts: number;
+  /** ISO time the row was queued; used to drop emails that are no longer worth sending. */
+  created_at?: string;
 }
 
 export interface OwnerRecord {
@@ -25,10 +27,12 @@ export interface OwnerRecord {
   preferred_language: string | null;
 }
 
-export type FinalStatus = "sent" | "skipped" | "failed" | "dead";
+export type FinalStatus = "sent" | "skipped" | "failed" | "dead" | "deferred";
 
 export interface FinishPatch {
-  status: FinalStatus;
+  /** 'pending' = put back in the queue (rate-limit deferral). */
+  status: "sent" | "skipped" | "failed" | "dead" | "pending";
+  attempts?: number;
   skip_reason?: string | null;
   recipients_count?: number;
   last_error?: string | null;
@@ -44,6 +48,10 @@ export interface Ports {
   loadOwner(userId: string): Promise<OwnerRecord | null>;
   /** Active team members of THIS owner account only. */
   loadTeamEmails(userId: string): Promise<string[]>;
+  /** IANA zone from business_regional_settings.time_zone, or null (then the email shows UTC). */
+  loadTimeZone(userId: string): Promise<string | null>;
+  /** Number of summary emails already sent to this account since `sinceIso`. */
+  recentSentCount(userId: string, sinceIso: string): Promise<number>;
   send(to: string, subject: string, html: string, text: string): Promise<{ ok: boolean; error?: string }>;
   /** Persists the outcome; must only update a row that is still status = 'sending'. */
   finish(id: string, patch: FinishPatch): Promise<void>;
@@ -55,7 +63,16 @@ export interface SweepSettings {
   siteUrl: string;
   dryRun: boolean;
   maxAttempts: number;
+  /** Max emails per account per rolling hour for ordinary calls. Excess rows are deferred, not dropped. */
+  hourlyCap: number;
+  /** Max emails per account per rolling hour including emergencies (flood protection). */
+  hardHourlyCap: number;
+  /** A row older than this is skipped as 'expired' instead of sending a stale summary. */
+  maxAgeMs: number;
+  deferSeconds: number;
 }
+
+export const DEFAULT_SWEEP_LIMITS = { hourlyCap: 30, hardHourlyCap: 100, maxAgeMs: 24 * 3600 * 1000, deferSeconds: 600 } as const;
 
 /** Provider errors can echo addresses; keep them out of the table and the logs. */
 export function safeError(e: unknown): string {
@@ -74,6 +91,9 @@ export async function processRow(row: OutboxRow, ports: Ports, settings: SweepSe
     // Kill switch: turning the flag off stops sending even for rows already queued.
     if (!(await ports.flagOn(row.user_id))) return await skip("flag_off");
 
+    const createdMs = row.created_at ? Date.parse(row.created_at) : NaN;
+    if (Number.isFinite(createdMs) && ports.now() - createdMs > settings.maxAgeMs) return await skip("expired");
+
     const call = await ports.loadCall(row.user_id, row.call_id);
     if (!call) return await skip("call_missing");
 
@@ -89,12 +109,28 @@ export async function processRow(row: OutboxRow, ports: Ports, settings: SweepSe
 
     if (settings.dryRun) return await skip("dry_run");
 
+    // Flood protection: a burst of calls (or an attacker dialling the number in a loop) must not bury the owner.
+    // Excess rows wait and go out at the capped rate; they are not lost.
+    const recent = await ports.recentSentCount(row.user_id, new Date(ports.now() - 3600_000).toISOString());
+    const cap = call.is_emergency ? settings.hardHourlyCap : settings.hourlyCap;
+    if (recent >= cap) {
+      await ports.finish(row.id, {
+        status: "pending",
+        attempts: Math.max(0, row.attempts - 1),
+        next_attempt_at: new Date(ports.now() + settings.deferSeconds * 1000).toISOString(),
+        last_error: null,
+      });
+      ports.log("call_summary_email_deferred", { id: row.id, recent, cap });
+      return "deferred";
+    }
+
     const mail = buildCallSummaryEmail({
       locale: owner?.preferred_language,
       call,
       prefs,
       siteUrl: settings.siteUrl,
       businessName: owner?.company_name,
+      timeZone: await ports.loadTimeZone(row.user_id),
     });
 
     let ok = 0;
