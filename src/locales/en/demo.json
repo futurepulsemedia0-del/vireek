@@ -1,0 +1,57 @@
+{
+  "eyebrow": "Live demo — not a script",
+  "heading": "Talk to Sarah Right Now",
+  "footnote": "This is the real AI, typing back live — not a canned transcript. On an actual phone call, Sarah picks up on context, urgency and trade terms the same way.",
+  "chat": {
+    "title": "No account, no phone call — just type",
+    "opening": "Hi, this is Sarah! Type what you'd say if you were calling in — I'll answer just like I would on a real call.",
+    "inputLabel": "Type a message to Sarah",
+    "placeholder": "Type what you'd say to a receptionist…",
+    "send": "Send message",
+    "starters": [
+      "My water heater is leaking everywhere!",
+      "Can you book me in for Tuesday afternoon?",
+      "What are your hours and service area?"
+    ],
+    "emptyReply": "Sorry, could you say that again?"
+  },
+  "voice": {
+    "ribbon": "Live voice",
+    "title": "Talk to Sarah — real voice, right now",
+    "idleHint": "No phone call, no form — click below, allow your mic, and talk to the real AI live in your browser.",
+    "start": "Talk to Sarah live",
+    "aiNotice": "This call is live and answered by AI, not a recording.",
+    "privacy": "Your voice is streamed to our voice provider while you talk so Sarah can answer. Calls last up to {{minutes}} minutes.",
+    "connecting": "Connecting you to Sarah…",
+    "live": "Sarah is live",
+    "listening": "Listening… say hello, or try a real scenario.",
+    "timeLeft": "{{time}} left",
+    "timeLimit": "Demo time is up — that's the {{minutes}}-minute limit.",
+    "mute": "Mute microphone",
+    "unmute": "Unmute microphone",
+    "end": "End call",
+    "endedText": "That's Sarah — live, on every call, every time. Like what you heard?",
+    "startTrial": "Start free trial",
+    "again": "Talk to her again",
+    "tryAgain": "Try again",
+    "you": "You",
+    "sarah": "Sarah",
+    "micDenied": "Microphone access is blocked. Allow the microphone for this site in your browser settings, then try again.",
+    "micUnsupported": "This browser can't capture audio for a live call. Try the typed demo next to this card or call the number instead.",
+    "callFailed": "The call couldn't start. Check your connection and microphone, then try again."
+  },
+  "errors": {
+    "network": "I'm having trouble responding right now — please try again in a moment.",
+    "generic": "Something went wrong. Please try again.",
+    "rate_limited": "You've reached the demo limit for now. Try again in about {{minutes}} min, or start your free trial to keep going.",
+    "daily_cap": "The live demo has reached its limit for today. Please try again tomorrow, or start your free trial.",
+    "stopped": "The live demo is paused right now. Please try again later.",
+    "unavailable": "The live demo is temporarily unavailable. Please try again in a moment.",
+    "timeout": "That took too long. Please try again.",
+    "message_too_long": "That message is too long. Please keep it under {{max}} characters."
+  },
+  "phone": {
+    "label": "Call Sarah",
+    "hint": "Tap to call from your phone. She answers in seconds."
+  }
+}
