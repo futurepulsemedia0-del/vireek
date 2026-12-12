@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Headset, Lock, PhoneCall, PhoneOff, RefreshCw, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { DashboardLayout } from '@/components/DashboardNav';
@@ -9,6 +10,9 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ScreenPopPanel } from '@/components/csr/ScreenPopPanel';
 import { CsrActions } from '@/components/csr/CsrActions';
+import { CallDispositionPanel } from '@/components/call-dispositions/CallDispositionPanel';
+import { CSR_DESK_NS } from '@/i18n/csrDeskNamespace';
+import { isLockedByOther } from '@/lib/csrClaims';
 import { useCsrScreenPop } from '@/hooks/useCsrScreenPop';
 import { elapsedLabel, formatPhone, type DeskCall } from '@/lib/csrScreenPop';
 
@@ -53,10 +57,12 @@ function QueueItem({ call, active, now, onSelect, onDismiss }: { call: DeskCall;
 }
 
 export function CsrDeskPage() {
-  const { isOwner, profile, teamMember, permissions } = useAuth();
+  const { isOwner, profile, teamMember, permissions, user } = useAuth();
+  const { t } = useTranslation(CSR_DESK_NS);
   const ownerId = isOwner ? profile?.id : teamMember?.account_owner_id;
   const allowed = permissions.can_view_all_jobs;
-  const desk = useCsrScreenPop(allowed ? ownerId : undefined);
+  const desk = useCsrScreenPop(allowed ? ownerId : undefined, user?.id);
+  const lockedByOther = isLockedByOther(desk.claimState);
   const now = useNow(1000);
 
   // Make a new call impossible to miss when another one is open / tab is hidden.
@@ -103,7 +109,12 @@ export function CsrDeskPage() {
             <Button size="sm" variant="primary" onClick={() => desk.select(desk.incomingId)}>Open it</Button>
           </div>
         )}
-
+         {lockedByOther && desk.selectedCall && !desk.selectedCall.ended && (
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-warning/40 bg-warning-subtle p-3 text-sm text-warning">
+          <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
+         <span><span className="font-semibold">{t('claimedByOtherTitle')}.</span> {t('claimedByOther')}</span>
+         </div>
+          )}
         {desk.queueError && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/10 p-3 text-sm text-danger">
             <span className="flex items-center gap-2"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {desk.queueError}</span>
@@ -147,8 +158,14 @@ export function CsrDeskPage() {
               </Card>
             ) : desk.data && ownerId ? (
               <div className="space-y-4">
-                <CsrActions ownerId={ownerId} call={desk.selectedCall} data={desk.data} />
+                <CsrActions ownerId={ownerId} call={desk.selectedCall} data={desk.data} locked={lockedByOther} />
                 <ScreenPopPanel call={desk.selectedCall} data={desk.data} canViewBilling={permissions.can_view_billing} now={now} />
+                {desk.selectedCall.ended && (
+  <section aria-label={t('wrapUpTitle')} className="space-y-2">
+    <p className="text-xs text-text-secondary">{t('wrapUpHint')}</p>
+    <CallDispositionPanel call={desk.selectedCall} accountOwnerId={ownerId} canEdit />
+  </section>
+)}
               </div>
             ) : null}
           </section>
