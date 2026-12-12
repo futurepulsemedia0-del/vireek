@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { useRealtimeSubscription, type RealtimeStatus } from '@/lib/realtime';
-import { fetchLiveCalls, fetchScreenPop } from '@/lib/csrScreenPopApi';
+import { claimCall, fetchLiveCalls, fetchScreenPop, releaseCall } from '@/lib/csrScreenPopApi';
+import { CLAIM_HEARTBEAT_MS, claimStateFromResult, type ClaimState } from '@/lib/csrClaims';
 import {
   applyCallChange,
   needsRepop,
@@ -32,6 +33,8 @@ export interface CsrDeskState {
   /** id of a call that arrived while another one was open (drives the "incoming" toast/title). */
   incomingId: string | null;
   clearIncoming: () => void;
+/** Who is working the selected call (a colleague => actions are locked). */
+claimState: ClaimState;
 }
 
 /**
@@ -39,7 +42,7 @@ export interface CsrDeskState {
  * `calls`, with a polling fallback while the socket is down) plus the
  * screen-pop payload for the selected call.
  */
-export function useCsrScreenPop(ownerId: string | undefined): CsrDeskState {
+export function useCsrScreenPop(ownerId: string | undefined, userId?: string): CsrDeskState {
   const [calls, setCalls] = useState<DeskCall[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [queueLoading, setQueueLoading] = useState(true);
@@ -172,6 +175,32 @@ export function useCsrScreenPop(ownerId: string | undefined): CsrDeskState {
 
   const selectedCall = useMemo(() => calls.find((c) => c.id === selectedId) ?? null, [calls, selectedId]);
 
+// ---- claim: one CSR per live call. Heartbeat renews the 120 s server-side claim; cleanup releases it.
+const [claimState, setClaimState] = useState<ClaimState>('free');
+const claimable = Boolean(selectedId && userId && selectedCall && !selectedCall.ended);
+useEffect(() => {
+  if (!claimable || !selectedId) {
+    setClaimState('free');
+    return;
+  }
+  let cancelled = false;
+  const beat = async () => {
+    try {
+      const r = await claimCall(selectedId);
+      if (!cancelled) setClaimState(claimStateFromResult(r));
+    } catch {
+      if (!cancelled) setClaimState('unknown'); // claim service unreachable: never block the CSR
+    }
+  };
+  void beat();
+  const t = setInterval(() => void beat(), CLAIM_HEARTBEAT_MS);
+  return () => {
+    cancelled = true;
+    clearInterval(t);
+    void releaseCall(selectedId);
+  };
+}, [claimable, selectedId]);
+
   return {
     calls,
     selectedId,
@@ -187,5 +216,6 @@ export function useCsrScreenPop(ownerId: string | undefined): CsrDeskState {
     realtime,
     incomingId,
     clearIncoming: () => setIncomingId(null),
+    claimState,
   };
 }
