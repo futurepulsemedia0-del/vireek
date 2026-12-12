@@ -22,7 +22,7 @@ import {
 
 type Panel = null | 'book' | 'transfer';
 
-export function CsrActions({ ownerId, call, data }: { ownerId: string; call: DeskCall; data: ScreenPopData }) {
+export function CsrActions({ ownerId, call, data, locked = false }: { ownerId: string; call: DeskCall; data: ScreenPopData; locked?: boolean }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [panel, setPanel] = useState<Panel>(null);
@@ -106,7 +106,7 @@ export function CsrActions({ ownerId, call, data }: { ownerId: string; call: Des
     }
   };
 
-  const disabled = call.ended || busy !== null;
+  const disabled = call.ended || busy !== null || locked;
   const variant = (a: PrimaryAction) => (primary === a ? 'primary' : 'secondary');
 
   return (
