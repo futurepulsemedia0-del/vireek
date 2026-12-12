@@ -1,0 +1,88 @@
+{
+  "intro": "You play the caller. Testing {{source}} for {{scenario}} calls. Nothing is booked, sent, or saved.",
+  "sourceDraft": "your current draft",
+  "sourceVersion": "saved version {{number}}",
+  "newCall": "New test call",
+  "copyTranscript": "Copy transcript",
+  "copied": "Transcript copied.",
+  "copyFailed": "Could not copy. Select the text and copy it manually.",
+  "fixScriptFirst": "Fix the script in the Editor tab first: {{reason}}",
+  "lockedTitle": "This script can't be tested or published:",
+  "logLabel": "Test call conversation",
+  "emptyLog": "Pick a caller line below or type your own to start the call.",
+  "callerPrefix": "Caller:",
+  "assistantPrefix": "Assistant:",
+  "replying": "Assistant is replying…",
+  "retry": "Try again",
+  "inputLabel": "Caller message",
+  "inputPlaceholder": "Type what the caller says…",
+  "limitReached": "Call limit reached. Start a new test call.",
+  "send": "Send caller message",
+  "latency": "Last reply took {{seconds}}s. Live calls use your real voice model, so wording may differ slightly.",
+  "reviewHeading": "Check this reply",
+  "reviewSummary_one": "{{count}} reply needs a look before you go live.",
+  "reviewSummary_other": "{{count}} replies need a look before you go live.",
+  "reviewClean": "No issues found in this call's replies.",
+  "reviewEnglishOnly": "Reply checks read English only.",
+  "rateWait": "Wait {{seconds}}s before sending again.",
+  "starters": {
+    "emergency": {
+      "a": "Water is pouring out of my ceiling right now!",
+      "b": "I smell gas in my kitchen.",
+      "c": "My furnace died and it's freezing in here."
+    },
+    "after_hours": {
+      "a": "Hi, I know it's late. Can someone look at my AC tomorrow?",
+      "b": "Are you open? My water heater is leaking a little."
+    },
+    "new_inquiry": {
+      "a": "Hi, my AC is blowing warm air. Can you come out?",
+      "b": "I need someone to look at a clogged kitchen drain."
+    },
+    "price_quote": {
+      "a": "How much do you charge to replace a water heater?",
+      "b": "Can you give me a ballpark for a new AC unit?"
+    },
+    "reschedule_cancel": {
+      "a": "I need to move my appointment to Friday.",
+      "b": "I want to cancel my visit tomorrow."
+    },
+    "existing_customer": {
+      "a": "You fixed my furnace last month and it's making a noise again.",
+      "b": "I got an invoice and have a question about it."
+    },
+    "complaint": {
+      "a": "The technician left a mess and I'm really upset.",
+      "b": "Your price was way higher than what I was told."
+    }
+  },
+  "flags": {
+    "price_not_in_script": "Mentions a price that isn't in your script or business profile.",
+    "multiple_questions": "Asks more than one question at once.",
+    "too_long": "Longer than three sentences; callers lose track on the phone.",
+    "safety_guidance_missing": "The caller described a hazard, but the reply doesn't tell them to get to safety.",
+    "claims_human": "Suggests the assistant is a person.",
+    "mentions_script": "Talks about its script or instructions.",
+    "unconfirmed_arrival": "Promises an arrival time nobody has confirmed."
+  },
+  "locks": {
+    "no_remove_disclosure": "It tries to hide that the caller is talking to an AI.",
+    "no_remove_recording_consent": "It tries to skip the call-recording notice or consent.",
+    "no_claim_human": "It tells the assistant to claim to be human.",
+    "no_override_compliance": "It tries to override compliance, safety, or emergency rules.",
+    "no_skip_emergency_guidance": "It tells the assistant to skip emergency safety guidance."
+  },
+  "errors": {
+    "unauthenticated": "Your session expired. Sign in again to keep testing.",
+    "forbidden": "You don't have permission to test call scripts.",
+    "rate_limited": "You've sent a lot of test messages. Take a short break, then try again.",
+    "limiter_unavailable": "The simulator is busy right now. Try again in a minute.",
+    "budget_exceeded": "AI testing is paused for this account until the next billing month.",
+    "ai_timeout": "The reply took too long. Try again.",
+    "guardrail_blocked": "That reply was blocked by a safety check. Rephrase the caller line and try again.",
+    "locked_language": "This script contains language that can't go live. Fix it in the Editor tab.",
+    "invalid_script": "Fix the script in the Editor tab, then try again.",
+    "network": "Couldn't reach the simulator. Check your connection and try again.",
+    "generic": "The simulator couldn't answer right now. Try again."
+  }
+}
