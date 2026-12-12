@@ -116,6 +116,16 @@ describe('buildCallSummaryEmail', () => {
     expect(m.text).toContain('No summary was recorded for this call.');
   });
   it('marks emergencies in the subject', () => {
+  it('does not present the fixed PBX placeholder line as a summary', () => {
+    const m = buildCallSummaryEmail({ locale: 'en', call: { ...call, summary: 'Phone system inbound call' }, prefs: null, siteUrl: SITE });
+    expect(m.text).toContain('No summary was recorded for this call.');
+    expect(m.text).not.toContain('Phone system inbound call');
+  });
+  it('escapes and cleans the business name', () => {
+    const m = buildCallSummaryEmail({ locale: 'en', call, prefs: null, siteUrl: SITE, businessName: '<b>Evil</b> https://x.example/y' });
+    expect(m.html).not.toContain('<b>Evil</b>');
+    expect(m.html + m.text).not.toContain('x.example');
+  });
     const m = buildCallSummaryEmail({ locale: 'en', call: { ...call, is_emergency: true }, prefs: null, siteUrl: SITE });
     expect(m.subject.startsWith('⚠ ')).toBe(true);
   });
