@@ -127,6 +127,8 @@ export function formatWhen(iso: string | null | undefined, locale: EmailLocale, 
 }
 
 export type SendDecision = { send: true } | { send: false; reason: "disabled" | "too_short" | "spam" | "no_data" };
+/** pbx-voice mirrors its calls into `calls` with this fixed line; it is not a real summary, so it is not shown as one. */
+const GENERIC_PBX_SUMMARY = /^Phone system (?:inbound|outbound|internal) call$/i;
 
 export function decideSend(call: CallSummaryCall, prefsIn: Partial<CallSummaryPrefs> | null): SendDecision {
   const prefs = { ...DEFAULT_PREFS, ...(prefsIn ?? {}) };
@@ -180,7 +182,8 @@ export function buildCallSummaryEmail(i: BuildInput): BuiltEmail {
   const who = name || phone || t.unknown;
   const duration = formatDuration(c.duration_seconds);
   const when = formatWhen(c.call_datetime, locale, i.timeZone ?? "UTC");
-  const body = cleanText(c.summary, CALL_SUMMARY_LIMITS.summary) || t.noSummary;
+  const cleanedSummary = cleanText(c.summary, CALL_SUMMARY_LIMITS.summary);
+  const body = !cleanedSummary || GENERIC_PBX_SUMMARY.test(cleanedSummary) ? t.noSummary : cleanedSummary;
   const statusKey = (c.status ?? "") as keyof Strings["status"];
   const outcome = t.status[statusKey] ?? "";
 
