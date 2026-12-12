@@ -1,0 +1,14 @@
+{
+  "title": "Messages vocaux",
+  "subtitle": { "unheard": "{{n}} non écouté(s)", "caughtUp": "Tout est à jour" },
+  "filter": { "label": "Filtrer les messages vocaux", "all": "Tous", "unheard": "Non écoutés" },
+  "card": { "unknownCaller": "Appelant inconnu", "noPhone": "Aucun numéro enregistré", "emergency": "Urgence", "markListened": "Marquer comme écouté", "listened": "Écouté", "showDetails": "Afficher l’audio et la transcription", "hideDetails": "Masquer les détails" },
+  "audio": { "load": "Charger l’audio", "reload": "Recharger l’audio", "loading": "Chargement de l’audio…", "error": "L’audio n’est pas disponible.", "play": "Lire", "pause": "Pause", "seek": "Position dans l’audio" },
+  "transcript": { "title": "Transcription", "loading": "Chargement de la transcription…", "empty": "Ce message vocal n’a pas de transcription.", "error": "Impossible de charger la transcription.", "denied": "Vous n’avez pas l’autorisation de lire les transcriptions." },
+  "empty": { "all": "Aucun message vocal pour le moment.", "unheard": "Aucun message vocal non écouté." },
+  "error": { "title": "Impossible de charger les messages vocaux", "description": "Vérifiez votre connexion et réessayez." },
+  "retry": "Réessayer",
+  "loadMore": "Charger plus",
+  "loadingMore": "Chargement…",
+  "toast": { "markFailed": "Impossible de mettre à jour ce message vocal." }
+}
