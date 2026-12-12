@@ -110,6 +110,7 @@ export const DATASETS: Record<DatasetKey, DatasetDef> = {
       c("phone", "text", "Phone number.", "identifier"),
       c("email", "text", "Email address.", "identifier"),
       c("service_interested", "text", "Service the lead asked about."),
+       c("address", "text", "Service address given by the lead.", "sensitive"),
       c("stage", "text", "new, contacted, quoted, won or lost."),
       c("quote_amount", "number", "Amount quoted, in the account currency."),
       c("follow_up_count", "integer", "Number of follow-ups sent."),
