@@ -1,0 +1,63 @@
+/* Vireek checkout, Swiss layout. Colours come ONLY from the generated brand tokens (Clay accent, Slate ink, Ivory page),
+   so light, dark and high-contrast modes follow the rest of the app. Do not hard-code hex values here. */
+.vck { --vck-ink: rgb(var(--text-primary)); --vck-mut: rgb(var(--text-secondary)); --vck-line: rgb(var(--text-primary));
+  --vck-soft: rgb(var(--border-default)); --vck-accent: rgb(var(--accent-text)); --vck-err: rgb(var(--danger)); --vck-ok: rgb(var(--success));
+  min-height: 100vh; background: rgb(var(--bg-primary)); color: var(--vck-ink);
+  font: 16px/1.5 var(--font-sans, Inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.vck *, .vck *::before, .vck *::after { box-sizing: border-box; }
+.vck :focus-visible { outline: 3px solid var(--vck-ink); outline-offset: 2px; }
+.vck-page { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px) 64px; }
+.vck-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-bottom: 4px solid var(--vck-line); }
+.vck-brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; color: inherit; text-decoration: none; }
+.vck-brand img { width: 36px; height: 36px; border-radius: 3px; display: block; }
+.vck-sec { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--vck-mut); }
+.vck-back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 14px; color: var(--vck-mut); text-decoration: underline; text-underline-offset: 3px; }
+.vck h1 { margin: 20px 0 0; font: 700 clamp(28px, 5vw, 40px)/1.1 var(--font-sans, Inter), system-ui, sans-serif; letter-spacing: -.03em; }
+.vck-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 0 24px; padding: 32px 0; border-bottom: 1px solid var(--vck-line); }
+.vck-lab { grid-column: 1 / 4; margin: 0; font: 600 12px/1.3 var(--font-sans, Inter), sans-serif; text-transform: uppercase; letter-spacing: .08em; }
+.vck-lab b { display: block; color: var(--vck-accent); font: 700 48px/1 var(--font-sans, Inter), sans-serif; letter-spacing: -.04em; margin-bottom: 10px; }
+.vck-c { grid-column: 4 / 11; min-width: 0; }
+.vck-seg { display: inline-flex; margin-bottom: 16px; }
+.vck-seg button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--vck-line); background: none; color: inherit; font: 500 16px/1.2 inherit; cursor: pointer; }
+.vck-seg button + button { border-left: 0; }
+.vck-seg button[aria-pressed='true'] { background: rgb(var(--surface-inverse)); color: rgb(var(--text-inverse)); }
+.vck-plan { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: rgb(var(--surface-inverse)); color: rgb(var(--text-inverse)); padding: 18px 16px; font-weight: 600; }
+.vck-plan small { font-weight: 400; opacity: .78; }
+.vck-plan .vck-pr { font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+.vck-blurb { margin: 14px 0 0; color: var(--vck-mut); }
+.vck-ben { list-style: none; margin: 12px 0 0; padding: 0; }
+.vck-ben li { padding: 6px 0; border-bottom: 1px solid var(--vck-soft); }
+.vck-ben li::before { content: '+'; font-weight: 700; margin-right: 12px; }
+.vck-f { display: block; }
+.vck-f > span { display: block; font: 600 11px/1.3 var(--font-sans, Inter), sans-serif; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+.vck-pr2 { display: flex; border-bottom: 1px solid var(--vck-line); }
+.vck-pr2 input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; padding: 12px 0; outline: 0; border-radius: 0; text-transform: uppercase; }
+.vck-pr2:focus-within { border-bottom-width: 3px; }
+.vck-pr2 button { min-width: 64px; min-height: 44px; background: none; border: 0; color: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0 4px; }
+.vck-pr2 button:disabled { cursor: wait; opacity: .6; }
+.vck-msg { min-height: 20px; font-size: 13px; margin: 6px 0 0; color: var(--vck-mut); }
+.vck-msg.ok { color: var(--vck-ok); } .vck-msg.bad { color: var(--vck-err); }
+.vck-sum { margin: 20px 0 0; }
+.vck-sum > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 8px 0; }
+.vck-sum dt, .vck-sum dd { margin: 0; } .vck-sum dd { font-variant-numeric: tabular-nums; text-align: right; }
+.vck-sum .vck-t { border-top: 3px solid var(--vck-line); margin-top: 8px; padding-top: 16px; }
+.vck-sum .vck-t dt { font-weight: 600; } .vck-sum .vck-t dd { font: 700 44px/1 var(--font-sans, Inter), sans-serif; letter-spacing: -.04em; }
+.vck-sub { margin: 6px 0 0; color: var(--vck-mut); font-size: 14px; text-align: right; }
+.vck-fine { font-size: 13px; color: var(--vck-mut); margin: 12px 0 0; }
+.vck-embed { background: #fff; border: 1px solid var(--vck-line); min-height: 320px; }
+.vck-wait { display: flex; align-items: center; justify-content: center; min-height: 320px; padding: 24px; color: var(--vck-mut); text-align: center; }
+.vck-alert { border: 3px solid var(--vck-line); padding: 20px; }
+.vck-alert p { margin: 0 0 12px; }
+.vck-alert .vck-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.vck-btn { min-height: 48px; padding: 12px 20px; border: 1px solid var(--vck-line); background: none; color: inherit; font: 600 15px/1.2 inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.vck-btn.main { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: rgb(var(--text-primary)); }
+.vck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 720px) {
+  .vck-row { padding: 24px 0; }
+  .vck-lab { grid-column: 1 / -1; display: flex; gap: 12px; align-items: baseline; margin-bottom: 16px; }
+  .vck-lab b { font-size: 28px; margin: 0; }
+  .vck-c { grid-column: 1 / -1; }
+  .vck-sum .vck-t dd { font-size: 36px; }
+  .vck-sec span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vck * { transition: none !important; animation: none !important; } }
