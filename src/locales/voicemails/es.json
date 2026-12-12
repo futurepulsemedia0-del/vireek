@@ -1,0 +1,14 @@
+{
+  "title": "Mensajes de voz",
+  "subtitle": { "unheard": "{{n}} sin escuchar", "caughtUp": "Todo al día" },
+  "filter": { "label": "Filtrar mensajes de voz", "all": "Todos", "unheard": "Sin escuchar" },
+  "card": { "unknownCaller": "Llamante desconocido", "noPhone": "Sin teléfono registrado", "emergency": "Emergencia", "markListened": "Marcar como escuchado", "listened": "Escuchado", "showDetails": "Mostrar audio y transcripción", "hideDetails": "Ocultar detalles" },
+  "audio": { "load": "Cargar audio", "reload": "Recargar audio", "loading": "Cargando audio…", "error": "El audio no está disponible.", "play": "Reproducir", "pause": "Pausar", "seek": "Buscar en el audio" },
+  "transcript": { "title": "Transcripción", "loading": "Cargando transcripción…", "empty": "Este mensaje de voz no tiene transcripción.", "error": "No se pudo cargar la transcripción.", "denied": "No tienes permiso para leer transcripciones." },
+  "empty": { "all": "Aún no hay mensajes de voz.", "unheard": "No hay mensajes de voz sin escuchar." },
+  "error": { "title": "No se pudieron cargar los mensajes de voz", "description": "Revisa tu conexión e inténtalo de nuevo." },
+  "retry": "Reintentar",
+  "loadMore": "Cargar más",
+  "loadingMore": "Cargando…",
+  "toast": { "markFailed": "No se pudo actualizar este mensaje de voz." }
+}
