@@ -1,0 +1,57 @@
+{
+  "eyebrow": "Live-Demo, kein Skript",
+  "heading": "Sprechen Sie jetzt mit Sarah",
+  "footnote": "Das ist die echte KI, die live antwortet, kein vorgefertigtes Transkript. Bei einem echten Anruf erfasst Sarah Zusammenhang, Dringlichkeit und Fachbegriffe auf dieselbe Weise.",
+  "chat": {
+    "title": "Ohne Konto, ohne Anruf: einfach tippen",
+    "opening": "Hallo, hier ist Sarah! Schreiben Sie, was Sie am Telefon sagen würden. Ich antworte wie bei einem echten Anruf.",
+    "inputLabel": "Nachricht an Sarah schreiben",
+    "placeholder": "Schreiben Sie, was Sie einer Empfangskraft sagen würden…",
+    "send": "Nachricht senden",
+    "starters": [
+      "Mein Boiler läuft überall aus!",
+      "Können Sie mich Dienstagnachmittag einplanen?",
+      "Wie sind Ihre Öffnungszeiten und Ihr Einsatzgebiet?"
+    ],
+    "emptyReply": "Entschuldigung, könnten Sie das bitte wiederholen?"
+  },
+  "voice": {
+    "ribbon": "Live-Stimme",
+    "title": "Sprechen Sie mit Sarah: echte Stimme, sofort",
+    "idleHint": "Kein Anruf, kein Formular: unten klicken, Mikrofon erlauben und im Browser live mit der echten KI sprechen.",
+    "start": "Live mit Sarah sprechen",
+    "aiNotice": "Dieses Gespräch läuft live und wird von einer KI geführt, es ist keine Aufnahme.",
+    "privacy": "Ihre Stimme wird während des Gesprächs an unseren Sprachdienstleister übertragen, damit Sarah antworten kann. Gespräche dauern höchstens {{minutes}} Minuten.",
+    "connecting": "Verbindung zu Sarah wird aufgebaut…",
+    "live": "Sarah ist live",
+    "listening": "Sarah hört zu… sagen Sie Hallo oder probieren Sie ein echtes Szenario.",
+    "timeLeft": "Noch {{time}}",
+    "timeLimit": "Die Demozeit ist abgelaufen: Das Limit liegt bei {{minutes}} Minuten.",
+    "mute": "Mikrofon stummschalten",
+    "unmute": "Mikrofon einschalten",
+    "end": "Auflegen",
+    "endedText": "So ist Sarah: live, bei jedem Anruf, jedes Mal. Gefällt Ihnen, was Sie gehört haben?",
+    "startTrial": "Kostenlos testen",
+    "again": "Noch einmal mit ihr sprechen",
+    "tryAgain": "Erneut versuchen",
+    "you": "Sie",
+    "sarah": "Sarah",
+    "micDenied": "Der Mikrofonzugriff ist blockiert. Erlauben Sie ihn für diese Website in den Browsereinstellungen und versuchen Sie es erneut.",
+    "micUnsupported": "Dieser Browser kann für einen Live-Anruf kein Audio aufnehmen. Probieren Sie die Text-Demo neben dieser Karte oder rufen Sie die Nummer an.",
+    "callFailed": "Der Anruf konnte nicht gestartet werden. Prüfen Sie Verbindung und Mikrofon und versuchen Sie es erneut."
+  },
+  "errors": {
+    "network": "Ich kann gerade nicht antworten. Bitte versuchen Sie es gleich noch einmal.",
+    "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+    "rate_limited": "Sie haben das Demo-Limit vorerst erreicht. Versuchen Sie es in etwa {{minutes}} Min. erneut oder starten Sie Ihre kostenlose Testphase.",
+    "daily_cap": "Die Live-Demo hat ihr Tageslimit erreicht. Bitte versuchen Sie es morgen erneut oder starten Sie Ihre kostenlose Testphase.",
+    "stopped": "Die Live-Demo ist gerade pausiert. Bitte versuchen Sie es später erneut.",
+    "unavailable": "Die Live-Demo ist vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.",
+    "timeout": "Das hat zu lange gedauert. Bitte versuchen Sie es erneut.",
+    "message_too_long": "Diese Nachricht ist zu lang. Bitte höchstens {{max}} Zeichen."
+  },
+  "phone": {
+    "label": "Sarah anrufen",
+    "hint": "Tippen, um vom Handy aus anzurufen. Sie nimmt in Sekunden ab."
+  }
+}
