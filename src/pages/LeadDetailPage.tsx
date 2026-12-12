@@ -441,6 +441,7 @@ export function LeadDetailPage() {
           <p className="mt-1 text-sm text-text-secondary">
             Created {formatTimeAgo(lead.created_at)}
             {lead.service_interested ? ` · ${lead.service_interested}` : ''}
+              {lead.address ? ` · ${lead.address}` : ''}
           </p>
         )}
       </div>
