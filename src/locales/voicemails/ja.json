@@ -1,0 +1,14 @@
+{
+  "title": "ボイスメール",
+  "subtitle": { "unheard": "未再生 {{n}} 件", "caughtUp": "すべて確認済み" },
+  "filter": { "label": "ボイスメールを絞り込む", "all": "すべて", "unheard": "未再生" },
+  "card": { "unknownCaller": "不明な発信者", "noPhone": "電話番号なし", "emergency": "緊急", "markListened": "再生済みにする", "listened": "再生済み", "showDetails": "音声と文字起こしを表示", "hideDetails": "詳細を隠す" },
+  "audio": { "load": "音声を読み込む", "reload": "音声を再読み込み", "loading": "音声を読み込み中…", "error": "音声を利用できません。", "play": "再生", "pause": "一時停止", "seek": "再生位置" },
+  "transcript": { "title": "文字起こし", "loading": "文字起こしを読み込み中…", "empty": "このボイスメールには文字起こしがありません。", "error": "文字起こしを読み込めませんでした。", "denied": "文字起こしを閲覧する権限がありません。" },
+  "empty": { "all": "ボイスメールはまだありません。", "unheard": "未再生のボイスメールはありません。" },
+  "error": { "title": "ボイスメールを読み込めませんでした", "description": "接続を確認して、もう一度お試しください。" },
+  "retry": "再試行",
+  "loadMore": "さらに読み込む",
+  "loadingMore": "読み込み中…",
+  "toast": { "markFailed": "このボイスメールを更新できませんでした。" }
+}
