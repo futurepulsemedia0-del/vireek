@@ -8,6 +8,7 @@ import { RegionalSettingsCard } from '@/components/settings/RegionalSettingsCard
 import { supabase } from '@/lib/supabase';
 import { getPushState, subscribeToPush, unsubscribeFromPush, isPushSupported, type PushSupportState } from '@/lib/push';
 import { DailyBriefingSettings } from '@/components/settings/DailyBriefingSettings';
+import { CallSummaryEmailSettings } from '@/components/settings/CallSummaryEmailSettings';
 
 interface ToggleRowProps {
   icon: typeof PhoneCall;
@@ -264,6 +265,7 @@ export function SettingsPage() {
       <RegionalSettingsCard />
       <PushNotificationsCard />
       <DailyBriefingSettings />
+      <CallSummaryEmailSettings />
       <button
         type="button"
         onClick={() => navigate('/dashboard/settings/assistant')}
