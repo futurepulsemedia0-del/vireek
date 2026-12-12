@@ -1,0 +1,57 @@
+{
+  "eyebrow": "Demo en vivo, sin guion",
+  "heading": "Habla con Sarah ahora mismo",
+  "footnote": "Esta es la IA real, respondiendo en directo, no una transcripción enlatada. En una llamada de verdad, Sarah entiende el contexto, la urgencia y la jerga del oficio de la misma manera.",
+  "chat": {
+    "title": "Sin cuenta ni llamada: solo escribe",
+    "opening": "¡Hola, soy Sarah! Escribe lo que dirías si estuvieras llamando y te responderé como lo haría en una llamada real.",
+    "inputLabel": "Escribe un mensaje a Sarah",
+    "placeholder": "Escribe lo que le dirías a una recepcionista…",
+    "send": "Enviar mensaje",
+    "starters": [
+      "¡Mi calentador de agua pierde por todos lados!",
+      "¿Pueden agendarme el martes por la tarde?",
+      "¿Cuál es su horario y zona de servicio?"
+    ],
+    "emptyReply": "Perdona, ¿puedes repetirlo?"
+  },
+  "voice": {
+    "ribbon": "Voz en vivo",
+    "title": "Habla con Sarah: voz real, ahora mismo",
+    "idleHint": "Sin llamada ni formulario: pulsa abajo, permite el micrófono y habla con la IA real desde tu navegador.",
+    "start": "Hablar con Sarah en vivo",
+    "aiNotice": "Esta llamada es en directo y la atiende una IA, no es una grabación.",
+    "privacy": "Tu voz se envía en tiempo real a nuestro proveedor de voz mientras hablas para que Sarah pueda responder. Las llamadas duran hasta {{minutes}} minutos.",
+    "connecting": "Conectándote con Sarah…",
+    "live": "Sarah está en línea",
+    "listening": "Escuchando… saluda o prueba un caso real.",
+    "timeLeft": "Quedan {{time}}",
+    "timeLimit": "Se acabó el tiempo de la demo: el límite es de {{minutes}} minutos.",
+    "mute": "Silenciar micrófono",
+    "unmute": "Activar micrófono",
+    "end": "Colgar",
+    "endedText": "Así es Sarah: en directo, en cada llamada, siempre. ¿Te gustó lo que oíste?",
+    "startTrial": "Empezar prueba gratis",
+    "again": "Hablar con ella otra vez",
+    "tryAgain": "Reintentar",
+    "you": "Tú",
+    "sarah": "Sarah",
+    "micDenied": "El acceso al micrófono está bloqueado. Permítelo para este sitio en los ajustes del navegador e inténtalo de nuevo.",
+    "micUnsupported": "Este navegador no puede capturar audio para una llamada en vivo. Prueba la demo escrita junto a esta tarjeta o llama al número.",
+    "callFailed": "No se pudo iniciar la llamada. Revisa tu conexión y el micrófono e inténtalo de nuevo."
+  },
+  "errors": {
+    "network": "Ahora mismo me cuesta responder. Inténtalo de nuevo en un momento.",
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "rate_limited": "Has alcanzado el límite de la demo por ahora. Vuelve a intentarlo en unos {{minutes}} min o empieza tu prueba gratis.",
+    "daily_cap": "La demo en vivo alcanzó su límite de hoy. Inténtalo mañana o empieza tu prueba gratis.",
+    "stopped": "La demo en vivo está en pausa. Inténtalo más tarde.",
+    "unavailable": "La demo en vivo no está disponible temporalmente. Inténtalo en un momento.",
+    "timeout": "Tardó demasiado. Inténtalo de nuevo.",
+    "message_too_long": "Ese mensaje es demasiado largo. Mantenlo por debajo de {{max}} caracteres."
+  },
+  "phone": {
+    "label": "Llama a Sarah",
+    "hint": "Toca para llamar desde tu teléfono. Contesta en segundos."
+  }
+}
