@@ -1,0 +1,14 @@
+{
+  "title": "语音留言",
+  "subtitle": { "unheard": "{{n}} 条未听", "caughtUp": "已全部听完" },
+  "filter": { "label": "筛选语音留言", "all": "全部", "unheard": "未听" },
+  "card": { "unknownCaller": "未知来电者", "noPhone": "未登记电话号码", "emergency": "紧急", "markListened": "标记为已听", "listened": "已听", "showDetails": "显示录音和文字记录", "hideDetails": "隐藏详情" },
+  "audio": { "load": "加载录音", "reload": "重新加载录音", "loading": "正在加载录音…", "error": "录音不可用。", "play": "播放", "pause": "暂停", "seek": "拖动进度" },
+  "transcript": { "title": "文字记录", "loading": "正在加载文字记录…", "empty": "这条语音留言没有文字记录。", "error": "无法加载文字记录。", "denied": "你没有查看文字记录的权限。" },
+  "empty": { "all": "暂无语音留言。", "unheard": "没有未听的语音留言。" },
+  "error": { "title": "无法加载语音留言", "description": "请检查网络连接后重试。" },
+  "retry": "重试",
+  "loadMore": "加载更多",
+  "loadingMore": "加载中…",
+  "toast": { "markFailed": "无法更新这条语音留言。" }
+}
