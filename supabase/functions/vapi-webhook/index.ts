@@ -93,7 +93,7 @@ import { assignBestTechnician } from "../_shared/dispatch/assign.ts";
 import { extractVapiCostLines, recordCallCostLines } from "../_shared/billing/callCostCapture.ts";
 import { syncJobToExternalProviders } from "../_shared/dispatch/externalJobSync.ts";
 import { voiceBookingGuard, voiceCheckAvailability } from "../_shared/booking/voiceBooking.ts";
-import { bookedMessage, findVoiceBookedJob, loadTenantTimezone, localDayBoundsUtc, parseCallerDatetime, recoverBookedAfterFailure } from "../_shared/booking/voiceBookingSupport.ts";
+import { bookedMessage, findVoiceBookedJob, formatBookedTime, loadTenantTimezone, localDayBoundsUtc, parseCallerDatetime, recoverBookedAfterFailure } from "../_shared/booking/voiceBookingSupport.ts";
 import { governVoiceTool, recordVoiceToolOutcome } from "../_shared/agent-run/voiceGovernance.ts";
 import { holdBookingIfNeeded, holdPriceQuoteIfNeeded } from "../_shared/governance/commitThresholds.ts";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
@@ -2016,9 +2016,10 @@ async function toolRescheduleAppointment(
     return "I don't have a phone number for this caller, so I can't find their appointment.";
   }
 
-  const newDatetimeRaw = typeof args.new_datetime === "string" ? args.new_datetime : "";
-  const newDatetime = newDatetimeRaw ? new Date(newDatetimeRaw) : null;
-  if (!newDatetime || Number.isNaN(newDatetime.getTime())) {
+  const tz = await loadTenantTimezone(admin, tenant.userId);
+  const newMs = parseCallerDatetime(args.new_datetime, tz);
+  const newDatetime = newMs === null ? null : new Date(newMs);
+  if (!newDatetime) {
     return "That doesn't look like a valid date/time — ask the caller for a specific day and time and try again.";
   }
   if (newDatetime.getTime() < Date.now()) {
@@ -2047,7 +2048,9 @@ async function toolRescheduleAppointment(
     .from("jobs")
     .update({ scheduled_datetime: newDatetime.toISOString(), assigned_technician_id: null })
     .eq("id", job.id);
-
+  if (updateError?.code === "23P01") {
+    return "That time is already booked on the schedule — offer the caller a different time.";
+  }
   if (updateError) {
     return "Something went wrong moving the appointment — let the caller know a team member will confirm manually.";
   }
