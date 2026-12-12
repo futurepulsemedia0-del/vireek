@@ -24,6 +24,7 @@ import {
   Download,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { findLeadForCall } from '@/lib/callLeads';
 import { useBulkTable } from '@/hooks/useBulkTable';
 import { applyRowPatches } from '@/lib/bulk/engine';
 import { useToast } from '@/contexts/ToastContext';
@@ -689,7 +690,14 @@ const updateCall = useCallback(
       }
     } else if (action === 'add_lead') {
       try {
+        if (!accountOwnerId) throw new Error('no_account');
+        if (await findLeadForCall(call.id, accountOwnerId)) {
+          toast('This call already has a lead.', 'success');
+          setSelectedCall(null);
+          return;
+        }
         const { error } = await supabase.from('leads').insert({
+          user_id: accountOwnerId,
           name: call.caller_name || 'Unknown',
           phone: call.caller_phone,
           call_id: call.id,
@@ -703,17 +711,23 @@ const updateCall = useCallback(
       }
     } else if (action === 'create_job') {
       try {
-        const { data: leadData, error: leadError } = await supabase
-          .from('leads')
-          .insert({
-            name: call.caller_name || 'Unknown',
-            phone: call.caller_phone,
-            call_id: call.id,
-            stage: 'won',
-          })
-          .select()
-          .single();
-        if (leadError) throw leadError;
+        if (!accountOwnerId) throw new Error('no_account');
+        let leadId = await findLeadForCall(call.id, accountOwnerId);
+        if (leadId) {
+          const { error } = await supabase.from('leads').update({ stage: 'won' }).eq('id', leadId).eq('user_id', accountOwnerId);
+          if (error) throw error;
+        } else {
+          const { data, error } = await supabase
+            .from('leads')
+            .insert({ user_id: accountOwnerId, name: call.caller_name || 'Unknown', phone: call.caller_phone, call_id: call.id, stage: 'won' })
+            .select('id')
+            .single();
+          if (error) throw error;
+          leadId = data.id as string;
+        }
+
+        const { error: jobError } = await supabase.from('jobs').insert({
+          user_id: accountOwnerId,
 
         const { error: jobError } = await supabase.from('jobs').insert({
           customer_name: call.caller_name || 'Unknown',
