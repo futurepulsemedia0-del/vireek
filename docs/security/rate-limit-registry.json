@@ -25,6 +25,13 @@
     { "function": "google-booking-server", "needle": "const PER_MINUTE = 600;", "limit": 600, "windowSeconds": 60, "scope": "bucket from _shared booking server", "failMode": "TODO(verify): depends on _shared handler" },
     { "function": "warranty-register", "needle": "const MAX_PER_WINDOW = 5;", "limit": 5, "windowSeconds": 3600, "scope": "client IP hash (wr_rate_limit_hit RPC)", "failMode": "closed (503)" },
     { "function": "contact-sales", "needle": "consume_sales_rate_limit", "limit": null, "windowSeconds": null, "scope": "client IP hash (RPC; limits live in SQL)", "failMode": "open (documented in code)" }
+"failMode": "open (documented in code)" },
+    { "function": "demo-chat", "needle": "const CHAT_PER_MINUTE = 6;", "limit": 6, "windowSeconds": 60, "scope": "client IP hash (salted)", "failMode": "closed (503 unavailable)" },
+    { "function": "demo-chat", "needle": "const CHAT_PER_HOUR = 20;", "limit": 20, "windowSeconds": 3600, "scope": "client IP hash (salted)", "failMode": "closed (503 unavailable)" },
+    { "function": "demo-chat", "needle": "const CHAT_GLOBAL_PER_DAY = 4000;", "limit": 4000, "windowSeconds": 86400, "scope": "global, all visitors (UTC day)", "failMode": "closed (503 unavailable)" },
+    { "function": "demo-voice-gate", "needle": "const VOICE_PER_MINUTE = 2;", "limit": 2, "windowSeconds": 60, "scope": "client IP hash (salted)", "failMode": "closed (503 unavailable)" },
+    { "function": "demo-voice-gate", "needle": "const VOICE_PER_HOUR = 4;", "limit": 4, "windowSeconds": 3600, "scope": "client IP hash (salted)", "failMode": "closed (503 unavailable)" },
+    { "function": "demo-voice-gate", "needle": "const VOICE_GLOBAL_PER_DAY = 300;", "limit": 300, "windowSeconds": 86400, "scope": "global, all visitors (UTC day)", "failMode": "closed (503 unavailable)" }
   ],
   "sharedLimiters": [
     { "function": "create-checkout-session", "file": "supabase/functions/_shared/billing/planOnboardingCheckout.ts", "needle": "d.limiter.hit(`onb_checkout:${userId}`, 8, 60).catch(() => ({ allowed: true, retryAfter: 0 }))", "limit": 8, "windowSeconds": 60, "scope": "user id", "failMode": "open" }
