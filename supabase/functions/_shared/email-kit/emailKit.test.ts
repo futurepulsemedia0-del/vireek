@@ -55,19 +55,33 @@ describe('locale handling', () => {
   it('falls back region -> language -> English and never throws', () => {
     expect(resolveLocale('fa-IR')).toBe('fa');
     expect(resolveLocale('fa_ir')).toBe('fa');
-    expect(resolveLocale('de-DE')).toBe('en');
+    expect(resolveLocale('de-DE')).toBe('de');
+    expect(resolveLocale('pt-BR')).toBe('en');
+    expect(resolveLocale('he')).toBe('en');
     expect(resolveLocale(undefined)).toBe('en');
     expect(resolveLocale('')).toBe('en');
+  });
+  it('translates the chrome of all nine product languages, with dir=rtl for ar and fa', () => {
+    const en = renderEmail({ ...base, locale: 'en', severity: 'critical' });
+    for (const l of ['es', 'zh', 'hi', 'fr', 'de', 'ar', 'fa', 'ja']) {
+      const m = renderEmail({ ...base, locale: l, severity: 'critical' });
+      expect(m.lang).toBe(l);
+      expect(m.dir).toBe(l === 'ar' || l === 'fa' ? 'rtl' : 'ltr');
+      expect(m.html).toContain(`lang="${l}" dir="${m.dir}"`);
+      expect(m.html).not.toContain('You are receiving this');
+      expect(m.html).not.toContain('Security alert');
+      expect(m.html).not.toBe(en.html);
+    }
   });
   it('sets lang/dir and localized chrome for RTL, and English chrome for untranslated locales', () => {
     const fa = renderEmail({ ...base, locale: 'fa-IR', severity: 'critical' });
     expect(fa.dir).toBe('rtl');
     expect(fa.html).toContain('lang="fa" dir="rtl"');
     expect(fa.html).toContain('هشدار امنیتی');
-    const de = renderEmail({ ...base, locale: 'de' });
-    expect(de.lang).toBe('en');
-    expect(de.dir).toBe('ltr');
-    expect(de.html).toContain('You are receiving this');
+    const pt = renderEmail({ ...base, locale: 'pt-BR' });
+    expect(pt.lang).toBe('en');
+    expect(pt.dir).toBe('ltr');
+    expect(pt.html).toContain('You are receiving this');
   });
 });
 
