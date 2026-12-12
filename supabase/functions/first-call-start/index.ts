@@ -154,26 +154,34 @@ async function resolveOwner(token: string): Promise<{ status: 401 | 403 } | { ow
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
-  // deno-lint-ignore no-explicit-any
-  let body: Row = {};
-  try { body = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
-
-  if (body.action === "sweep") {
-    const secret = Deno.env.get("FIRST_CALL_CRON_SECRET") ?? "";
-    const got = req.headers.get("X-Cron-Secret") ?? "";
-    if (!secret || !safeEqual(secret, got)) return json({ error: "unauthorized" }, 401);
-    return await sweep(admin);
-  }
-
-  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: u } = token ? await admin.auth.getUser(token) : { data: { user: null } };
-  if (!u.user) return json({ error: "not_authenticated" }, 401);
+  let body: Record<string, unknown>;
   try {
-    if (body.action === "start") return await start(admin, u.user.id, body);
-    if (body.action === "cancel") return await cancel(admin, u.user.id, body);
-    return json({ error: "bad_request" }, 400);
+    body = (await req.json()) ?? {};
   } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+
+  try {
+    if (body.action === "sweep") {
+      const secret = Deno.env.get("FIRST_CALL_CRON_SECRET") ?? "";
+      const legacy = secret !== "" && safeEqual(secret, req.headers.get("X-Cron-Secret") ?? "");
+      if (!legacy && !isAuthorizedCaller(req)) return json({ error: "unauthorized" }, 401);
+      const r = await sweep(buildDeps(admin));
+      return json(r.body, r.status);
+    }
+
+    const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    if (!token) return json({ error: "not_authenticated" }, 401);
+    const who = await resolveOwner(token);
+    if ("status" in who) return json({ error: who.status === 401 ? "not_authenticated" : "not_allowed" }, who.status);
+
+    const action = body.action === "start" ? start : body.action === "cancel" ? cancel : body.action === "browser_event" ? browserEvent : null;
+    if (!action) return json({ error: "bad_request" }, 400);
+    const r = await action(buildDeps(admin), who.ownerId, body);
+    return json(r.body, r.status);
+  } catch (e) {
+    console.error(JSON.stringify({ event: "first_call_failed", action: String(body.action), error: e instanceof Error ? e.message : "unknown" }));
     return json({ error: "server_error" }, 500);
   }
 });
