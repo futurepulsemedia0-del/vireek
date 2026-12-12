@@ -17,6 +17,7 @@ import { UUID_RE } from "../_shared/pci/session.ts";
 import { applyCallResult as applySpeedToLeadResult } from "../_shared/speed-to-lead/runtime.ts";
 import { autoTagCallDisposition } from "../_shared/call-dispositions/autoDisposition.ts";
 import { recordSafetyFactsFromCall } from "../_shared/safety/callFacts.ts";
+import { captureLeadAfterCall, toolCaptureLead } from "../_shared/call-leads/runtime.ts";
 import { buildIdentityContext, lookupCallerIdentity, mergeCallerContext } from "../_shared/identity-resolution.ts";
 import { getSealPolicy, sealCallArtifacts } from "../_shared/trust/vault.ts";
 import { recordAttemptOutcome } from "../_shared/number-reputation/attempts.ts";
@@ -2297,7 +2298,7 @@ const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId,
           const g = await guardToolCall(vs, { tenantId: tenant.userId, tool: name, rawArgs, call: callRef });
           if (!g.allow) {
             logEvent("tool_call_denied", requestId, { tool: name, code: g.code });
-            return { toolCallId, result: g.spoken };
+            return { toolCallId, result: emergencyPrefix ? \${emergencyPrefix}\n${g.spoken}` : g.spoken };`
           }
           gate = g;
           args = g.args;
@@ -2391,6 +2392,10 @@ const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId,
             break;
           case "request_text_followup":
             result = await toolRequestTextFollowup(admin, tenant, args, vapiCallId, callerNumber);
+            break;
+          case "capture_lead":
+            await upsertCallRow(admin, tenant, vapiCallId, { caller_phone: callerNumber }, requestId);
+            result = await toolCaptureLead(admin, tenant.userId, vapiCallId, args);
             break;
           case "capture_vertical_intake":
             result = await captureVerticalIntake(admin, { userId: tenant.userId, voiceAssistantId: tenant.voiceAssistantId ?? null, vapiCallId, outdoorTempF: await outdoorTempForRules({ admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d) }, collectToolStrings(args, 2).join(". "), Deno.env.get("VOICE_WEATHER_URGENCY")) }, args);
@@ -2674,6 +2679,7 @@ async function handleCallLifecycleEvent(admin: SupabaseClient, message: VapiMess
   }
 
   let transcript: string | null = null;
+  let leadExtract: unknown = null;
   if (message.type === "end-of-call-report") {
 const pciSess = vapiCallId
   ? await admin.from("phone_payment_sessions").select("id").eq("user_id", tenant.userId).eq("vapi_call_id", vapiCallId).limit(1).maybeSingle()
@@ -2784,7 +2790,8 @@ transcript = pci.text;
     if (transcript) {
       const intelligence = await analyzeCallIntelligence(transcript, summary);
       if (intelligence) {
-        const { memory_facts, ...intelligenceForCallRow } = intelligence;
+        const { memory_facts, lead, ...intelligenceForCallRow } = intelligence;
+        leadExtract = lead;
         Object.assign(patch, intelligenceForCallRow);
         const sentimentGate = await getFeatureGate(admin, tenant.userId, "ai_call_sentiment_text");
         if (!sentimentGate.allowed) delete (patch as Record<string, unknown>).sentiment;
@@ -2892,7 +2899,22 @@ transcript = pci.text;
     const tagged = await autoTagCallDisposition(admin, { callId: callRow.id, userId: callRow.user_id });
     if (tagged.tagged) logEvent("call_disposition_auto_tagged", requestId, { outcome: tagged.outcome, task_created: tagged.taskCreated });
   }
-
+  // Lead capture safety net: after disposition tagging so spam is already marked. Idempotent; never throws.
+  if (message.type === "end-of-call-report" && callRow && vapiCallId) {
+    const captured = await captureLeadAfterCall(admin, {
+      userId: tenant.userId,
+      vapiCallId,
+      callKind: deriveCallKind((message.call as { type?: unknown } | undefined)?.type),
+      extracted: leadExtract,
+      summary: typeof patch.summary === "string" ? patch.summary : null,
+      transcript,
+      intent: typeof patch.intent === "string" ? patch.intent : null,
+      bookingOutcome: typeof patch.booking_outcome === "string" ? patch.booking_outcome : null,
+      leadScore: typeof patch.lead_score === "number" ? patch.lead_score : null,
+      durationSeconds: typeof patch.duration_seconds === "number" ? patch.duration_seconds : null,
+    });
+    logEvent("call_lead_capture", requestId, { status: captured.status, reason: captured.reason ?? null });
+  }
   // AI agent callers: classify from the transcript if the tools never ran, send the one-shot summary, tag the call.
   if (message.type === "end-of-call-report" && callRow && vapiCallId) {
     try {
