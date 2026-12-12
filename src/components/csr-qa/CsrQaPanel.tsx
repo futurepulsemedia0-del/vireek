@@ -10,12 +10,15 @@ import {
   DEFAULT_QA_SETTINGS, MIN_AGENT_SAMPLE, QA_DIMENSIONS, fairnessReport, fetchAgentNames, fetchQaReviews, fetchQaSettings,
   markQaReviewed, runQaScoring, saveQaSettings, type CsrQaReview, type CsrQaSettings,
 } from '@/lib/voiceAutopilot';
+import { supabase } from '@/lib/supabase';
+import { CsrQaEvidence } from './CsrQaEvidence';
 
 const RETENTION = [30, 60, 90, 180, 365];
 const UNASSIGNED = '__none__';
 
 export function CsrQaPanel() {
-  const { t } = useAutopilotT();
+const { t, language } = useAutopilotT();
+  const [access, setAccess] = useState({ owner: false, viewer: false });
   const { toast } = useToast();
   const [settings, setSettings] = useState<CsrQaSettings>(DEFAULT_QA_SETTINGS);
   const [draft, setDraft] = useState({ enabled: false, employee_transparency: false, retention_days: 90 });
@@ -43,6 +46,12 @@ export function CsrQaPanel() {
     } catch { setError(true); } finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    // Display only: RLS and the RPCs enforce the same rules on the server.
+    void Promise.all([supabase.auth.getUser(), supabase.rpc('get_account_owner_id'), supabase.rpc('can_view_csr_qa')])
+      .then(([u, o, v]) => setAccess({ owner: !!u.data.user && o.data === u.data.user.id, viewer: v.data === true }))
+      .catch(() => setAccess({ owner: false, viewer: false }));
+  }, []);
 
   const save = async () => {
     setSaving(true);
