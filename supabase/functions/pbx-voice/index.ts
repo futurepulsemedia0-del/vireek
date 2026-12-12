@@ -390,12 +390,20 @@ async function saveConferenceRecording(a: Admin, call: Row, p: Record<string, st
 async function saveVoicemail(a: Admin, call: Row, mb: string, p: Record<string, string>): Promise<void> {
   if (p.RecordingStatus !== "completed" || !p.RecordingSid || !p.RecordingUrl) return;
   const path = `${call.account_owner_id}/vm/${call.id}/${p.RecordingSid}.mp3`;
-  await storeMedia(a, path, p.RecordingUrl, p.RecordingSid);
+  // A failed copy must not lose the voicemail row: keep it (caller, time, duration) so the owner still sees it.
+  // storage_path is only written on success, so a replayed callback can never wipe an already stored path.
+  let stored = true;
+  try {
+    await storeMedia(a, path, p.RecordingUrl, p.RecordingSid);
+  } catch (e) {
+    stored = false;
+    console.error(JSON.stringify({ event: "pbx_voicemail_media_failed", call: call.id, error: String(e) }));
+  }
   const duration = Number(p.RecordingDuration) || 0;
   await a.from("pbx_voicemails").upsert({
     account_owner_id: call.account_owner_id, call_id: call.id, line_id: call.line_id,
     mailbox_extension_id: mb || null, caller_phone: call.from_number, recording_sid: p.RecordingSid,
-    duration_seconds: duration, storage_path: path,
+    duration_seconds: duration, ...(stored ? { storage_path: path } : {}),
   }, { onConflict: "recording_sid" });
   await a.from("pbx_calls").update({ ended_at: nowIso(), duration_seconds: duration }).eq("id", call.id);
   await mirrorToCalls(a, call, duration, { is_voicemail: true });
@@ -437,6 +445,19 @@ async function tick(a: Admin): Promise<void> {
     await a.storage.from("pbx-media").remove([r.storage_path]);
     await a.from("pbx_recordings").update({ deleted_at: now }).eq("id", r.id);
   }
+
+  // Voicemail retention (pbx_settings.voicemail_retention_days, default 90): delete the audio first,
+  // mark the row purged only when the removal succeeded, so a failed removal is retried on the next tick.
+  const { data: expiredVm } = await a.rpc("pbx_expired_voicemails", { p_limit: 50 });
+  const purgeIds: string[] = [];
+  for (const v of (expiredVm ?? []) as Row[]) {
+    if (v.storage_path) {
+      const { error: rmErr } = await a.storage.from("pbx-media").remove([v.storage_path]);
+      if (rmErr) { console.error(JSON.stringify({ event: "pbx_voicemail_purge_failed", id: v.id })); continue; }
+    }
+    purgeIds.push(v.id);
+  }
+  if (purgeIds.length) await a.rpc("pbx_purge_voicemails", { p_ids: purgeIds });
 }
 
 // ---------------------------------------------------------------- server
