@@ -102,3 +102,12 @@ SELECT pg_temp.ok((SELECT count(*) FROM u) = 0, 'team member cannot update owner
 SELECT pg_temp.fails_with($$INSERT INTO public.call_summary_email_prefs (user_id) VALUES ('aaaaaaaa-0000-0000-0000-0000000000a2')$$, '42501', 'team member cannot create prefs');
 RESET ROLE;
 ROLLBACK;
+-- 7. retention (needs 20290404000100_call_summary_email_hardening.sql) -----------------------------------
+UPDATE public.call_summary_emails SET status = 'sent', sent_at = now() - interval '100 days', created_at = now() - interval '100 days';
+INSERT INTO public.calls (id, user_id, duration_seconds) VALUES ('c0000000-0000-0000-0000-000000000006','aaaaaaaa-0000-0000-0000-000000000001', 20);
+SELECT pg_temp.ok((SELECT public.purge_call_summary_emails(90)) = 3, 'purge removes finished rows older than 90 days');
+SELECT pg_temp.ok((SELECT count(*) FROM public.call_summary_emails) = 1, 'purge keeps the recent row');
+SELECT pg_temp.ok((SELECT public.purge_call_summary_emails(1)) = 0, 'purge clamps days to a 7-day minimum (a 1-day request deletes nothing recent)');
+SELECT pg_temp.as_user('aaaaaaaa-0000-0000-0000-000000000001');
+SELECT pg_temp.fails_with($$SELECT public.purge_call_summary_emails(90)$$, '42501', 'authenticated cannot call purge');
+RESET ROLE;
