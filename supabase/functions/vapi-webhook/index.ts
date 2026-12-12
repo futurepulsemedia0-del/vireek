@@ -103,6 +103,7 @@ import { extractPromises, computeDueAt } from "../_shared/ai-core/promiseExtract
 import { finalizePriceConversation, logPolicyLookup, lookupPolicyReply, recordPlaybookEvents, resolveJurisdictionState } from "../_shared/price-playbook/runtime.ts";
 import { toolSearchKnowledge } from "../_shared/knowledge/search.ts";
 import { applyEmergencyOverride, lookupPriceDeterministic } from "../_shared/vertical-ai/runtime.ts";
+import { outdoorTempForRules, voiceCheckWeather } from "../_shared/voice-weather/tool.ts";
 import { createSupabasePorts, promptCanaries } from "../_shared/voice-security/ports.ts";
 import { finalizeToolResult, guardToolCall, type GateResult } from "../_shared/voice-security/gate.ts";
 import { completeVerification, requestCallback, requestVerification } from "../_shared/voice-security/verifyTools.ts";
@@ -2236,13 +2237,14 @@ async function handleToolCalls(admin: SupabaseClient, message: VapiMessage, requ
           const callText = collectToolStrings(rawArgs, 2).join(". ");
           if (callText) {
             const ov = await applyEmergencyOverride(admin, traceCtx ?? null, callText, {
+const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d) }, callText, Deno.env.get("VOICE_WEATHER_URGENCY"));
               isAlreadyFlagged: async () => {
                 if (!vapiCallId) return false;
                 const { data: cr } = await admin.from("calls").select("is_emergency").eq("vapi_call_id", vapiCallId).eq("user_id", tenant.userId).maybeSingle();
                 return cr?.is_emergency === true;
               },
               flag: () => toolFlagEmergencyCall(admin, tenant, { reason: "Emergency detected by deterministic safety rules" }, vapiCallId, callerNumber, callerName),
-            }, { source: `tool:${name}` });
+            }, { source: `tool:${name}`, outdoorTempF });
             if (ov) emergencyPrefix = `SAFETY OVERRIDE: ${ov.spoken}`;
           }
         } catch { /* the override must never break a tool call */ }
@@ -2276,7 +2278,10 @@ async function handleToolCalls(admin: SupabaseClient, message: VapiMessage, requ
             result = await toolBookAppointment(admin, tenant, args, vapiCallId, callerNumber, toolCallId);
             break;
           case "check_weather":
-            result = await toolCheckWeather(args);
+            result = await voiceCheckWeather(
+              { admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d), allowOpenMeteo: Deno.env.get("VOICE_WEATHER_OPEN_METEO") === "on" },
+              args,
+            );
             break;
           case "check_service_area":
             result = await toolCheckServiceArea(admin, tenant, args);
@@ -2334,7 +2339,7 @@ async function handleToolCalls(admin: SupabaseClient, message: VapiMessage, requ
             result = await toolRequestTextFollowup(admin, tenant, args, vapiCallId, callerNumber);
             break;
           case "capture_vertical_intake":
-            result = await captureVerticalIntake(admin, { userId: tenant.userId, voiceAssistantId: tenant.voiceAssistantId ?? null, vapiCallId }, args);
+            result = await captureVerticalIntake(admin, { userId: tenant.userId, voiceAssistantId: tenant.voiceAssistantId ?? null, vapiCallId, outdoorTempF: await outdoorTempForRules({ admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d) }, collectToolStrings(args, 2).join(". "), Deno.env.get("VOICE_WEATHER_URGENCY")) }, args);
             break;
           case "fair_sale_check":
             result = await toolFairSaleCheck(admin, tenant.userId, args, vapiCallId, callerNumber);
