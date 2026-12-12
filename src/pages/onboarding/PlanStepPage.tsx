@@ -34,6 +34,7 @@ import {
   type PlanOnboardingState,
 } from '@/lib/planOnboarding/api';
 import { TRIAL_DAYS } from '@/lib/planOnboarding/trial';
+import { buildCheckoutPath, embeddedCheckoutEnabled } from '@/lib/planOnboarding/embedded';
 import { usePlanStepT } from '@/i18n/planStepNamespace';
 
 const PLANS = PRICING_PLANS.filter((p) => p.id !== 'free') as (PricingPlan & { id: SelectablePlanId })[];
@@ -233,6 +234,11 @@ export function PlanStepPage() {
       await savePlanIntent({ plan: plan.id, billing, source: 'plan_step', answers: hasAnyAnswer(answers) ? answers : null, reminderConsent: consent });
     } catch {
       /* not fatal: the server re-validates the plan at checkout */
+    }
+    if (embeddedCheckoutEnabled()) {
+      // Branded in-page checkout (same edge function, same webhook). Promo travels in router state, never in the URL.
+      navigate(buildCheckoutPath(plan.id as Exclude<SelectablePlanId, 'enterprise'>, billing), { state: promo?.trim() ? { promoCode: promo.trim() } : undefined });
+      return;
     }
     const res = await startPlanCheckout({ plan: plan.id as Exclude<SelectablePlanId, 'enterprise'>, billing, promoCode: promo });
     if (res.kind === 'redirect') {
