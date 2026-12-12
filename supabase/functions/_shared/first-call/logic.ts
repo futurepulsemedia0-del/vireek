@@ -46,7 +46,11 @@ export type Destination =
 
 /** `+` numbers are international. Without `+`, a 10-digit (or 1+10-digit) number is read as North American. */
 export function parseDestination(raw: string, allowed: readonly string[] = DEFAULT_ALLOWED_CODES): Destination {
-  const t = (raw ?? '').trim();
+  // Persian, Arabic-Indic and full-width digits are what many keyboards produce.
+  const t = (raw ?? '').normalize('NFKC')
+    .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) & 0xf))
+    .replace(/[\u200e\u200f\u061c]/g, '')
+    .trim();
   if (t.length === 0 || t.length > 32) return { ok: false, code: 'invalid_number', hint: 'Enter your mobile number, including the country code if it is outside the US or Canada.' };
   if (/[^\d\s()+\-.]/.test(t) || (t.includes('+') && !t.startsWith('+')) || (t.match(/\+/g)?.length ?? 0) > 1) {
     return { ok: false, code: 'invalid_number', hint: 'Use digits only, with an optional leading +.' };
@@ -69,7 +73,9 @@ export function parseDestination(raw: string, allowed: readonly string[] = DEFAU
 
 // ---------------------------------------------------------------- abuse limits
 
-export const LIMITS = { perHour: 3, perDay: 8 } as const;
+export const LIMITS = { perHour: 3, perDay: 8, perDestinationDay: 6 } as const;
+/** Hard ceiling for the demo call, whatever the plan allows. */
+export const DEMO_MAX_SECONDS = 300;
 export function rateDecision(startedLastHour: number, startedLastDay: number): { allowed: true } | { allowed: false; retryAfterSeconds: number } {
   if (startedLastHour >= LIMITS.perHour) return { allowed: false, retryAfterSeconds: 3600 };
   if (startedLastDay >= LIMITS.perDay) return { allowed: false, retryAfterSeconds: 6 * 3600 };
