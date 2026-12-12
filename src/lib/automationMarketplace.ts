@@ -180,6 +180,18 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     tier: 'starter',
   },
   {
+  {
+    slug: 'ai-call-lead-capture',
+    name: 'AI Call Lead Capture',
+    category: 'Missed Call Recovery',
+    icon: PhoneMissed,
+    tagline: 'Every real enquiry becomes a lead.',
+    description:
+      'Name, number, problem and address from inbound calls are saved as a lead. Repeat callers update their open lead instead of creating a duplicate. On unless you pause it.',
+    trigger: 'An inbound call with a new enquiry',
+    action: 'Create or update a lead',
+    tier: 'starter',
+  },
     slug: 'low-csat-auto-escalate',
     name: 'Low Call Satisfaction Auto-Escalate',
     category: 'Alerts & Ops',
