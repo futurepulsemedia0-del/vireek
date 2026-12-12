@@ -1,0 +1,14 @@
+{
+  "title": "Voicemails",
+  "subtitle": { "unheard": "{{n}} unheard", "caughtUp": "All caught up" },
+  "filter": { "label": "Filter voicemails", "all": "All", "unheard": "Unheard" },
+  "card": { "unknownCaller": "Unknown caller", "noPhone": "No phone on file", "emergency": "Emergency", "markListened": "Mark as listened", "listened": "Listened", "showDetails": "Show audio and transcript", "hideDetails": "Hide details" },
+  "audio": { "load": "Load audio", "reload": "Reload audio", "loading": "Loading audio…", "error": "Audio is not available.", "play": "Play", "pause": "Pause", "seek": "Seek" },
+  "transcript": { "title": "Transcript", "loading": "Loading transcript…", "empty": "No transcript for this voicemail.", "error": "The transcript could not be loaded.", "denied": "You do not have permission to read transcripts." },
+  "empty": { "all": "No voicemails yet.", "unheard": "No unheard voicemails." },
+  "error": { "title": "Voicemails could not be loaded", "description": "Check your connection and try again." },
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "loadingMore": "Loading…",
+  "toast": { "markFailed": "Could not update this voicemail." }
+}
