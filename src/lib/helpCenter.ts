@@ -60,6 +60,19 @@ export const HELP_CATEGORIES: HelpCategory[] = [
 
 export const HELP_ARTICLES: HelpArticle[] = [
   {
+    id: 'hear-sarah-on-your-phone',
+    category: 'getting-started',
+    title: 'Hear Sarah on your own phone',
+    summary: 'Sarah rings your mobile so you can hear how she answers for your business.',
+    body: [
+      'Enter your own mobile number and pick up when it rings. The practice call lasts five minutes at most and is not counted as a customer call.',
+      'You can ring yourself three times an hour and eight times a day. If your number is still being set up, you can talk to Sarah in your browser instead.',
+    ],
+    steps: ['Open Call Sarah now.', 'Enter your mobile number, with the country code outside the US or Canada.', 'Choose Ring my phone and answer.'],
+    keywords: ['test call', 'ring me', 'demo', 'voicemail', 'browser call', 'microphone'],
+    routes: ['/dashboard/phone-numbers'],
+  },
+  {
     id: 'make-a-test-call',
     category: 'getting-started',
     title: 'Make a test call before you go live',
