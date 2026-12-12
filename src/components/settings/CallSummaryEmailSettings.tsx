@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useFeatureFlags } from '@/hooks/useFeatureFlag';
 import { supabase } from '@/lib/supabase';
+import { useCallSummaryEmailT } from '@/i18n/callSummaryEmailNamespace';
 
 interface Prefs {
   enabled: boolean;
@@ -49,6 +50,7 @@ function Row({ title, hint, children }: { title: string; hint: string; children:
 export function CallSummaryEmailSettings() {
   const { user, isOwner } = useAuth();
   const { toast } = useToast();
+  const { t, language } = useCallSummaryEmailT();
   const { isEnabled } = useFeatureFlags();
   const flagOn = isEnabled('call_summary_email');
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
@@ -86,9 +88,9 @@ export function CallSummaryEmailSettings() {
     setSaving(false);
     if (error) {
       setPrefs(previous);
-      toast('Could not save that setting. Please try again.', 'error');
+      toast(t('saveError'), 'error');
     }
-  }, [prefs, toast, uid]);
+  }, [prefs, t, toast, uid]);
 
   if (!flagOn || !isOwner) return null;
 
@@ -103,8 +105,8 @@ export function CallSummaryEmailSettings() {
           <Mail size={16} />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Call summary emails</h2>
-          <p className="text-sm text-text-secondary">An email with the summary after every finished call.</p>
+          <h2 className="text-base font-semibold text-text-primary">{t('title')}</h2>
+          <p className="text-sm text-text-secondary">{t('subtitle')}</p>
         </div>
       </div>
 
@@ -112,45 +114,45 @@ export function CallSummaryEmailSettings() {
         {state === 'loading' && <div className="h-24 animate-pulse rounded-xl bg-bg-tertiary" aria-hidden="true" />}
         {state === 'error' && (
           <div role="alert" className="flex items-center justify-between gap-4 rounded-xl border border-border p-4">
-            <p className="text-sm text-text-secondary">Could not load these settings.</p>
+            <p className="text-sm text-text-secondary">{t('loadError')}</p>
             <button type="button" onClick={() => void load()} className="focus-ring rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-bg-tertiary">
-              Try again
+              {t('retry')}
             </button>
           </div>
         )}
         {state === 'ready' && (
           <div className="divide-y divide-border/60">
-            <Row title="Email me after each call" hint="Sent to your account email a couple of minutes after the call ends.">
-              <Switch label="Email me after each call" checked={prefs.enabled} disabled={saving} onChange={(v) => void save({ enabled: v })} />
+            <Row title={t('enabledTitle')} hint={t('enabledHint')}>
+              <Switch label={t('enabledTitle')} checked={prefs.enabled} disabled={saving} onChange={(v) => void save({ enabled: v })} />
             </Row>
             {prefs.enabled && (
               <>
-                <Row title="Also email my team" hint="Active team members of this account receive the same email.">
-                  <Switch label="Also email my team" checked={prefs.include_team} disabled={saving} onChange={(v) => void save({ include_team: v })} />
+                <Row title={t('teamTitle')} hint={t('teamHint')}>
+                  <Switch label={t('teamTitle')} checked={prefs.include_team} disabled={saving} onChange={(v) => void save({ include_team: v })} />
                 </Row>
-                <Row title="Show the caller’s phone number" hint="When off, only the last four digits appear in the email.">
-                  <Switch label="Show the caller’s phone number" checked={prefs.include_caller_phone} disabled={saving} onChange={(v) => void save({ include_caller_phone: v })} />
+                <Row title={t('phoneTitle')} hint={t('phoneHint')}>
+                  <Switch label={t('phoneTitle')} checked={prefs.include_caller_phone} disabled={saving} onChange={(v) => void save({ include_caller_phone: v })} />
                 </Row>
-                <Row title="Skip spam calls" hint="Calls marked as spam do not trigger an email.">
-                  <Switch label="Skip spam calls" checked={prefs.skip_spam} disabled={saving} onChange={(v) => void save({ skip_spam: v })} />
+                <Row title={t('spamTitle')} hint={t('spamHint')}>
+                  <Switch label={t('spamTitle')} checked={prefs.skip_spam} disabled={saving} onChange={(v) => void save({ skip_spam: v })} />
                 </Row>
-                <Row title="Skip calls shorter than" hint="Emergency calls are always sent.">
+                <Row title={t('minTitle')} hint={t('minHint')}>
                   <select
-                    aria-label="Skip calls shorter than"
+                    aria-label={t('minTitle')}
                     value={prefs.min_duration_seconds}
                     disabled={saving}
                     onChange={(e) => void save({ min_duration_seconds: Number(e.target.value) })}
                     className="focus-ring rounded-lg border border-border bg-bg-secondary px-3 py-1.5 text-sm text-text-primary disabled:opacity-50"
                   >
                     {options.map((s) => (
-                      <option key={s} value={s}>{s === 0 ? 'Never skip' : `${s} seconds`}</option>
+                      <option key={s} value={s}>{s === 0 ? t('minNever') : t('minSeconds', { seconds: s })}</option>
                     ))}
                   </select>
                 </Row>
               </>
             )}
             {lastSent && (
-              <p className="pt-3 text-xs text-text-muted">Last summary sent {new Date(lastSent).toLocaleString()}.</p>
+              <p className="pt-3 text-xs text-text-muted">{t('lastSent', { when: new Date(lastSent).toLocaleString(language) })}</p>
             )}
           </div>
         )}
