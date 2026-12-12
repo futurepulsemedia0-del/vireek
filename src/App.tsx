@@ -429,7 +429,7 @@ const TodayPage = lazy(() => import('@/pages/TodayPage').then((m) => ({ default:
 const TodayWallboardPage = lazy(() => import('@/pages/TodayWallboardPage').then((m) => ({ default: m.TodayWallboardPage })));
 const PlanStepPage = lazy(() => import('@/pages/onboarding/PlanStepPage').then((m) => ({ default: m.PlanStepPage })));
 const EmbeddedCheckoutPage = lazy(() => import('@/pages/onboarding/EmbeddedCheckoutPage').then((m) => ({ default: m.EmbeddedCheckoutPage })));
-const FirstCallPage = lazy(() => import('@/pages/onboarding/FirstCallPage').then((m) => ({ default: m.FirstCallPage })));
+const FirstCallPage = lazy(() => import('@/components/first-call/FirstCallExperience').then((m) => ({ default: m.FirstCallExperience })));
 const WallboardSettingsPage = lazy(() => import('@/pages/WallboardSettingsPage').then((m) => ({ default: m.WallboardSettingsPage })));
 const KioskPage = lazy(() => import('@/pages/KioskPage').then((m) => ({ default: m.KioskPage })));
 const KioskSettingsPage = lazy(() => import('@/pages/KioskSettingsPage').then((m) => ({ default: m.KioskSettingsPage })));
