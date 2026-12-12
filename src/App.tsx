@@ -564,6 +564,7 @@ const OpsExperimentsPage = lazy(() => import('@/pages/OpsExperimentsPage').then(
 const OutcomeBenchmarkNetworkPage = lazy(() => import('@/pages/OutcomeBenchmarkNetworkPage').then((m) => ({ default: m.OutcomeBenchmarkNetworkPage })));
 const NetworkPage = lazy(() => import('@/pages/NetworkPage').then((m) => ({ default: m.NetworkPage })));
 const AiCallQaPage = lazy(() => import('@/pages/AiCallQaPage').then((m) => ({ default: m.AiCallQaPage })));
+const StaffCallQaPage = lazy(() => import('@/pages/StaffCallQaPage').then((m) => ({ default: m.StaffCallQaPage })));
 const InsightsPublicPage = lazy(() => import('@/pages/InsightsPublicPage').then((m) => ({ default: m.InsightsPublicPage })));
 const InsightsSettingsPage = lazy(() => import('@/pages/InsightsSettingsPage').then((m) => ({ default: m.InsightsSettingsPage })));
 const ClickToCashAttributionPage = lazy(() => import('@/pages/ClickToCashAttributionPage').then((m) => ({ default: m.ClickToCashAttributionPage })));
@@ -5048,6 +5049,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <AiCallQaPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/staff-call-qa"
+          element={
+            <ProtectedRoute>
+              <StaffCallQaPage />
             </ProtectedRoute>
           }
         />
