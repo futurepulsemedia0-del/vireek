@@ -18,6 +18,8 @@ import {
 import { LEG_STATUS, twiml, validTwilioSignature } from "../_shared/pbx/twilio.ts";
 import { asFraudDb, settleCall } from "../_shared/fraud/outboundGate.ts";
 import { SEALED_UNAVAILABLE, getSealPolicy, sealField } from "../_shared/trust/vault.ts";
+import { normalizeTranscript } from "../_shared/voicemail/transcript.ts";
+import { storeCallTranscript } from "../_shared/voicemail/storeTranscript.ts";
 import {
   appendIvrPath, decideIvr, ivrDepth, ivrPromptText, ivrRetryMessage, IVR_MAX_DEPTH, toIvrMenuConfig,
   type IvrMenuConfig, type IvrReason,
@@ -215,7 +217,9 @@ async function voicemailTwiml(a: Admin, call: Row, mailboxId: string | undefined
   await a.from("pbx_calls").update({ status: "voicemail" }).eq("id", call.id).in("status", ["ringing", "queued", "in_progress"]);
   const t = settings.voicemail_transcribe
     ? ` transcribe="true" transcribeCallback="${xml(hook("vm-transcript", { call: call.id, mb }))}"` : "";
-  return `<Say>${xml(greeting)}</Say><Record maxLength="180" playBeep="true" finishOnKey="#" timeout="6" action="${xml(hook("vm-done", { call: call.id }))}" recordingStatusCallback="${xml(hook("vm-recording", { call: call.id, mb }))}" recordingStatusCallbackEvent="completed"${t}/>`;
+  // The caller is told before recording starts that the message is recorded (and transcribed when that is enabled).
+  const notice = settings.voicemail_transcribe ? "This message will be recorded and transcribed." : "This message will be recorded.";
+  return `<Say>${xml(greeting)}</Say><Say>${xml(notice)}</Say><Record maxLength="180" playBeep="true" finishOnKey="#" timeout="6" action="${xml(hook("vm-done", { call: call.id }))}" recordingStatusCallback="${xml(hook("vm-recording", { call: call.id, mb }))}" recordingStatusCallbackEvent="completed"${t}/>`;
 }
 
 async function directTwiml(a: Admin, call: Row, dest: Destination, settings: Row): Promise<string> {
@@ -286,15 +290,24 @@ async function ivrTwiml(a: Admin, call: Row, menuId: string, attempt: number, re
 }
 
 // ---------------------------------------------------------------- call lifecycle
+/**
+ * Finds or creates the public.calls row for a PBX call. Row-locked and idempotent in SQL (pbx_ensure_calls_row), so a
+ * transcript callback that beats the recording callback still lands in `calls`, and concurrent callbacks can never
+ * create two rows. Used by vm-transcript; mirrorToCalls uses the same function.
+ */
+async function ensureCallsId(a: Admin, pbxCallId: string): Promise<string | null> {
+  const { data: id, error } = await a.rpc("pbx_ensure_calls_row", { p_call_id: pbxCallId, p_is_voicemail: true });
+  if (error) { console.error(JSON.stringify({ event: "pbx_ensure_calls_row_failed", error: error.message })); return null; }
+  return typeof id === "string" ? id : null;
+}
+
 async function mirrorToCalls(a: Admin, call: Row, duration: number, extra: Row = {}): Promise<void> {
-  if (call.direction === "internal" || call.calls_id) return;
-  const { data: row } = await a.from("calls").insert({
-    user_id: call.account_owner_id, external_id: `pbx:${call.id}`,
-    caller_phone: call.direction === "inbound" ? call.from_number : call.to_number,
-    call_datetime: call.started_at, duration_seconds: duration,
-    summary: `Phone system ${call.direction} call`, ...extra,
-  }).select("id").single();
-  if (row) await a.from("pbx_calls").update({ calls_id: row.id }).eq("id", call.id);
+  if (call.direction === "internal") return;
+  const { data: id, error } = await a.rpc("pbx_ensure_calls_row", {
+    p_call_id: call.id, p_is_voicemail: extra.is_voicemail === true, p_duration: duration,
+  });
+  if (error) { console.error(JSON.stringify({ event: "pbx_mirror_to_calls_failed", error: error.message })); return; }
+  if (typeof id === "string") call.calls_id = id;
 }
 
 async function finalizeCall(a: Admin, callId: string): Promise<void> {
@@ -733,27 +746,35 @@ Deno.serve(async (req: Request) => {
       case "vm-transcript": {
         const call = await loadCall(admin, q("call"));
         if (!call || !params.RecordingSid) return empty();
-        const ok = params.TranscriptionStatus === "completed" && params.TranscriptionText;
-        const text: string | null = ok ? params.TranscriptionText.slice(0, 20000) : null;
+        const text: string | null = params.TranscriptionStatus === "completed" ? normalizeTranscript(params.TranscriptionText) : null;
+        const ok = text !== null;
         // Sealing tenants (encryption policy, or pinned to another region) never get plaintext in this plane.
-        const sealing = text ? !!(await getSealPolicy(admin, call.account_owner_id).catch(() => null))?.transcripts : false;
+        const sealPolicy = text ? await getSealPolicy(admin, call.account_owner_id).catch(() => null) : null;
+        const sealing = text ? (sealPolicy === null || sealPolicy.transcripts) : false; // policy unreadable => fail closed
         await admin.from("pbx_voicemails").upsert({
           account_owner_id: call.account_owner_id, call_id: call.id, recording_sid: params.RecordingSid,
           mailbox_extension_id: q("mb") || null,
           transcript: sealing ? null : text,
           transcript_status: ok ? (sealing ? "unavailable" : "completed") : "failed",
         }, { onConflict: "recording_sid" });
-        if (text && call.calls_id) {
-          let stored: string = text;
-          if (sealing) {
-            try {
-              stored = await sealField(admin, { ownerId: call.account_owner_id, table: "calls", rowId: call.calls_id, column: "transcript", value: text });
-            } catch (e) {
-              stored = SEALED_UNAVAILABLE; // fail closed: plaintext is not stored
-              console.error(JSON.stringify({ event: "pbx_voicemail_seal_failed", error: String(e) }));
-            }
+        // The transcript may arrive before the recording callback has created the calls row: find or create it atomically.
+        const callsId: string | null = text ? (call.calls_id ?? (await ensureCallsId(admin, call.id))) : null;
+        if (text && callsId) {
+          try {
+            await storeCallTranscript({
+              sealed: sealing,
+              text,
+              seal: (value) => sealField(admin, { ownerId: call.account_owner_id, table: "calls", rowId: callsId, column: "transcript", value }),
+              write: async (value) => {
+                const { error } = await admin.from("calls").update({ transcript: value }).eq("id", callsId).eq("user_id", call.account_owner_id);
+                if (error) throw new Error(error.code ?? "db_error");
+              },
+              unavailableMarker: SEALED_UNAVAILABLE,
+              onSealFailure: (e) => console.error(JSON.stringify({ event: "pbx_voicemail_seal_failed", error: String(e) })),
+            });
+          } catch (e) {
+            console.error(JSON.stringify({ event: "pbx_voicemail_transcript_write_failed", error: String(e) }));
           }
-          await admin.from("calls").update({ transcript: stored }).eq("id", call.calls_id);
         }
         return empty();
       }
