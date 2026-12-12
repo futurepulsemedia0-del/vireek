@@ -1,0 +1,133 @@
+{
+ "setup": {
+  "title": "大约一分钟认识 Sarah",
+  "subtitle": "回答三个简单问题，她就会给您打电话。",
+  "name": "公司名称",
+  "trade": "行业",
+  "choose": "请选择…",
+  "hours": "营业时间",
+  "hoursHelp": "之后可以逐天调整。",
+  "errName": "请输入公司名称。",
+  "errTrade": "请选择行业。",
+  "errSave": "无法保存。请检查网络后重试。",
+  "saving": "正在保存…",
+  "continue": "继续"
+ },
+ "call": {
+  "title": "立即与 Sarah 通话",
+  "subtitle": "她会以您公司的名义接听。"
+ },
+ "trade": {
+  "hvac": "暖通空调",
+  "plumbing": "水管",
+  "electrical": "电工",
+  "roofing": "屋顶",
+  "general_home_services": "综合家政服务",
+  "other": "其他"
+ },
+ "hours": {
+  "keep": "保留当前营业时间",
+  "weekdays": "周一至周五 8:00–17:00",
+  "six": "周一至周六 8:00–17:00",
+  "every": "每天 7:00–19:00",
+  "always": "全天营业"
+ },
+ "number": {
+  "label": "您的手机号码",
+  "help": "美国和加拿大以外的号码请以 + 和国家代码开头。发起呼叫即表示您确认这是本人号码。",
+  "notify": "如果号码尚未就绪，就绪后发短信通知我",
+  "starting": "正在开始…",
+  "ring": "呼叫我的手机",
+  "invalid_number": "号码似乎不完整。美国和加拿大以外请以 + 和国家代码开头。",
+  "unsupported_destination": "无法呼叫该号码。请改用浏览器与 Sarah 通话。"
+ },
+ "browser": {
+  "noSignal": "没有信号？在浏览器中与 Sarah 通话",
+  "instead": "改用浏览器通话",
+  "error": "无法连接。请确认本站已获得麦克风权限。"
+ },
+ "status": {
+  "browser": "Sarah 正在浏览器中聆听。",
+  "ringing": "您的电话正在响铃，请接听。",
+  "connecting": "正在连接…",
+  "inCall": "您正在与 Sarah 通话。",
+  "success": "这就是 Sarah 代表您公司接听的效果。",
+  "finished": "通话结束"
+ },
+ "stage": {
+  "requested": "正在发起呼叫",
+  "ringing": "电话响铃中",
+  "answered": "Sarah 已接通",
+  "transcribing": "实时文字记录",
+  "booked": "预约已记录"
+ },
+ "fail": {
+  "voicemail": {
+   "title": "转入了语音信箱",
+   "body": "请重试并亲自接听，或使用浏览器。"
+  },
+  "no_answer": {
+   "title": "无人接听",
+   "body": "请检查信号后重试，或使用浏览器。"
+  },
+  "busy": {
+   "title": "线路忙",
+   "body": "请结束其他通话后重试，或使用浏览器。"
+  },
+  "carrier_error": {
+   "title": "运营商拦截了来电",
+   "body": "请一分钟后重试，或使用浏览器。"
+  },
+  "rate_limited": {
+   "title": "尝试次数已达上限",
+   "body": "请稍后重试，或在浏览器中通话。"
+  },
+  "number_pending": {
+   "title": "您的 Sarah 号码正在开通",
+   "body": "开通需要一些时间。如已选择短信通知，就绪后会发送。期间可使用浏览器。"
+  },
+  "not_configured": {
+   "title": "电话呼叫尚未启用",
+   "body": "现在即可在浏览器中与 Sarah 通话。"
+  },
+  "canceled": {
+   "title": "呼叫已取消",
+   "body": "没关系，随时可以重新开始。"
+  },
+  "not_allowed": {
+   "title": "您没有此操作权限",
+   "body": "请让账户所有者发起呼叫，或使用浏览器。"
+  },
+  "default": {
+   "title": "我们这边出了点问题",
+   "body": "请重试，或使用浏览器。"
+  }
+ },
+ "transcript": {
+  "label": "实时文字记录",
+  "waiting": "等待第一句话…",
+  "you": "您"
+ },
+ "booking": {
+  "title": "已预约",
+  "tbc": "时间待确认",
+  "note": "这是测试预约，可在此取消：",
+  "jobs": "工单"
+ },
+ "done": {
+  "seconds": "注册后 {{n}} 秒完成。",
+  "minutes": "注册后 {{n}} 分钟完成。"
+ },
+ "retryIn": "请约 {{n}} 分钟后重试。",
+ "hangUpManually": "无法从此处挂断，请在手机上挂断。",
+ "progress": "通话进度",
+ "cancel": "取消",
+ "endCall": "结束通话",
+ "tryAgain": "重试",
+ "next": {
+  "title": "后续步骤",
+  "setup": "完成设置：日历、服务和问候语",
+  "forward": "将业务电话转接给 Sarah",
+  "today": "在“今日”页面查看结果"
+ }
+}
