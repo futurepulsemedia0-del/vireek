@@ -19,153 +19,41 @@
 // exactly like before — only the actual model answer streams.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import { askVireekAiStream, safeFallbackMessage } from "../_shared/ai-core/index.ts";
-import type { ChatMessage } from "../_shared/ai-core/types.ts";
+import { askVireekAiStream, AiCoreError } from "../_shared/ai-core/index.ts";
+import { dbRateLimiter } from "../_shared/http/rateLimit.ts";
+import { getKillSwitchGuard } from "../_shared/flags/killSwitch.ts";
+import { checkDemoGate } from "../_shared/demo/demoGate.ts";
+import type { DemoErrorCode } from "../_shared/demo/demoPolicy.ts";
+import { handleDemoChat } from "./handler.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
-};
+const CHAT_PER_MINUTE = 6;
+const CHAT_PER_HOUR = 20;
+const CHAT_GLOBAL_PER_DAY = 4000;
 
-const sseHeaders = {
-  ...corsHeaders,
-  "Content-Type": "text/event-stream; charset=utf-8",
-  "Cache-Control": "no-cache, no-transform",
-  Connection: "keep-alive",
-  "X-Accel-Buffering": "no", // disable any intermediary proxy buffering
-};
-
-const MAX_REQUESTS_PER_HOUR = 20;
-const MAX_MESSAGE_LENGTH = 400;
-const MAX_HISTORY_TURNS = 6;
-
-async function hashIp(ip: string): Promise<string> {
-  const data = new TextEncoder().encode(ip);
-  const digest = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function sseLine(payload: Record<string, unknown>): Uint8Array {
-  return new TextEncoder().encode(`data: ${JSON.stringify(payload)}\n\n`);
-}
-
-Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { status: 200, headers: corsHeaders });
-  }
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
-
-  try {
-    const body = await req.json().catch(() => null);
-    const message = typeof body?.message === "string" ? body.message.trim() : "";
-    const history: ChatMessage[] = Array.isArray(body?.history) ? body.history : [];
-
-    if (!message) {
-      return new Response(JSON.stringify({ error: "Message is required." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    if (message.length > MAX_MESSAGE_LENGTH) {
-      return new Response(
-        JSON.stringify({ error: `Message is too long (max ${MAX_MESSAGE_LENGTH} characters).` }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-    const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
-
-    const ip =
-      req.headers.get("cf-connecting-ip")?.trim() ||
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
-    const ipHash = await hashIp(ip);
-
-    const { data: existing } = await supabase
-      .from("demo_chat_rate_limit")
-      .select("window_start, request_count")
-      .eq("ip_hash", ipHash)
-      .maybeSingle();
-
-    const now = Date.now();
-    const windowMs = 60 * 60 * 1000;
-    const windowStart = existing ? new Date(existing.window_start).getTime() : now;
-    const windowExpired = now - windowStart > windowMs;
-    const currentCount = windowExpired ? 0 : existing?.request_count ?? 0;
-
-    if (currentCount >= MAX_REQUESTS_PER_HOUR) {
-      return new Response(
-        JSON.stringify({
-          error:
-            "You've hit the demo message limit for now — please try again in a bit, or start your free trial to keep chatting with the real thing.",
-        }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
-    }
-
-    await supabase.from("demo_chat_rate_limit").upsert({
-      ip_hash: ipHash,
-      window_start: windowExpired ? new Date(now).toISOString() : existing?.window_start ?? new Date(now).toISOString(),
-      request_count: currentCount + 1,
-    });
-
-    const trimmedHistory: ChatMessage[] = history.slice(-MAX_HISTORY_TURNS * 2).map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: String(m.content).slice(0, MAX_MESSAGE_LENGTH),
-    }));
-
-    const stream = new ReadableStream<Uint8Array>({
-      async start(controller) {
-        let receivedAny = false;
-        try {
-          const result = await askVireekAiStream(
-            {
-              task: "demo_chat",
-              messages: [...trimmedHistory, { role: "user", content: message }],
-              maxTokens: 220,
-            },
-            (delta) => {
-              if (delta) receivedAny = true;
-              controller.enqueue(sseLine({ delta }));
-            },
-          );
-
-          console.log(
-            `[demo-chat] provider=${result.meta.provider} model=${result.meta.model} ` +
-              `latencyMs=${result.meta.latencyMs} fallback=${result.meta.wasFallback} ` +
-              `attempts=${JSON.stringify(result.meta.attempts)}`,
-          );
-
-          // Only inject the generic fallback line if the provider chain
-          // genuinely produced nothing — never append it after a partial
-          // reply already reached the user, which would read as a glitch.
-          if (!receivedAny) {
-            controller.enqueue(sseLine({ delta: "Sorry, could you say that again?" }));
-          }
-          controller.enqueue(sseLine({ done: true, provider: result.meta.provider, model: result.meta.model }));
-        } catch (err) {
-          console.error("[demo-chat] AI Core error (all providers failed):", err);
-          controller.enqueue(sseLine({ error: safeFallbackMessage(err) }));
-        } finally {
-          controller.close();
-        }
-      },
-    });
-
-    return new Response(stream, { headers: sseHeaders });
-  } catch (err) {
-    console.error("demo-chat error:", err);
-    return new Response(JSON.stringify({ error: "Something went wrong. Please try again." }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  }
+const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
+  auth: { persistSession: false, autoRefreshToken: false },
 });
+const limiter = dbRateLimiter({ rpc: (fn, args) => admin.rpc(fn, args) });
+const kill = getKillSwitchGuard(admin);
+// Secret, never shipped to browsers: the stored bucket key cannot be brute-forced back to an IPv4 address.
+const salt = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+
+function classifyError(err: unknown): DemoErrorCode {
+  if (err instanceof AiCoreError && err.code === "ALL_PROVIDERS_FAILED") return "ai_unavailable";
+  return "internal";
+}
+
+Deno.serve((req: Request) =>
+  handleDemoChat(req, {
+    gate: (r) =>
+      checkDemoGate(
+        r,
+        { limiter, salt, isStopped: () => kill.isStopped("public_demo") },
+        "chat",
+        { perMinute: CHAT_PER_MINUTE, perHour: CHAT_PER_HOUR, globalPerDay: CHAT_GLOBAL_PER_DAY },
+      ),
+    ask: (opts, onDelta) => askVireekAiStream(opts, onDelta),
+    classifyError,
+    log: (entry) => console.log(JSON.stringify({ fn: "demo-chat", ...entry })),
+  })
+);
