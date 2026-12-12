@@ -14,6 +14,7 @@ export const CAPABILITIES = [
   'marketplace_ingestion',
   'sms_campaigns',
   'shadow_live_listen',
+  'public_demo',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
