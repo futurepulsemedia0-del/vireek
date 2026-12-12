@@ -2,6 +2,14 @@
   "flags": 
   [
     {
+      "key": "call_summary_email",
+      "kind": "release",
+      "owner": "platform-oncall",
+      "created": "2026-12-10",
+      "expires": "2027-05-15",
+      "cleanup": "Remove the flag_evaluate('call_summary_email') calls in supabase/functions/call-summary-email-sweep and the isEnabled('call_summary_email') gate in CallSummaryEmailSettings, drop the flag check from enqueue_call_summary_email() (20290404000000_call_summary_email.sql), then delete the flag row."
+    },
+    {
      "key": "rre_certify",
      "kind": "release",
       "owner": "platform-oncall",
