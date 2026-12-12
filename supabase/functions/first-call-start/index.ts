@@ -26,7 +26,7 @@ import { outboundDisclosureVariables, registerOutboundDisclosure } from "../_sha
 import { asFraudDb, blockedBody, gateDestinationOnly } from "../_shared/fraud/outboundGate.ts";
 import { isAuthorizedCaller } from "../_shared/synthetic/auth.ts";
 import { DEFAULT_ALLOWED_CODES } from "../_shared/first-call/logic.ts";
-import { browserEvent, cancel, start, sweep, type Deps } from "../_shared/first-call/handler.ts";
+import { browserEvent, cancel, refresh, start, sweep, type Deps } from "../_shared/first-call/handler.ts";
 import { supabaseStore } from "../_shared/first-call/store.ts";
 
 const cors = {
@@ -120,6 +120,12 @@ function buildDeps(admin: SupabaseClient): Deps {
       } catch {
         return false;
       }
+    },
+    async fetchCall(callId) {
+      const res = await fetch(`${VAPI_CALL_URL}/${encodeURIComponent(callId)}`, { headers: auth, signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return null;
+      const c = (await res.json()) as { status?: string; endedReason?: string };
+      return c.status ? { status: c.status, endedReason: c.endedReason ?? null } : null;
     },
     async sendReadySms(e164) {
       const base = (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
