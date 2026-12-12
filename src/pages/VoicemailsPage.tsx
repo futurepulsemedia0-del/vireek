@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { SealedAudio } from '@/components/trust-pack/SealedContent';
+import { SealedAudio, SealedText } from '@/components/trust-pack/SealedContent';
 import {
   Voicemail,
   Play,
@@ -190,7 +190,7 @@ function VoicemailCard({
           </span>
           <div>
             <p className="text-sm font-semibold text-text-primary">
-              {item.callerName || t('unknownCaller')}
+              <bdi dir="auto">{item.callerName || t('unknownCaller')}</bdi>
             </p>
             <p className="flex items-center gap-1 text-xs text-text-secondary">
               <Phone size={11} aria-hidden="true" />
@@ -202,7 +202,6 @@ function VoicemailCard({
         <button
           type="button"
           onClick={() => onToggleListened(item)}
-          aria-pressed={listened}
           className={`focus-ring flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
             listened
               ? 'bg-success-subtle text-success hover:bg-bg-tertiary'
@@ -261,8 +260,12 @@ function VoicemailCard({
           <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-border bg-bg-primary p-4" aria-live="polite">
             {transcript.status === 'loading' && <p className="text-sm text-text-secondary">{t('loadingTranscript')}</p>}
             {transcript.status === 'error' && <p role="alert" className="text-sm text-danger">{transcriptError}</p>}
-            {transcript.status === 'ready' && (
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-text-primary">{transcript.value}</p>
+            {transcript.status === 'ready' && transcript.value !== null && (
+              <SealedText value={transcript.value}>
+                {(text) => (
+                  <p dir="auto" className="whitespace-pre-wrap text-sm leading-relaxed text-text-primary">{text}</p>
+                )}
+              </SealedText>
             )}
           </div>
         )}
