@@ -121,6 +121,16 @@ Hard rules: (1) Every dollar amount, percentage and count you write MUST be copi
   "upsell_opportunities": [<short strings naming a SPECIFIC add-on/upgrade this caller was a good fit for but was NOT offered or booked on this call — grounded only in what they actually said, e.g. "annual maintenance plan", "duct cleaning", "water heater flush", "smart thermostat upgrade", "extended warranty". Empty array if nothing genuinely fits>],
 
   "coaching_tip": <one short, concrete, actionable tip for handling the NEXT similar call better — e.g. how to answer this exact objection, or how to naturally pitch the upsell above — or null if the call was already handled well>
+,
+
+  "memory_facts": [<up to 5 short durable facts about this caller or their property that help on a future call; no payment, health or ID details; empty array if none>],
+
+  "lead": {
+    "caller_name": <the caller's own name exactly as they said it, or null>,
+    "callback_phone": <a callback number the caller spoke aloud, digits only, or null>,
+    "service_address": <the address where service is needed, as spoken, or null>,
+    "problem": <one sentence describing what the caller needs, or null>
+  }
 }
 
 Base every field only on what's actually in the transcript — never invent details. If the transcript is too short or unclear to judge something, use reasonable neutral defaults (score 50, sentiment "neutral") rather than guessing wildly.`,
