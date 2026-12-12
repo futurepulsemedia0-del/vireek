@@ -140,21 +140,6 @@ export function decideSend(call: CallSummaryCall, prefsIn: Partial<CallSummaryPr
   return { send: true };
 }
 
-const RTL = new Set<EmailLocale>(["ar", "fa"]);
-
-/**
- * email-kit/layout.ts only ships localized chrome for en and fa (a pinned behaviour, see emailKit.test.ts), so for the
- * other locales it emits lang="en" dir="ltr". Our own copy is localized, so the document shell must match it:
- * correct lang, and dir="rtl" with right-aligned text for Arabic. Footer chrome stays English until layout.ts gains
- * those translations.
- */
-export function applyLocaleShell(html: string, locale: EmailLocale): string {
-  if (html.startsWith(`<!doctype html><html lang="${locale}"`)) return html;
-  const rtl = RTL.has(locale);
-  const out = html.replace('<html lang="en" dir="ltr"', `<html lang="${locale}" dir="${rtl ? "rtl" : "ltr"}"`);
-  return rtl ? out.replace(/text-align:left/g, "text-align:right") : out;
-}
-
 export interface BuildInput {
   locale: string | null | undefined;
   call: CallSummaryCall;
