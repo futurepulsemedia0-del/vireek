@@ -8,6 +8,7 @@ import { formatCents as formatCentsRegional } from "../regional/regional.ts";
 // runs both against the same cases and fails if they drift.
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+import { localDayBoundsUtc } from "../booking/voiceBookingSupport.ts";
 
 export type LatLng = [number, number];
 export type OutOfAreaMode = "decline" | "waitlist" | "transfer";
@@ -285,10 +286,9 @@ export async function pickAreaTechnician(
       .in("id", ids);
     if (!techs || techs.length === 0) return null;
 
-    const day = new Date(scheduledDatetime ?? Date.now());
-    day.setUTCHours(0, 0, 0, 0);
-    const next = new Date(day);
-    next.setUTCDate(next.getUTCDate() + 1);
+    const bounds = localDayBoundsUtc(scheduledDatetime ? Date.parse(scheduledDatetime) : Date.now(), tz);
+    const day = new Date(bounds.startMs);
+    const next = new Date(bounds.endMs);
 
     const { data: jobs } = await admin
       .from("jobs")
