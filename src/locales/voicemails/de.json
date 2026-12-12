@@ -1,0 +1,14 @@
+{
+  "title": "Sprachnachrichten",
+  "subtitle": { "unheard": "{{n}} ungehört", "caughtUp": "Alles gehört" },
+  "filter": { "label": "Sprachnachrichten filtern", "all": "Alle", "unheard": "Ungehört" },
+  "card": { "unknownCaller": "Unbekannter Anrufer", "noPhone": "Keine Telefonnummer hinterlegt", "emergency": "Notfall", "markListened": "Als gehört markieren", "listened": "Gehört", "showDetails": "Audio und Transkript anzeigen", "hideDetails": "Details ausblenden" },
+  "audio": { "load": "Audio laden", "reload": "Audio neu laden", "loading": "Audio wird geladen …", "error": "Das Audio ist nicht verfügbar.", "play": "Abspielen", "pause": "Pause", "seek": "Position im Audio" },
+  "transcript": { "title": "Transkript", "loading": "Transkript wird geladen …", "empty": "Zu dieser Sprachnachricht gibt es kein Transkript.", "error": "Das Transkript konnte nicht geladen werden.", "denied": "Du hast keine Berechtigung, Transkripte zu lesen." },
+  "empty": { "all": "Noch keine Sprachnachrichten.", "unheard": "Keine ungehörten Sprachnachrichten." },
+  "error": { "title": "Sprachnachrichten konnten nicht geladen werden", "description": "Prüfe deine Verbindung und versuche es erneut." },
+  "retry": "Erneut versuchen",
+  "loadMore": "Mehr laden",
+  "loadingMore": "Wird geladen …",
+  "toast": { "markFailed": "Diese Sprachnachricht konnte nicht aktualisiert werden." }
+}
