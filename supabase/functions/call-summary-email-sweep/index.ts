@@ -21,7 +21,6 @@ import { sendEmail } from "../_shared/notify/deliver.ts";
 import { processRow, type FinishPatch, type OutboxRow, type Ports } from "../_shared/call-summary-email/sweep.ts";
 import type { CallSummaryCall, CallSummaryPrefs } from "../_shared/call-summary-email/compose.ts";
 
-const FLAG_KEY = "call_summary_email";
 const BATCH = 25;
 const BUDGET_MS = 45_000;
 const SEND_TIMEOUT_MS = 10_000;
@@ -66,7 +65,7 @@ Deno.serve(async (req: Request) => {
 
   const ports: Ports = {
     async flagOn(userId) {
-      const { data, error } = await admin.rpc("flag_evaluate", { p_key: FLAG_KEY, p_tenant: userId });
+      const { data, error } = await admin.rpc("flag_evaluate", { p_key: "call_summary_email", p_tenant: userId });
       if (error) throw new Error(`flag_evaluate failed: ${error.message}`);
       return data === true;
     },
