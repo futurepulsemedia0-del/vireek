@@ -36,6 +36,14 @@ import {
 } from '../../supabase/functions/_shared/call-scripts/logic';
 
 export * from '../../supabase/functions/_shared/call-scripts/logic';
+import { isReplyFlag, type ReplyFlag } from '../../supabase/functions/_shared/call-scripts/simulator';
+export {
+  REPLY_FLAGS,
+  SIM_LIMITS,
+  isReplyFlag,
+  scriptLockViolations,
+  type ReplyFlag,
+} from '../../supabase/functions/_shared/call-scripts/simulator';
 
 // ============================================================
 // TYPES
@@ -242,10 +250,16 @@ export async function fetchPerformance(script: CallScript): Promise<ScriptPerfor
 
 export class SimulatorError extends Error {
   status?: number;
-  constructor(message: string, status?: number) {
+  /** Stable server code (see call-script-simulate), or 'network' when the request never got an answer. */
+  code?: string;
+  /** Seconds, from a 429 reply. */
+  retryAfter?: number;
+  constructor(message: string, status?: number, code?: string, retryAfter?: number) {
     super(message);
     this.name = 'SimulatorError';
     this.status = status;
+    this.code = code;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -253,15 +267,22 @@ export class SimulatorError extends Error {
 async function readFunctionError(error: unknown): Promise<SimulatorError> {
   const ctx = (error as { context?: unknown })?.context;
   if (ctx instanceof Response) {
+    const header = Number(ctx.headers.get('Retry-After'));
     try {
-      const body = (await ctx.clone().json()) as { error?: string };
-      if (body?.error) return new SimulatorError(body.error, ctx.status);
+      const body = (await ctx.clone().json()) as { error?: string; code?: string; retry_after?: number };
+      const retry = Number(body?.retry_after ?? header);
+      return new SimulatorError(
+        body?.error || 'The simulator could not answer right now. Please try again.',
+        ctx.status,
+        typeof body?.code === 'string' ? body.code : undefined,
+        Number.isFinite(retry) && retry > 0 ? Math.ceil(retry) : undefined,
+      );
     } catch {
       /* body was not JSON */
     }
     return new SimulatorError('The simulator could not answer right now. Please try again.', ctx.status);
   }
-  return new SimulatorError('Could not reach the simulator. Check your connection and try again.');
+  return new SimulatorError('Could not reach the simulator. Check your connection and try again.', undefined, 'network');
 }
 
 export async function simulateTurn(input: {
@@ -269,7 +290,7 @@ export async function simulateTurn(input: {
   opening_line: string;
   body: string;
   turns: SimulatorTurn[];
-}): Promise<{ reply: string; latencyMs: number }> {
+}): Promise<{ reply: string; latencyMs: number; review: ReplyFlag[] }> {
   const { data: sessionData } = await supabase.auth.getSession();
   const token = sessionData.session?.access_token;
   const { data, error } = await supabase.functions.invoke('call-script-simulate', {
@@ -277,9 +298,10 @@ export async function simulateTurn(input: {
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   if (error) throw await readFunctionError(error);
-  const payload = data as { reply?: string; latency_ms?: number; error?: string } | null;
-  if (!payload?.reply) throw new SimulatorError(payload?.error ?? 'The simulator returned an empty reply.');
-  return { reply: payload.reply, latencyMs: payload.latency_ms ?? 0 };
+  const payload = data as { reply?: string; latency_ms?: number; review?: unknown; error?: string; code?: string } | null;
+  if (!payload?.reply) throw new SimulatorError(payload?.error ?? 'The simulator returned an empty reply.', undefined, payload?.code ?? 'generic');
+  const review = Array.isArray(payload.review) ? Array.from(new Set(payload.review.filter(isReplyFlag))) : [];
+  return { reply: payload.reply, latencyMs: payload.latency_ms ?? 0, review };
 }
 
 // ============================================================
