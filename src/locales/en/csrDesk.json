@@ -1,0 +1,6 @@
+{
+  "claimedByOther": "A colleague is handling this call. Book, quote and transfer are paused here until they finish.",
+  "claimedByOtherTitle": "Already being handled",
+  "wrapUpTitle": "Wrap-up",
+  "wrapUpHint": "The call has ended. Record the outcome so the follow-up is not lost."
+}
