@@ -1,0 +1,20 @@
+{
+  "title": "E-mails de résumé d’appel",
+  "subtitle": "Un e-mail avec le résumé après chaque appel terminé.",
+  "enabledTitle": "M’envoyer un e-mail après chaque appel",
+  "enabledHint": "Envoyé à l’adresse de votre compte quelques minutes après la fin de l’appel.",
+  "teamTitle": "Envoyer aussi à mon équipe",
+  "teamHint": "Les membres actifs de l’équipe de ce compte reçoivent le même e-mail.",
+  "phoneTitle": "Afficher le numéro de l’appelant",
+  "phoneHint": "Désactivé, seuls les quatre derniers chiffres apparaissent dans l’e-mail.",
+  "spamTitle": "Ignorer les appels indésirables",
+  "spamHint": "Les appels marqués comme indésirables n’envoient pas d’e-mail.",
+  "minTitle": "Ignorer les appels de moins de",
+  "minHint": "Les appels d’urgence sont toujours envoyés.",
+  "minNever": "Ne jamais ignorer",
+  "minSeconds": "{{seconds}} secondes",
+  "loadError": "Impossible de charger ces paramètres.",
+  "retry": "Réessayer",
+  "saveError": "Impossible d’enregistrer ce paramètre. Veuillez réessayer.",
+  "lastSent": "Dernier résumé envoyé : {{when}}."
+}
