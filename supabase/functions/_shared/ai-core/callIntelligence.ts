@@ -12,6 +12,7 @@
 // upsert, since this is enrichment, not the source of truth for the call.
 
 import { askVireekAi } from "./index.ts";
+import { type LeadFields, normalizeLeadFields } from "../call-leads/core.ts";
 
 export interface CallIntelligence {
   call_score: number;
@@ -26,6 +27,7 @@ export interface CallIntelligence {
   upsell_opportunities: string[];
   coaching_tip: string | null;
   memory_facts: string[];
+  lead: LeadFields;
 }
 
 const VALID_SENTIMENT = new Set(["positive", "neutral", "negative"]);
@@ -47,7 +49,7 @@ export async function analyzeCallIntelligence(
     const result = await askVireekAi({
       task: "call_intelligence",
       jsonMode: true,
-      maxTokens: 500,
+      maxTokens: 800,
       temperature: 0.2,
       messages: [
         { role: "user", content: `Call summary: ${summary ?? "(none)"}\n\nTranscript:\n${transcript.slice(0, 8000)}` },
@@ -76,6 +78,10 @@ return {
     ? parsed.upsell_opportunities.filter((o: unknown) => typeof o === "string").slice(0, 5)
     : [],
   coaching_tip: typeof parsed.coaching_tip === "string" ? parsed.coaching_tip.slice(0, 300) : null,
+  memory_facts: Array.isArray(parsed.memory_facts)
+    ? parsed.memory_facts.filter((f: unknown) => typeof f === "string").map((f: string) => f.slice(0, 240)).slice(0, 5)
+    : [],
+  lead: normalizeLeadFields(parsed.lead),
 };
   } catch (err) {
     console.error("analyzeCallIntelligence failed:", err);
