@@ -37,7 +37,7 @@ interface StreamAiChatOptions {
   /** Called once the stream ends normally. */
   onDone?: (meta: { provider?: string; model?: string }) => void;
   /** Called if the server (or the network) reports a failure. */
-  onError: (message: string) => void;
+  onError: (message: string, code?: string, retryAfterSeconds?: number) => void;
   signal?: AbortSignal;
 }
 
@@ -83,13 +83,17 @@ export async function streamAiChat({
   const contentType = res.headers.get('content-type') ?? '';
   if (!res.ok || !contentType.includes('text/event-stream')) {
     let errorMessage = 'Something went wrong. Please try again.';
+    let errorCode: string | undefined;
+    let retryAfter: number | undefined;
     try {
       const data = await res.json();
       if (typeof data?.error === 'string') errorMessage = data.error;
+      if (typeof data?.code === 'string') errorCode = data.code;
+      if (typeof data?.retry_after === 'number') retryAfter = data.retry_after;
     } catch {
       // keep the generic fallback
     }
-    onError(errorMessage);
+    onError(errorMessage, errorCode, retryAfter);
     return;
   }
 
@@ -119,7 +123,7 @@ export async function streamAiChat({
         const payload = line.slice(5).trim();
         if (!payload) continue;
 
-        let parsed: { delta?: string; done?: boolean; error?: string; provider?: string; model?: string; fields?: Record<string, unknown>; meta?: Record<string, unknown> };
+        let parsed: { delta?: string; done?: boolean; error?: string; code?: string; provider?: string; model?: string; fields?: Record<string, unknown>; meta?: Record<string, unknown> };
         try {
           parsed = JSON.parse(payload);
         } catch {
