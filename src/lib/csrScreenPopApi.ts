@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { isDoubleBookingError, DOUBLE_BOOKING_MESSAGE } from '@/lib/bookingConflict';
+import { parseClaimResult, type ClaimResult } from '@/lib/csrClaims';
 import {
   EMPTY_BALANCE,
   LIVE_WINDOW_MS,
@@ -132,8 +133,8 @@ export async function bookJobFromCall(input: BookInput): Promise<{ id: string }>
     if (isDoubleBookingError(error)) throw new Error(DOUBLE_BOOKING_MESSAGE);
     throw new Error('Could not book the job');
   }
-  await supabase.from('calls').update({ status: 'booked', booking_outcome: 'booked' }).eq('id', call.id);
-  void audit(ownerId, call.id, 'book', { job_id: job.id, scheduled_at: scheduledAt.toISOString() });
+  const { error: statusErr } = await supabase.from('calls').update({ status: 'booked', booking_outcome: 'booked' }).eq('id', call.id);
+void audit(ownerId, call.id, 'book', { job_id: job.id, scheduled_at: scheduledAt.toISOString(), call_status_updated: !statusErr });
   return { id: job.id as string };
 }
 
@@ -155,4 +156,19 @@ export async function createQuoteDraftFromCall(ownerId: string, call: LiveCall, 
   if (error) throw new Error('Could not create the quote');
   void audit(ownerId, call.id, 'quote', { quote_id: quote.id });
   return { id: quote.id as string };
+}
+// ---- call claims (one CSR per call). Failures never block the CSR: the server re-checks on transfer.
+
+export async function claimCall(callId: string): Promise<ClaimResult> {
+  const { data, error } = await supabase.rpc('csr_claim_call', { p_call_id: callId });
+  if (error) throw new Error(error.message);
+  return parseClaimResult(data);
+}
+
+export async function releaseCall(callId: string): Promise<void> {
+  try {
+    await supabase.rpc('csr_release_call', { p_call_id: callId });
+  } catch {
+    // Best effort: the claim expires on its own after 120 s.
+  }
 }
