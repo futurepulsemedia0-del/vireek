@@ -10,7 +10,7 @@ import { Header } from '@/components/Header';
 import { Button } from '@/components/ui/Button';
 import { supabase } from '@/lib/supabase';
 import { useSEO } from '@/lib/seo';
-import { FLAG_LABEL, TONE_CLASS, barPercent, fmtMs, fmtPct, latencyTone, rateTone, reasonValid } from '@/lib/observability/inspectorView';
+import { FLAG_LABEL, TONE_CLASS, barPercent, fmtMs, fmtPct, inspectorNotice, latencyTone, rateTone, reasonValid } from '@/lib/observability/inspectorView';
 
 type Tab = 'dashboard' | 'inspector' | 'audit';
 type Group = 'region' | 'dial' | 'asr' | 'llm' | 'tts' | 'telephony' | 'all';
@@ -108,7 +108,7 @@ export function StaffVoiceObservabilityPage() {
     setBusy(true); setNotice(''); setDetail(null); setTranscript(null); setReplay(null);
     const { data, error } = await supabase.rpc('inspector_search_calls', { p_query: query.trim() || null, p_reason: reason.trim(), p_limit: 25, p_filter: filter });
     setBusy(false);
-    if (error) { setNotice(error.message.includes('forbidden') ? 'You do not have access to the inspector.' : error.message); return; }
+    if (error) { setNotice(inspectorNotice(error.message, error.code)); return; }
     setResults((data ?? []) as SearchRow[]);
   };
 
@@ -116,7 +116,7 @@ export function StaffVoiceObservabilityPage() {
     setBusy(true); setNotice(''); setTranscript(null); setReplay(null);
     const { data, error } = await supabase.rpc('inspector_get_call', { p_vapi_call_id: callId, p_reason: reason.trim() });
     setBusy(false);
-    if (error) { setNotice(error.message); return; }
+    if (error) { setNotice(inspectorNotice(error.message, error.code)); return; }
     if (!data) { setNotice('No trace stored for this call.'); return; }
     setDetail(data as CallDetail);
   };
@@ -126,7 +126,13 @@ export function StaffVoiceObservabilityPage() {
     setBusy(true); setNotice('');
     const { data, error } = await supabase.functions.invoke('call-inspector', { body: { action, vapiCallId: detail.vapi_call_id, reason: reason.trim() } });
     setBusy(false);
-    if (error) { setNotice(`${action} failed: ${error.message}`); return; }
+    if (error) {
+      // FunctionsHttpError carries the failed Response; its JSON body holds the specific reason (step-up, rate limit, disabled).
+      const res = (error as { context?: Response }).context;
+      const body = res && typeof res.json === 'function' ? ((await res.json().catch(() => null)) as { error?: string } | null) : null;
+      setNotice(inspectorNotice(body?.error ?? error.message, null, res?.status ?? null));
+      return;
+    }
     if (action === 'transcript') setTranscript(data as { sealed: boolean; lines: string[]; note: string });
     else setReplay((data as { replay: ReplayView }).replay);
   };
@@ -136,7 +142,7 @@ export function StaffVoiceObservabilityPage() {
   useEffect(() => {
     if (tab !== 'audit') return;
     void supabase.rpc('inspector_recent_audit', { p_limit: 100 }).then(({ data, error }) => {
-      if (error) setNotice(error.message); else setAudit((data ?? []) as AuditRow[]);
+      if (error) setNotice(inspectorNotice(error.message, error.code)); else setAudit((data ?? []) as AuditRow[]);
     });
   }, [tab]);
 
