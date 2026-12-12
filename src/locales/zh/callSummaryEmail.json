@@ -1,0 +1,20 @@
+{
+  "title": "通话摘要邮件",
+  "subtitle": "每次通话结束后，发送一封包含摘要的邮件。",
+  "enabledTitle": "每次通话后给我发邮件",
+  "enabledHint": "通话结束几分钟后，发送到你的账户邮箱。",
+  "teamTitle": "同时发给我的团队",
+  "teamHint": "此账户的活跃团队成员会收到同样的邮件。",
+  "phoneTitle": "显示来电号码",
+  "phoneHint": "关闭后，邮件中只显示号码的最后四位。",
+  "spamTitle": "跳过垃圾来电",
+  "spamHint": "被标记为垃圾的来电不会发送邮件。",
+  "minTitle": "跳过时长短于以下的通话",
+  "minHint": "紧急来电一律发送。",
+  "minNever": "不跳过",
+  "minSeconds": "{{seconds}} 秒",
+  "loadError": "无法加载这些设置。",
+  "retry": "重试",
+  "saveError": "无法保存该设置，请重试。",
+  "lastSent": "上次发送摘要：{{when}}。"
+}
