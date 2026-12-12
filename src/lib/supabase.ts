@@ -280,6 +280,7 @@ export interface Lead {
   email: string | null;
   service_interested: string | null;
   notes: string | null;
+   address?: string | null;
   stage: 'new' | 'contacted' | 'quoted' | 'won' | 'lost';
     tags: string[];
   quote_amount: number | null;
