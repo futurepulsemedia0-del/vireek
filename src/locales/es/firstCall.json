@@ -1,0 +1,133 @@
+{
+ "setup": {
+  "title": "Conoce a Sarah en un minuto",
+  "subtitle": "Tres respuestas rápidas y te llamará.",
+  "name": "Nombre del negocio",
+  "trade": "Oficio",
+  "choose": "Elegir…",
+  "hours": "Horario",
+  "hoursHelp": "Podrás ajustar cada día más tarde.",
+  "errName": "Escribe el nombre de tu negocio.",
+  "errTrade": "Elige tu oficio.",
+  "errSave": "No pudimos guardarlo. Revisa tu conexión e inténtalo de nuevo.",
+  "saving": "Guardando…",
+  "continue": "Continuar"
+ },
+ "call": {
+  "title": "Llama a Sarah ahora",
+  "subtitle": "Contestará en nombre de tu negocio."
+ },
+ "trade": {
+  "hvac": "Climatización",
+  "plumbing": "Fontanería",
+  "electrical": "Electricidad",
+  "roofing": "Techos",
+  "general_home_services": "Servicios del hogar",
+  "other": "Otro"
+ },
+ "hours": {
+  "keep": "Mantener mi horario actual",
+  "weekdays": "Lun–vie, 8:00–17:00",
+  "six": "Lun–sáb, 8:00–17:00",
+  "every": "Todos los días, 7:00–19:00",
+  "always": "Abierto 24/7"
+ },
+ "number": {
+  "label": "Tu número de móvil",
+  "help": "Fuera de EE. UU. o Canadá, empieza con + y el prefijo del país. Al llamar confirmas que es tu número.",
+  "notify": "Si mi número aún no está listo, avísame por SMS",
+  "starting": "Iniciando…",
+  "ring": "Llámame",
+  "invalid_number": "No parece un número completo. Fuera de EE. UU. o Canadá, empieza con + y el prefijo.",
+  "unsupported_destination": "No podemos llamar a ese número. Habla con Sarah desde el navegador."
+ },
+ "browser": {
+  "noSignal": "¿Sin cobertura? Habla con Sarah en el navegador",
+  "instead": "Hablar desde el navegador",
+  "error": "No se pudo conectar. Comprueba que el micrófono esté permitido."
+ },
+ "status": {
+  "browser": "Sarah te escucha en el navegador.",
+  "ringing": "Tu teléfono está sonando. Contesta para oír a Sarah.",
+  "connecting": "Conectando…",
+  "inCall": "Estás hablando con Sarah.",
+  "success": "Así contesta Sarah por tu negocio.",
+  "finished": "Llamada finalizada"
+ },
+ "stage": {
+  "requested": "Iniciando la llamada",
+  "ringing": "Tu teléfono está sonando",
+  "answered": "Sarah está en línea",
+  "transcribing": "Transcripción en directo",
+  "booked": "Cita registrada"
+ },
+ "fail": {
+  "voicemail": {
+   "title": "Saltó el buzón de voz",
+   "body": "Vuelve a intentarlo y contesta tú, o usa el navegador."
+  },
+  "no_answer": {
+   "title": "Nadie contestó",
+   "body": "Comprueba la cobertura y reinténtalo, o usa el navegador."
+  },
+  "busy": {
+   "title": "La línea estaba ocupada",
+   "body": "Termina la otra llamada y reinténtalo, o usa el navegador."
+  },
+  "carrier_error": {
+   "title": "Tu operador bloqueó la llamada",
+   "body": "Reinténtalo en un minuto o usa el navegador."
+  },
+  "rate_limited": {
+   "title": "Demasiados intentos por ahora",
+   "body": "Prueba más tarde, o habla con Sarah en el navegador."
+  },
+  "number_pending": {
+   "title": "Estamos preparando tu número de Sarah",
+   "body": "La activación tarda un poco. Si pediste un SMS, lo enviaremos cuando esté listo. Mientras, usa el navegador."
+  },
+  "not_configured": {
+   "title": "Las llamadas aún no están activadas",
+   "body": "Ya puedes hablar con Sarah en el navegador."
+  },
+  "canceled": {
+   "title": "Llamada cancelada",
+   "body": "Sin problema. Empieza de nuevo cuando quieras."
+  },
+  "not_allowed": {
+   "title": "No tienes permiso para esto",
+   "body": "Pide al propietario que haga la llamada o usa el navegador."
+  },
+  "default": {
+   "title": "Algo falló por nuestra parte",
+   "body": "Inténtalo de nuevo o usa el navegador."
+  }
+ },
+ "transcript": {
+  "label": "Transcripción en directo",
+  "waiting": "Esperando las primeras palabras…",
+  "you": "Tú"
+ },
+ "booking": {
+  "title": "Reservado",
+  "tbc": "Hora por confirmar",
+  "note": "Es una reserva de práctica. Cancélala desde",
+  "jobs": "Trabajos"
+ },
+ "done": {
+  "seconds": "Listo {{n}} s después de registrarte.",
+  "minutes": "Listo {{n}} min después de registrarte."
+ },
+ "retryIn": "Reinténtalo en unos {{n}} min.",
+ "hangUpManually": "No pudimos colgar desde aquí. Cuelga en tu teléfono.",
+ "progress": "Estado de la llamada",
+ "cancel": "Cancelar",
+ "endCall": "Colgar",
+ "tryAgain": "Reintentar",
+ "next": {
+  "title": "Siguientes pasos",
+  "setup": "Termina la configuración: calendario, servicios y saludo",
+  "forward": "Desvía tu línea a Sarah",
+  "today": "Mira los resultados en la pantalla Hoy"
+ }
+}
