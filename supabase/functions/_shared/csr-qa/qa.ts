@@ -98,10 +98,16 @@ const AI_LINE = /^[ \t]*(?:ai|assistant|bot|vireek|sarah|system)[ \t]*:[ \t]*/gi
 const AI_MARK = "\u0001";
 const EN_WORDS = /^(the|you|your|to|is|it|and|we|for|can|my|what|this|that|of|i)$/;
 
+/** All turns, numbered the way clips refer to them (AI turns still carry AI_MARK). */
+function numberedTurns(transcript: string | null | undefined): Turn[] {
+  const marked = String(transcript ?? "").replace(/\r\n?/g, "\n").replace(AI_LINE, `Agent: ${AI_MARK}`);
+  return splitTurns(marked).filter((t) => t.text !== AI_MARK).map((t, index) => ({ ...t, index }));
+}
+export const evidenceTurns = (transcript: string | null | undefined): Turn[] =>
+  numberedTurns(transcript).map((t) => ({ ...t, text: t.text.replace(AI_MARK, "") }));
 /** Turns spoken after the last AI turn (the handoff). Turn indices still refer to the whole transcript. */
 function humanSegment(transcript: string | null | undefined): { turns: Turn[]; handedOff: boolean } {
-  const marked = String(transcript ?? "").replace(/\r\n?/g, "\n").replace(AI_LINE, `Agent: ${AI_MARK}`);
-  const all = splitTurns(marked).filter((t) => t.text !== AI_MARK).map((t, index) => ({ ...t, index }));
+  const all = numberedTurns(transcript);
   let lastAi = -1;
   for (const t of all) if (t.text.startsWith(AI_MARK)) lastAi = t.index;
   return { turns: all.filter((t) => t.index > lastAi), handedOff: lastAi >= 0 };
