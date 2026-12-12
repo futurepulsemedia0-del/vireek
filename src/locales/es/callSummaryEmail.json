@@ -1,0 +1,20 @@
+{
+  "title": "Correos de resumen de llamadas",
+  "subtitle": "Un correo con el resumen después de cada llamada finalizada.",
+  "enabledTitle": "Enviarme un correo después de cada llamada",
+  "enabledHint": "Se envía al correo de tu cuenta un par de minutos después de que termine la llamada.",
+  "teamTitle": "Enviar también a mi equipo",
+  "teamHint": "Los miembros activos del equipo de esta cuenta reciben el mismo correo.",
+  "phoneTitle": "Mostrar el número de teléfono de quien llama",
+  "phoneHint": "Si está desactivado, el correo solo muestra los últimos cuatro dígitos.",
+  "spamTitle": "Omitir llamadas de spam",
+  "spamHint": "Las llamadas marcadas como spam no envían correo.",
+  "minTitle": "Omitir llamadas de menos de",
+  "minHint": "Las llamadas de emergencia siempre se envían.",
+  "minNever": "No omitir nunca",
+  "minSeconds": "{{seconds}} segundos",
+  "loadError": "No se pudieron cargar estos ajustes.",
+  "retry": "Reintentar",
+  "saveError": "No se pudo guardar el ajuste. Inténtalo de nuevo.",
+  "lastSent": "Último resumen enviado: {{when}}."
+}
