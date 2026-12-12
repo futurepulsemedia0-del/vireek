@@ -1,0 +1,57 @@
+{
+  "eyebrow": "Démo en direct, sans script",
+  "heading": "Parlez à Sarah dès maintenant",
+  "footnote": "C'est la vraie IA, qui répond en direct, pas une transcription préenregistrée. Lors d'un vrai appel, Sarah saisit le contexte, l'urgence et le vocabulaire du métier de la même façon.",
+  "chat": {
+    "title": "Sans compte ni appel : écrivez simplement",
+    "opening": "Bonjour, c'est Sarah ! Écrivez ce que vous diriez au téléphone, je vous répondrai comme lors d'un vrai appel.",
+    "inputLabel": "Écrire un message à Sarah",
+    "placeholder": "Écrivez ce que vous diriez à une réceptionniste…",
+    "send": "Envoyer le message",
+    "starters": [
+      "Mon chauffe-eau fuit de partout !",
+      "Pouvez-vous me prendre mardi après-midi ?",
+      "Quels sont vos horaires et votre zone d'intervention ?"
+    ],
+    "emptyReply": "Désolée, pouvez-vous répéter ?"
+  },
+  "voice": {
+    "ribbon": "Voix en direct",
+    "title": "Parlez à Sarah : vraie voix, tout de suite",
+    "idleHint": "Pas d'appel, pas de formulaire : cliquez ci-dessous, autorisez le micro et parlez à la vraie IA depuis votre navigateur.",
+    "start": "Parler à Sarah en direct",
+    "aiNotice": "Cet appel est en direct et c'est une IA qui répond, pas un enregistrement.",
+    "privacy": "Votre voix est transmise en continu à notre prestataire vocal pendant que vous parlez, pour que Sarah puisse répondre. Les appels durent {{minutes}} minutes au maximum.",
+    "connecting": "Connexion avec Sarah…",
+    "live": "Sarah est en ligne",
+    "listening": "À l'écoute… dites bonjour ou essayez un cas réel.",
+    "timeLeft": "Il reste {{time}}",
+    "timeLimit": "Le temps de la démo est écoulé : la limite est de {{minutes}} minutes.",
+    "mute": "Couper le micro",
+    "unmute": "Réactiver le micro",
+    "end": "Raccrocher",
+    "endedText": "Voilà Sarah : en direct, à chaque appel, à chaque fois. Ça vous a plu ?",
+    "startTrial": "Démarrer l'essai gratuit",
+    "again": "Lui reparler",
+    "tryAgain": "Réessayer",
+    "you": "Vous",
+    "sarah": "Sarah",
+    "micDenied": "L'accès au micro est bloqué. Autorisez-le pour ce site dans les réglages du navigateur, puis réessayez.",
+    "micUnsupported": "Ce navigateur ne peut pas capter l'audio pour un appel en direct. Essayez la démo écrite à côté ou appelez le numéro.",
+    "callFailed": "L'appel n'a pas pu démarrer. Vérifiez votre connexion et votre micro, puis réessayez."
+  },
+  "errors": {
+    "network": "J'ai du mal à répondre pour l'instant. Réessayez dans un instant.",
+    "generic": "Un problème est survenu. Veuillez réessayer.",
+    "rate_limited": "Vous avez atteint la limite de la démo pour le moment. Réessayez dans environ {{minutes}} min ou démarrez votre essai gratuit.",
+    "daily_cap": "La démo en direct a atteint sa limite pour aujourd'hui. Réessayez demain ou démarrez votre essai gratuit.",
+    "stopped": "La démo en direct est en pause. Réessayez plus tard.",
+    "unavailable": "La démo en direct est momentanément indisponible. Réessayez dans un instant.",
+    "timeout": "Cela a pris trop de temps. Veuillez réessayer.",
+    "message_too_long": "Ce message est trop long. Gardez-le sous {{max}} caractères."
+  },
+  "phone": {
+    "label": "Appelez Sarah",
+    "hint": "Touchez pour appeler depuis votre téléphone. Elle décroche en quelques secondes."
+  }
+}
