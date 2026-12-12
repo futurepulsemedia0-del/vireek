@@ -59,8 +59,60 @@ const CHROME_FA: Chrome = {
   help: "کمک لازم دارید؟ به این ایمیل پاسخ دهید یا به مرکز راهنما سر بزنید.",
   viewInBrowserFallback: "اگر دکمه کار نکرد، این پیوند را در مرورگر خود باز کنید:",
 };
-// Add a locale here as it is translated; every other locale falls back to English (see resolveLocale).
-const CHROME: Record<string, Chrome> = { en: CHROME_EN, fa: CHROME_FA };
+const CHROME_ES: Chrome = {
+  eyebrow: { info: "Aviso", warning: "Atención", high: "Importante", critical: "Alerta de seguridad" },
+  sentBecause: "Recibes este correo por actividad en tu cuenta de Vireek.",
+  preferences: "Preferencias de notificaciones",
+  help: "¿Necesitas ayuda? Responde a este correo o visita el Centro de ayuda.",
+  viewInBrowserFallback: "Si un botón no funciona, copia este enlace en tu navegador:",
+};
+const CHROME_FR: Chrome = {
+  eyebrow: { info: "Information", warning: "Attention", high: "Important", critical: "Alerte de sécurité" },
+  sentBecause: "Vous recevez cet e-mail en raison d’une activité sur votre compte Vireek.",
+  preferences: "Préférences de notification",
+  help: "Besoin d’aide ? Répondez à cet e-mail ou consultez le Centre d’aide.",
+  viewInBrowserFallback: "Si un bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+};
+const CHROME_DE: Chrome = {
+  eyebrow: { info: "Hinweis", warning: "Achtung", high: "Wichtig", critical: "Sicherheitswarnung" },
+  sentBecause: "Sie erhalten diese E-Mail wegen einer Aktivität in Ihrem Vireek-Konto.",
+  preferences: "Benachrichtigungseinstellungen",
+  help: "Brauchen Sie Hilfe? Antworten Sie auf diese E-Mail oder besuchen Sie das Hilfe-Center.",
+  viewInBrowserFallback: "Wenn eine Schaltfläche nicht funktioniert, kopieren Sie diesen Link in Ihren Browser:",
+};
+const CHROME_ZH: Chrome = {
+  eyebrow: { info: "通知", warning: "请注意", high: "重要", critical: "安全警报" },
+  sentBecause: "您收到此邮件，是因为您的 Vireek 账户有活动。",
+  preferences: "通知偏好设置",
+  help: "需要帮助？请回复此邮件或访问帮助中心。",
+  viewInBrowserFallback: "如果按钮无法使用，请将此链接复制到浏览器中：",
+};
+const CHROME_HI: Chrome = {
+  eyebrow: { info: "सूचना", warning: "ध्यान दें", high: "महत्वपूर्ण", critical: "सुरक्षा चेतावनी" },
+  sentBecause: "आपको यह ईमेल आपके Vireek खाते में हुई गतिविधि के कारण मिला है।",
+  preferences: "सूचना प्राथमिकताएँ",
+  help: "मदद चाहिए? इस ईमेल का उत्तर दें या सहायता केंद्र पर जाएँ।",
+  viewInBrowserFallback: "अगर कोई बटन काम न करे, तो यह लिंक अपने ब्राउज़र में कॉपी करें:",
+};
+const CHROME_AR: Chrome = {
+  eyebrow: { info: "إشعار", warning: "تنبيه", high: "مهم", critical: "تنبيه أمني" },
+  sentBecause: "تلقيت هذه الرسالة بسبب نشاط في حسابك على Vireek.",
+  preferences: "إعدادات الإشعارات",
+  help: "هل تحتاج إلى مساعدة؟ ردّ على هذه الرسالة أو زر مركز المساعدة.",
+  viewInBrowserFallback: "إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:",
+};
+const CHROME_JA: Chrome = {
+  eyebrow: { info: "お知らせ", warning: "ご注意", high: "重要", critical: "セキュリティ警告" },
+  sentBecause: "このメールは、Vireek アカウントでのアクティビティに基づいて送信されています。",
+  preferences: "通知設定",
+  help: "お困りですか？このメールに返信するか、ヘルプセンターをご覧ください。",
+  viewInBrowserFallback: "ボタンが動作しない場合は、このリンクをブラウザにコピーしてください：",
+};
+
+// All nine product languages are translated. Any other tag falls back to English (see resolveLocale).
+const CHROME: Record<string, Chrome> = {
+  en: CHROME_EN, es: CHROME_ES, zh: CHROME_ZH, hi: CHROME_HI, fr: CHROME_FR, de: CHROME_DE, ar: CHROME_AR, fa: CHROME_FA, ja: CHROME_JA,
+};
 export const RTL_LOCALES = new Set(["ar", "fa", "he", "ur"]);
 
 /** "fa-IR" -> "fa" -> "en". Never throws, never returns an unsupported tag. */
