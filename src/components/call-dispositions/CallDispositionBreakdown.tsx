@@ -149,7 +149,7 @@ export function CallDispositionBreakdown({ start, end }: Props) {
                 {data.untagged} {data.untagged === 1 ? 'call still needs' : 'calls still need'} an outcome.
               </span>
               <Link to="/dashboard/calls" className="focus-ring font-medium text-accent hover:underline">
-                Review calls
+                {t('breakdown.reviewCalls')}
               </Link>
             </p>
           )}
