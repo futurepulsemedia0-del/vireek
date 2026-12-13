@@ -146,6 +146,27 @@ export const HELP_ARTICLES: HelpArticle[] = [
     routes: ['/dashboard/calls', '/dashboard/analytics'],
   },
   {
+    id: 'live-call-routing',
+    category: 'calls',
+    title: 'Send callers to the right person by language and request',
+    summary: 'Publish a routing flow, test it, then turn on Live routing so transfers follow it.',
+    body: [
+      'A routing flow lists rules from top to bottom. The first rule that matches decides who gets the call: a team member, a department, a phone number, Sarah, or voicemail. Language rules compare what the caller speaks with the languages you set on each team member, so Spanish, español and es all count as the same language.',
+      'Publishing a flow does not change how calls are transferred. Live routing has three modes. Off keeps your forwarding number and on-call rules. Test only lets the flow decide and records what it would have done, while calls still transfer the old way. On makes transfers follow the flow.',
+      'In an emergency your on-call contact still comes first. A caller who asks for a person is never left without one: if the flow has nobody to send them to, the old transfer path is used.',
+      'Team member numbers need the international format, for example +15125550101. A number without the country code is skipped when a call is routed.',
+    ],
+    steps: [
+      'Open Call Routing, build your rules and press Publish.',
+      'In the Live routing card choose Test only and let a few real calls come in.',
+      'Read the recent decisions. Check the column that shows where the flow differs from your old routing.',
+      'When the differences are what you intended, choose On and confirm.',
+    ],
+    keywords: ['routing', 'language', 'spanish', 'transfer', 'department', 'live routing', 'forward', 'on-call', 'intent'],
+    routes: ['/dashboard/call-routing'],
+    permission: 'can_manage_numbers',
+  },
+  {
     id: 'dispatch-board',
     category: 'jobs',
     title: 'Read the Dispatch Board',
