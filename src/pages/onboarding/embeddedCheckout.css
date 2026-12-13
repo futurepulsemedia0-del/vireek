@@ -20,8 +20,9 @@
 .vck-seg { display: inline-flex; margin-bottom: 16px; }
 .vck-seg button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--vck-line); background: none; color: inherit; font: 500 16px/1.2 inherit; cursor: pointer; }
 .vck-seg button + button { border-left: 0; }
-.vck-seg button[aria-pressed='true'] { background: rgb(var(--surface-inverse)); color: rgb(var(--text-inverse)); }
-.vck-plan { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: rgb(var(--surface-inverse)); color: rgb(var(--text-inverse)); padding: 18px 16px; font-weight: 600; }
+/* Inverted pair = text-primary / bg-primary: high contrast in light, dark and both high-contrast modes (surface-inverse is not, in dark). */
+.vck-seg button[aria-pressed='true'] { background: rgb(var(--text-primary)); color: rgb(var(--bg-primary)); }
+.vck-plan { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: rgb(var(--text-primary)); color: rgb(var(--bg-primary)); padding: 18px 16px; font-weight: 600; }
 .vck-plan small { font-weight: 400; opacity: .78; }
 .vck-plan .vck-pr { font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
 .vck-blurb { margin: 14px 0 0; color: var(--vck-mut); }
@@ -50,7 +51,7 @@
 .vck-alert p { margin: 0 0 12px; }
 .vck-alert .vck-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .vck-btn { min-height: 48px; padding: 12px 20px; border: 1px solid var(--vck-line); background: none; color: inherit; font: 600 15px/1.2 inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.vck-btn.main { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: rgb(var(--text-primary)); }
+.vck-btn.main { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: rgb(var(--on-accent)); }
 .vck-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 720px) {
   .vck-row { padding: 24px 0; }
@@ -58,6 +59,6 @@
   .vck-lab b { font-size: 28px; margin: 0; }
   .vck-c { grid-column: 1 / -1; }
   .vck-sum .vck-t dd { font-size: 36px; }
-  .vck-sec span { display: none; }
+  .vck-by { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .vck * { transition: none !important; animation: none !important; } }
