@@ -1,0 +1,16 @@
+{
+  "region": "Instant alerts",
+  "type": {
+    "emergency_call": "Emergency call",
+    "missed_call": "Missed call",
+    "new_lead": "New lead"
+  },
+  "acknowledge": "Acknowledge",
+  "acknowledging": "Acknowledging…",
+  "open": "Open",
+  "silence": "Silence ringing",
+  "dismiss": "Dismiss",
+  "more": "+{{n}} more",
+  "soundBlocked": "Your browser is blocking the alert sound. Tap anywhere on the page to turn it on.",
+  "ackFailed": "Could not acknowledge this alert. Check your connection and try again."
+}
