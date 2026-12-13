@@ -20,6 +20,7 @@ export type TransferSource =
   | "legacy_schedule"
   | "emergency_rule"
   | "human_request_rule"
+  | "profile_escalation"
   | "forwarding_number";
 
 export interface LegacyOnCallRule {
@@ -49,6 +50,7 @@ export interface CandidateInput {
   legacySchedule?: LegacyOnCallEntry[] | null;
   emergencyRule?: string | null;
   humanRequestRule?: string | null;
+  profileEscalation?: string | null;
   forwardingNumber?: string | null;
   now: Date;
   timeZone?: string | null;
@@ -114,6 +116,7 @@ export function buildTransferCandidates(input: CandidateInput): Candidate[] {
     push("emergency_rule", input.emergencyRule);
   }
   if (input.humanRequested) push("human_request_rule", input.humanRequestRule);
+  if (input.isEmergency || input.humanRequested) push("profile_escalation", input.profileEscalation);
   push("forwarding_number", input.forwardingNumber);
   return out;
 }
