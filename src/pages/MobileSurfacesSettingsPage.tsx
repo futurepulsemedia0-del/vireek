@@ -37,7 +37,7 @@ const ACTIVE_ROWS: { key: MobileSurfaceKey; label: string; help: string }[] = [
   {
     key: 'hide_customer_names',
     label: 'Hide customer names and addresses on the lock screen',
-    help: 'Emergency, missed-call, payment and job alerts show a generic message until you open the app.',
+    help: 'Emergency, missed-call, new-lead, payment and job alerts show a generic message until you open the app.',
   },
   {
     key: 'time_sensitive_enabled',
