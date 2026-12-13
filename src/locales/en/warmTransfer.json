@@ -1,0 +1,55 @@
+{
+  "log": {
+    "title": "Call transfers to staff",
+    "subtitle": "Recent live-call transfers. Only the last four digits of the number are stored.",
+    "loading": "Loading transfers…",
+    "error": "Could not load transfers.",
+    "retry": "Try again",
+    "empty": "No transfers yet.",
+    "shadowBadge": "Log only",
+    "shadowHint": "Recorded only. The call followed the normal routing.",
+    "number": "Number ending {{last4}}",
+    "initiatedBy": { "ai": "AI assistant", "operator": "Team member" },
+    "source": {
+      "on_call_rotation": "On-call rotation",
+      "legacy_schedule": "On-call schedule",
+      "emergency_rule": "Emergency rule",
+      "human_request_rule": "Human-request rule",
+      "profile_escalation": "Escalation number",
+      "forwarding_number": "Forwarding number"
+    },
+    "mode": { "cold": "Direct transfer", "warm_message": "Warm transfer with briefing" },
+    "status": {
+      "planned": "Started",
+      "connected": "Connected",
+      "no_answer": "No answer",
+      "busy": "Busy",
+      "failed": "Failed",
+      "unconfirmed": "Not confirmed"
+    }
+  },
+  "settings": {
+    "title": "Escalation to a live person",
+    "intro": "Let Sarah bring a real team member into a call: for a frustrated caller, a request to talk to someone, or anything outside what the AI should handle alone.",
+    "enableLabel": "Enable live escalation",
+    "enableHint": "Off by default. Turn on once a number is ready to take escalated calls.",
+    "phoneLabel": "Escalation number",
+    "phoneHint": "Where Sarah connects the caller: a cell phone, a front-desk line, or a ring group.",
+    "phonePlaceholder": "+1 (555) 123-4567",
+    "modeHeading": "How the handoff works",
+    "modeGroup": "Escalation mode",
+    "modeWarm": "Warm transfer",
+    "modeBarge": "Barge-in",
+    "warmLead": "Warm transfer:",
+    "warmBody": "Sarah briefs whoever picks up (caller name, reason for the call, anything already gathered), then connects the call. The caller never has to repeat themselves.",
+    "warmPlanNote": "The spoken briefing needs the Professional plan or higher. On other plans the call is transferred directly.",
+    "bargeLead": "Barge-in:",
+    "bargeBody": "A team member can drop directly into a call that is already in progress, listening live before deciding whether to speak up. Useful for coaching or a fast judgment call on an urgent job.",
+    "triggers": "Trigger conditions (caller asks for a person, repeated frustration, an emergency keyword) are tuned with your onboarding contact so escalation fires only when it should.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "toastPhoneInvalid": "Enter the number in international format, for example +15551234567.",
+    "toastSaveError": "Could not save escalation settings. Please try again.",
+    "toastSaved": "Escalation settings saved."
+  }
+}
