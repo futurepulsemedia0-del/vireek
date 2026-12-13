@@ -56,7 +56,7 @@ export const EXCLUSION_RULES = [
   },
   {
     reason: "operational_counter",
-    pattern: "rate_limit|_usage$|_counters?$|nudge_gate|idempotency",
+    pattern: "rate_limit|_usage$|_counters?$|nudge_gate|idempotency|^call_queue_sms_sends$",
     why: "Throttling and metering state of this platform; meaningless outside it.",
   },
   {
