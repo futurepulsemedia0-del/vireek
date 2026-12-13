@@ -26,6 +26,25 @@ export function parseRolloutMode(raw: string | null | undefined): RolloutMode {
 }
 
 export async function loadWarmEntitled(db: DbLike, userId: string): Promise<boolean> {
+export const WARM_TRANSFER_FLAG_KEY = "warm_transfer_on_call";
+
+/**
+ * Env WARM_TRANSFER_ON_CALL is the global ceiling (off | shadow | on). "on" additionally needs the per-tenant flag;
+ * a tenant without it stays in shadow. A flag lookup that throws also means shadow, never "on".
+ */
+export async function resolveRollout(
+  userId: string,
+  envRaw: string | null | undefined,
+  isOn: (key: string, tenantId: string) => Promise<boolean>,
+): Promise<RolloutMode> {
+  const ceiling = parseRolloutMode(envRaw);
+  if (ceiling !== "on") return ceiling;
+  try {
+    return (await isOn(WARM_TRANSFER_FLAG_KEY, userId)) ? "on" : "shadow";
+  } catch {
+    return "shadow";
+  }
+}
   try {
     const { data, error } = await db
       .from("profiles")
