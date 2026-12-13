@@ -146,7 +146,7 @@ export function CallDispositionBreakdown({ start, end }: Props) {
             <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-warning/30 bg-warning-subtle px-3 py-2 text-xs text-text-primary" data-testid="untagged-note">
               <AlertTriangle size={14} className="shrink-0 text-warning" aria-hidden="true" />
               <span>
-                {data.untagged} {data.untagged === 1 ? 'call still needs' : 'calls still need'} an outcome.
+                {t(data.untagged === 1 ? 'breakdown.untaggedOne' : 'breakdown.untaggedMany', { count: data.untagged })}
               </span>
               <Link to="/dashboard/calls" className="focus-ring font-medium text-accent hover:underline">
                 {t('breakdown.reviewCalls')}
