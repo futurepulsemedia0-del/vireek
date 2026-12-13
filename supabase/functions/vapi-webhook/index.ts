@@ -129,6 +129,10 @@ import { buildAgentSquad } from "../_shared/ai-core/agentOrchestration.ts";
 import { loadVoiceOverride } from "../_shared/voice/voiceOverride.ts";
 import { resolveVapiVoice } from "../_shared/voice/voiceMap.ts";
 import { recordLanguageFromCall, resolveVoiceLanguage } from "../_shared/i18n/customerLanguage.ts";
+import { resolveLiveTransfer } from "../_shared/call-routing/live.ts";
+import { createSupabaseRoutingPorts } from "../_shared/call-routing/ports.ts";
+import { loadRoutingHints } from "../_shared/call-routing/hints.ts";
+import type { BusinessHours as RoutingBusinessHours } from "../_shared/call-routing/engine.ts";
 import { bindTrace, releaseTrace, traceFor } from "../_shared/observability/requestTrace.ts";
 import { deriveTraceId } from "../_shared/observability/traceContext.ts";
 import { classifyToolResult, isBookingSuccess, recordEndOfCall, recordTraceEvent, runInBackground } from "../_shared/observability/recorder.ts";
@@ -1122,6 +1126,8 @@ async function handleTransferDestinationRequest(
   let emergencyTarget: string | null = null;
 
   let humanTransferTarget: string | null = null;
+  let isEmergencyCall = false;
+  let humanRequested = false;
 
   if (vapiCallId) {
     const { data: callRow } = await admin
@@ -1132,16 +1138,48 @@ async function handleTransferDestinationRequest(
       .maybeSingle();
 
     if (callRow?.is_emergency) {
+      isEmergencyCall = true;
       emergencyTarget =
         resolveOnCallTarget(tenant.onCallSchedule, new Date()) ??
         findEscalationTarget(tenant.escalationRules, "emergency");
     }
     if (callRow?.human_transfer_requested) {
+      humanRequested = true;
       humanTransferTarget = findEscalationTarget(tenant.escalationRules, "human_request");
     }
   }
 
-  const destinationNumber = emergencyTarget ?? humanTransferTarget ?? tenant.forwardingNumber;
+  const legacyDestination = emergencyTarget ?? humanTransferTarget ?? tenant.forwardingNumber;
+
+  // Published call-routing flow (language / department / hours). live_mode 'off' (default), no published flow, a
+  // timeout or any error all return resolution === null, and the legacy chain above is used exactly as before.
+  const routing = await resolveLiveTransfer(createSupabaseRoutingPorts(admin), {
+    userId: tenant.userId,
+    vapiCallId: vapiCallId ?? null,
+    now: new Date(),
+    businessHours: tenant.businessHours as unknown as RoutingBusinessHours | null,
+    holidays: tenant.holidays,
+    emergency: isEmergencyCall,
+    humanRequested,
+    legacyEmergencyTarget: Boolean(emergencyTarget),
+    legacyNumber: isValidE164(legacyDestination) ? legacyDestination : null,
+    loadHints: () => loadRoutingHints(admin, tenant.userId, vapiCallId ?? null, message.call?.customer?.number ?? null),
+  });
+  if (routing.error) logEvent("transfer_routing_fallback_legacy", requestId, { user_id: tenant.userId, error: routing.error });
+  const routingResolution = routing.resolution;
+  if (routingResolution?.source === "config_no_transfer") {
+    logEvent("transfer_routing_no_transfer", requestId, { user_id: tenant.userId, kind: routingResolution.kind });
+    return jsonResponse(
+      {
+        error: routingResolution.kind === "voicemail"
+          ? "Nobody is available to take this call live right now. Take a detailed message and tell the caller someone will call back."
+          : "A live transfer is not needed for this request. Keep helping the caller yourself, and offer to take a message or schedule a callback.",
+      },
+      200,
+    );
+  }
+  const routedNumber = routingResolution?.source === "config" ? routingResolution.number : null;
+  const destinationNumber = routedNumber ?? legacyDestination;
 
   if (!isValidE164(destinationNumber)) {
     logEvent("transfer_no_valid_number", requestId, { user_id: tenant.userId });
@@ -1155,13 +1193,17 @@ async function handleTransferDestinationRequest(
     user_id: tenant.userId,
     used_emergency_target: Boolean(emergencyTarget),
     used_human_transfer_target: Boolean(humanTransferTarget),
+    routing_mode: routing.mode,
+    used_routing_flow: Boolean(routedNumber),
   });
 
   return jsonResponse({
     destination: {
       type: "number",
       number: destinationNumber,
-      message: emergencyTarget
+      message: routedNumber
+        ? "One moment, connecting you with the right person now."
+        : emergencyTarget
         ? "This is an emergency — connecting you now, please hold."
         : humanTransferTarget
           ? "Connecting you with a team member now, please hold."
@@ -2078,7 +2120,19 @@ async function toolRequestHumanTransfer(
   if (reason) {
     patch.summary = reason;
   }
-
+  // Optional routing hints from the voice agent. Untrusted: cleaned and capped here, capped again by the DB CHECK, and
+  // only ever used to select among the account's own languages and departments. Absent args leave the patch unchanged.
+  const routingHint = (v: unknown, max: number): string | null => {
+    if (typeof v !== "string") return null;
+    // eslint-disable-next-line no-control-regex
+    const t = v.normalize("NFKC").replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+    return t === "" ? null : t;
+  };
+  const languageHint = routingHint(args.caller_language, 60);
+  const departmentHint = routingHint(args.department, 80);
+  if (languageHint) patch.routing_language_hint = languageHint;
+  if (departmentHint) patch.routing_department_hint = departmentHint;
+  
   const callRow = await upsertCallRow(admin, tenant, vapiCallId, patch, "tool-request-human-transfer");
 
   if (!callRow) {
