@@ -25,7 +25,6 @@ export function parseRolloutMode(raw: string | null | undefined): RolloutMode {
   return v === "on" || v === "shadow" ? v : "off";
 }
 
-export async function loadWarmEntitled(db: DbLike, userId: string): Promise<boolean> {
 export const WARM_TRANSFER_FLAG_KEY = "warm_transfer_on_call";
 
 /**
@@ -45,6 +44,8 @@ export async function resolveRollout(
     return "shadow";
   }
 }
+
+export async function loadWarmEntitled(db: DbLike, userId: string): Promise<boolean> {
   try {
     const { data, error } = await db
       .from("profiles")
@@ -58,6 +59,22 @@ export async function resolveRollout(
     return hasFeature(tier, "warmTransfer");
   } catch {
     return false;
+  }
+}
+
+/** Number saved in Settings > Escalation (profiles.escalation_*): only when enabled, in warm_transfer mode and valid E.164. */
+export async function loadProfileEscalationPhone(db: DbLike, userId: string): Promise<string | null> {
+  try {
+    const { data, error } = await db
+      .from("profiles")
+      .select("escalation_enabled, escalation_phone, escalation_mode")
+      .eq("id", userId)
+      .maybeSingle();
+    if (error || !data) return null;
+    if (data.escalation_enabled !== true || data.escalation_mode !== "warm_transfer") return null;
+    return isE164(data.escalation_phone) ? data.escalation_phone : null;
+  } catch {
+    return null;
   }
 }
 
@@ -111,6 +128,8 @@ export interface AttemptRow {
   candidate: Candidate;
   mode: TransferMode;
   briefingChars: number;
+  attemptNo?: number;
+  initiatedBy?: "ai" | "operator";
   shadow: boolean;
 }
 
@@ -122,7 +141,8 @@ export async function recordAttempt(db: DbLike, row: AttemptRow): Promise<boolea
         user_id: row.userId,
         call_id: row.callId,
         vapi_call_id: row.vapiCallId,
-        attempt_no: 1,
+        attempt_no: row.attemptNo ?? 1,
+        initiated_by: row.initiatedBy ?? "ai",
         source: row.candidate.source,
         team_member_id: row.candidate.memberId,
         destination_last4: last4(row.candidate.phone),
@@ -139,13 +159,13 @@ export async function recordAttempt(db: DbLike, row: AttemptRow): Promise<boolea
   }
 }
 
-const MSG_EMERGENCY = "This is an emergency  connecting you now, please hold.";
+const MSG_EMERGENCY = "This is an emergency. Connecting you now, please hold.";
 const MSG_HUMAN = "Connecting you with a team member now, please hold.";
 const MSG_DEFAULT = "One moment, connecting you now.";
 
 export function callerMessageFor(source: TransferSource): string {
   if (source === "on_call_rotation" || source === "legacy_schedule" || source === "emergency_rule") return MSG_EMERGENCY;
-  if (source === "human_request_rule") return MSG_HUMAN;
+  if (source === "human_request_rule" || source === "profile_escalation") return MSG_HUMAN;
   return MSG_DEFAULT;
 }
 
@@ -162,6 +182,10 @@ export interface PlanTransferInput {
   callerName: string | null;
   summary: string | null;
   rollout: RolloutMode;
+  attemptNo?: number;
+  initiatedBy?: "ai" | "operator";
+  /** false = never plan a warm transfer (e.g. the dashboard operator path sends a cold transfer). Default true. */
+  allowWarm?: boolean;
   now: Date;
 }
 
@@ -180,10 +204,11 @@ export interface PlannedTransfer {
 export async function planTransfer(db: DbLike, input: PlanTransferInput): Promise<PlannedTransfer | null> {
   if (input.rollout === "off") return null;
 
-  const [rotation, timeZone, warmEntitled] = await Promise.all([
+  const [rotation, timeZone, warmEntitled, profileEscalation] = await Promise.all([
     input.isEmergency ? loadRotationTarget(db, input.userId) : Promise.resolve(null),
     input.isEmergency ? loadBusinessTimezone(db, input.userId) : Promise.resolve(null),
     loadWarmEntitled(db, input.userId),
+    input.isEmergency || input.humanRequested ? loadProfileEscalationPhone(db, input.userId) : Promise.resolve(null),
   ]);
 
   const candidates = buildTransferCandidates({
@@ -193,6 +218,7 @@ export async function planTransfer(db: DbLike, input: PlanTransferInput): Promis
     legacySchedule: input.legacySchedule,
     emergencyRule: input.emergencyRule,
     humanRequestRule: input.humanRequestRule,
+    profileEscalation,
     forwardingNumber: input.forwardingNumber,
     now: input.now,
     timeZone,
@@ -201,13 +227,16 @@ export async function planTransfer(db: DbLike, input: PlanTransferInput): Promis
   if (!candidate) return null;
 
   const briefing = buildBriefing({ isEmergency: input.isEmergency, callerName: input.callerName, issue: input.summary });
-  const mode = chooseTransferMode({ warmEntitled, featureOn: input.rollout === "on", briefing });
+  const canWarm = warmEntitled && input.allowWarm !== false;
+  const mode = chooseTransferMode({ warmEntitled: canWarm, featureOn: input.rollout === "on", briefing });
   const shadow = input.rollout === "shadow";
 
   await recordAttempt(db, {
     userId: input.userId, vapiCallId: input.vapiCallId, callId: input.callId, candidate,
-    mode: shadow && warmEntitled && briefing ? "warm_message" : mode,
-    briefingChars: mode === "warm_message" || (shadow && warmEntitled) ? briefing.length : 0,
+    mode: shadow && canWarm && briefing ? "warm_message" : mode,
+    briefingChars: mode === "warm_message" || (shadow && canWarm) ? briefing.length : 0,
+    attemptNo: input.attemptNo,
+    initiatedBy: input.initiatedBy,
     shadow,
   });
 
