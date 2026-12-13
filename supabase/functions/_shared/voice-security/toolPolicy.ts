@@ -20,8 +20,10 @@ export type ArgSpec =
   | { kind: "record"; maxKeys: number; maxValue: number };
 
 // Control chars (except \t \n), zero-width, bidi overrides, BOM: used to smuggle instructions past filters.
+// Written with explicit escapes (U+200B-200F, U+2060-2064, U+202A-202E, U+2066-2069, U+FEFF) so no invisible
+// character has to live in the source file.
 // eslint-disable-next-line no-control-regex
-const INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F​-‏⁠-⁤‪-‮⁦-⁩﻿]/g;
+const INVISIBLE_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u2060-\u2064\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_FUTURE_MS = 400 * 24 * 3600 * 1000;
 
@@ -150,7 +152,9 @@ const T = (max: number): ArgSpec => ({ kind: "text", max });
 export const TOOL_CATALOG: Readonly<Record<string, ToolSpec>> = Object.freeze({
   // ---- safety: must never be blocked, only counted ----
   flag_emergency_call: { tier: "safety", kinds: ALL, min: "none", below: "minimal", args: { reason: T(300), description: T(500) }, perCall: 5, perCallerDay: 20 },
-  request_human_transfer: { tier: "safety", kinds: ALL, min: "none", below: "minimal", args: { reason: T(300) }, perCall: 5, perCallerDay: 20 },
+  // caller_language / department are optional routing hints for the published call-routing flow. They are text only,
+  // capped, and the routing engine uses them solely to pick among the account's own languages and departments.
+  request_human_transfer: { tier: "safety", kinds: ALL, min: "none", below: "minimal", args: { reason: T(300), caller_language: T(60), department: T(80) }, perCall: 5, perCallerDay: 20 },
 
   // ---- public: identical answer for every caller ----
   check_availability: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { service_type: T(120), address: T(300), requested_datetime: { kind: "datetime" }, emergency: { kind: "bool" } }, perCall: 8, perCallerDay: 40 },
