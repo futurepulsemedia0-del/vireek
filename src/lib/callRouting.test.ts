@@ -51,7 +51,9 @@ describe('isOpenAt', () => {
   it('supports shifts that cross midnight', () => {
     const night = { mon: { open: '18:00', close: '02:00' } };
     expect(isOpenAt(night, { date: '2026-10-05', time: '23:30' }).open).toBe(true);
-    expect(isOpenAt(night, { date: '2026-10-05', time: '01:00' }).open).toBe(true);
+    expect(isOpenAt(night, { date: '2026-10-06', time: '01:00' }).open).toBe(true); // Tuesday 01:00 belongs to Monday's shift
+    expect(isOpenAt(night, { date: '2026-10-06', time: '03:00' }).open).toBe(false);
+    expect(isOpenAt(night, { date: '2026-10-05', time: '01:00' }).open).toBe(false); // Monday 01:00 is before Monday's shift starts
     expect(isOpenAt(night, { date: '2026-10-05', time: '12:00' }).open).toBe(false);
   });
 
