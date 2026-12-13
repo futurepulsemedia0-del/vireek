@@ -28,6 +28,7 @@ import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
 import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
+import { recordTransferOutcome } from "../_shared/on-call-transfer/outcome.ts";
 import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 import { findDuplicateBooking } from "../_shared/voice-hardening/bookingIdempotency.ts";
 import { planDisclosure, recordDisclosureOutcome } from "../_shared/ai-disclosure/ledger.ts";
@@ -2727,6 +2728,9 @@ async function handleCallLifecycleEvent(admin: SupabaseClient, message: VapiMess
   const callerNumber = message.call?.customer?.number ?? null;
   const callerName = message.call?.customer?.name ?? null;
   const trackingSource = await resolveCallSource(admin, message.phoneNumber?.id);
+  if (message.type === "end-of-call-report" && vapiCallId) {
+    await recordTransferOutcome(admin, tenant.userId, vapiCallId, message.endedReason);
+  }
 
   // Idempotency + dead-letter for end-of-call-report (table voice_webhook_events; fails open if unavailable).
   const ledger = supabaseLedgerStore(admin);
