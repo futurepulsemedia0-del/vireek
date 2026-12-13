@@ -1,0 +1,347 @@
+--- a/src/pages/CallQueuePage.tsx
++++ b/src/pages/CallQueuePage.tsx
+@@ -1,11 +1,10 @@
+-import { useCallback, useEffect, useMemo, useState } from 'react';
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { Link } from 'react-router-dom';
+ import { ArrowRight, CircleAlert, Clock, MessageSquare, Phone, PhoneCall, RefreshCw, Send } from 'lucide-react';
+ import { useToast } from '@/contexts/ToastContext';
+ import { DashboardLayout } from '@/components/DashboardNav';
+ import { formatCents } from '@/lib/quotes';
+ import {
+-  OUTCOME_META,
+   REASON_META,
+   buildQueue,
+   formatAge,
+@@ -21,13 +20,15 @@
+   type QueueReason,
+ } from '@/lib/callQueue';
+ import { loadQueueSnapshot, logQueueOutcome, releaseSendKey, sendKeyFor, sendQueueSms, type QueueSnapshot } from '@/lib/callQueueData';
++import { useCallQueueT } from '@/i18n/callQueueNamespace';
++import { ageLabel, factorLabel, sendErrorMessage } from '@/lib/callQueueI18n';
+ 
+ const REFRESH_MS = 5 * 60_000;
+ 
+-const OUTCOME_GROUPS: Array<{ title: string; outcomes: QueueOutcome[] }> = [
+-  { title: 'Reached them', outcomes: ['reached_booked', 'reached_resolved', 'reached_follow_up'] },
+-  { title: 'Could not reach', outcomes: ['no_answer', 'left_voicemail'] },
+-  { title: 'Close out', outcomes: ['not_interested', 'wrong_number', 'do_not_contact'] },
++const OUTCOME_GROUPS: Array<{ key: 'reached' | 'couldNot' | 'closeOut'; outcomes: QueueOutcome[] }> = [
++  { key: 'reached', outcomes: ['reached_booked', 'reached_resolved', 'reached_follow_up'] },
++  { key: 'couldNot', outcomes: ['no_answer', 'left_voicemail'] },
++  { key: 'closeOut', outcomes: ['not_interested', 'wrong_number', 'do_not_contact'] },
+ ];
+ 
+ const TIER_STYLE = {
+@@ -35,10 +36,12 @@
+   today: 'bg-warning-subtle text-warning',
+   soon: 'bg-bg-tertiary text-text-secondary',
+ } as const;
+-const TIER_LABEL = { now: 'Call now', today: 'Today', soon: 'Soon' } as const;
+ 
+ export function CallQueuePage() {
+   const { toast } = useToast();
++  const { t, language } = useCallQueueT();
++  const tRef = useRef(t);
++  tRef.current = t;
+   const [snapshot, setSnapshot] = useState<QueueSnapshot | null>(null);
+   const [local, setLocal] = useState<OutcomeRecord[]>([]);
+   const [loading, setLoading] = useState(true);
+@@ -58,7 +61,7 @@
+         setNow(Date.now());
+         if (snap.failedSources.length > 0) toast(`Some sources could not load: ${snap.failedSources.join(', ')}.`, 'error');
+       } catch (err) {
+-        toast(err instanceof Error ? err.message : 'Could not load the call queue.', 'error');
++        toast(err instanceof Error ? err.message : tRef.current('loadError'), 'error');
+       } finally {
+         setLoading(false);
+         setRefreshing(false);
+@@ -107,10 +110,10 @@
+       try {
+         await logQueueOutcome({ item, outcome, channel, note, snoozeUntil });
+         releaseSendKey(item.key);
+-        toast(successMessage ?? `Logged: ${OUTCOME_META[outcome].label}`, 'success');
++        toast(successMessage ?? tRef.current('toast.logged', { outcome: tRef.current(`outcome.${outcome}`) }), 'success');
+       } catch (err) {
+         setLocal((prev) => prev.filter((o) => o !== optimistic));
+-        toast(err instanceof Error ? err.message : 'Could not save the outcome.', 'error');
++        toast(err instanceof Error ? err.message : tRef.current('toast.saveError'), 'error');
+       }
+     },
+     [toast],
+@@ -124,8 +127,8 @@
+         <div className="flex items-center gap-3">
+           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent"><PhoneCall size={24} /></span>
+           <div>
+-            <h1 className="text-xl font-bold text-text-primary">Call Queue</h1>
+-            <p className="text-sm text-text-secondary">Who to contact next, ranked by urgency and revenue.</p>
++            <h1 className="text-xl font-bold text-text-primary">{t('title')}</h1>
++            <p className="text-sm text-text-secondary">{t('subtitle')}</p>
+           </div>
+         </div>
+         <button
+@@ -134,33 +137,33 @@
+           disabled={refreshing || loading}
+           className="focus-ring flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary disabled:opacity-50"
+         >
+-          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {refreshing ? 'Updating…' : 'Refresh'}
++          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> {refreshing ? t('refreshing') : t('refresh')}
+         </button>
+       </div>
+ 
+       {loading ? (
+-        <p className="text-sm text-text-secondary">Loading your queue…</p>
++        <p className="text-sm text-text-secondary">{t('loading')}</p>
+       ) : (
+         <>
+           <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+-            <Stat label="Call now" value={String(summary.now)} />
+-            <Stat label="Today" value={String(summary.today)} />
+-            <Stat label="Soon" value={String(summary.soon)} />
+-            <Stat label="Revenue in queue" value={formatCents(summary.valueCents)} />
++            <Stat label={t('stats.callNow')} value={String(summary.now)} />
++            <Stat label={t('stats.today')} value={String(summary.today)} />
++            <Stat label={t('stats.soon')} value={String(summary.soon)} />
++            <Stat label={t('stats.revenue')} value={formatCents(summary.valueCents)} />
+           </div>
+ 
+           {afterHours && (
+             <div className="mb-4 flex items-center gap-2 rounded-xl border border-border bg-bg-secondary px-4 py-3 text-sm text-text-secondary">
+-              <Clock size={14} className="shrink-0" /> It&rsquo;s outside 8am–9pm local time. A text is usually better than a call right now.
++              <Clock size={14} className="shrink-0" /> {t('afterHours')}
+             </div>
+           )}
+ 
+-          <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter by reason">
+-            <FilterChip active={filter === 'all'} onClick={() => setFilter('all')} label={`All ${queue.length}`} />
++          <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label={t('filterLabel')}>
++            <FilterChip active={filter === 'all'} onClick={() => setFilter('all')} label={t('all', { n: queue.length })} />
+             {(Object.keys(REASON_META) as QueueReason[])
+               .filter((r) => reasonCounts.has(r))
+               .map((r) => (
+-                <FilterChip key={r} active={filter === r} onClick={() => setFilter(r)} label={`${REASON_META[r].label} ${reasonCounts.get(r)}`} />
++                <FilterChip key={r} active={filter === r} onClick={() => setFilter(r)} label={t('chip', { label: t(`reason.${r}`), n: reasonCounts.get(r) ?? 0 })} />
+               ))}
+           </div>
+ 
+@@ -168,13 +171,13 @@
+             <div className="rounded-2xl border border-border bg-bg-secondary p-8 text-center">
+               <p className="text-sm text-text-secondary">
+                 {queue.length === 0
+-                  ? 'You\u2019re all caught up — no callbacks, invoices, quotes, memberships or unhappy customers need a call right now.'
+-                  : 'Nothing in this filter. Choose “All” to see the rest.'}
++                  ? t('empty.caughtUp')
++                  : t('empty.filtered')}
+               </p>
+             </div>
+           ) : (
+             <div className="space-y-3">
+-              <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Next call</p>
++              <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('nextCall')}</p>
+               <QueueCard
+                 item={head}
+                 rank={1}
+@@ -187,7 +190,7 @@
+                 onTexting={(open) => setTexting(open ? head.key : null)}
+                 onRecord={record}
+               />
+-              {rest.length > 0 && <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">Then</p>}
++              {rest.length > 0 && <p className="pt-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('then')}</p>}
+               {rest.map((item, idx) => (
+                 <QueueCard
+                   key={item.key}
+@@ -250,6 +253,7 @@
+ 
+ function QueueCard({ item, rank, featured, now, businessName, logging, texting, onLogging, onTexting, onRecord }: CardProps) {
+   const { toast } = useToast();
++  const { t, language, exists } = useCallQueueT();
+   const meta = REASON_META[item.reason];
+   const [note, setNote] = useState('');
+   const [message, setMessage] = useState('');
+@@ -260,7 +264,7 @@
+   }, [texting, item.reason, item.customerName, businessName]);
+ 
+   const close = (outcome: QueueOutcome) => {
+-    if (outcome === 'do_not_contact' && !window.confirm(`Mark ${item.customerName} as do-not-contact? They will be blocked from all texts and calls.`)) return;
++    if (outcome === 'do_not_contact' && !window.confirm(t('confirmDnc', { name: item.customerName }))) return;
+     onRecord(item, outcome, 'call', note).then(() => setNote(''));
+   };
+ 
+@@ -276,11 +280,13 @@
+         'sms',
+         message.trim(),
+         res.deferred
+-          ? `Outside texting hours — scheduled${when && !Number.isNaN(when.getTime()) ? ` for ${when.toLocaleString()}` : ''}. It has not been delivered yet.`
++          ? when && !Number.isNaN(when.getTime())
++            ? t('toast.scheduled', { when: when.toLocaleString(language) })
++            : t('toast.scheduledNoTime')
+           : undefined,
+       );
+     } catch (err) {
+-      toast(err instanceof Error ? err.message : 'Could not send the text.', 'error');
++      toast(sendErrorMessage(t, exists, err), 'error');
+     } finally {
+       setSending(false);
+     }
+@@ -297,25 +303,25 @@
+         <div className="min-w-0">
+           <div className="flex flex-wrap items-center gap-2">
+             <span className="text-xs font-bold text-text-secondary">#{rank}</span>
+-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.className}`}>{meta.label}</span>
++            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${meta.className}`}>{t(`reason.${item.reason}`)}</span>
+             {item.alsoReasons.map((r) => (
+-              <span key={r} className="rounded-full bg-bg-tertiary px-2 py-0.5 text-xs text-text-secondary">+ {REASON_META[r].label}</span>
++              <span key={r} className="rounded-full bg-bg-tertiary px-2 py-0.5 text-xs text-text-secondary">+ {t(`reason.${r}`)}</span>
+             ))}
+-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TIER_STYLE[item.tier]}`}>{TIER_LABEL[item.tier]}</span>
++            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TIER_STYLE[item.tier]}`}>{t(`tier.${item.tier}`)}</span>
+             {item.valueCents > 0 && <span className="text-xs font-semibold text-text-primary">{formatCents(item.valueCents)}</span>}
+           </div>
+           <h3 className={`mt-1.5 font-semibold text-text-primary ${featured ? 'text-lg' : 'text-sm'}`}>{item.customerName}</h3>
+           <p className="mt-0.5 text-sm text-text-secondary">
+-            {item.detail || meta.label} · {formatAge(item.occurredAt, now)}
+-            {item.attempts > 0 && ` · ${item.attempts} attempt${item.attempts > 1 ? 's' : ''}`}
++            {item.detail || t(`reason.${item.reason}`)} · {ageLabel(t, formatAge(item.occurredAt, now))}
++            {item.attempts > 0 && ` · ${t('attempts', { n: item.attempts })}`}
+           </p>
+           {item.phone && <p className="mt-0.5 text-xs text-text-secondary">{item.phone}</p>}
+           <details className="mt-2 text-xs text-text-secondary">
+-            <summary className="focus-ring cursor-pointer select-none">Why #{rank}? Score {Math.round(item.score)}</summary>
++            <summary className="focus-ring cursor-pointer select-none">{t('why', { rank, score: Math.round(item.score) })}</summary>
+             <ul className="mt-1.5 space-y-0.5">
+               {item.factors.map((f) => (
+                 <li key={f.label} className="flex justify-between gap-6">
+-                  <span>{f.label}</span>
++                  <span>{factorLabel(t, f.label)}</span>
+                   <span className={f.points < 0 ? 'text-danger' : 'text-text-primary'}>{f.points > 0 ? '+' : ''}{f.points}</span>
+                 </li>
+               ))}
+@@ -324,7 +330,7 @@
+         </div>
+         {item.ctaHref && (
+           <Link to={item.ctaHref} className="focus-ring flex shrink-0 items-center gap-1 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary">
+-            Open <ArrowRight size={12} />
++            {t('open')} <ArrowRight size={12} className="rtl:rotate-180" aria-hidden="true" />
+           </Link>
+         )}
+       </div>
+@@ -333,25 +339,25 @@
+         {item.callable && item.phone ? (
+           <>
+             <a href={telHref(item.phone)} onClick={() => onLogging(true)} className={`${btn} bg-accent text-on-accent`}>
+-              <Phone size={14} /> Call
++              <Phone size={14} /> {t('call')}
+             </a>
+             <button type="button" onClick={() => onTexting(!texting)} className={`${btn} border border-border text-text-primary`} aria-expanded={texting}>
+-              <MessageSquare size={14} /> Text
++              <MessageSquare size={14} /> {t('text')}
+             </button>
+           </>
+         ) : (
+           <span className="inline-flex items-center gap-1.5 text-sm text-text-secondary">
+-            <CircleAlert size={14} /> No usable phone number — open the record to add one.
++            <CircleAlert size={14} /> {t('noUsablePhone')}
+           </span>
+         )}
+         <button type="button" onClick={() => onLogging(!logging)} className={`${btn} text-text-secondary hover:text-text-primary`} aria-expanded={logging}>
+-          Log outcome
++          {t('logOutcome')}
+         </button>
+       </div>
+ 
+       {texting && item.phone && (
+         <div className="mt-3 rounded-xl border border-border bg-bg-primary p-3">
+-          <label htmlFor={`sms-${item.key}`} className="sr-only">Text message</label>
++          <label htmlFor={`sms-${item.key}`} className="sr-only">{t('messageLabel')}</label>
+           <textarea
+             id={`sms-${item.key}`}
+             value={message}
+@@ -362,14 +368,14 @@
+           />
+           <div className="mt-2 flex flex-wrap items-center gap-2">
+             <button type="button" onClick={send} disabled={sending || !message.trim()} className={`${btn} bg-accent text-on-accent disabled:opacity-50`}>
+-              <Send size={14} /> {sending ? 'Sending…' : 'Send text'}
++              <Send size={14} /> {sending ? t('sending') : t('sendText')}
+             </button>
+             <a
+               href={smsHref(item.phone, message)}
+               onClick={() => onLogging(true)}
+               className={`${btn} border border-border text-text-secondary hover:text-text-primary`}
+             >
+-              Use my Messages app
++              {t('useMessagesApp')}
+             </a>
+           </div>
+         </div>
+@@ -378,8 +384,8 @@
+       {logging && (
+         <div className="mt-3 space-y-3 rounded-xl border border-border bg-bg-primary p-3">
+           {OUTCOME_GROUPS.map((g) => (
+-            <div key={g.title}>
+-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">{g.title}</p>
++            <div key={g.key}>
++              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">{t(`group.${g.key}`)}</p>
+               <div className="flex flex-wrap gap-2">
+                 {g.outcomes.map((o) => (
+                   <button
+@@ -388,19 +394,19 @@
+                     onClick={() => close(o)}
+                     className="focus-ring rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-text-primary hover:border-accent hover:text-accent"
+                   >
+-                    {OUTCOME_META[o].label}
++                    {t(`outcome.${o}`)}
+                   </button>
+                 ))}
+               </div>
+             </div>
+           ))}
+-          <label htmlFor={`note-${item.key}`} className="sr-only">Note</label>
++          <label htmlFor={`note-${item.key}`} className="sr-only">{t('noteLabel')}</label>
+           <input
+             id={`note-${item.key}`}
+             value={note}
+             onChange={(e) => setNote(e.target.value)}
+             maxLength={500}
+-            placeholder="Optional note"
++            placeholder={t('notePlaceholder')}
+             className="focus-ring w-full rounded-lg border border-border bg-bg-secondary px-3 py-2 text-sm text-text-primary"
+           />
+         </div>
+--- a/src/lib/callQueueData.ts
++++ b/src/lib/callQueueData.ts
+@@ -362,6 +362,16 @@
+   if (error) throw new Error(error.message || 'Could not save the call outcome.');
+ }
+ 
++/** Error from the one-click text; `reason` is the server's machine code (e.g. OPTED_OUT) so the UI can translate it. */
++export class QueueSmsError extends Error {
++  reason?: string;
++  constructor(message: string, reason?: string) {
++    super(message);
++    this.name = 'QueueSmsError';
++    this.reason = reason;
++  }
++}
++
+ export interface QueueSmsResult {
+   /** True when quiet hours held the text: it is queued, not delivered yet. */
+   deferred: boolean;
+@@ -416,14 +426,14 @@
+     const ctx = (error as { context?: unknown }).context;
+     if (typeof Response !== 'undefined' && ctx instanceof Response) {
+       try {
+-        const j = (await ctx.clone().json()) as { error?: unknown };
+-        if (typeof j?.error === 'string' && j.error) throw new Error(j.error);
++        const j = (await ctx.clone().json()) as { error?: unknown; reason?: unknown };
++        if (typeof j?.error === 'string' && j.error) throw new QueueSmsError(j.error, typeof j.reason === 'string' ? j.reason : undefined);
+       } catch (e) {
+         if (e instanceof Error && e.message !== error.message) throw e;
+       }
+     }
+-    throw new Error('Could not send the text. Try again or use your phone’s Messages app.');
++    throw new QueueSmsError('Could not send the text. Try again or use your phone’s Messages app.', 'INTERNAL');
+   }
+-  if (data?.error) throw new Error(String(data.error));
++  if (data?.error) throw new QueueSmsError(String(data.error), typeof data.reason === 'string' ? data.reason : undefined);
+   return { deferred: data?.deferred === true, sendAt: typeof data?.sendAt === 'string' ? data.sendAt : null };
+ }
