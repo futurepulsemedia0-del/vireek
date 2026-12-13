@@ -356,6 +356,12 @@
       "ownership": "vireek"
     },
     "competitor_watch": {
+    "call_routing_decisions": {
+      "dataClass": "audit_security_log",
+      "steward": "voice",
+      "ownership": "customer",
+      "counsel": "Append-only audit of live transfer routing decisions. Holds ids, rule kinds and a canonical language key only; no phone numbers and no caller free text. Retention period is undefined."
+    },
       "dataClass": "vireek_internal",
       "steward": "data",
       "ownership": "vireek"
