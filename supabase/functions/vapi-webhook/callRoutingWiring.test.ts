@@ -44,5 +44,6 @@ describe("vapi-webhook call routing wiring", () => {
   it("transfer: the emergency flag comes from calls.is_emergency", () => {
     expect(handler).toContain("isEmergencyCall = Boolean(callRow?.is_emergency);");
     expect(selection).toContain("emergency: isEmergencyCall");
+    expect(selection).toContain("timezone: tenant.timezone");
   });
 });
