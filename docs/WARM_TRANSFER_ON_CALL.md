@@ -40,3 +40,27 @@ Status stays `planned`: connected / no-answer outcomes are not captured yet.
 
 `escalation_events.ack_expires_at` (24 h) is enforced by `acknowledge_escalation`. `escalation-tick` requires
 `CRON_SECRET` (fail-closed).
+
+## Settings > Escalation number
+
+`profiles.escalation_enabled / escalation_phone / escalation_mode` is now part of the transfer decision: when enabled,
+in `warm_transfer` mode and a valid E.164 number, it is tried after the emergency and human-request rules and before the
+forwarding number, for emergency calls and for callers who asked for a person. `barge_in` mode never produces a
+transfer. Settings saves the number as E.164 (10-digit numbers are read as US/Canada).
+
+Numbers saved before this change may not be E.164 and are ignored by the transfer. Find them with:
+
+    select id from public.profiles
+    where escalation_enabled and (escalation_phone is null or escalation_phone !~ '^\+[1-9][0-9]{6,14}$');
+
+## Operator transfers
+
+The dashboard live-call control (`live-call-control`, mode `transfer`) uses the same resolver when the rollout mode is
+not `off`, always as a cold transfer (attempt 2, `initiated_by = operator`).
+
+## Outcomes
+
+On `end-of-call-report` the latest attempt of the call gets its outcome from `endedReason`:
+`call.forwarding.no-answer` -> no_answer, `call.forwarding.operator-busy` -> busy, `...error-transfer-failed` and
+`...error-warm-transfer...` -> failed. `assistant-forwarded-call` and everything else -> unconfirmed: Vapi documents
+that forwarding does not prove the destination answered, so `connected` is never set automatically.
