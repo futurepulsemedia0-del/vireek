@@ -1,0 +1,16 @@
+{
+  "region": "Alertes immédiates",
+  "type": {
+    "emergency_call": "Appel d’urgence",
+    "missed_call": "Appel manqué",
+    "new_lead": "Nouveau prospect"
+  },
+  "acknowledge": "Accuser réception",
+  "acknowledging": "Envoi de l’accusé…",
+  "open": "Ouvrir",
+  "silence": "Couper la sonnerie",
+  "dismiss": "Ignorer",
+  "more": "+{{n}} autres",
+  "soundBlocked": "Votre navigateur bloque le son d’alerte. Touchez n’importe où sur la page pour l’activer.",
+  "ackFailed": "Impossible d’accuser réception de l’alerte. Vérifiez votre connexion et réessayez."
+}
