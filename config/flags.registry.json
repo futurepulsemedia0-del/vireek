@@ -141,4 +141,5 @@
     },
     {"key":"field_experiments","kind":"release","owner":"platform-oncall","created":"2026-11-24","expires":"2027-05-20","cleanup":"Remove the isEnabled('field_experiments') gates in the experiment-assign edge function, ExperimentsPage and the technician job flow, then delete the flag row. The per-account experiment_settings.enabled switch stays."}
   ]
-}
+},
+    {"key":"instant_alert_ring","kind":"release","owner":"platform-oncall","created":"2026-12-10","expires":"2027-05-31","cleanup":"Remove the useFeatureFlag('instant_alert_ring') gates in NotificationsContext.tsx and InstantAlertBanner.tsx (keep the banner always on), then delete the flag row (rollback note in 20290403000001_instant_alerts.sql)."}
