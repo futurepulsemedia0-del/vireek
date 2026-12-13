@@ -96,6 +96,11 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         a: 'Yes. Dashboard → Analytics breaks down call volume, answer rate, lead conversion, and estimated revenue recovered over any date range. Dashboard → Insights adds AI-generated summaries of what changed and why.',
       },
       {
+        q: 'How does the Call Queue decide who to contact first?',
+        slug: 'how-the-call-queue-ranks-and-texts',
+        a: 'Dashboard → Call Queue lists the people worth contacting right now: callbacks, unhappy customers, abandoned bookings, unpaid invoices, open quotes, expiring memberships, and customers you could win back. Cards are ranked by urgency and the revenue at stake, and \u201CWhy #1?\u201D on a card shows the points behind its position. Tap Call to dial, then log what happened. Tap Text to edit and send a message: it is checked against opt-outs and texting hours first, and if it is outside texting hours it is scheduled and the card says so instead of showing it as delivered. A number that is not one of your contacts is refused, and the same person cannot be texted twice within a few minutes, so two teammates do not message a customer at once.',
+      },
+      {
         q: 'Is my dashboard data live?',
         a: 'Yes. Calls, Jobs, and the Overview stat cards update in real time. A small Live / Reconnecting indicator next to the page title shows the current connection status.',
       },
