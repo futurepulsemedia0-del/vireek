@@ -35,6 +35,20 @@ export function classifyCallOutcome(c: CallFacts): { outcome: AutoOutcome; confi
   return null;
 }
 
+/**
+ * Kill switch (flag `call_disposition_auto_tag`, seeded ON). A flag that cannot be evaluated keeps the
+ * current behaviour (tagging stays on); only an explicit OFF, or a missing flag row, stops it.
+ */
+export async function isAutoTagEnabled(admin: SupabaseClient, tenantId: string): Promise<boolean> {
+  try {
+    const { data, error } = await admin.rpc("flag_evaluate", { p_key: "call_disposition_auto_tag", p_tenant: tenantId });
+    if (error || typeof data !== "boolean") return true;
+    return data;
+  } catch {
+    return true;
+  }
+}
+
 export interface AutoTagResult {
   tagged: boolean;
   outcome?: AutoOutcome;
