@@ -10,10 +10,9 @@ import { formatPrice } from '@/lib/currency';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
 import {
   PRICING_PLANS,
-  getPlanHref,
-  isExternalLink,
   type BillingCycle,
 } from '@/lib/pricing';
+import { resolvePlanTarget } from '@/lib/planOnboarding/checkoutTarget';
 
 const CORE_PLANS = PRICING_PLANS.filter((plan) => plan.core);
 
@@ -82,8 +81,7 @@ export function Pricing() {
           {CORE_PLANS.map((plan, index) => {
             const price = billing === 'annual' ? plan.annual! : plan.monthly!;
             const displayPrice = billing === 'annual' ? Math.round(price / 12) : price;
-            const href = getPlanHref(plan.id, billing, user?.id);
-            const external = isExternalLink(plan.id);
+            const { href, external } = resolvePlanTarget(plan.id, billing, user?.id);
 
             return (
               <motion.div
