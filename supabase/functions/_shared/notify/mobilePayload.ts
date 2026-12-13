@@ -34,11 +34,11 @@ export interface MobilePayload {
   androidChannel: string;
   interruptionLevel: "time-sensitive" | "active" | "passive";
   haptic: "emergency" | "urgent" | "default" | "none";
-}
   tier: SoundTier;
   /** "default" = system sound; null = omit `sound` from aps entirely. */
   iosSound: "default" | null;
   webSilent: boolean;
+}
 
 const CATEGORY_BY_TYPE: Record<string, string> = {
   emergency_call: "EMERGENCY_CALL",
