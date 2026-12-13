@@ -1,0 +1,16 @@
+{
+  "region": "即时提醒",
+  "type": {
+    "emergency_call": "紧急来电",
+    "missed_call": "未接来电",
+    "new_lead": "新线索"
+  },
+  "acknowledge": "确认收到",
+  "acknowledging": "正在确认…",
+  "open": "打开",
+  "silence": "停止响铃",
+  "dismiss": "忽略",
+  "more": "另有 {{n}} 条",
+  "soundBlocked": "浏览器阻止了提醒音。点按页面任意位置即可开启。",
+  "ackFailed": "无法确认该提醒。请检查网络后重试。"
+}
