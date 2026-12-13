@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { AlertTriangle, ClipboardCheck } from 'lucide-react';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/Button';
+import { useCallDispositionsT } from '@/i18n/callDispositionsNamespace';
 import { buildBreakdown, type DispositionSummary } from '@/lib/callDisposition';
 import { fetchDispositionSummary } from '@/lib/callDispositionApi';
 
@@ -32,6 +33,7 @@ const pctText = (n: number | null) => (n === null ? '—' : `${n}%`);
  * API row cap and the numbers always match the selected date range.
  */
 export function CallDispositionBreakdown({ start, end }: Props) {
+  const { t } = useCallDispositionsT();
   const [state, setState] = useState<LoadState>('loading');
   const [summary, setSummary] = useState<DispositionSummary | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -67,9 +69,9 @@ export function CallDispositionBreakdown({ start, end }: Props) {
         </span>
         <div>
           <h3 id="disposition-breakdown-title" className="text-sm font-semibold text-text-primary">
-            Call Dispositions
+            {t('breakdown.title')}
           </h3>
-          <p className="text-xs text-text-secondary">How each call ended, this period</p>
+          <p className="text-xs text-text-secondary">{t('breakdown.subtitle')}</p>
         </div>
       </div>
 
@@ -85,9 +87,9 @@ export function CallDispositionBreakdown({ start, end }: Props) {
       {state === 'error' && (
         <div role="alert" className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning-subtle px-4 py-3 text-sm text-text-primary">
           <AlertTriangle size={16} className="shrink-0 text-warning" aria-hidden="true" />
-          <span className="flex-1">Could not load call dispositions.</span>
+          <span className="flex-1">{t('breakdown.loadError')}</span>
           <Button size="sm" variant="secondary" onClick={retry}>
-            Try again
+            {t('panel.retry')}
           </Button>
         </div>
       )}
@@ -95,34 +97,34 @@ export function CallDispositionBreakdown({ start, end }: Props) {
       {state === 'ready' && data && (
         <>
           {summary && summary.total_calls === 0 ? (
-            <p className="mt-6 text-sm text-text-secondary">There are no calls in this period.</p>
+            <p className="mt-6 text-sm text-text-secondary">{t('breakdown.noCalls')}</p>
           ) : data.tagged === 0 ? (
             <p className="mt-6 text-sm text-text-secondary">
-              Tag calls with an outcome to see the breakdown here.{' '}
+              {t('breakdown.emptyTagged')}{' '}
               <Link to="/dashboard/calls" className="focus-ring font-medium text-accent hover:underline">
-                Open call history
+                {t('breakdown.openHistory')}
               </Link>
             </p>
           ) : (
             <>
               <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                <Stat label="Calls tagged" value={`${data.taggedPct}%`} hint="Share of calls in this period that have an outcome." />
-                <Stat label="Close rate" value={pctText(data.closeRate)} hint="Booked ÷ (booked + quoted)." />
-                <Stat label="Noise" value={pctText(data.noiseRate)} hint="Spam, wrong numbers and vendor calls as a share of tagged calls." />
-                <Stat label="Follow-up coverage" value={pctText(data.followUpCoverage)} hint="Share of outcomes that require a follow-up which have a task." />
+                <Stat label={t('breakdown.taggedLabel')} value={`${data.taggedPct}%`} hint={t('breakdown.taggedHint')} />
+                <Stat label={t('breakdown.closeLabel')} value={pctText(data.closeRate)} hint={t('breakdown.closeHint')} />
+                <Stat label={t('breakdown.noiseLabel')} value={pctText(data.noiseRate)} hint={t('breakdown.noiseHint')} />
+                <Stat label={t('breakdown.coverageLabel')} value={pctText(data.followUpCoverage)} hint={t('breakdown.coverageHint')} />
               </div>
 
               <ul className="mt-5 space-y-3" data-testid="disposition-rows">
                 {data.rows.map((row, i) => (
                   <li key={row.outcome}>
                     <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-text-primary">{row.label}</span>
+                      <span className="font-medium text-text-primary">{t(`outcome.${row.outcome}.label`)}</span>
                       <span className="text-text-secondary">
                         {row.count} · {row.pct}%
-                        {row.followUp !== 'none' && row.withTask > 0 ? ` · ${row.withTask} task${row.withTask === 1 ? '' : 's'}` : ''}
+                        {row.followUp !== 'none' && row.withTask > 0 ? ` · ${t('breakdown.tasks', { count: row.withTask })}` : ''}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-tertiary" role="img" aria-label={`${row.label}: ${row.count} calls, ${row.pct}%`}>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-tertiary" role="img" aria-label={t('breakdown.rowAria', { label: t(`outcome.${row.outcome}.label`), count: row.count, pct: row.pct })}>
                       <motion.div
                         className={`h-full rounded-full ${row.barClass}`}
                         initial={{ width: 0 }}
@@ -136,7 +138,7 @@ export function CallDispositionBreakdown({ start, end }: Props) {
 
               {data.aiAgreement !== null && (
                 <p className="mt-4 text-xs text-text-secondary">
-                  Staff agreed with the AI on {data.aiAgreement}% of {data.aiReviewed} reviewed {data.aiReviewed === 1 ? 'call' : 'calls'}.
+                  {t(data.aiReviewed === 1 ? 'breakdown.aiAgreementOne' : 'breakdown.aiAgreementMany', { reviewed: data.aiReviewed, pct: data.aiAgreement })}
                 </p>
               )}
             </>
