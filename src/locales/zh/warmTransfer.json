@@ -1,0 +1,55 @@
+{
+  "log": {
+    "title": "转接给团队的通话",
+    "subtitle": "最近的实时通话转接。号码仅保存后四位。",
+    "loading": "正在加载转接记录…",
+    "error": "无法加载转接记录。",
+    "retry": "重试",
+    "empty": "暂无转接记录。",
+    "shadowBadge": "仅记录",
+    "shadowHint": "仅作记录，通话按常规路由处理。",
+    "number": "尾号 {{last4}}",
+    "initiatedBy": { "ai": "AI 助手", "operator": "团队成员" },
+    "source": {
+      "on_call_rotation": "值班轮换",
+      "legacy_schedule": "值班安排",
+      "emergency_rule": "紧急规则",
+      "human_request_rule": "转人工规则",
+      "profile_escalation": "升级号码",
+      "forwarding_number": "转接号码"
+    },
+    "mode": { "cold": "直接转接", "warm_message": "带语音简报的转接" },
+    "status": {
+      "planned": "已发起",
+      "connected": "已接通",
+      "no_answer": "无人接听",
+      "busy": "占线",
+      "failed": "失败",
+      "unconfirmed": "未确认"
+    }
+  },
+  "settings": {
+    "title": "转接真人",
+    "intro": "当来电者情绪不满、要求“找个人来谈”，或遇到不该由 AI 单独处理的情况时，Sarah 可以把真人团队成员接入通话。",
+    "enableLabel": "启用实时转接",
+    "enableHint": "默认关闭。待有号码可接听被转接的来电后再开启。",
+    "phoneLabel": "转接号码",
+    "phoneHint": "Sarah 会把来电者接到这里：手机、前台座机或振铃组。",
+    "phonePlaceholder": "+1 (555) 123-4567",
+    "modeHeading": "交接方式",
+    "modeGroup": "转接模式",
+    "modeWarm": "先通报再接通",
+    "modeBarge": "插入通话",
+    "warmLead": "先通报再接通：",
+    "warmBody": "Sarah 会先向接听的人通报情况（来电者姓名、来电原因、已收集的信息），再接通电话，来电者无需重复说明。",
+    "warmPlanNote": "语音通报需要 Professional 或更高版本的套餐。其他套餐将直接转接。",
+    "bargeLead": "插入通话：",
+    "bargeBody": "团队成员可以直接加入正在进行的通话，先实时旁听，再决定是否开口。适合培训指导，或对紧急工单快速做判断。",
+    "triggers": "触发条件（来电者要求找真人、反复表达不满、紧急关键词）会与您的入驻对接人一起调整，确保只在需要时才转接。",
+    "save": "保存更改",
+    "saving": "正在保存…",
+    "toastPhoneInvalid": "请按国际格式输入号码，例如 +15551234567。",
+    "toastSaveError": "无法保存转接设置，请重试。",
+    "toastSaved": "转接设置已保存。"
+  }
+}
