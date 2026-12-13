@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "已预约",
+      "description": "已安排预约或工作。"
+    },
+    "quoted": {
+      "label": "已报价",
+      "description": "已给出价格或估价，但尚未预约。"
+    },
+    "existing_customer_issue": {
+      "label": "现有客户问题",
+      "description": "现有客户来电咨询过往工作、账单或保修。"
+    },
+    "no_answer": {
+      "label": "无人接听",
+      "description": "无法联系到来电者，或对方挂断/未留下信息。"
+    },
+    "vendor": {
+      "label": "供应商/销售",
+      "description": "供应商、销售人员或推销电话。"
+    },
+    "wrong_number": {
+      "label": "拨错号码",
+      "description": "来电者拨错了商家。"
+    },
+    "spam": {
+      "label": "骚扰电话",
+      "description": "自动语音、诈骗或不需要的自动来电。"
+    }
+  },
+  "rule": {
+    "required": "必须跟进",
+    "optional": "可选跟进"
+  },
+  "reason": {
+    "status_spam": "此来电已被标记为骚扰电话。",
+    "booked": "此来电已预约。",
+    "wrong_number": "摘要提到拨错号码。",
+    "vendor": "此来电像是销售或供应商推销。",
+    "voicemail": "来电者留下了语音留言。",
+    "short_call": "来电很短，没有交谈。",
+    "existing_customer": "来电者似乎在询问过往工作或发票。",
+    "quoted": "来电者询问了价格或估价。"
+  },
+  "panel": {
+    "title": "通话结果",
+    "loading": "正在加载通话结果",
+    "loadError": "无法加载通话结果。",
+    "retry": "重试",
+    "notRecorded": "此通话尚未记录结果。",
+    "setByAi": "由 AI 设定",
+    "setByAiConfidence": "由 AI 设定 · 置信度 {{pct}}%",
+    "taggedByStaff": "由员工标记",
+    "taskDone": "已完成",
+    "taskInProgress": "进行中",
+    "taskOpen": "待办",
+    "taskDue": "截止 {{when}}",
+    "followUpCreated": "已创建跟进任务。",
+    "aiNotice": "AI 自动选择了此结果。请在下方确认或修改。",
+    "suggested": "建议：{{label}}。",
+    "useSuggestion": "采用建议",
+    "question": "这通来电结果如何？",
+    "note": "备注（可选）",
+    "followUpLegend": "跟进任务",
+    "requiredSuffix": "（必填）",
+    "createAnother": "再创建一个跟进任务",
+    "createFollowUp": "创建跟进任务",
+    "taskTitle": "任务标题",
+    "due": "截止时间",
+    "priority": "优先级",
+    "assignTo": "指派给",
+    "unassigned": "未指派",
+    "assigneeYou": "{{name}}（你）",
+    "saved": "已保存",
+    "saving": "保存中…",
+    "confirm": "确认结果",
+    "update": "更新结果",
+    "save": "保存结果",
+    "toastSaved": "结果已保存。",
+    "toastCreated": "结果已保存，并已创建跟进任务。",
+    "toastUpdated": "结果已保存，并已更新跟进任务。"
+  },
+  "errors": {
+    "outcomeRequired": "请选择这通来电的结果。",
+    "noteTooLong": "备注请控制在 {{max}} 个字符以内。",
+    "titleRequired": "请为跟进任务填写标题。",
+    "titleTooLong": "标题请控制在 {{max}} 个字符以内。",
+    "dueInvalid": "请输入有效的截止日期。",
+    "followUpRequired": "此结果需要跟进任务。请添加后再保存。",
+    "callNotFound": "找不到此通话，可能已被删除。",
+    "invalidFollowUp": "跟进任务需要标题（最多 200 个字符）、有效的截止日期和团队内的负责人。",
+    "permission": "你没有权限标记此通话或指派该任务。",
+    "sessionExpired": "会话已过期。请重新登录后重试。",
+    "generic": "无法保存结果。请检查网络后重试。"
+  },
+  "breakdown": {
+    "title": "通话结果",
+    "subtitle": "本期间每通来电的结果",
+    "loading": "正在加载通话结果",
+    "loadError": "无法加载通话结果。",
+    "noCalls": "此期间没有来电。",
+    "emptyTagged": "为来电标记结果后，即可在此查看明细。",
+    "openHistory": "打开通话记录",
+    "taggedLabel": "已标记的来电",
+    "taggedHint": "本期间已有结果的来电占比。",
+    "closeLabel": "成交率",
+    "closeHint": "已预约 ÷（已预约 + 已报价）。",
+    "noiseLabel": "无效来电",
+    "noiseHint": "骚扰、拨错号码和供应商来电占已标记来电的比例。",
+    "coverageLabel": "跟进覆盖率",
+    "coverageHint": "需要跟进且已有任务的结果占比。",
+    "tasks": "任务：{{count}}",
+    "rowAria": "{{label}}：{{count}} 通，{{pct}}%",
+    "aiAgreementOne": "在 {{reviewed}} 通已复核来电中，员工有 {{pct}}% 与 AI 一致。",
+    "aiAgreementMany": "在 {{reviewed}} 通已复核来电中，员工有 {{pct}}% 与 AI 一致。",
+    "untaggedOne": "还有 {{count}} 通来电需要标记结果。",
+    "untaggedMany": "还有 {{count}} 通来电需要标记结果。",
+    "reviewCalls": "查看来电"
+  }
+}
