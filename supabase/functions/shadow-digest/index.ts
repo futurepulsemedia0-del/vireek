@@ -10,9 +10,9 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { timingSafeEqualStr } from "../_shared/voice-hardening/webhookAuth.ts";
-import { ESTIMATE_LABEL, digestDue, trialDay } from "../_shared/shadow/logic.ts";
-import { computeReportPayload, type TrialRow } from "../_shared/shadow/runtime.ts";
-import { esc, money } from "../_shared/shadow/report.ts";
+import { computeReportPayload, loadBusinessCtx, type TrialRow } from "../_shared/shadow/runtime.ts";
+import { DIGEST_MAX_ATTEMPTS } from "../_shared/shadow/digest.ts";
+import { runDigest, type DigestPorts, type DigestTrial } from "../_shared/shadow/digestRun.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey, X-Shadow-Cron-Secret" };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -40,43 +40,64 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
   const nowIso = new Date().toISOString();
   const site = (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
-  const { data: trials } = await admin.from("shadow_trials").select("*").in("status", ["active", "completed"]).limit(200);
+  const rows = new Map<string, TrialRow>();
+  const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
 
-  let sent = 0, failed = 0;
-  for (const t of (trials ?? []) as TrialRow[]) {
-    const due = digestDue(t.started_at, nowIso, t.digests_sent ?? []);
-    if (due === null) continue;
-    // atomic claim
-    const claim = await admin.from("shadow_trials").update({ digests_sent: [...(t.digests_sent ?? []), due] })
-      .eq("id", t.id).not("digests_sent", "cs", `{${due}}`).select("id");
-    if (claim.error || !claim.data?.length) continue;
+  const ports: DigestPorts = {
+    async listCandidates(now, limit) {
+      // Only trials that still owe an email, not backed off, not over the attempt cap; oldest first.
+      const { data, error } = await admin.from("shadow_trials").select("*")
+        .in("status", ["active", "completed"])
+        .not("digests_sent", "cs", "{1,3,7}")
+        .lt("digest_attempts", DIGEST_MAX_ATTEMPTS)
+        .or(`digest_retry_at.is.null,digest_retry_at.lte.${now}`)
+        .order("started_at", { ascending: true }).limit(limit);
+      if (error) throw new Error(`candidate query failed: ${error.message}`);
+      const list = (data ?? []) as TrialRow[];
+      for (const r of list) rows.set(r.id, r);
+      return list as unknown as DigestTrial[];
+    },
+    async reportReady(trialId) {
+      const { data } = await admin.from("shadow_reports").select("trial_id").eq("trial_id", trialId).maybeSingle();
+      return !!data;
+    },
+    async claim(trialId, day, supersede) {
+      const { data, error } = await admin.rpc("shadow_digest_claim", { p_trial: trialId, p_day: day, p_supersede: supersede });
+      if (error) throw new Error(`claim failed: ${error.message}`);
+      return data === true;
+    },
+    async settle(trialId, day, ok) {
+      const { error } = await admin.rpc("shadow_digest_settle", { p_trial: trialId, p_day: day, p_ok: ok });
+      if (error) throw new Error(`settle failed: ${error.message}`);
+    },
+    async loadRecipient(userId) {
+      const { data } = await admin.from("profiles").select("email, preferred_language").eq("id", userId).maybeSingle();
+      const email = typeof data?.email === "string" ? data.email.trim() : "";
+      return EMAIL_RE.test(email) && email.length <= 254 ? { email, language: (data?.preferred_language as string | null) ?? null } : null;
+    },
+    async loadContent(t, now) {
+      const row = rows.get(t.id);
+      if (!row) throw new Error("trial row missing");
+      const [p, biz] = await Promise.all([computeReportPayload(admin, row, now), loadBusinessCtx(admin, row.user_id)]);
+      const e = p.estimate;
+      return {
+        assistantName: biz.assistantName,
+        counts: { callsSeen: p.counts.callsSeen, unanswered: p.counts.unanswered, afterHours: p.counts.afterHours, emergencies: p.counts.emergencies, capturable: p.counts.capturable },
+        estimate: e.reason === "ok" && typeof e.lowCents === "number" && typeof e.highCents === "number" ? { lowCents: e.lowCents, highCents: e.highCents } : null,
+      };
+    },
+    send: (to, m) => sendMail(to, m.subject, m.html, m.text),
+    async log(kind, t, detail) {
+      await admin.from("shadow_events").insert({ user_id: t.user_id, trial_id: t.id, kind, detail });
+    },
+    nowMs: () => Date.now(),
+  };
 
-    const { data: prof } = await admin.from("profiles").select("email, company_name").eq("id", t.user_id).maybeSingle();
-    const to = prof?.email as string | undefined;
-    let ok = false;
-    if (to) {
-      const p = await computeReportPayload(admin, t, nowIso);
-      const c = p.counts;
-      const day = Math.min(7, trialDay(t.started_at, nowIso));
-      const est = p.estimate.reason === "ok" ? `${money(p.estimate.lowCents)} – ${money(p.estimate.highCents)} (${ESTIMATE_LABEL})` : null;
-      const lines = [
-        `Day ${day} of your Shadow Mode trial. Sarah has been listening — she has not spoken to any caller.`,
-        `Calls seen: ${c.callsSeen}. Missed / voicemail / abandoned: ${c.unanswered}. After-hours: ${c.afterHours}. Emergencies flagged: ${c.emergencies}.`,
-        `Calls Sarah would have captured: ${c.capturable}.`,
-        ...(due === 7 && est ? [`Estimated revenue range: ${est}. This is a projection, not realized revenue.`] : []),
-        `Review her decisions and see the full report: ${site}/dashboard/shadow-mode`,
-      ];
-      const html = `<p>${lines.map(esc).join("</p><p>")}</p>`;
-      ok = (await sendMail(to, `Shadow Mode — day ${due} update`, html, lines.join("\n\n"))).ok;
-    }
-    if (ok) {
-      sent++;
-      await admin.from("shadow_events").insert({ user_id: t.user_id, trial_id: t.id, kind: "digest_sent", detail: { day: due } });
-    } else {
-      failed++;
-      // release the claim so the next run retries
-      await admin.from("shadow_trials").update({ digests_sent: (t.digests_sent ?? []).filter((d) => d !== due) }).eq("id", t.id);
-    }
+  try {
+    const result = await runDigest(ports, nowIso, site);
+    return json({ ok: true, ...result });
+  } catch (e) {
+    console.error("shadow-digest failed", e instanceof Error ? e.message.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]") : "error");
+    return json({ error: "Digest run failed." }, 502);
   }
-  return json({ ok: true, sent, failed });
 });
