@@ -4,7 +4,8 @@
 // Every price shown here comes from PRICING_PLANS. The amount Stripe actually charges is always the Stripe session's own
 // total, shown inside the payment box; the summary on our page is a plain-language preview and says so.
 
-import { PRICING_PLANS, type BillingCycle, type PricingPlan } from '@/lib/pricing';
+import type { BillingCycle, PricingPlan } from '@/lib/pricing';
+import { formatCurrency } from '@/lib/format';
 import { TRIAL_DAYS } from './trial';
 import { DEFAULT_BILLING, parseBillingParam, parsePlanParam, type SelectablePlanId } from './intent';
 
@@ -12,7 +13,7 @@ export const CHECKOUT_PATH = '/checkout';
 export type PurchasablePlanId = Exclude<SelectablePlanId, 'enterprise'>;
 
 /** Rollout switch. Off (anything but the string "true") keeps the existing hosted Stripe page exactly as before. */
-export function embeddedCheckoutEnabled(flag: unknown = (import.meta as { env?: Record<string, unknown> }).env?.VITE_EMBEDDED_CHECKOUT): boolean {
+export function embeddedCheckoutEnabled(flag: unknown = import.meta.env.VITE_EMBEDDED_CHECKOUT): boolean {
   return flag === 'true';
 }
 
@@ -32,10 +33,9 @@ export function parseCheckoutParams(search: string | URLSearchParams): { plan: P
   return { plan, billing: parseBillingParam(sp.get('billing')) ?? DEFAULT_BILLING };
 }
 
-const usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 });
-/** Whole dollars when exact ($99), cents otherwise ($82.50). */
-export const formatUsd = (n: number): string => (Number.isInteger(n) ? usd0.format(n) : usd2.format(n));
+/** Whole dollars when exact ($99), cents otherwise ($82.50). Pinned to en-US: this page sells in US dollars to US shops. */
+export const formatUsd = (n: number): string =>
+  formatCurrency(n, 'USD', Number.isInteger(n) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }, 'en-US');
 
 export interface OrderSummary {
   planName: string;
@@ -98,6 +98,6 @@ export const EMBEDDED_ERROR_COPY: Record<EmbeddedErrorCode, string> = {
   promo_invalid: 'That promo code isn’t valid. Check it and try again.',
   annual_unavailable: 'Yearly billing isn’t available for this plan yet. Choose monthly.',
   not_eligible: 'Only the account owner can choose a plan.',
-  not_configured: 'Checkout isn’t ready on our side. You can use Stripe’s secure page below instead.',
-  unavailable: 'We couldn’t load the payment form. Try again, or use Stripe’s secure page below.',
+  not_configured: 'Checkout isn’t ready on our side. You can use Stripe’s secure page instead.',
+  unavailable: 'We couldn’t load the payment form. Try again, or use Stripe’s secure page.',
 };
