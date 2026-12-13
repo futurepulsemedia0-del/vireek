@@ -15,6 +15,7 @@ export const CAPABILITIES = [
   'sms_campaigns',
   'shadow_live_listen',
   'public_demo',
+  'call_routing_live',
 ] as const;
 export type Capability = (typeof CAPABILITIES)[number];
 
