@@ -1,0 +1,55 @@
+{
+  "log": {
+    "title": "Transferencias de llamadas al equipo",
+    "subtitle": "Últimas transferencias de llamadas en vivo. Solo se guardan los últimos cuatro dígitos del número.",
+    "loading": "Cargando transferencias…",
+    "error": "No se pudieron cargar las transferencias.",
+    "retry": "Reintentar",
+    "empty": "Aún no hay transferencias.",
+    "shadowBadge": "Solo registro",
+    "shadowHint": "Solo registrado. La llamada siguió el enrutamiento habitual.",
+    "number": "Número terminado en {{last4}}",
+    "initiatedBy": { "ai": "Asistente de IA", "operator": "Miembro del equipo" },
+    "source": {
+      "on_call_rotation": "Rotación de guardia",
+      "legacy_schedule": "Calendario de guardia",
+      "emergency_rule": "Regla de emergencia",
+      "human_request_rule": "Regla de petición de persona",
+      "profile_escalation": "Número de escalamiento",
+      "forwarding_number": "Número de reenvío"
+    },
+    "mode": { "cold": "Transferencia directa", "warm_message": "Transferencia cálida con aviso previo" },
+    "status": {
+      "planned": "Iniciada",
+      "connected": "Conectada",
+      "no_answer": "Sin respuesta",
+      "busy": "Ocupado",
+      "failed": "Fallida",
+      "unconfirmed": "Sin confirmar"
+    }
+  },
+  "settings": {
+    "title": "Escalamiento a una persona",
+    "intro": "Sarah puede incorporar a una persona real del equipo a la llamada: ante un cliente molesto, una petición de hablar con alguien o cualquier cosa que la IA no deba resolver sola.",
+    "enableLabel": "Activar el escalamiento en vivo",
+    "enableHint": "Desactivado por defecto. Actívalo cuando haya un número listo para recibir llamadas escaladas.",
+    "phoneLabel": "Número de escalamiento",
+    "phoneHint": "Adonde Sarah conecta a quien llama: un móvil, una línea de recepción o un grupo de timbre.",
+    "phonePlaceholder": "+1 (555) 123-4567",
+    "modeHeading": "Cómo funciona el traspaso",
+    "modeGroup": "Modo de escalamiento",
+    "modeWarm": "Transferencia cálida",
+    "modeBarge": "Intervención en la llamada",
+    "warmLead": "Transferencia cálida:",
+    "warmBody": "Sarah informa a quien contesta (nombre de quien llama, motivo de la llamada, lo que ya se haya recogido) y después conecta la llamada. Quien llama no tiene que repetirse.",
+    "warmPlanNote": "El aviso hablado requiere el plan Professional o superior. En otros planes la llamada se transfiere directamente.",
+    "bargeLead": "Intervención en la llamada:",
+    "bargeBody": "Un miembro del equipo puede entrar en una llamada en curso y escuchar en vivo antes de decidir si interviene. Útil para formación o para tomar una decisión rápida en un trabajo urgente.",
+    "triggers": "Las condiciones de activación (la persona pide hablar con alguien, frustración repetida, una palabra de emergencia) se ajustan con tu contacto de incorporación para que el escalamiento se active solo cuando debe.",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "toastPhoneInvalid": "Introduce el número en formato internacional, por ejemplo +15551234567.",
+    "toastSaveError": "No se pudo guardar la configuración de escalamiento. Inténtalo de nuevo.",
+    "toastSaved": "Configuración de escalamiento guardada."
+  }
+}
