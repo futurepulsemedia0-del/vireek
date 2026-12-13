@@ -38,6 +38,28 @@ ALTER TABLE public.call_routing_configs DROP CONSTRAINT IF EXISTS call_routing_l
 ALTER TABLE public.call_routing_configs
   ADD CONSTRAINT call_routing_live_mode_check CHECK (live_mode IN ('off', 'shadow', 'enforce'));
 
+-- Shadow/enforce only make sense for a flow that was published. Existing rows are all 'off', so this is safe.
+ALTER TABLE public.call_routing_configs DROP CONSTRAINT IF EXISTS call_routing_live_requires_published;
+ALTER TABLE public.call_routing_configs
+  ADD CONSTRAINT call_routing_live_requires_published CHECK (live_mode = 'off' OR published IS NOT NULL);
+
+-- Switching live_mode must not bump updated_at: that column is the optimistic lock of the flow editor, and a mode
+-- switch from another tab would otherwise make an open editor fail with "changed elsewhere".
+CREATE OR REPLACE FUNCTION public.call_routing_touch_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  IF NEW.live_mode IS DISTINCT FROM OLD.live_mode
+     AND (to_jsonb(NEW) - 'live_mode' - 'updated_at' - 'updated_by') IS NOT DISTINCT FROM (to_jsonb(OLD) - 'live_mode' - 'updated_at' - 'updated_by') THEN
+    NEW.updated_at := OLD.updated_at;
+    RETURN NEW;
+  END IF;
+  NEW.updated_at := clock_timestamp();
+  RETURN NEW;
+END;
+$$;
+
 ALTER TABLE public.calls
   ADD COLUMN IF NOT EXISTS routing_language_hint text,
   ADD COLUMN IF NOT EXISTS routing_department_hint text;
@@ -48,6 +70,12 @@ ALTER TABLE public.calls
     (routing_language_hint IS NULL OR char_length(routing_language_hint) <= 60)
     AND (routing_department_hint IS NULL OR char_length(routing_department_hint) <= 80)
   );
+
+-- Platform kill switch (staff-controlled, per capability and per organisation). Stopping it sends every transfer back
+-- to the legacy chain; it never blocks a call. The guard fails closed, which here means "legacy routing".
+INSERT INTO public.kill_switches (key, label, description, risk)
+VALUES ('call_routing_live', 'Live call routing', 'Stops published-flow routing of live transfers (language / department / hours). Transfers fall back to the forwarding number and on-call rules.', 'high')
+ON CONFLICT (key) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS public.call_routing_decisions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -96,9 +124,52 @@ CREATE TRIGGER trg_call_routing_decisions_immutable
   BEFORE UPDATE ON public.call_routing_decisions
   FOR EACH ROW EXECUTE FUNCTION public.call_routing_decisions_immutable();
 
+-- Retention: audit rows older than the keep window are deleted in bounded batches (10 000 per run, daily), so a
+-- backlog drains over several runs instead of holding a long lock. At least 30 days are always kept.
+CREATE OR REPLACE FUNCTION public.call_routing_decisions_prune(p_keep interval DEFAULT interval '400 days')
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_deleted integer;
+BEGIN
+  IF p_keep < interval '30 days' THEN
+    RAISE EXCEPTION 'call_routing_decisions_prune: keep must be at least 30 days';
+  END IF;
+  DELETE FROM public.call_routing_decisions
+   WHERE id IN (
+     SELECT id FROM public.call_routing_decisions
+      WHERE created_at < now() - p_keep
+      ORDER BY created_at
+      LIMIT 10000
+   );
+  GET DIAGNOSTICS v_deleted = ROW_COUNT;
+  RETURN v_deleted;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.call_routing_decisions_prune(interval) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.call_routing_decisions_prune(interval) TO service_role;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+    PERFORM cron.schedule('vireek-call-routing-decisions-prune', '20 3 * * *', 'select public.call_routing_decisions_prune()');
+  ELSE
+    RAISE NOTICE 'pg_cron not enabled: run select public.call_routing_decisions_prune() daily from an external scheduler.';
+  END IF;
+END $$;
+
 /* Rollback (manual):
 DROP TABLE IF EXISTS public.call_routing_decisions;
 DROP FUNCTION IF EXISTS public.call_routing_decisions_immutable();
 ALTER TABLE public.calls DROP COLUMN IF EXISTS routing_language_hint, DROP COLUMN IF EXISTS routing_department_hint;
+ALTER TABLE public.call_routing_configs DROP CONSTRAINT IF EXISTS call_routing_live_requires_published;
+CREATE OR REPLACE FUNCTION public.call_routing_touch_updated_at() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at := clock_timestamp(); RETURN NEW; END; $$;
+DELETE FROM public.kill_switches WHERE key = 'call_routing_live';
+DROP FUNCTION IF EXISTS public.call_routing_decisions_prune(interval);
+-- if pg_cron is enabled: SELECT cron.unschedule('vireek-call-routing-decisions-prune');
 ALTER TABLE public.call_routing_configs DROP COLUMN IF EXISTS live_mode;
 */
