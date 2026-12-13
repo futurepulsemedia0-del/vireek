@@ -1,0 +1,16 @@
+{
+  "region": "Sofortmeldungen",
+  "type": {
+    "emergency_call": "Notruf",
+    "missed_call": "Verpasster Anruf",
+    "new_lead": "Neue Anfrage"
+  },
+  "acknowledge": "Bestätigen",
+  "acknowledging": "Wird bestätigt…",
+  "open": "Öffnen",
+  "silence": "Klingeln stummschalten",
+  "dismiss": "Schließen",
+  "more": "+{{n}} weitere",
+  "soundBlocked": "Ihr Browser blockiert den Alarmton. Tippen Sie irgendwo auf die Seite, um ihn zu aktivieren.",
+  "ackFailed": "Die Meldung konnte nicht bestätigt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+}
