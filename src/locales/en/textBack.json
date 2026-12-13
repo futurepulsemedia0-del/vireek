@@ -1,0 +1,66 @@
+{
+  "title": "Missed-call text-back",
+  "subtitle": "Texts a caller automatically when nobody picked up, then rings them back if they are still unreached.",
+  "loading": "Loading settings…",
+  "loadError": "Could not load the text-back settings. Try again.",
+  "retry": "Try again",
+  "saved": "Text-back settings saved.",
+  "saveError": "Could not save the settings. Try again.",
+  "save": "Save settings",
+  "saving": "Saving…",
+  "enabled": {
+    "label": "Send text-back",
+    "help": "When off, missed calls are not texted and no callback is placed."
+  },
+  "cooldown": {
+    "label": "One text per caller every (minutes)",
+    "help": "Repeat missed calls inside this window do not text again. {{min}}–{{max}}."
+  },
+  "maxAge": {
+    "label": "Skip calls older than (minutes)",
+    "help": "Calls that are older than this when the workflow runs are never texted. {{min}}–{{max}}."
+  },
+  "voicemail": {
+    "label": "Also text callers who left a voicemail"
+  },
+  "bookingLink": {
+    "label": "Include a tracked booking link"
+  },
+  "optOut": {
+    "label": "Add an opt-out line",
+    "help": "Adds “Reply STOP to opt out.” at the end of every text-back."
+  },
+  "callback": {
+    "label": "Call back after 10 minutes if still unreached",
+    "help": "Skipped automatically when the caller rang again, booked, or the lead moved on."
+  },
+  "language": {
+    "label": "Message language",
+    "help": "Used for the default message and the opt-out line."
+  },
+  "body": {
+    "label": "Custom message (optional)",
+    "help": "Use {{business_name}} for your business name. Leave empty to use the default.",
+    "placeholder": "Sorry we missed your call at {{business_name}}. Reply here and we’ll help.",
+    "count": "{{count}} / {{max}}"
+  },
+  "preview": {
+    "title": "Preview",
+    "note": "This is how the text reads for a caller. The booking link only appears when online booking is on."
+  },
+  "stats": {
+    "title": "Last {{days}} days",
+    "empty": "No text-backs yet.",
+    "sent": "Sent",
+    "deferred": "Queued for later (quiet hours)",
+    "suppressed": "Blocked (opt-out or compliance)",
+    "failed": "Failed",
+    "ambiguous": "Unconfirmed (needs a look)",
+    "claimed": "In progress"
+  },
+  "errors": {
+    "cooldown": "Enter a whole number between {{min}} and {{max}}.",
+    "maxAge": "Enter a whole number between {{min}} and {{max}}.",
+    "body": "The message must be between 1 and {{max}} characters."
+  }
+}
