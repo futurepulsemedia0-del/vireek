@@ -26,6 +26,7 @@ import {
   fetchRoutingContext,
   fetchRoutingRecord,
   publishRouting,
+  routingErrorMessage,
   saveRoutingDraft,
   simulateCall,
   validateConfig,
@@ -157,7 +158,7 @@ export function CallRoutingPage() {
       setConflict(true);
       toast(err.message, 'error');
     } else {
-      toast(fallbackMessage, 'error');
+      toast(routingErrorMessage(err) ?? fallbackMessage, 'error');
     }
   };
 
@@ -213,7 +214,8 @@ export function CallRoutingPage() {
   }
 
   const selectedRule = config?.rules.find((r) => r.id === selectedId) ?? null;
-  const statusLabel = !record?.published ? 'Draft only' : unpublished ? `Live v${record.publishedVersion} · unpublished changes` : `Live v${record.publishedVersion}`;
+  // "Published" is always true; whether transfers actually follow it is the Live routing panel's mode, not this label's claim.
+  const statusLabel = !record?.published ? 'Draft only' : unpublished ? `Published v${record.publishedVersion} · unpublished changes` : `Published v${record.publishedVersion}`;
   const statusStyle = !record?.published ? 'bg-bg-tertiary text-text-secondary' : unpublished ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success';
 
   const header = (
@@ -279,7 +281,7 @@ export function CallRoutingPage() {
           icon={GitBranch}
           title="Build your call flow"
           description="Start from a safe template — emergencies and after-hours calls reach your AI receptionist — then customize it."
-          action={{ label: 'Create starter flow', onClick: () => setConfig(createStarterConfig(browserTimezone())) }}
+          action={{ label: 'Create starter flow', onClick: () => setConfig(createStarterConfig(ctx.businessTimezone ?? browserTimezone())) }}
         />
       </DashboardLayout>
     );
@@ -348,6 +350,11 @@ export function CallRoutingPage() {
             )}
           </div>
           {simResult && <RoutingSimulator config={config} input={simInput} result={simResult} languageOptions={languageOptions} onChange={setSimInput} />}
+          {ctx.businessTimezone && ctx.businessTimezone !== config.timezone && (
+            <div role="status" className="rounded-2xl border border-warning/40 bg-warning-subtle p-4 text-xs leading-relaxed text-text-primary">
+              This flow is set to {config.timezone}, but your business profile uses {ctx.businessTimezone}. Live calls evaluate business hours and time windows in the business profile time zone, so the simulator can differ from real calls.
+            </div>
+          )}
           <FlowSettings config={config} ctx={ctx} onChange={(c) => edit(() => c)} />
           {accountOwnerId && user && (
             <LiveRoutingPanel accountOwnerId={accountOwnerId} userId={user.id} hasPublished={Boolean(record?.published)} canEdit={canAccess} />
