@@ -18,6 +18,7 @@ import { LANGUAGE_META, SUPPORTED_LANGUAGES } from "../i18n/languages.ts";
 export type RuleKind = "emergency" | "holiday" | "hours" | "language" | "department";
 export type TargetKind = "ai" | "member" | "department" | "phone" | "voicemail";
 export type RingStrategy = "simultaneous" | "sequential";
+export type DayKey = "sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat";
 
 export interface RoutingTarget {
   kind: TargetKind;
@@ -25,6 +26,16 @@ export interface RoutingTarget {
   departmentId?: string;
   phone?: string;
   ringSeconds: number;
+}
+
+/**
+ * Limits an "hours" rule to certain days/times (custom after-hours rules). `days` name the day a window STARTS on;
+ * a window whose `to` is earlier than `from` runs past midnight and belongs to the day it started on.
+ */
+export interface AfterHoursWindow {
+  days: DayKey[];
+  from: string;
+  to: string;
 }
 
 export interface RoutingRule {
@@ -35,6 +46,8 @@ export interface RoutingRule {
   languages: string[];
   departmentId: string | null;
   hoursState: "open" | "closed";
+  /** kind === 'hours' only. null/undefined = the whole open/closed state. A malformed window never matches. */
+  window?: AfterHoursWindow | null;
   target: RoutingTarget;
   overflow: RoutingTarget | null;
 }
@@ -109,7 +122,7 @@ export const MAX_RING_SECONDS = 60;
 export const DEFAULT_RING_SECONDS = 20;
 export const MAX_CHAIN = 40;
 export const E164_PATTERN = /^\+[1-9]\d{7,14}$/;
-const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+const DAY_KEYS: readonly DayKey[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 // ---------------------------------------------------------------------------------------------
 // Language key
@@ -197,16 +210,68 @@ function weekdayOf(date: string): number {
   return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 
-export function isOpenAt(hours: BusinessHours | null, at: WallClock): { open: boolean; configured: boolean } {
-  if (!hours || Object.keys(hours).length === 0) return { open: true, configured: false };
-  const cfg = hours[DAY_KEYS[weekdayOf(at.date)]];
-  if (!cfg || cfg.closed) return { open: false, configured: true };
+/** One day's shift. `spill` = the part of YESTERDAY's overnight shift (close < open) that falls into today. */
+function shiftCovers(cfg: BusinessHours[string] | undefined, now: number, part: "today" | "spill"): boolean {
+  if (!cfg || cfg.closed) return false;
   const open = toMinutes(cfg.open);
   const close = toMinutes(cfg.close);
+  if (open === null || close === null || open === close) return false;
+  if (close > open) return part === "today" && now >= open && now < close;
+  return part === "today" ? now >= open : now < close;
+}
+
+export function isOpenAt(hours: BusinessHours | null, at: WallClock): { open: boolean; configured: boolean } {
+  if (!hours || Object.keys(hours).length === 0) return { open: true, configured: false };
   const now = toMinutes(at.time);
-  if (open === null || close === null || now === null || open === close) return { open: false, configured: true };
-  const isOpen = close > open ? now >= open && now < close : now >= open || now < close;
-  return { open: isOpen, configured: true };
+  if (now === null) return { open: false, configured: true };
+  const idx = weekdayOf(at.date);
+  // An overnight shift (e.g. Mon 18:00 -> 02:00) keeps Tuesday 00:00-02:00 open even when Tuesday itself is closed.
+  const open = shiftCovers(hours[DAY_KEYS[idx]], now, "today") || shiftCovers(hours[DAY_KEYS[(idx + 6) % 7]], now, "spill");
+  return { open, configured: true };
+}
+
+// ---------------------------------------------------------------------------------------------
+// After-hours windows
+// ---------------------------------------------------------------------------------------------
+
+function windowMinutes(value: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(value);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 24 || min > 59 || (h === 24 && min > 0)) return null;
+  return h * 60 + min;
+}
+
+/** null/undefined window = no limit (always inside). Degenerate windows (from === to, no days, bad times) never match. */
+export function inWindow(w: AfterHoursWindow | null | undefined, at: WallClock): boolean {
+  if (!w) return true;
+  const from = windowMinutes(w.from);
+  const to = windowMinutes(w.to);
+  const now = windowMinutes(at.time);
+  if (from === null || to === null || now === null || from === to) return false;
+  const idx = weekdayOf(at.date);
+  const today = DAY_KEYS[idx];
+  const yesterday = DAY_KEYS[(idx + 6) % 7];
+  if (from < to) return w.days.includes(today) && now >= from && now < to;
+  return (w.days.includes(today) && now >= from) || (w.days.includes(yesterday) && now < to);
+}
+
+/** A window that can never match. Malformed input becomes this, so a broken custom rule fails closed. */
+const NEVER_WINDOW: AfterHoursWindow = { days: [], from: "00:00", to: "00:00" };
+
+function normalizeWindow(raw: unknown): AfterHoursWindow | null {
+  if (raw === null || raw === undefined) return null;
+  if (!isRecord(raw)) return NEVER_WINDOW;
+  const days = Array.isArray(raw.days)
+    ? Array.from(new Set(raw.days.filter((d): d is DayKey => typeof d === "string" && (DAY_KEYS as readonly string[]).includes(d))))
+    : [];
+  const from = typeof raw.from === "string" ? raw.from.slice(0, 5) : "";
+  const to = typeof raw.to === "string" ? raw.to.slice(0, 5) : "";
+  const a = windowMinutes(from);
+  const b = windowMinutes(to);
+  if (days.length === 0 || a === null || b === null || a === b) return NEVER_WINDOW;
+  return { days, from, to };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -257,6 +322,7 @@ export function normalizePublishedConfig(raw: unknown): CallRoutingConfig | null
       languages: asStringArray(r.languages, 20),
       departmentId: typeof r.departmentId === "string" ? r.departmentId : null,
       hoursState: r.hoursState === "open" ? ("open" as const) : ("closed" as const),
+      window: r.kind === "hours" ? normalizeWindow(r.window) : null,
       target: normalizeTarget(r.target, "ai"),
       overflow: r.overflow ? normalizeTarget(r.overflow, "voicemail") : null,
     }));
@@ -371,7 +437,8 @@ export function decideRoute(config: CallRoutingConfig, data: RoutingData, facts:
         break;
       case "hours": {
         const currentlyOpen = hoursState.open && !holiday;
-        ok = rule.hoursState === "open" ? currentlyOpen : !currentlyOpen;
+        const stateMatches = rule.hoursState === "open" ? currentlyOpen : !currentlyOpen;
+        ok = stateMatches && inWindow(rule.window, at);
         break;
       }
       case "language":
