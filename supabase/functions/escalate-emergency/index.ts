@@ -22,6 +22,7 @@ import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { sendSms, sendVoiceCall } from "../_shared/notify/deliver.ts";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
 import { startEmergencyIncident } from "../_shared/emergency/startIncident.ts";
+import { checkSharedSecret } from "../_shared/http/core.ts";
 import { languageKey } from "../_shared/call-routing/engine.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,7 +67,7 @@ Deno.serve(async (req: Request) => {
     const expectedSecret = Deno.env.get("ESCALATION_WEBHOOK_SECRET");
     if (expectedSecret) {
       const providedSecret = req.headers.get("X-Webhook-Secret");
-      if (providedSecret !== expectedSecret) {
+    if (!checkSharedSecret(expectedSecret, providedSecret)) {
         console.error(JSON.stringify({ event: "emergency_escalation_unauthorized", requestId }));
         return jsonResponse({ success: false, error: "Unauthorized", requestId }, 401);
       }
@@ -79,7 +80,13 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: false, error: "Invalid JSON body", requestId }, 400);
     }
 
-    console.log(JSON.stringify({ event: "emergency_escalation_received", requestId, payload }));
+    console.log(JSON.stringify({
+      event: "emergency_escalation_received",
+      requestId,
+      call_id: payload?.call_id ?? null,
+      user_id: payload?.user_id ?? null,
+      fields: payload && typeof payload === "object" ? Object.keys(payload).slice(0, 20) : [],
+    }));
 
     if (!payload.call_id) {
       return jsonResponse({ success: false, error: "Missing call_id", requestId }, 400);
