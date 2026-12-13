@@ -4,6 +4,7 @@ import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { CurrencySwitcher } from '@/components/CurrencySwitcher';
+import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { formatPrice } from '@/lib/currency';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
@@ -19,6 +20,7 @@ const CORE_PLANS = PRICING_PLANS.filter((plan) => plan.core);
 export function Pricing() {
   const [billing, setBilling] = useState<BillingCycle>('annual');
   const { currency } = useCurrency();
+  const { user } = useAuth();
 
   return (
     <section id="pricing" className="py-24 md:py-28">
