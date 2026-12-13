@@ -30,8 +30,6 @@ export interface AuditRow {
   reason: string | null;
   differs_from_legacy: boolean;
   emergency: boolean;
-    /** business_profile.timezone. Business hours and windows are written in this zone, so it wins over the flow's own time zone. */
-  timezone?: string | null;
   human_requested: boolean;
 }
 
@@ -46,6 +44,8 @@ export interface TransferInput {
   vapiCallId: string | null;
   now: Date;
   businessHours: BusinessHours | null;
+  /** business_profile.timezone. Business hours and windows are written in this zone, so it wins over the flow's own time zone. */
+  timezone?: string | null;
   holidays: { date?: string }[] | null;
   emergency: boolean;
   humanRequested: boolean;
@@ -101,8 +101,10 @@ export async function resolveLiveTransfer(ports: Ports, input: TransferInput): P
 
     const hints = await withTimeout(input.loadHints(), budget, "routing_hints");
 
+    // The business profile time zone is the one the business hours were written in, so it wins over the flow's own zone.
+    const zoned = input.timezone ? { ...config, timezone: input.timezone } : config;
     const decision = decideRoute(
-      config,
+      zoned,
       {
         businessHours: input.businessHours,
         holidayDates: (input.holidays ?? []).map((h) => h.date).filter((d): d is string => typeof d === "string" && HOLIDAY_DATE.test(d)),
