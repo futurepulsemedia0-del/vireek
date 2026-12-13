@@ -30,6 +30,8 @@ export interface AuditRow {
   reason: string | null;
   differs_from_legacy: boolean;
   emergency: boolean;
+    /** business_profile.timezone. Business hours and windows are written in this zone, so it wins over the flow's own time zone. */
+  timezone?: string | null;
   human_requested: boolean;
 }
 
