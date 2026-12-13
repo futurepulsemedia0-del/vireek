@@ -13,6 +13,7 @@ import { RoutingFlow, RULE_ICONS } from '@/components/call-routing/RoutingFlow';
 import { RuleEditor, FallbackEditor } from '@/components/call-routing/RuleEditor';
 import { RoutingSimulator } from '@/components/call-routing/RoutingSimulator';
 import { FlowSettings } from '@/components/call-routing/FlowSettings';
+import { LiveRoutingPanel } from '@/components/call-routing/LiveRoutingPanel';
 import {
   COMMON_LANGUAGES,
   MAX_RULES,
@@ -179,7 +180,7 @@ export function CallRoutingPage() {
     try {
       const base = !record || dirty ? await saveRoutingDraft(accountOwnerId, user.id, config, record?.updatedAt ?? null) : record;
       setRecord(await publishRouting(accountOwnerId, user.id, config, base.publishedVersion, base.updatedAt));
-      toast('Routing published. New calls use this flow.', 'success');
+      toast('Routing published. Turn on Live routing below to apply it to transfers.', 'success');
     } catch (err) {
       handleError(err, 'Could not publish. Nothing was changed.');
     } finally {
@@ -348,13 +349,16 @@ export function CallRoutingPage() {
           </div>
           {simResult && <RoutingSimulator config={config} input={simInput} result={simResult} languageOptions={languageOptions} onChange={setSimInput} />}
           <FlowSettings config={config} ctx={ctx} onChange={(c) => edit(() => c)} />
+          {accountOwnerId && user && (
+            <LiveRoutingPanel accountOwnerId={accountOwnerId} userId={user.id} hasPublished={Boolean(record?.published)} canEdit={canAccess} />
+          )}
         </div>
       </div>
 
       <ConfirmDialog
         open={confirmPublish}
         title="Publish this call flow?"
-        description="New incoming calls will follow this flow immediately. Calls already in progress are not affected."
+        description="This becomes the published version. Transfers only follow it once Live routing is turned on, and calls already in progress are not affected."
         confirmLabel={publishing ? 'Publishing…' : 'Publish flow'}
         onConfirm={handlePublish}
         onCancel={() => setConfirmPublish(false)}
