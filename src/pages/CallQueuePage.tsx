@@ -20,7 +20,7 @@ import {
   type QueueOutcome,
   type QueueReason,
 } from '@/lib/callQueue';
-import { loadQueueSnapshot, logQueueOutcome, sendQueueSms, type QueueSnapshot } from '@/lib/callQueueData';
+import { loadQueueSnapshot, logQueueOutcome, releaseSendKey, sendKeyFor, sendQueueSms, type QueueSnapshot } from '@/lib/callQueueData';
 
 const REFRESH_MS = 5 * 60_000;
 
@@ -98,7 +98,7 @@ export function CallQueuePage() {
   const afterHours = !isWithinCallingHours(new Date(now));
 
   const record = useCallback(
-    async (item: QueueItem, outcome: QueueOutcome, channel: 'call' | 'sms' | 'none', note?: string) => {
+async (item: QueueItem, outcome: QueueOutcome, channel: 'call' | 'sms' | 'none', note?: string, successMessage?: string) => {
       const snoozeUntil = snoozeUntilFor(outcome);
       const optimistic: OutcomeRecord = { itemKey: item.key, outcome, snoozeUntil, createdAt: new Date().toISOString() };
       setLocal((prev) => [...prev, optimistic]);
@@ -106,7 +106,8 @@ export function CallQueuePage() {
       setTexting(null);
       try {
         await logQueueOutcome({ item, outcome, channel, note, snoozeUntil });
-        toast(`Logged: ${OUTCOME_META[outcome].label}`, 'success');
+        releaseSendKey(item.key);
+        toast(successMessage ?? `Logged: ${OUTCOME_META[outcome].label}`, 'success');
       } catch (err) {
         setLocal((prev) => prev.filter((o) => o !== optimistic));
         toast(err instanceof Error ? err.message : 'Could not save the outcome.', 'error');
@@ -244,7 +245,7 @@ interface CardProps {
   texting: boolean;
   onLogging: (open: boolean) => void;
   onTexting: (open: boolean) => void;
-  onRecord: (item: QueueItem, outcome: QueueOutcome, channel: 'call' | 'sms' | 'none', note?: string) => Promise<void>;
+  onRecord: (item: QueueItem, outcome: QueueOutcome, channel: 'call' | 'sms' | 'none', note?: string, successMessage?: string) => Promise<void>;
 }
 
 function QueueCard({ item, rank, featured, now, businessName, logging, texting, onLogging, onTexting, onRecord }: CardProps) {
@@ -267,8 +268,17 @@ function QueueCard({ item, rank, featured, now, businessName, logging, texting, 
     if (!item.phone || !message.trim()) return;
     setSending(true);
     try {
-      await sendQueueSms(item.phone, message.trim(), item.customerName);
-      await onRecord(item, 'texted', 'sms', message.trim());
+      const res = await sendQueueSms(item.phone, message.trim(), item.customerName, item.key, sendKeyFor(item.key));
+      const when = res.sendAt ? new Date(res.sendAt) : null;
+      await onRecord(
+        item,
+        'texted',
+        'sms',
+        message.trim(),
+        res.deferred
+          ? `Outside texting hours — scheduled${when && !Number.isNaN(when.getTime()) ? ` for ${when.toLocaleString()}` : ''}. It has not been delivered yet.`
+          : undefined,
+      );
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not send the text.', 'error');
     } finally {
