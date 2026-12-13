@@ -3,6 +3,8 @@ import { PhoneForwarded, Users, Zap } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
+import { useWarmTransferT } from '@/i18n/warmTransferNamespace';
+import { normalizeE164 } from '@/lib/dynamicNumbers';
 
 /**
  * Dashboard settings card for "Escalation to a live human during a call"
@@ -11,15 +13,15 @@ import { supabase } from '@/lib/supabase';
  * persists to the `escalation_enabled` / `escalation_phone` / `escalation_mode`
  * columns on `profiles` (see the migration that adds them).
  *
- * NOTE: this only saves the business's *configuration*. The actual live
- * telephony behavior (detecting a trigger mid-call and bridging the caller
- * to this number) is implemented on the voice/telephony side (Vapi
- * assistant config), not in this web app — wire this saved config into
- * that assistant's transfer-destination / trigger settings.
+ * The saved number is used by the voice webhook (`_shared/on-call-transfer`): for emergency calls and for callers
+ * who ask for a person it is tried after the on-call rotation and the Business Profile rules, before the forwarding
+ * number. Only `warm_transfer` mode produces a transfer; `barge_in` does not. The number is stored as E.164.
+ * See docs/WARM_TRANSFER_ON_CALL.md.
  */
 export function EscalationSettings() {
   const { profile, refreshProfile } = useAuth();
   const { toast } = useToast();
+  const { t } = useWarmTransferT();
 
   const [enabled, setEnabled] = useState(false);
   const [phone, setPhone] = useState('');
@@ -39,8 +41,9 @@ export function EscalationSettings() {
 
   const handleSave = async () => {
     if (!profile) return;
-    if (enabled && phone.trim().length < 7) {
-      toast('Add a valid phone number before turning escalation on.', 'error');
+    const e164 = phone.trim() ? normalizeE164(phone) : null;
+    if ((enabled || phone.trim()) && !e164) {
+      toast(t('settings.toastPhoneInvalid'), 'error');
       return;
     }
     setSaving(true);
@@ -48,15 +51,16 @@ export function EscalationSettings() {
       .from('profiles')
       .update({
         escalation_enabled: enabled,
-        escalation_phone: phone.trim() || null,
+        escalation_phone: e164,
         escalation_mode: mode,
       })
       .eq('id', profile.id);
 
     if (error) {
-      toast('Could not save escalation settings. Please try again.', 'error');
+      toast(t('settings.toastSaveError'), 'error');
     } else {
-      toast('Escalation settings saved.', 'success');
+      toast(t('settings.toastSaved'), 'success');
+      setPhone(e164 ?? '');
       setDirty(false);
       await refreshProfile();
     }
@@ -70,18 +74,17 @@ export function EscalationSettings() {
           <PhoneForwarded size={16} />
         </span>
         <div>
-          <h2 className="text-base font-semibold text-text-primary">Escalation to a live person</h2>
+          <h2 className="text-base font-semibold text-text-primary">{t('settings.title')}</h2>
           <p className="mt-1 text-sm text-text-secondary">
-            Let Sarah bring a real team member into a call — for a frustrated caller, a request to
-            &ldquo;talk to someone,&rdquo; or anything outside what the AI should handle alone.
+            {t('settings.intro')}
           </p>
         </div>
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-4 border-t border-border/60 py-4">
         <div>
-          <p className="text-sm font-medium text-text-primary">Enable live escalation</p>
-          <p className="mt-0.5 text-xs text-text-secondary">Off by default — turn on once a number is ready to take escalated calls.</p>
+          <p className="text-sm font-medium text-text-primary">{t('settings.enableLabel')}</p>
+          <p className="mt-0.5 text-xs text-text-secondary">{t('settings.enableHint')}</p>
         </div>
         <button
           type="button"
@@ -107,16 +110,16 @@ export function EscalationSettings() {
         <div className="space-y-5 border-t border-border/60 pt-5">
           <div>
             <label htmlFor="escalation-phone" className="text-sm font-medium text-text-primary">
-              Escalation number
+              {t('settings.phoneLabel')}
             </label>
             <p className="mt-0.5 text-xs text-text-secondary">
-              Where Sarah connects the caller — a cell phone, a front-desk line, or a ring group.
+              {t('settings.phoneHint')}
             </p>
             <input
               id="escalation-phone"
               type="tel"
               inputMode="tel"
-              placeholder="+1 (555) 123-4567"
+              placeholder={t('settings.phonePlaceholder')}
               value={phone}
               onChange={(e) => {
                 setPhone(e.target.value);
@@ -127,10 +130,10 @@ export function EscalationSettings() {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-text-primary">How the handoff works</p>
+            <p className="text-sm font-medium text-text-primary">{t('settings.modeHeading')}</p>
             <div
               role="group"
-              aria-label="Escalation mode"
+              aria-label={t('settings.modeGroup')}
               className="mt-2 inline-flex w-full items-center gap-1 rounded-full border border-border bg-bg-primary p-1"
             >
               <button
@@ -147,7 +150,7 @@ export function EscalationSettings() {
                 }`}
               >
                 <PhoneForwarded size={14} />
-                Warm transfer
+                {t('settings.modeWarm')}
               </button>
               <button
                 type="button"
@@ -163,22 +166,18 @@ export function EscalationSettings() {
                 }`}
               >
                 <Users size={14} />
-                Barge-in
+                {t('settings.modeBarge')}
               </button>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-text-secondary">
               {mode === 'warm_transfer' ? (
                 <>
-                  <strong className="text-text-primary">Warm transfer:</strong> Sarah briefs whoever
-                  picks up — caller name, reason for the call, anything already gathered — then
-                  connects the call. The caller never has to repeat themselves.
+                  <strong className="text-text-primary">{t('settings.warmLead')}</strong> {t('settings.warmBody')}
+                  <span className="mt-1 block">{t('settings.warmPlanNote')}</span>
                 </>
               ) : (
                 <>
-                  <strong className="text-text-primary">Barge-in:</strong> a team member can drop
-                  directly into a call that&rsquo;s already in progress, listening live before
-                  deciding whether to speak up — useful for coaching or a fast judgment call on an
-                  urgent job.
+                  <strong className="text-text-primary">{t('settings.bargeLead')}</strong> {t('settings.bargeBody')}
                 </>
               )}
             </p>
@@ -187,9 +186,7 @@ export function EscalationSettings() {
           <div className="flex items-start gap-2 rounded-xl border border-border bg-bg-tertiary px-4 py-3 text-xs text-text-secondary">
             <Zap size={14} className="mt-0.5 shrink-0 text-accent" />
             <span>
-              Trigger conditions (caller asks for a person, repeated frustration, an emergency
-              keyword) are tuned with your onboarding contact so escalation fires only when it
-              should.
+              {t('settings.triggers')}
             </span>
           </div>
         </div>
@@ -202,7 +199,7 @@ export function EscalationSettings() {
           disabled={!dirty || saving}
           className="focus-ring rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity disabled:opacity-40"
         >
-          {saving ? 'Saving…' : 'Save changes'}
+          {saving ? t('settings.saving') : t('settings.save')}
         </button>
       </div>
     </div>
