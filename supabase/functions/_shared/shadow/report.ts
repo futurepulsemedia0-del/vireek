@@ -2,17 +2,20 @@
 //
 // Day-7 "Proof of Value" — pure payload builder + HTML and PDF renderers.
 // Shadow numbers are ESTIMATES: every money figure is labelled as such, the formula is printed, and
-// nothing here ever calls them "recovered" or "realized". Server-rendered strings: en + es (other
-// locales fall back to English; Persian/Arabic cannot be drawn by jsPDF's built-in fonts, so the PDF is
-// Latin-script only — the HTML report is full Unicode).
+// nothing here ever calls them "recovered" or "realized". Server-rendered strings: 9 languages
+// (en/es here, the rest in reportLocales.ts). The HTML report is full Unicode (RTL for ar/fa); the PDF
+// uses jsPDF's built-in Latin fonts, so only en/es/fr/de are drawn there and other locales fall back to English.
 
 import {
-  ESTIMATE_LABEL, computeEstimate, computeReadiness, redactPii,
+  computeEstimate, computeReadiness, redactPii,
   type Estimate, type Readiness, type ReviewStats,
 } from "./logic.ts";
+import {
+  EXTRA_STRINGS, REPORT_RTL, localizeNote, localizedFormula, pdfLocale, resolveReportLocale, type ReportLocale,
+} from "./reportLocales.ts";
 import { pdfSafe } from "../executive-report/pdf.ts";
 
-export type ReportLocale = "en" | "es";
+export type { ReportLocale };
 
 export interface ReportCounts {
   callsSeen: number; analyzed: number; unanswered: number; slowAnswers: number; afterHours: number;
@@ -106,7 +109,7 @@ export function buildReportPayload(input: {
 // ---------------------------------------------------------------------------
 // Strings
 // ---------------------------------------------------------------------------
-const T: Record<ReportLocale, Record<string, string>> = {
+const T: Record<"en" | "es", Record<string, string>> = {
   en: {
     title: "Shadow Mode — Proof of Value", sub: "7-day risk-free trial. Sarah listened; she never spoke to a caller.",
     seen: "Calls seen", unanswered: "Missed / voicemail / abandoned", afterHours: "After-hours calls", emergencies: "Emergencies flagged",
@@ -128,8 +131,9 @@ const T: Record<ReportLocale, Record<string, string>> = {
 };
 
 export function tr(locale: string, key: string): string {
-  const l: ReportLocale = locale === "es" ? "es" : "en";
-  return T[l][key] ?? T.en[key] ?? key;
+  const l = resolveReportLocale(locale);
+  const base = T as Record<string, Record<string, string> | undefined>;
+  return base[l]?.[key] ?? EXTRA_STRINGS[l]?.[key] ?? T.en[key] ?? EXTRA_STRINGS.en[key] ?? key;
 }
 
 export function esc(s: unknown): string {
@@ -156,7 +160,7 @@ function readinessText(p: ReportPayload, locale: string): string {
 // HTML (self-contained, escaped, printable, light/dark safe)
 // ---------------------------------------------------------------------------
 export function renderReportHtml(p: ReportPayload, opts: { companyName?: string; locale?: string; currency?: string } = {}): string {
-  const locale = opts.locale === "es" ? "es" : "en";
+  const locale = resolveReportLocale(opts.locale);
   const cur = opts.currency ?? "USD";
   const t = (k: string) => esc(tr(locale, k));
   const c = p.counts;
@@ -169,7 +173,7 @@ export function renderReportHtml(p: ReportPayload, opts: { companyName?: string;
   const items = (["forwarding", "hours", "emergency_rules", "test_call"] as const)
     .map((k) => `<li>${p.setup[k] ? "✔" : "○"} ${t(k)} — ${p.setup[k] ? t("done") : t("todo")}</li>`).join("");
   return `<!doctype html>
-<html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${locale}"${REPORT_RTL.has(locale) ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t("title")}</title>
 <style>
 :root{--bg:#fff;--fg:#141413;--muted:#73726c;--line:#e8e6dc;--accent:#9f4223;--warn:#934126}
@@ -183,7 +187,7 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--li
 .sr{position:absolute;left:-9999px}@media print{body{padding:0}}
 </style></head><body>
 <header><h1>${t("title")}</h1><p class="muted">${esc(opts.companyName ?? "")} ${opts.companyName ? "·" : ""} ${t("sub")}</p></header>
-<div class="banner" role="note">${esc(ESTIMATE_LABEL)}. ${esc(p.notes[0])}</div>
+<div class="banner" role="note">${esc(tr(locale, "estimateLabel"))}. ${esc(localizeNote(p.notes[0], locale))}</div>
 <main>
 <h2>${t("seen")}</h2>
 <dl class="grid">
@@ -191,12 +195,12 @@ ${stat(t("seen"), String(c.callsSeen))}${stat(t("unanswered"), String(c.unanswer
 ${stat(t("emergencies"), String(c.emergencies))}${stat(t("capture"), String(c.capturable))}${stat(t("readiness"), readinessText(p, locale))}
 </dl>
 <h2>${t("est")}</h2>
-<p><strong>${esc(estimateText(p, locale, cur))}</strong> <span class="muted">(${esc(ESTIMATE_LABEL)})</span></p>
+<p><strong>${esc(estimateText(p, locale, cur))}</strong> <span class="muted">(${esc(tr(locale, "estimateLabel"))})</span></p>
 ${p.estimate.reason === "ok" ? `<p class="muted">${t("point")}: ${esc(money(p.estimate.pointCents, cur))}</p>` : ""}
-<details open><summary>${t("formula")}</summary><p class="muted">${esc(p.estimate.formula)} ${esc(p.estimate.avgTicketCents !== null ? `Average ticket: ${money(p.estimate.avgTicketCents, cur)}; close rate: ${Math.round(p.estimate.closeRate * 100)}%.` : "")}</p></details>
+<details open><summary>${t("formula")}</summary><p class="muted">${esc(localizedFormula(p.estimate.formula, locale))} ${esc(p.estimate.avgTicketCents !== null ? `${tr(locale, "avgTicket")}: ${money(p.estimate.avgTicketCents, cur)}; ${tr(locale, "closeRate")}: ${Math.round(p.estimate.closeRate * 100)}%.` : "")}</p></details>
 <h2>${t("mistakes")}</h2>${mistakes}
 <h2>${t("checklist")}</h2><ul>${items}</ul>
-${p.notes.slice(1).map((n) => `<p class="muted">${esc(n)}</p>`).join("")}
+${p.notes.slice(1).map((n) => `<p class="muted">${esc(localizeNote(n, locale))}</p>`).join("")}
 </main>
 <footer class="muted"><p>${t("generated")}: ${esc(p.generatedAt)}</p></footer>
 </body></html>`;
@@ -210,7 +214,7 @@ type PdfDoc = any;
 export type JsPdfCtor = new (opts: Record<string, unknown>) => PdfDoc;
 
 export function buildReportPdf(JsPDF: JsPdfCtor, p: ReportPayload, opts: { companyName?: string; locale?: string; currency?: string } = {}): Uint8Array {
-  const locale = opts.locale === "es" ? "es" : "en";
+  const locale = pdfLocale(resolveReportLocale(opts.locale)); // jsPDF built-in fonts: Latin scripts only
   const cur = opts.currency ?? "USD";
   const doc: PdfDoc = new JsPDF({ unit: "pt", format: "a4", compress: true });
   const M = 48, W = 595.28, BOTTOM = 841.89 - 64;
@@ -228,7 +232,7 @@ export function buildReportPdf(JsPDF: JsPdfCtor, p: ReportPayload, opts: { compa
   };
   line(tr(locale, "title"), 20, true, 4);
   line(`${opts.companyName ?? ""} ${tr(locale, "sub")}`.trim(), 10, false, 10);
-  line(`${ESTIMATE_LABEL}. ${p.notes[0]}`, 10, true, 10);
+  line(`${tr(locale, "estimateLabel")}. ${localizeNote(p.notes[0], locale)}`, 10, true, 10);
   const c = p.counts;
   line(`${tr(locale, "seen")}: ${c.callsSeen}`);
   line(`${tr(locale, "unanswered")}: ${c.unanswered}`);
@@ -236,14 +240,14 @@ export function buildReportPdf(JsPDF: JsPdfCtor, p: ReportPayload, opts: { compa
   line(`${tr(locale, "emergencies")}: ${c.emergencies}`);
   line(`${tr(locale, "capture")}: ${c.capturable}`);
   line(`${tr(locale, "readiness")}: ${readinessText(p, locale)}`, 11, true, 10);
-  line(`${tr(locale, "est")}: ${estimateText(p, locale, cur)} (${ESTIMATE_LABEL})`, 12, true, 4);
-  line(`${tr(locale, "formula")}: ${p.estimate.formula}`, 9, false, 10);
+  line(`${tr(locale, "est")}: ${estimateText(p, locale, cur)} (${tr(locale, "estimateLabel")})`, 12, true, 4);
+  line(`${tr(locale, "formula")}: ${localizedFormula(p.estimate.formula, locale)}`, 9, false, 10);
   line(tr(locale, "mistakes"), 13, true, 4);
   if (!p.topMistakes.length) line(tr(locale, "none"));
-  for (const m of p.topMistakes) line(`- ${m.category}${m.critical ? " (critical)" : ""} x${m.count} - ${m.status === "fixed" ? tr(locale, "fixed") : tr(locale, "open")}: ${m.fix}`);
+  for (const m of p.topMistakes) line(`- ${m.category}${m.critical ? ` (${tr(locale, "critical")})` : ""} x${m.count} - ${m.status === "fixed" ? tr(locale, "fixed") : tr(locale, "open")}: ${m.fix}`);
   line(tr(locale, "checklist"), 13, true, 4);
   for (const k of ["forwarding", "hours", "emergency_rules", "test_call"] as const) line(`[${p.setup[k] ? "x" : " "}] ${tr(locale, k)}`);
-  for (const n of p.notes.slice(1)) line(n, 9);
+  for (const n of p.notes.slice(1)) line(localizeNote(n, locale), 9);
   line(`${tr(locale, "generated")}: ${p.generatedAt}`, 9);
   return new Uint8Array(doc.output("arraybuffer") as ArrayBuffer);
 }
