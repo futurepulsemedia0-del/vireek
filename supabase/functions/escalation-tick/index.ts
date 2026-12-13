@@ -15,12 +15,11 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { sendSms, sendVoiceCall } from "../_shared/notify/deliver.ts";
+import { requireCronAuth } from "../_shared/http/cronAuth.ts";
 
 Deno.serve(async (req: Request) => {
-  const cronSecret = Deno.env.get("CRON_SECRET");
-  if (cronSecret && req.headers.get("X-Cron-Secret") !== cronSecret) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-  }
+  const auth = requireCronAuth(req, { fn: "escalation-tick" });
+  if (!auth.ok) return auth.response;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
