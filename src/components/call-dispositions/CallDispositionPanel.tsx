@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ClipboardCheck, ListChecks, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { useCallDispositionsT } from '@/i18n/callDispositionsNamespace';
 import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -12,7 +13,7 @@ import {
   DISPOSITION_OUTCOMES,
   NOTE_MAX,
   callerLabel,
-  describeDispositionError,
+  classifyDispositionError,
   emptyDispositionDraft,
   followUpIsActive,
   selectOutcome,
@@ -32,7 +33,7 @@ import {
   type LinkedFollowUp,
 } from '@/lib/callDispositionApi';
 import { fetchAssignees, type Assignee } from '@/lib/tasksApi';
-import { PRIORITY_LABELS, type TaskPriority } from '@/lib/tasks';
+import { PRIORITY_LABELS, TITLE_MAX, type TaskPriority } from '@/lib/tasks';
 
 export interface DispositionCall extends SuggestableCall {
   id: string;
@@ -52,20 +53,31 @@ type LoadState = 'loading' | 'ready' | 'error';
 const selectClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-4 py-3 text-base text-text-primary transition-colors focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50';
 
-const FOLLOW_UP_BADGE: Record<'required' | 'optional' | 'none', string | null> = {
-  required: 'Follow-up required',
-  optional: 'Follow-up optional',
+const FOLLOW_UP_BADGE_KEY: Record<'required' | 'optional' | 'none', string | null> = {
+  required: 'rule.required',
+  optional: 'rule.optional',
   none: null,
 };
 
 export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
   const { user, profile, isOwner, permissions } = useAuth();
   const { toast } = useToast();
+  const { t } = useCallDispositionsT();
 
   const meId = user?.id ?? null;
   const selfName = profile?.full_name || profile?.company_name || user?.email || 'Me';
   const isManager = Boolean(isOwner || permissions?.can_view_all_jobs);
   const who = callerLabel(call);
+  const reasonKey = (o: DispositionOutcome): string =>
+    ({
+      spam: 'reason.status_spam',
+      booked: 'reason.booked',
+      wrong_number: 'reason.wrong_number',
+      vendor: 'reason.vendor',
+      no_answer: call.is_voicemail ? 'reason.voicemail' : 'reason.short_call',
+      existing_customer_issue: 'reason.existing_customer',
+      quoted: 'reason.quoted',
+    })[o];
 
   const [state, setState] = useState<LoadState>('loading');
   const [row, setRow] = useState<DispositionRow | null>(null);
@@ -128,6 +140,12 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
   }, [canEdit, meId, selfName, isManager]);
 
   const errors = useMemo(() => validateDisposition(draft, hasExisting), [draft, hasExisting]);
+  const errorText = {
+    outcome: errors.outcome ? t('errors.outcomeRequired') : undefined,
+    note: errors.note ? t('errors.noteTooLong', { max: NOTE_MAX }) : undefined,
+    title: errors.title ? (draft.followUp.title.trim() ? t('errors.titleTooLong', { max: TITLE_MAX }) : t('errors.titleRequired')) : undefined,
+    dueLocal: errors.dueLocal ? t('errors.dueInvalid') : undefined,
+  };
   const rule = draft.outcome ? DISPOSITIONS[draft.outcome].followUp : null;
   const mustCreate = draft.outcome != null && rule === 'required' && !hasExisting;
   const sendsTask = shouldSendFollowUp(draft, hasExisting);
@@ -161,10 +179,10 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
         note: draft.note,
         followUp: sendsTask ? toFollowUpPayload(draft.followUp, assigneeName) : null,
       });
-      toast(result.taskCreated ? 'Outcome saved and follow-up task created.' : 'Outcome saved.', 'success');
+      toast(result.taskCreated ? t('panel.toastCreated') : result.taskUpdated ? t('panel.toastUpdated') : t('panel.toastSaved'), 'success');
       await load(true);
     } catch (e) {
-      setSaveError(describeDispositionError(e));
+      setSaveError(t(`errors.${classifyDispositionError(e)}`));
     } finally {
       setSaving(false);
     }
@@ -175,7 +193,7 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
     <section className="rounded-2xl border border-border bg-bg-secondary p-5 shadow-card dark:shadow-card-dark" aria-labelledby="call-outcome-title">
       <h2 id="call-outcome-title" className="mb-4 flex items-center gap-2 text-sm font-semibold text-text-primary">
         <ClipboardCheck size={16} className="text-accent" aria-hidden="true" />
-        Call outcome
+        {t('panel.title')}
       </h2>
       {children}
     </section>
@@ -183,7 +201,7 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
 
   if (state === 'loading') {
     return shell(
-      <div className="space-y-3" aria-busy="true" aria-label="Loading call outcome">
+      <div className="space-y-3" aria-busy="true" aria-label={t('panel.loading')}>
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-24 w-full" />
       </div>,
@@ -194,9 +212,9 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
     return shell(
       <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning-subtle px-4 py-3 text-sm text-text-primary">
         <AlertTriangle size={16} className="shrink-0 text-warning" aria-hidden="true" />
-        <span className="flex-1">Could not load the call outcome.</span>
+        <span className="flex-1">{t('panel.loadError')}</span>
         <Button size="sm" variant="secondary" onClick={() => load()}>
-          Try again
+          {t('panel.retry')}
         </Button>
       </div>,
     );
@@ -210,11 +228,13 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
       {row && current ? (
         <div className="space-y-2 text-sm" data-testid="disposition-status" aria-live="polite">
           <p className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${current.chipClass}`}>{current.label}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${current.chipClass}`}>{t(`outcome.${row.outcome}.label`)}</span>
             <span className="text-xs text-text-secondary">
               {row.source === 'ai'
-                ? `Set by AI${row.ai_confidence != null ? ` · ${Math.round(row.ai_confidence * 100)}% confident` : ''}`
-                : 'Tagged by staff'}{' '}
+                ? row.ai_confidence != null
+                  ? t('panel.setByAiConfidence', { pct: Math.round(row.ai_confidence * 100) })
+                  : t('panel.setByAi')
+                : t('panel.taggedByStaff')}{' '}
               · {formatTimeAgo(row.updated_at)}
             </span>
           </p>
@@ -228,24 +248,24 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
                     {linked.title}
                   </Link>
                   <span className="block text-xs">
-                    {linked.status === 'done' ? 'Done' : linked.status === 'in_progress' ? 'In progress' : 'Open'}
-                    {linked.due_at ? ` · due ${formatDateTime(linked.due_at)}` : ''}
+                    {linked.status === 'done' ? t('panel.taskDone') : linked.status === 'in_progress' ? t('panel.taskInProgress') : t('panel.taskOpen')}
+                    {linked.due_at ? ` · ${t('panel.taskDue', { when: formatDateTime(linked.due_at) })}` : ''}
                     {linked.assigned_to_name ? ` · ${linked.assigned_to_name}` : ''}
                   </span>
                 </span>
               ) : (
-                <span>Follow-up task created.</span>
+                <span>{t('panel.followUpCreated')}</span>
               )}
             </p>
           )}
           {row.source === 'ai' && canEdit && (
             <p className="rounded-xl border border-accent/30 bg-accent/5 p-3 text-xs text-text-primary">
-              The AI picked this outcome automatically. Confirm or change it below.
+              {t('panel.aiNotice')}
             </p>
           )}
         </div>
       ) : (
-        !canEdit && <p className="text-sm text-text-secondary">Outcome not recorded for this call.</p>
+        !canEdit && <p className="text-sm text-text-secondary">{t('panel.notRecorded')}</p>
       )}
 
       {canEdit && (
@@ -255,11 +275,11 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
             <div className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-accent/5 p-3 text-sm" data-testid="disposition-suggestion">
               <Sparkles size={16} className="shrink-0 text-accent" aria-hidden="true" />
               <p className="min-w-0 flex-1 text-text-primary">
-                <span className="font-semibold">Suggested: {DISPOSITIONS[suggestion.outcome].label}.</span>{' '}
-                <span className="text-text-secondary">{suggestion.reason}</span>
+                <span className="font-semibold">{t('panel.suggested', { label: t(`outcome.${suggestion.outcome}.label`) })}</span>{' '}
+                <span className="text-text-secondary">{t(reasonKey(suggestion.outcome))}</span>
               </p>
               <Button size="sm" variant="secondary" onClick={() => pick(suggestion.outcome)}>
-                Use suggestion
+                {t('panel.useSuggestion')}
               </Button>
             </div>
           )}
@@ -267,7 +287,7 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
           {/* ---- outcome picker ---- */}
           <div>
             <p id="outcome-label" className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
-              How did this call end?
+              {t('panel.question')}
             </p>
             <div role="radiogroup" aria-labelledby="outcome-label" className="grid grid-cols-2 gap-2">
               {DISPOSITION_OUTCOMES.map((o) => {
@@ -284,21 +304,21 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
                       selected ? 'border-accent bg-accent/10 text-text-primary ring-2 ring-accent/30' : 'border-border bg-bg-primary text-text-secondary hover:border-accent/40 hover:text-text-primary'
                     }`}
                   >
-                    {DISPOSITIONS[o].label}
+                    {t(`outcome.${o}.label`)}
                   </button>
                 );
               })}
             </div>
-            {showErrors && errors.outcome && (
+            {showErrors && errorText.outcome && (
               <p role="alert" className="mt-1.5 text-xs text-danger">
-                {errors.outcome}
+                {errorText.outcome}
               </p>
             )}
             {draft.outcome && (
               <p className="mt-2 text-xs text-text-secondary" aria-live="polite">
-                {DISPOSITIONS[draft.outcome].description}
-                {FOLLOW_UP_BADGE[DISPOSITIONS[draft.outcome].followUp] && (
-                  <span className="ml-2 rounded-full bg-bg-tertiary px-2 py-0.5 font-medium text-text-primary">{FOLLOW_UP_BADGE[DISPOSITIONS[draft.outcome].followUp]}</span>
+                {t(`outcome.${draft.outcome}.description`)}
+                {FOLLOW_UP_BADGE_KEY[DISPOSITIONS[draft.outcome].followUp] && (
+                  <span className="ml-2 rounded-full bg-bg-tertiary px-2 py-0.5 font-medium text-text-primary">{t(FOLLOW_UP_BADGE_KEY[DISPOSITIONS[draft.outcome].followUp] ?? '')}</span>
                 )}
               </p>
             )}
@@ -306,12 +326,12 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
 
           {/* ---- note ---- */}
           <Textarea
-            label="Note (optional)"
+            label={t('panel.note')}
             rows={2}
             value={draft.note}
             maxLength={NOTE_MAX + 200}
             onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-            error={showErrors ? errors.note : undefined}
+            error={showErrors ? errorText.note : undefined}
             disabled={saving}
           />
 
@@ -319,7 +339,7 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
           {draft.outcome && rule !== 'none' && (
             <fieldset className="space-y-3 rounded-xl border border-border bg-bg-primary p-3" data-testid="follow-up-section">
               <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                Follow-up task {rule === 'required' && !hasExisting ? '(required)' : ''}
+                {t('panel.followUpLegend')} {rule === 'required' && !hasExisting ? t('panel.requiredSuffix') : ''}
               </legend>
 
               {!mustCreate && (
@@ -331,32 +351,32 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
                     disabled={saving}
                     onChange={(e) => setDraft((d) => ({ ...d, followUpOn: e.target.checked }))}
                   />
-                  {hasExisting ? 'Create another follow-up task' : 'Create a follow-up task'}
+                  {hasExisting ? t('panel.createAnother') : t('panel.createFollowUp')}
                 </label>
               )}
 
               {(mustCreate || followUpIsActive(draft)) && (
                 <div className="space-y-3">
                   <Input
-                    label="Task title"
+                    label={t('panel.taskTitle')}
                     value={draft.followUp.title}
                     onChange={(e) => patchFollowUp({ title: e.target.value })}
-                    error={showErrors ? errors.title : undefined}
+                    error={showErrors ? errorText.title : undefined}
                     disabled={saving}
                     required
                   />
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Input
-                      label="Due"
+                      label={t('panel.due')}
                       type="datetime-local"
                       value={draft.followUp.dueLocal}
                       onChange={(e) => patchFollowUp({ dueLocal: e.target.value })}
-                      error={showErrors ? errors.dueLocal : undefined}
+                      error={showErrors ? errorText.dueLocal : undefined}
                       disabled={saving}
                     />
                     <div>
                       <label htmlFor="follow-up-priority" className="mb-1.5 block text-sm font-medium text-text-primary">
-                        Priority
+                        {t('panel.priority')}
                       </label>
                       <select
                         id="follow-up-priority"
@@ -375,7 +395,7 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
                   </div>
                   <div>
                     <label htmlFor="follow-up-assignee" className="mb-1.5 block text-sm font-medium text-text-primary">
-                      Assign to
+                      {t('panel.assignTo')}
                     </label>
                     <select
                       id="follow-up-assignee"
@@ -384,10 +404,10 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
                       disabled={saving}
                       onChange={(e) => patchFollowUp({ assignedTo: e.target.value || null })}
                     >
-                      {isManager && <option value="">Unassigned</option>}
+                      {isManager && <option value="">{t('panel.unassigned')}</option>}
                       {assignees.map((a) => (
                         <option key={a.userId} value={a.userId}>
-                          {a.userId === meId ? `${a.name} (you)` : a.name}
+                          {a.userId === meId ? t('panel.assigneeYou', { name: a.name }) : a.name}
                         </option>
                       ))}
                     </select>
@@ -407,11 +427,11 @@ export function CallDispositionPanel({ call, accountOwnerId, canEdit }: Props) {
           <div className="flex items-center justify-end gap-3">
             {row && !dirty && (
               <span className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <CheckCircle2 size={14} className="text-success" aria-hidden="true" /> Saved
+                <CheckCircle2 size={14} className="text-success" aria-hidden="true" /> {t('panel.saved')}
               </span>
             )}
             <Button onClick={handleSave} disabled={saving || !dirty} size="sm">
-              {saving ? 'Saving…' : row ? (row.source === 'ai' && draft.outcome === row.outcome ? 'Confirm outcome' : 'Update outcome') : 'Save outcome'}
+              {saving ? t('panel.saving') : row ? (row.source === 'ai' && draft.outcome === row.outcome ? t('panel.confirm') : t('panel.update')) : t('panel.save')}
             </Button>
           </div>
         </>
