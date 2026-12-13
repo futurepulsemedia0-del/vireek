@@ -126,6 +126,26 @@ export const HELP_ARTICLES: HelpArticle[] = [
     routes: ['/dashboard/calls', '/dashboard/voicemails', '/dashboard/inbox'],
   },
   {
+    id: 'tag-call-outcome',
+    category: 'calls',
+    title: 'Tag how a call ended',
+    summary: 'Record the outcome of each call so nothing that needs a reply gets lost.',
+    body: [
+      'Open a call and use Call outcome to say how it ended: booked, quoted, existing customer issue, no answer, vendor, wrong number or spam. Add a short note if it helps whoever picks it up next.',
+      'Quoted, existing customer issue and no answer need a follow-up task, so the form asks for one before it saves. Booked and vendor calls can have one if you want it. Wrong numbers and spam never do.',
+      'Sarah tags the obvious ones for you: spam, booked calls, and calls that ended with no conversation (those also get a call-back task due in two hours). You will see "Set by AI" on them. Confirm or change the outcome whenever you like; your choice always replaces the AI one.',
+      'Analytics shows how your calls ended over the period you pick, your close rate, and how many calls still have no outcome.',
+    ],
+    steps: [
+      'Open the call from Call History.',
+      'Choose how the call ended under Call outcome.',
+      'If a follow-up task is required, check its title, due time and who it is assigned to.',
+      'Select Save outcome.',
+    ],
+    keywords: ['outcome', 'disposition', 'tag', 'no answer', 'wrong number', 'spam', 'quoted', 'follow up task', 'call result'],
+    routes: ['/dashboard/calls', '/dashboard/analytics'],
+  },
+  {
     id: 'dispatch-board',
     category: 'jobs',
     title: 'Read the Dispatch Board',
