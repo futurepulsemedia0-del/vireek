@@ -340,28 +340,28 @@
       "counsel": "Evidence must outlive the calls it proves (data-map D11); retention period is undefined."
     },
     "calls": {
-    "call_queue_sms_sends": {
-      "dataClass": "telemetry_operational",
-      "steward": "platform",
-      "ownership": "customer"
-    },
       "dataClass": "personal_sensitive",
       "steward": "voice",
       "ownership": "customer",
       "counsel": "Call audio, transcripts and caller identity are third-party personal data (data-map D1-D4); recording and AI-disclosure duties vary by region."
+    },
+    "call_queue_sms_sends": {
+      "dataClass": "telemetry_operational",
+      "steward": "platform",
+      "ownership": "customer"
     },
     "call_inspector_policy": {
       "dataClass": "vireek_internal",
       "steward": "voice",
       "ownership": "vireek"
     },
-    "competitor_watch": {
     "call_routing_decisions": {
       "dataClass": "audit_security_log",
       "steward": "voice",
       "ownership": "customer",
-      "counsel": "Append-only audit of live transfer routing decisions. Holds ids, rule kinds and a canonical language key only; no phone numbers and no caller free text. Retention period is undefined."
+      "counsel": "Append-only audit of live transfer routing decisions. Holds ids, rule kinds and a canonical language key only; no phone numbers and no caller free text. Retention: rows older than 400 days are removed by public.call_routing_decisions_prune() (daily via pg_cron when enabled, never less than 30 days kept)."
     },
+    "competitor_watch": {
       "dataClass": "vireek_internal",
       "steward": "data",
       "ownership": "vireek"
