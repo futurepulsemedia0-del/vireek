@@ -126,3 +126,20 @@ test("hints are not loaded when the feature is off, and a failing hints loader k
   assert.equal(out.resolution, null);
   assert.equal(out.error, "hints failed");
 });
+
+test("the business profile time zone wins over the flow's own zone (after-hours rule, Chicago 05:00 vs UTC 10:00)", async () => {
+  const afterHours = {
+    schemaVersion: 1, timezone: "UTC", departments: [],
+    rules: [{ id: "ah", kind: "hours", name: "After hours", enabled: true, hoursState: "closed", target: { kind: "member", memberId: "m1", ringSeconds: 20 } }],
+    fallback: { kind: "ai", ringSeconds: 20 },
+  };
+  const hours = { mon: { open: "08:00", close: "17:00" } };
+  const now = new Date("2027-07-12T10:00:00Z"); // Monday 10:00 UTC (open) = Monday 05:00 Chicago (closed)
+  const { p } = ports({}, { published: afterHours, publishedVersion: 1, liveMode: "enforce" });
+  const flowZone = await resolveLiveTransfer(p, input({ businessHours: hours, now }));
+  assert.deepEqual(flowZone.resolution, { source: "legacy", number: "+15125550000", reason: "no_human_target_for_urgent_call" });
+  const businessZone = await resolveLiveTransfer(p, input({ businessHours: hours, now, timezone: "America/Chicago" }));
+  assert.deepEqual(businessZone.resolution, { source: "config", number: "+15125550101" });
+  const noZone = await resolveLiveTransfer(p, input({ businessHours: hours, now, timezone: null }));
+  assert.deepEqual(noZone.resolution, flowZone.resolution);
+});
