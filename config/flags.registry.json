@@ -2,6 +2,14 @@
   "flags": 
   [
     {
+      "key": "warm_transfer_on_call",
+      "kind": "release",
+      "owner": "platform-oncall",
+      "created": "2026-12-10",
+      "expires": "2027-06-01",
+      "cleanup": "Remove resolveRollout and the WARM_TRANSFER_ON_CALL env check in vapi-webhook handleTransferDestinationRequest and _shared/on-call-transfer/runtime.ts, then delete the warm_transfer_on_call flag row."
+    },
+    {
       "key": "call_summary_email",
       "kind": "release",
       "owner": "platform-oncall",
