@@ -447,6 +447,12 @@
       "steward": "compliance",
       "ownership": "customer"
     },
+    "push_delivery_attempts": {
+      "dataClass": "telemetry_operational",
+      "steward": "mobile",
+      "ownership": "vireek",
+      "retentionRef": "docs/compliance/data-map.md#1-data-classes"
+    },
     "device_push_tokens": {
       "dataClass": "credential_secret",
       "steward": "mobile",
