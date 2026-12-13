@@ -362,9 +362,55 @@ export async function logQueueOutcome({ item, outcome, channel, note, snoozeUnti
   if (error) throw new Error(error.message || 'Could not save the call outcome.');
 }
 
-export async function sendQueueSms(phone: string, body: string, customerName: string): Promise<void> {
+export interface QueueSmsResult {
+  /** True when quiet hours held the text: it is queued, not delivered yet. */
+  deferred: boolean;
+  sendAt: string | null;
+}
+
+/** One key per texting session; the server replays the stored result for a repeated key instead of texting twice. */
+export function newSendKey(): string {
+  const c = globalThis.crypto as Crypto | undefined;
+  if (c?.randomUUID) return c.randomUUID();
+  return `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 12)}`;
+}
+
+const SEND_KEY_TTL_MS = 10 * 60_000;
+const sendKeys = new Map<string, { key: string; at: number }>();
+
+/**
+ * Idempotency key for texting one queue item. Reused for up to 10 minutes (same window as the server's
+ * recent-send guard) so a retry after a failed outcome-log replays the stored result instead of texting again.
+ * The card unmounts while the optimistic outcome is applied, so the key cannot live in component state.
+ */
+export function sendKeyFor(itemKey: string, now: number = Date.now()): string {
+  const cur = sendKeys.get(itemKey);
+  if (cur && now - cur.at < SEND_KEY_TTL_MS) return cur.key;
+  const key = newSendKey();
+  sendKeys.set(itemKey, { key, at: now });
+  return key;
+}
+
+/** Call once an outcome for the item is logged: the next text to this item is a new send. */
+export function releaseSendKey(itemKey: string): void {
+  sendKeys.delete(itemKey);
+}
+
+export async function sendQueueSms(
+  phone: string,
+  body: string,
+  customerName: string,
+  itemKey?: string,
+  idempotencyKey?: string,
+): Promise<QueueSmsResult> {
   const { data, error } = await supabase.functions.invoke('call-queue-sms', {
-    body: { phone: toE164(phone), body, customerName },
+    body: {
+      phone: toE164(phone),
+      body,
+      customerName,
+      ...(itemKey ? { itemKey } : {}),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+    },
   });
   if (error) {
     const ctx = (error as { context?: unknown }).context;
@@ -379,4 +425,5 @@ export async function sendQueueSms(phone: string, body: string, customerName: st
     throw new Error('Could not send the text. Try again or use your phone’s Messages app.');
   }
   if (data?.error) throw new Error(String(data.error));
+  return { deferred: data?.deferred === true, sendAt: typeof data?.sendAt === 'string' ? data.sendAt : null };
 }
