@@ -22,6 +22,7 @@ import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { sendSms, sendVoiceCall } from "../_shared/notify/deliver.ts";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
 import { startEmergencyIncident } from "../_shared/emergency/startIncident.ts";
+import { languageKey } from "../_shared/call-routing/engine.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -137,7 +138,8 @@ Deno.serve(async (req: Request) => {
     let routedTechnician: { name: string | null; phone: string } | null = null;
 
     if (payload.caller_language) {
-      const normalizedLanguage = payload.caller_language.trim().toLowerCase();
+      // Same canonical key as the live routing engine: "es", "Spanish" and "español" are one language.
+      const normalizedLanguage = languageKey(payload.caller_language);
       const { data: technicians, error: techError } = await supabase
         .from("team_members")
         .select("member_name, member_phone, languages")
@@ -150,7 +152,7 @@ Deno.serve(async (req: Request) => {
         console.error("Technician lookup failed", techError);
       } else {
         const match = (technicians ?? []).find((t) =>
-          (t.languages ?? []).some((lang: string) => lang.trim().toLowerCase() === normalizedLanguage)
+normalizedLanguage !== null && (t.languages ?? []).some((lang: string) => languageKey(lang) === normalizedLanguage)
         );
         if (match?.member_phone) {
           resolvedContactPhone = match.member_phone;
