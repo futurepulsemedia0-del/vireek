@@ -43,6 +43,12 @@ const EMBEDDED_CUSTOM_FIELDS = [
   { key: "full_name", label: { type: "custom", custom: "Full name" }, type: "text", text: { minimum_length: 2, maximum_length: 100 } },
   { key: "business_name", label: { type: "custom", custom: "Business name" }, type: "text", text: { minimum_length: 2, maximum_length: 120 } },
 ];
+const PUBLISHABLE_RE = /^pk_(test|live)_[A-Za-z0-9]+$/;
+// Embedded checkout keeps the fields the old Payment Link collected. Email comes from the Stripe customer; phone is built in.
+const EMBEDDED_CUSTOM_FIELDS = [
+  { key: "full_name", label: { type: "custom", custom: "Full name" }, type: "text", text: { minimum_length: 2, maximum_length: 100 } },
+  { key: "business_name", label: { type: "custom", custom: "Business name" }, type: "text", text: { minimum_length: 2, maximum_length: 120 } },
+];
 const IDEMPOTENCY_BUCKET_MS = 10 * 60 * 1000;
 const err = (status: number, code: string, message: string): OnboardingOutcome => ({ status, body: { error: message, code } });
 
@@ -93,6 +99,13 @@ export async function runOnboardingCheckout(
     log("onboarding_publishable_key_missing", { plan, billing });
     return err(500, "not_configured", "This billing option isn't available yet.");
   }
+  const embedded = input.ui === "embedded";
+  const rawPk = d.readEnv("STRIPE_PUBLISHABLE_KEY");
+  const publishableKey = rawPk && PUBLISHABLE_RE.test(rawPk) ? rawPk : null;
+  if (embedded && !publishableKey) {
+    log("onboarding_publishable_key_missing", { plan, billing });
+    return err(500, "not_configured", "This billing option isn't available yet.");
+  }
 
   const rl = await d.limiter.hit(`onb_checkout:${userId}`, 8, 60).catch(() => ({ allowed: true, retryAfter: 0 }));
   if (!rl.allowed) return { status: 429, body: { error: "Too many attempts. Please wait a moment.", code: "rate_limited", retryAfter: rl.retryAfter } };
@@ -124,6 +137,10 @@ export async function runOnboardingCheckout(
    // A promo typed on the embedded page must not be swallowed by an older open session, so it forces a fresh one.
   const newPromoOnEmbedded = embedded && typeof input.promoCode === "string" && input.promoCode.trim() !== "";
   let supersededSessionId: string | null = null;
+
+  // A promo typed on the embedded page must not be swallowed by an older open session, so it forces a fresh one.
+  const newPromoOnEmbedded = embedded && typeof input.promoCode === "string" && input.promoCode.trim() !== "";
+  let supersededSessionId: string | null = null;
   if (intent?.checkout_session_id && intent.plan === plan && intent.billing === billing) {
     try {
       const existing = await d.stripe.checkout.sessions.retrieve(intent.checkout_session_id);
@@ -132,6 +149,7 @@ export async function runOnboardingCheckout(
         if (!embedded && existing.url) return { status: 200, body: { url: existing.url, reused: true } };
       }
       if (existing.status === "complete") return { status: 200, body: { processing: true } }; // paid; the webhook is on its way
+      if (existing.status === "open" && embedded) supersededSessionId = intent.checkout_session_id;
       if (existing.status === "open" && embedded) supersededSessionId = intent.checkout_session_id;
     } catch (e) {
       log("onboarding_session_lookup_failed", { error: e instanceof Error ? e.message : String(e) });
@@ -222,9 +240,21 @@ export async function runOnboardingCheckout(
             ...(promoId ? { discounts: [{ promotion_code: promoId }] } : {}),
           }
         : {
+          
+      ...(embedded
+        ? {
+            ui_mode: "embedded",
+            return_url: `${d.siteUrl}/onboarding/plan?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+            custom_fields: EMBEDDED_CUSTOM_FIELDS,
+            phone_number_collection: { enabled: true },
+            // The embedded page owns the promo box, so Stripe's own box stays off.
+            ...(promoId ? { discounts: [{ promotion_code: promoId }] } : {}),
+          }
+        : {
             success_url: `${d.siteUrl}/onboarding/plan?checkout=success`,
             cancel_url: `${d.siteUrl}/onboarding/plan?checkout=cancelled`,
             ...(promoId ? { discounts: [{ promotion_code: promoId }] } : { allow_promotion_codes: true }),
+          }),
           }),
       ...(trialEligible && mode === "no_card" ? { payment_method_collection: "if_required" } : {}),
       custom_text: { submit: { message: renewalDisclosure(billing, trialEligible ? mode : "off") } },
@@ -236,7 +266,7 @@ export async function runOnboardingCheckout(
         ...(trialEligible && mode === "no_card" ? { trial_settings: { end_behavior: { missing_payment_method: "cancel" } } } : {}),
       },
     },
-    { idempotencyKey: idempotencyKey(userId, plan, billing, trialEligible, promoId, d.now(), embedded ? "embedded" : "hosted") },
+    { idempotencyKey: idempotencyKey(userId, plan, billing, trialEligible, promoId, d.now(), embedded ? "embedded" : "hosted"), embedded ? "embedded" : "hosted") },
   );
 
   // Intent bookkeeping only (not an entitlement): lets the page resume at "checkout" on any device.
@@ -249,11 +279,16 @@ export async function runOnboardingCheckout(
     // Best effort: the old unpaid session must not stay payable next to the new one.
     try { await d.stripe.checkout.sessions.expire(supersededSessionId); } catch (e) { log("onboarding_old_session_expire_failed", { error: e instanceof Error ? e.message : String(e) }); }
   }
+   if (supersededSessionId) {
+    // Best effort: the old unpaid session must not stay payable next to the new one.
+    try { await d.stripe.checkout.sessions.expire(supersededSessionId); } catch (e) { log("onboarding_old_session_expire_failed", { error: e instanceof Error ? e.message : String(e) }); }
+  }
   log("onboarding_checkout_created", { plan, billing, trial: trialEligible, promo: !!promoId, ui: embedded ? "embedded" : "hosted" });
   if (embedded) {
     if (!session.client_secret) return err(502, "unavailable", "Checkout could not be started. Please try again.");
     return { status: 200, body: { clientSecret: session.client_secret, publishableKey } };
   }
+  return { status: 200, body: { url: session.url } };
   return { status: 200, body: { url: session.url } };
 }
 
