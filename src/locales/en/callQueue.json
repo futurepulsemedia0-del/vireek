@@ -1,0 +1,114 @@
+{
+  "title": "Call Queue",
+  "subtitle": "Who to contact next, ranked by urgency and revenue.",
+  "refresh": "Refresh",
+  "refreshing": "Updating…",
+  "loading": "Loading your queue…",
+  "loadError": "Could not load the call queue.",
+  "stats": {
+    "callNow": "Call now",
+    "today": "Today",
+    "soon": "Soon",
+    "revenue": "Revenue in queue"
+  },
+  "afterHours": "It’s outside 8am–9pm local time. A text is usually better than a call right now.",
+  "filterLabel": "Filter by reason",
+  "all": "All {{n}}",
+  "chip": "{{label}} {{n}}",
+  "empty": {
+    "caughtUp": "You’re all caught up — no callbacks, invoices, quotes, memberships or unhappy customers need a call right now.",
+    "filtered": "Nothing in this filter. Choose “All” to see the rest."
+  },
+  "nextCall": "Next call",
+  "then": "Then",
+  "tier": {
+    "now": "Call now",
+    "today": "Today",
+    "soon": "Soon"
+  },
+  "reason": {
+    "unhappy_customer": "Unhappy customer",
+    "callback": "Callback",
+    "abandoned_booking": "Abandoned booking",
+    "unpaid_invoice": "Unpaid invoice",
+    "quote_followup": "Quote follow-up",
+    "expiring_membership": "Membership",
+    "churn_risk": "Win-back"
+  },
+  "outcome": {
+    "reached_booked": "Reached — booked",
+    "reached_resolved": "Reached — resolved",
+    "reached_follow_up": "Reached — call back later",
+    "no_answer": "No answer",
+    "left_voicemail": "Left voicemail",
+    "texted": "Sent a text",
+    "not_interested": "Not interested",
+    "wrong_number": "Wrong number",
+    "do_not_contact": "Do not contact"
+  },
+  "group": {
+    "reached": "Reached them",
+    "couldNot": "Could not reach",
+    "closeOut": "Close out"
+  },
+  "age": {
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago",
+    "days": "{{n}}d ago"
+  },
+  "attempts": "Attempts: {{n}}",
+  "why": "Why #{{rank}}? Score {{score}}",
+  "factor": {
+    "revenue": "Revenue at stake",
+    "freshLead": "Fresh lead (< 2h)",
+    "sameDay": "Same-day lead",
+    "goingCold": "Going cold (> 3 days)",
+    "overdue": "{{n}}d overdue",
+    "sweetSpot": "Follow-up sweet spot (2–7d)",
+    "agingQuote": "Aging quote",
+    "staleQuote": "Stale quote",
+    "paymentFailed": "Payment failed",
+    "expires7": "Expires within 7 days",
+    "expires14": "Expires within 14 days",
+    "expires30": "Expires within 30 days",
+    "recovery": "Recovery window (< 48h)",
+    "oldComplaint": "Old complaint",
+    "oneStar": "1-star rating",
+    "nba": "Flagged by Next Best Actions",
+    "priorAttempts": "Prior attempts: {{n}}",
+    "noPhone": "No phone number",
+    "moreReasons": "More open reasons: {{n}}"
+  },
+  "open": "Open",
+  "call": "Call",
+  "text": "Text",
+  "logOutcome": "Log outcome",
+  "noUsablePhone": "No usable phone number — open the record to add one.",
+  "messageLabel": "Text message",
+  "sending": "Sending…",
+  "sendText": "Send text",
+  "useMessagesApp": "Use my Messages app",
+  "noteLabel": "Note",
+  "notePlaceholder": "Optional note",
+  "confirmDnc": "Mark {{name}} as do-not-contact? They will be blocked from all texts and calls.",
+  "toast": {
+    "logged": "Logged: {{outcome}}",
+    "saveError": "Could not save the outcome.",
+    "sendError": "Could not send the text.",
+    "scheduled": "Outside texting hours — scheduled for {{when}}. It has not been delivered yet.",
+    "scheduledNoTime": "Outside texting hours — scheduled. It has not been delivered yet."
+  },
+  "sendError": {
+    "A2P_NOT_APPROVED": "Texting isn’t enabled yet — your A2P 10DLC registration isn’t approved.",
+    "OPTED_OUT": "This customer opted out of texts.",
+    "NOT_CONFIGURED": "Texting isn’t configured for this account.",
+    "TWILIO_ERROR": "The carrier rejected this message.",
+    "FRAUD_BLOCKED": "This text was blocked by account safety checks.",
+    "QUIET_HOURS": "It’s outside texting hours for this customer, so the text could not be sent now.",
+    "QUEUE_ERROR": "The text could not be scheduled. Try again in a moment.",
+    "UNKNOWN_CONTACT": "That number isn’t on this account’s contact list, so the text was not sent.",
+    "RECENTLY_TEXTED": "This contact was just texted. Check the Inbox before sending another message.",
+    "IN_FLIGHT": "This text is already being sent. Check the Inbox before trying again.",
+    "INTERNAL": "Could not send the text. Try again or use your phone’s Messages app."
+  }
+}
