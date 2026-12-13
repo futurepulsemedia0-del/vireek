@@ -27,7 +27,8 @@ import { detectEmergencyText } from "../_shared/voice-resilience/emergencyFastPa
 import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
-import { parseRolloutMode, planTransfer } from "../_shared/on-call-transfer/runtime.ts";
+import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
+import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 import { findDuplicateBooking } from "../_shared/voice-hardening/bookingIdempotency.ts";
 import { planDisclosure, recordDisclosureOutcome } from "../_shared/ai-disclosure/ledger.ts";
 import { FAIR_SALE_AGENT_RULES } from "../_shared/fair-sale/scripts.ts";
@@ -1151,7 +1152,8 @@ async function handleTransferDestinationRequest(
 
     // Warm transfer to the on-call person. WARM_TRANSFER_ON_CALL: unset/off = legacy behaviour only,
     // shadow = plan + ledger row but answer with the legacy result, on = answer with the plan.
-    const rollout = parseRolloutMode(Deno.env.get("WARM_TRANSFER_ON_CALL"));
+    const rollout = await resolveRollout(tenant.userId, Deno.env.get("WARM_TRANSFER_ON_CALL"), (key, tenantId) =>
+      createFlagEvaluator({ rpc: admin.rpc.bind(admin) }).isOn(key, tenantId, false));
     if (rollout !== "off") {
       planned = await planTransfer(admin, {
         userId: tenant.userId,
