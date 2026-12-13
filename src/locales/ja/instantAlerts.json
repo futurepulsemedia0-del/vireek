@@ -1,0 +1,16 @@
+{
+  "region": "即時アラート",
+  "type": {
+    "emergency_call": "緊急通話",
+    "missed_call": "不在着信",
+    "new_lead": "新規リード"
+  },
+  "acknowledge": "確認済みにする",
+  "acknowledging": "確認中…",
+  "open": "開く",
+  "silence": "呼び出し音を止める",
+  "dismiss": "閉じる",
+  "more": "ほか{{n}}件",
+  "soundBlocked": "ブラウザがアラート音をブロックしています。ページのどこかをタップすると有効になります。",
+  "ackFailed": "アラートを確認済みにできませんでした。接続を確認して、もう一度お試しください。"
+}
