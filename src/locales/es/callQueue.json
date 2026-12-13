@@ -1,0 +1,114 @@
+{
+  "title": "Cola de llamadas",
+  "subtitle": "A quién contactar a continuación, ordenado por urgencia e ingresos.",
+  "refresh": "Actualizar",
+  "refreshing": "Actualizando…",
+  "loading": "Cargando tu cola…",
+  "loadError": "No se pudo cargar la cola de llamadas.",
+  "stats": {
+    "callNow": "Llamar ahora",
+    "today": "Hoy",
+    "soon": "Pronto",
+    "revenue": "Ingresos en la cola"
+  },
+  "afterHours": "Es fuera del horario de 8:00 a 21:00 (hora local). Ahora suele ser mejor un mensaje que una llamada.",
+  "filterLabel": "Filtrar por motivo",
+  "all": "Todas {{n}}",
+  "chip": "{{label}} {{n}}",
+  "empty": {
+    "caughtUp": "Todo al día — ninguna devolución de llamada, factura, presupuesto, membresía ni cliente descontento necesita una llamada ahora.",
+    "filtered": "No hay nada en este filtro. Elige «Todas» para ver el resto."
+  },
+  "nextCall": "Siguiente llamada",
+  "then": "Después",
+  "tier": {
+    "now": "Llamar ahora",
+    "today": "Hoy",
+    "soon": "Pronto"
+  },
+  "reason": {
+    "unhappy_customer": "Cliente descontento",
+    "callback": "Devolver llamada",
+    "abandoned_booking": "Reserva abandonada",
+    "unpaid_invoice": "Factura impagada",
+    "quote_followup": "Seguimiento de presupuesto",
+    "expiring_membership": "Membresía",
+    "churn_risk": "Recuperación"
+  },
+  "outcome": {
+    "reached_booked": "Contactado — reservó",
+    "reached_resolved": "Contactado — resuelto",
+    "reached_follow_up": "Contactado — volver a llamar",
+    "no_answer": "Sin respuesta",
+    "left_voicemail": "Dejé mensaje de voz",
+    "texted": "Mensaje enviado",
+    "not_interested": "No le interesa",
+    "wrong_number": "Número equivocado",
+    "do_not_contact": "No contactar"
+  },
+  "group": {
+    "reached": "Contactado",
+    "couldNot": "No se pudo contactar",
+    "closeOut": "Cerrar"
+  },
+  "age": {
+    "minutes": "hace {{n}} min",
+    "hours": "hace {{n}} h",
+    "days": "hace {{n}} d"
+  },
+  "attempts": "Intentos: {{n}}",
+  "why": "¿Por qué el n.º {{rank}}? Puntuación {{score}}",
+  "factor": {
+    "revenue": "Ingresos en juego",
+    "freshLead": "Contacto reciente (< 2 h)",
+    "sameDay": "Contacto del mismo día",
+    "goingCold": "Se está enfriando (> 3 días)",
+    "overdue": "{{n}} d de retraso",
+    "sweetSpot": "Momento ideal de seguimiento (2–7 d)",
+    "agingQuote": "Presupuesto envejeciendo",
+    "staleQuote": "Presupuesto obsoleto",
+    "paymentFailed": "Pago fallido",
+    "expires7": "Vence en 7 días",
+    "expires14": "Vence en 14 días",
+    "expires30": "Vence en 30 días",
+    "recovery": "Ventana de recuperación (< 48 h)",
+    "oldComplaint": "Queja antigua",
+    "oneStar": "Valoración de 1 estrella",
+    "nba": "Marcado por Mejores acciones siguientes",
+    "priorAttempts": "Intentos previos: {{n}}",
+    "noPhone": "Sin número de teléfono",
+    "moreReasons": "Otros motivos abiertos: {{n}}"
+  },
+  "open": "Abrir",
+  "call": "Llamar",
+  "text": "Mensaje",
+  "logOutcome": "Registrar resultado",
+  "noUsablePhone": "No hay un número de teléfono utilizable — abre el registro para añadir uno.",
+  "messageLabel": "Texto del mensaje",
+  "sending": "Enviando…",
+  "sendText": "Enviar mensaje",
+  "useMessagesApp": "Usar mi app de Mensajes",
+  "noteLabel": "Nota",
+  "notePlaceholder": "Nota opcional",
+  "confirmDnc": "¿Marcar a {{name}} como «no contactar»? Se bloquearán todos los mensajes y llamadas.",
+  "toast": {
+    "logged": "Registrado: {{outcome}}",
+    "saveError": "No se pudo guardar el resultado.",
+    "sendError": "No se pudo enviar el mensaje.",
+    "scheduled": "Fuera del horario de mensajes — programado para {{when}}. Aún no se ha entregado.",
+    "scheduledNoTime": "Fuera del horario de mensajes — programado. Aún no se ha entregado."
+  },
+  "sendError": {
+    "A2P_NOT_APPROVED": "Los mensajes aún no están activados — tu registro A2P 10DLC no está aprobado.",
+    "OPTED_OUT": "Este cliente canceló la recepción de mensajes.",
+    "NOT_CONFIGURED": "Los mensajes no están configurados para esta cuenta.",
+    "TWILIO_ERROR": "El operador rechazó este mensaje.",
+    "FRAUD_BLOCKED": "Este mensaje fue bloqueado por las comprobaciones de seguridad de la cuenta.",
+    "QUIET_HOURS": "Ahora está fuera del horario de mensajes de este cliente, por lo que no se envió.",
+    "QUEUE_ERROR": "No se pudo programar el mensaje. Inténtalo de nuevo en un momento.",
+    "UNKNOWN_CONTACT": "Ese número no está en la lista de contactos de esta cuenta, así que no se envió el mensaje.",
+    "RECENTLY_TEXTED": "Acabas de enviar un mensaje a este contacto. Revisa la bandeja de entrada antes de enviar otro.",
+    "IN_FLIGHT": "Este mensaje ya se está enviando. Revisa la bandeja de entrada antes de intentarlo de nuevo.",
+    "INTERNAL": "No se pudo enviar el mensaje. Inténtalo de nuevo o usa la app de Mensajes del teléfono."
+  }
+}
