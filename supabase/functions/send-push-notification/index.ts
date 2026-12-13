@@ -21,9 +21,12 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import webpush from "npm:web-push@3.6.7";
-import { isFcmConfigured, sendFcm } from "../_shared/notify/fcm.ts";
-import { buildMobilePayload, DEFAULT_PREFS, type MobilePrefs } from "../_shared/notify/mobilePayload.ts";
+import { isFcmConfigured, sendFcm, sendFcmData } from "../_shared/notify/fcm.ts";
+import { buildMobilePayload, DEFAULT_PREFS, type MobilePrefs, versionAtLeast } from "../_shared/notify/mobilePayload.ts";
 import { parseSoundOffTiers, resolveTier } from "../_shared/notify/soundTiers.ts";
+import { checkSharedSecret } from "../_shared/http/core.ts";
+import { policyFor, pushTagFor, webPushOptions } from "../_shared/notify/alertPolicy.ts";
+import { deliverOnce, markDispatched, type DeliveryResult, type DispatchClient, type LedgerClient } from "../_shared/notify/pushLedger.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,6 +38,10 @@ interface DispatchPayload {
   notification_id?: string;
   subscriber_user_ids?: string[];
   include_unattributed?: boolean;
+  /** Set by push-retry-sweep. Informational: the delivery ledger decides which targets are actually (re)sent. */
+  retry?: boolean;
+  /** Sent by the trigger_emergency_ring_cancel database trigger when an emergency call is acknowledged. */
+  cancel?: boolean;
 }
 
 interface PushSubscriptionRow {
@@ -50,6 +57,7 @@ interface DeviceTokenRow {
   token: string;
   subscriber_user_id: string | null;
   app_version: string | null;
+  platform: string | null;
 }
 
 interface Delivery {
@@ -81,7 +89,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ success: false, error: "Server not configured", requestId }, 500);
   }
   const providedSecret = req.headers.get("x-push-dispatch-secret");
-  if (providedSecret !== expectedSecret) {
+  if (!checkSharedSecret(expectedSecret, providedSecret)) {
     console.error(JSON.stringify({ event: "unauthorized_request", requestId }));
     return jsonResponse({ success: false, error: "Unauthorized", requestId }, 401);
   }
@@ -118,7 +126,7 @@ Deno.serve(async (req: Request) => {
   try {
     const { data: notification, error: notifError } = await admin
       .from("notifications")
-      .select("id, user_id, type, title, message, action_url, recipient_id")
+      .select("id, user_id, type, title, message, action_url, recipient_id, created_at")
       .eq("id", payload.notification_id)
       .maybeSingle();
 
@@ -128,6 +136,26 @@ Deno.serve(async (req: Request) => {
     }
     if (!notification) {
       return jsonResponse({ success: false, error: "Notification not found", requestId }, 404);
+    }
+
+    // Acknowledged emergency: silence the ring on the account's Android phones. Best effort, no ledger, no retry.
+    if (payload.cancel === true) {
+      if (Deno.env.get("ANDROID_INSISTENT_EMERGENCY") !== "true" || String(notification.type) !== "emergency_call" || !isFcmConfigured()) {
+        return jsonResponse({ success: true, cancelled: 0, requestId });
+      }
+      const { data: androidRows } = await admin
+        .from("device_push_tokens")
+        .select("id, token")
+        .eq("user_id", notification.user_id)
+        .eq("platform", "android");
+      const cancelled = await Promise.all(
+        ((androidRows ?? []) as Array<{ id: string; token: string }>).map(async (d) => {
+          const r = await sendFcmData(d.token, { kind: "emergency_ring_cancel", id: notification.id as string }, { androidChannel: "vireek_emergency_v2", ttlSeconds: 60 });
+          if (!r.ok && r.unregistered) await admin.from("device_push_tokens").delete().eq("id", d.id);
+          return r.ok;
+        }),
+      );
+      return jsonResponse({ success: true, cancelled: cancelled.filter(Boolean).length, requestId });
     }
 
     // Per-person notifications (comment @mentions / thread replies): honour the
@@ -172,13 +200,15 @@ Deno.serve(async (req: Request) => {
 
     // Native app devices (FCM). Skipped entirely while FCM_SERVICE_ACCOUNT_JSON is not set.
     let devices: DeviceTokenRow[] = [];
+    let devicesLookupFailed = false;
     if (isFcmConfigured()) {
       const { data: deviceRows, error: devicesError } = await admin
         .from("device_push_tokens")
-        .select("id, token, subscriber_user_id, app_version")
+        .select("id, token, subscriber_user_id, app_version, platform")
         .eq("user_id", notification.user_id);
       if (devicesError) {
         console.error(JSON.stringify({ event: "device_tokens_lookup_failed", requestId, error: devicesError }));
+        devicesLookupFailed = true;
       } else {
         devices = ((deviceRows ?? []) as DeviceTokenRow[]).filter((d) => isTargeted(d.subscriber_user_id));
       }
@@ -186,12 +216,28 @@ Deno.serve(async (req: Request) => {
 
     if (webSubs.length === 0 && devices.length === 0) {
       console.log(JSON.stringify({ event: "no_subscriptions", requestId, user_id: notification.user_id }));
+      // A failed device lookup is not "nobody to notify": leave the row undispatched so push-retry-sweep tries again.
+      if (!devicesLookupFailed) await markDispatched(admin as unknown as DispatchClient, notification.id as string);
       return jsonResponse({ success: true, sent: 0, requestId });
     }
 
     const url = notification.action_url || "/dashboard";
     // Person-addressed notifications keep their own tag so two mentions never replace each other.
-    const tag = notification.recipient_id ? notification.id : notification.type;
+    // Emergency / alert-tier types and new leads get their own tag, so two of them never replace each other on the device.
+    const tag = pushTagFor({ id: notification.id as string, type: String(notification.type), recipient_id: notification.recipient_id as string | null });
+    const policy = policyFor(String(notification.type));
+    // Android emergency as a data message the app turns into a looping ring (VireekRingMessagingService).
+    // Off unless ANDROID_INSISTENT_EMERGENCY=true AND ANDROID_INSISTENT_MIN_APP_VERSION names the first app build that ships
+    // the native ring: an older build would drop the data message and the emergency would never show. Fail closed.
+    const insistentMinVersion = Deno.env.get("ANDROID_INSISTENT_MIN_APP_VERSION") ?? "";
+    const insistentRingOn = Deno.env.get("ANDROID_INSISTENT_EMERGENCY") === "true" && insistentMinVersion !== "";
+    const db = admin as unknown as LedgerClient;
+    const ledgerNotif = {
+      id: notification.id as string,
+      user_id: notification.user_id as string,
+      type: String(notification.type),
+      created_at: (notification.created_at as string | null) ?? null,
+    };
     // Web cannot choose a sound; the only control is `silent` (quiet tier). Read by public/sw.js.
     const webTier = resolveTier(String(notification.type));
     const notificationPayload = JSON.stringify({
@@ -202,24 +248,31 @@ Deno.serve(async (req: Request) => {
       silent: webTier.webSilent,
     });
 
-    const webResults: Delivery[] = await Promise.all(
-      webSubs.map(async (sub): Promise<Delivery> => {
-        try {
-          await webpush.sendNotification(
-            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
-            notificationPayload,
-          );
-          return { id: sub.id, ok: true };
-        } catch (error) {
-          const statusCode = (error as { statusCode?: number })?.statusCode;
-          if (statusCode === 404 || statusCode === 410) {
-            await admin.from("push_subscriptions").delete().eq("id", sub.id);
-            return { id: sub.id, ok: false, pruned: true };
-          }
-          console.error(JSON.stringify({ event: "push_send_failed", requestId, subscription_id: sub.id, statusCode }));
-          return { id: sub.id, ok: false };
-        }
-      }),
+    const webResults: DeliveryResult[] = await Promise.all(
+      webSubs.map((sub) =>
+        deliverOnce(
+          db, ledgerNotif, "web", sub.id,
+          async (remainingTtl) => {
+            try {
+              await webpush.sendNotification(
+                { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth_key } },
+                notificationPayload,
+                { ...webPushOptions(String(notification.type), remainingTtl), timeout: 8000 },
+              );
+              return { ok: true };
+            } catch (error) {
+              const statusCode = (error as { statusCode?: number })?.statusCode;
+              if (statusCode === 404 || statusCode === 410) {
+                await admin.from("push_subscriptions").delete().eq("id", sub.id);
+                return { ok: false, gone: true, status: statusCode };
+              }
+              console.error(JSON.stringify({ event: "push_send_failed", requestId, subscription_id: sub.id, statusCode }));
+              return { ok: false, status: statusCode ?? 0, code: statusCode ? `http_${statusCode}` : "network" };
+            }
+          },
+          { ttlSeconds: policy.ttlSeconds },
+        ),
+      ),
     );
 
     const subIds = [...new Set(devices.map((d) => d.subscriber_user_id).filter((x): x is string => !!x))];
@@ -248,50 +301,60 @@ Deno.serve(async (req: Request) => {
         for (const r of soundRows ?? []) soundOffById.set(r.user_id as string, parseSoundOffTiers(r.sound_off_tiers));
       }
     }
-    const deviceResults: Delivery[] = await Promise.all(
-      devices.map(async (device): Promise<Delivery> => {
-        try {
-          const basePrefs = (device.subscriber_user_id && prefsById.get(device.subscriber_user_id)) || DEFAULT_PREFS;
-          const prefs: MobilePrefs = {
-            ...basePrefs,
-            sound_off_tiers: (device.subscriber_user_id && soundOffById.get(device.subscriber_user_id)) || [],
-          };
-          const mp = buildMobilePayload(
-            { type: String(notification.type), title: notification.title, message: notification.message },
-            prefs,
-            { appVersion: device.app_version },
-          );
-          const result = await sendFcm(device.token, {
-            title: mp.title, body: mp.body, url, tag,
-            androidChannel: mp.androidChannel, interruptionLevel: mp.interruptionLevel,
-            category: mp.category, severity: mp.severity, haptic: mp.haptic,
-            tier: mp.tier, iosSound: mp.iosSound,
-          });
-          if (result.ok) return { id: device.id, ok: true };
-          if (result.unregistered) {
-            await admin.from("device_push_tokens").delete().eq("id", device.id);
-            return { id: device.id, ok: false, pruned: true };
-          }
-          console.error(JSON.stringify({ event: "fcm_send_failed", requestId, device_id: device.id }));
-          return { id: device.id, ok: false };
-        } catch (error) {
-          console.error(JSON.stringify({
-            event: "fcm_send_error",
-            requestId,
-            device_id: device.id,
-            error: error instanceof Error ? error.message : String(error),
-          }));
-          return { id: device.id, ok: false };
-        }
-      }),
+    const deviceResults: DeliveryResult[] = await Promise.all(
+      devices.map((device) =>
+        deliverOnce(
+          db, ledgerNotif, "native", device.id,
+          async (remainingTtl) => {
+            const basePrefs = (device.subscriber_user_id && prefsById.get(device.subscriber_user_id)) || DEFAULT_PREFS;
+            const prefs: MobilePrefs = {
+              ...basePrefs,
+              sound_off_tiers: (device.subscriber_user_id && soundOffById.get(device.subscriber_user_id)) || [],
+            };
+            const mp = buildMobilePayload(
+              { type: String(notification.type), title: notification.title, message: notification.message },
+              prefs,
+              { appVersion: device.app_version },
+            );
+            // A person who muted emergency sound gets the quiet channel (tier stays "emergency"), so also require an emergency channel.
+            const ringsNatively = insistentRingOn && device.platform === "android" && mp.tier === "emergency" &&
+              (mp.androidChannel === "vireek_emergency_v2" || mp.androidChannel === "vireek_critical") &&
+              versionAtLeast(device.app_version, insistentMinVersion);
+            const result = ringsNatively
+              ? await sendFcmData(
+                device.token,
+                { kind: "emergency_ring", id: ledgerNotif.id, title: mp.title, body: mp.body, url, tag, channel: mp.androidChannel },
+                { androidChannel: mp.androidChannel, ttlSeconds: remainingTtl },
+              )
+              : await sendFcm(device.token, {
+                title: mp.title, body: mp.body, url, tag,
+                androidChannel: mp.androidChannel, interruptionLevel: mp.interruptionLevel,
+                category: mp.category, severity: mp.severity, haptic: mp.haptic,
+                tier: mp.tier, iosSound: mp.iosSound, ttlSeconds: remainingTtl,
+              });
+            if (result.ok) return { ok: true };
+            if (result.unregistered) {
+              await admin.from("device_push_tokens").delete().eq("id", device.id);
+              return { ok: false, gone: true, status: result.status };
+            }
+            console.error(JSON.stringify({ event: "fcm_send_failed", requestId, device_id: device.id, status: result.status }));
+            return { ok: false, status: result.status ?? 0, code: result.status ? `http_${result.status}` : "network" };
+          },
+          { ttlSeconds: policy.ttlSeconds },
+        ),
+      ),
     );
 
-    const results = [...webResults, ...deviceResults];
+    const results: DeliveryResult[] = [...webResults, ...deviceResults];
     const sent = results.filter((r) => r.ok).length;
     const pruned = results.filter((r) => r.pruned).length;
 
-    console.log(JSON.stringify({ event: "push_dispatch_complete", requestId, notification_id: notification.id, sent, pruned }));
-    return jsonResponse({ success: true, sent, pruned, total: results.length, requestId });
+    const retrying = results.filter((r) => r.retry).length;
+    const skipped = results.filter((r) => r.skipped).length;
+    if (!devicesLookupFailed) await markDispatched(admin as unknown as DispatchClient, notification.id as string);
+
+    console.log(JSON.stringify({ event: "push_dispatch_complete", requestId, notification_id: notification.id, sent, pruned, retrying, skipped }));
+    return jsonResponse({ success: true, sent, pruned, retrying, skipped, total: results.length, requestId });
   } catch (error) {
     console.error(JSON.stringify({ event: "push_function_error", requestId, error: error instanceof Error ? error.message : String(error) }));
     return jsonResponse({ success: false, error: "Internal server error", requestId }, 500);
