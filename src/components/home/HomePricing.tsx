@@ -8,7 +8,9 @@ import { useExperiment } from '@/contexts/ExperimentContext';
 import { formatPrice } from '@/lib/currency';
 import { HOME_PLAN_IDS, TRIAL, TRIAL_CARD_PHRASE, TRIAL_MINUTES } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { PRICING_PLANS, getPlanHref, isExternalLink, type BillingCycle, type PricingPlan } from '@/lib/pricing';
+import { PRICING_PLANS, type BillingCycle, type PricingPlan } from '@/lib/pricing';
+import { resolvePlanTarget } from '@/lib/planOnboarding/checkoutTarget';
+import { useAuth } from '@/contexts/AuthContext';
 import { container, eyebrow, h2, panel, sectionY, textLink } from './sectionStyles';
 
 const PLANS = HOME_PLAN_IDS.map((id) => PRICING_PLANS.find((p) => p.id === id)).filter(
@@ -17,6 +19,7 @@ const PLANS = HOME_PLAN_IDS.map((id) => PRICING_PLANS.find((p) => p.id === id)).
 
 export function HomePricing() {
   const { currency } = useCurrency();
+  const { user } = useAuth();
   const variant = useExperiment('pricing_default_billing');
   const [billing, setBilling] = useState<BillingCycle>(variant === 'monthly' ? 'monthly' : 'annual');
 
@@ -46,7 +49,7 @@ export function HomePricing() {
           {PLANS.map((plan) => {
             const total = billing === 'annual' ? plan.annual : plan.monthly;
             const perMonth = total === null ? null : billing === 'annual' ? Math.round(total / 12) : total;
-            const href = getPlanHref(plan.id, billing);
+            const { href, external } = resolvePlanTarget(plan.id, billing, user?.id);
             const label = plan.ctaLabel;
             return (
               <li key={plan.id} className={`${panel} flex flex-col p-6 ${plan.recommended ? 'border-text-primary' : ''}`}>
@@ -69,7 +72,7 @@ export function HomePricing() {
                     <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-text-secondary" aria-hidden="true" />{f}</li>
                   ))}
                 </ul>
-                {isExternalLink(plan.id) ? (
+                {external ? (
                   <ButtonAnchor href={href} variant={plan.recommended ? 'primary' : 'secondary'} className="mt-6 w-full" onClick={() => trackHomeCta('pricing_plan', { plan: plan.id, billing })}>
                     {label}<span className="sr-only"> — {plan.name}</span>
                   </ButtonAnchor>
