@@ -27,6 +27,8 @@ import { detectEmergencyText } from "../_shared/voice-resilience/emergencyFastPa
 import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
+import { isAfterHoursInZone, wallClockAsUtc } from "../_shared/call-routing/hours.ts";
+import { routeTransfer, type RoutingSources } from "../_shared/call-routing/live.ts";
 import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
 import { recordTransferOutcome } from "../_shared/on-call-transfer/outcome.ts";
 import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
@@ -224,6 +226,8 @@ interface TenantContext {
   surgeModePriority: string | null;
   surgeMaxBookingsPerDay: number | null;
   businessHours: BusinessHoursMap | null;
+  /** business_profile.timezone (IANA). null => legacy UTC behaviour for hours/on-call math. */
+  timezone: string | null;
   holidays: HolidayEntry[] | null;
   afterHoursFee: number | null;
   afterHoursFeeNote: string | null;
@@ -361,7 +365,7 @@ async function resolveTenant(
 
   let query = admin
     .from("business_profile")
-    .select("user_id, escalation_rules, assistant_name, assistant_voice, vapi_assistant_id, on_call_schedule, surge_mode_enabled, surge_mode_message, surge_mode_priority, surge_max_bookings_per_day, business_hours, holidays, after_hours_fee, after_hours_fee_note, commercial_sla_policy")
+    .select("user_id, escalation_rules, assistant_name, assistant_voice, vapi_assistant_id, on_call_schedule, surge_mode_enabled, surge_mode_message, surge_mode_priority, surge_max_bookings_per_day, business_hours, holidays, after_hours_fee, after_hours_fee_note, commercial_sla_policy, timezone")
     .limit(1);
 
   if (assistantId) {
@@ -437,6 +441,7 @@ async function resolveTenant(
     surgeMaxBookingsPerDay: resolvedBusiness.surge_max_bookings_per_day ?? null,
     businessHours: (resolvedBusiness.business_hours as BusinessHoursMap | null) ?? null,
     holidays: (resolvedBusiness.holidays as HolidayEntry[] | null) ?? null,
+    timezone: typeof resolvedBusiness.timezone === "string" && resolvedBusiness.timezone !== "" ? resolvedBusiness.timezone : null,
     afterHoursFee: resolvedBusiness.after_hours_fee ?? null,
     afterHoursFeeNote: resolvedBusiness.after_hours_fee_note ?? null,
     commercialSlaPolicy: resolvedBusiness.commercial_sla_policy ?? null,
@@ -1014,7 +1019,8 @@ interface OnCallEntry {
   rule?: OnCallRule;
 }
 
-function resolveOnCallTarget(schedule: OnCallEntry[] | null, now: Date): string | null {
+function resolveOnCallTarget(schedule: OnCallEntry[] | null, instant: Date, timezone?: string | null): string | null {
+  const now = timezone ? wallClockAsUtc(timezone, instant) : instant; // the schedule is written in the business's local days/dates
   if (!schedule || schedule.length === 0) return null;
 
   for (const entry of schedule) {
@@ -1071,8 +1077,10 @@ function isAfterHoursAt(
   businessHours: BusinessHoursMap | null,
   holidays: HolidayEntry[] | null,
   checkTime: Date,
+  timezone?: string | null,
 ): boolean {
   const dateStr = checkTime.toISOString().slice(0, 10);
+  if (timezone) return isAfterHoursInZone(businessHours, holidays, checkTime, timezone);
   if (holidays?.some((h) => h.date === dateStr)) {
     return true; // a configured holiday closure counts as after-hours
   }
@@ -1093,13 +1101,31 @@ function isAfterHoursAt(
 
 function buildAfterHoursContextVariable(tenant: TenantContext, now: Date): string {
   if (!tenant.afterHoursFee) return "";
-  if (!isAfterHoursAt(tenant.businessHours, tenant.holidays, now)) return "";
+  if (!isAfterHoursAt(tenant.businessHours, tenant.holidays, now, tenant.timezone)) return "";
   return (
     tenant.afterHoursFeeNote ??
     `This call is happening after hours. Let the caller know a ${spokenMoney(Math.round(Number(tenant.afterHoursFee) * 100), tenant.regional.currency, tenant.regional.locale)} after-hours fee applies before confirming any booking.`
   );
 }
 async function handleTransferDestinationRequest(
+function routingSources(admin: SupabaseClient): RoutingSources {
+  return {
+    async loadConfig(userId) {
+      const { data, error } = await admin
+        .from("call_routing_configs")
+        .select("published, live_mode")
+        .eq("account_owner_id", userId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return data ? { published: data.published, live_mode: data.live_mode } : null;
+    },
+    async loadMembers(userId) {
+      const { data, error } = await admin.from("team_members").select("id, member_phone").eq("account_owner_id", userId);
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((m: { id: string; member_phone: string | null }) => ({ id: m.id, phone: m.member_phone?.trim() || null }));
+    },
+  };
+}
   admin: SupabaseClient,
   message: VapiMessage,
   requestId: string,
@@ -1129,6 +1155,7 @@ async function handleTransferDestinationRequest(
   let emergencyTarget: string | null = null;
 
   let humanTransferTarget: string | null = null;
+  let isEmergencyCall = false;
   let planned: Awaited<ReturnType<typeof planTransfer>> = null;
   let isEmergencyCall = false;
   let humanRequested = false;
@@ -1142,9 +1169,10 @@ async function handleTransferDestinationRequest(
       .maybeSingle();
 
     if (callRow?.is_emergency) {
+    isEmergencyCall = Boolean(callRow?.is_emergency);
       isEmergencyCall = true;
       emergencyTarget =
-        resolveOnCallTarget(tenant.onCallSchedule, new Date()) ??
+      resolveOnCallTarget(tenant.onCallSchedule, new Date(), tenant.timezone)
         findEscalationTarget(tenant.escalationRules, "emergency");
     }
        if (callRow?.human_transfer_requested) {
@@ -1204,8 +1232,28 @@ async function handleTransferDestinationRequest(
     );
   }
   const routedNumber = routingResolution?.source === "config" ? routingResolution.number : null;
-  const destinationNumber = routedNumber ?? legacyDestination;
-
+  // Custom call routing (after-hours rules). Fails open: any problem => mode "off" => existing behaviour.
+  // shadow = decide + log only; live = the decision may pick the number. The existing emergency target always wins.
+  const routing = await routeTransfer(routingSources(admin), {
+    userId: tenant.userId,
+    businessHours: tenant.businessHours,
+    holidays: tenant.holidays,
+    emergency: isEmergencyCall,
+    now: new Date(),
+    killed: Deno.env.get("CALL_ROUTING_LIVE_DISABLED") === "1",
+  });
+  if (routing.failed) logEvent("call_routing_failed_open", requestId, { user_id: tenant.userId });
+  const legacyNumber = emergencyTarget ?? humanTransferTarget ?? tenant.forwardingNumber;
+  if (routing.mode !== "off" && routing.summary) {
+    logEvent("call_routing_decision", requestId, {
+      user_id: tenant.userId,
+      mode: routing.mode,
+      would_change: routing.number !== null && routing.number !== legacyNumber,
+      decision: routing.summary,
+    });
+  }
+  const destinationNumber =
+    emergencyTarget ?? (routing.mode === "live" ? routing.number : null) ?? humanTransferTarget ?? tenant.forwardingNumber;
   if (!isValidE164(destinationNumber)) {
     logEvent("transfer_no_valid_number", requestId, { user_id: tenant.userId });
     return jsonResponse(
@@ -1869,7 +1917,7 @@ async function toolLookupPrice(
   return await lookupPriceDeterministic(admin, null, {
     userId: tenant.userId,
     query,
-    afterHours: isAfterHoursAt(tenant.businessHours, tenant.holidays, new Date()),
+    afterHours: isAfterHoursAt(tenant.businessHours, tenant.holidays, new Date(), tenant.timezone),
     afterHoursFee: tenant.afterHoursFee,
     emergency: false,
     vapiCallId: vapiCallId ?? null,
