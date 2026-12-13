@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "Gebucht",
+      "description": "Ein Termin oder Auftrag wurde eingeplant."
+    },
+    "quoted": {
+      "label": "Angebot genannt",
+      "description": "Ein Preis oder Kostenvoranschlag wurde genannt, es ist aber noch nichts gebucht."
+    },
+    "existing_customer_issue": {
+      "label": "Anliegen eines Bestandskunden",
+      "description": "Ein Kunde rief wegen eines früheren Auftrags, der Abrechnung oder der Garantie an."
+    },
+    "no_answer": {
+      "label": "Keine Antwort",
+      "description": "Der Anrufer war nicht erreichbar oder legte auf bzw. hinterließ keine Angaben."
+    },
+    "vendor": {
+      "label": "Lieferant / Vertrieb",
+      "description": "Ein Lieferant, Verkäufer oder eine Werbeansprache."
+    },
+    "wrong_number": {
+      "label": "Falsche Nummer",
+      "description": "Der Anrufer hat das falsche Unternehmen gewählt."
+    },
+    "spam": {
+      "label": "Spam",
+      "description": "Robocall, Betrug oder unerwünschter automatischer Anruf."
+    }
+  },
+  "rule": {
+    "required": "Nachverfolgung erforderlich",
+    "optional": "Nachverfolgung optional"
+  },
+  "reason": {
+    "status_spam": "Dieser Anruf ist bereits als Spam markiert.",
+    "booked": "In diesem Anruf wurde ein Termin gebucht.",
+    "wrong_number": "Die Zusammenfassung erwähnt eine falsche Nummer.",
+    "vendor": "Der Anruf wirkt wie eine Verkaufs- oder Lieferantenansprache.",
+    "voicemail": "Der Anrufer hat eine Sprachnachricht hinterlassen.",
+    "short_call": "Der Anruf war sehr kurz, ohne Gespräch.",
+    "existing_customer": "Der Anrufer fragt offenbar nach einem früheren Auftrag oder einer Rechnung.",
+    "quoted": "Der Anrufer fragte nach Preisen oder einem Kostenvoranschlag."
+  },
+  "panel": {
+    "title": "Anrufergebnis",
+    "loading": "Anrufergebnis wird geladen",
+    "loadError": "Das Anrufergebnis konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "notRecorded": "Für diesen Anruf wurde kein Ergebnis erfasst.",
+    "setByAi": "Von der KI festgelegt",
+    "setByAiConfidence": "Von der KI festgelegt · {{pct}} % Sicherheit",
+    "taggedByStaff": "Vom Team zugeordnet",
+    "taskDone": "Erledigt",
+    "taskInProgress": "In Bearbeitung",
+    "taskOpen": "Offen",
+    "taskDue": "fällig {{when}}",
+    "followUpCreated": "Folgeaufgabe erstellt.",
+    "aiNotice": "Die KI hat dieses Ergebnis automatisch gewählt. Bestätigen oder ändern Sie es unten.",
+    "suggested": "Vorschlag: {{label}}.",
+    "useSuggestion": "Vorschlag übernehmen",
+    "question": "Wie endete dieser Anruf?",
+    "note": "Notiz (optional)",
+    "followUpLegend": "Folgeaufgabe",
+    "requiredSuffix": "(erforderlich)",
+    "createAnother": "Weitere Folgeaufgabe erstellen",
+    "createFollowUp": "Folgeaufgabe erstellen",
+    "taskTitle": "Aufgabentitel",
+    "due": "Fällig am",
+    "priority": "Priorität",
+    "assignTo": "Zuweisen an",
+    "unassigned": "Nicht zugewiesen",
+    "assigneeYou": "{{name}} (Sie)",
+    "saved": "Gespeichert",
+    "saving": "Wird gespeichert…",
+    "confirm": "Ergebnis bestätigen",
+    "update": "Ergebnis aktualisieren",
+    "save": "Ergebnis speichern",
+    "toastSaved": "Ergebnis gespeichert.",
+    "toastCreated": "Ergebnis gespeichert und Folgeaufgabe erstellt.",
+    "toastUpdated": "Ergebnis gespeichert und Folgeaufgabe aktualisiert."
+  },
+  "errors": {
+    "outcomeRequired": "Wählen Sie, wie dieser Anruf endete.",
+    "noteTooLong": "Die Notiz darf höchstens {{max}} Zeichen lang sein.",
+    "titleRequired": "Geben Sie der Folgeaufgabe einen Titel.",
+    "titleTooLong": "Der Titel darf höchstens {{max}} Zeichen lang sein.",
+    "dueInvalid": "Geben Sie ein gültiges Fälligkeitsdatum ein.",
+    "followUpRequired": "Dieses Ergebnis erfordert eine Folgeaufgabe. Fügen Sie eine hinzu und speichern Sie erneut.",
+    "callNotFound": "Dieser Anruf wurde nicht gefunden. Er wurde möglicherweise gelöscht.",
+    "invalidFollowUp": "Die Folgeaufgabe braucht einen Titel (max. 200 Zeichen), ein gültiges Datum und eine Person aus Ihrem Team.",
+    "permission": "Sie haben keine Berechtigung, diesen Anruf zu markieren oder diese Aufgabe zuzuweisen.",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie es noch einmal.",
+    "generic": "Das Ergebnis konnte nicht gespeichert werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+  },
+  "breakdown": {
+    "title": "Anrufergebnisse",
+    "subtitle": "Wie jeder Anruf in diesem Zeitraum endete",
+    "loading": "Anrufergebnisse werden geladen",
+    "loadError": "Die Anrufergebnisse konnten nicht geladen werden.",
+    "noCalls": "In diesem Zeitraum gibt es keine Anrufe.",
+    "emptyTagged": "Weisen Sie Anrufen ein Ergebnis zu, um hier die Aufschlüsselung zu sehen.",
+    "openHistory": "Anrufverlauf öffnen",
+    "taggedLabel": "Zugeordnete Anrufe",
+    "taggedHint": "Anteil der Anrufe in diesem Zeitraum mit einem Ergebnis.",
+    "closeLabel": "Abschlussquote",
+    "closeHint": "Gebucht ÷ (gebucht + Angebot genannt).",
+    "noiseLabel": "Störanrufe",
+    "noiseHint": "Spam, falsche Nummern und Lieferantenanrufe als Anteil der zugeordneten Anrufe.",
+    "coverageLabel": "Nachverfolgungsquote",
+    "coverageHint": "Anteil der Ergebnisse mit Nachverfolgungspflicht, für die eine Aufgabe existiert.",
+    "tasks": "Aufgaben: {{count}}",
+    "rowAria": "{{label}}: {{count}} Anrufe, {{pct}} %",
+    "aiAgreementOne": "Das Team stimmte der KI in {{pct}} % von {{reviewed}} geprüftem Anruf zu.",
+    "aiAgreementMany": "Das Team stimmte der KI in {{pct}} % von {{reviewed}} geprüften Anrufen zu.",
+    "untaggedOne": "{{count}} Anruf hat noch kein Ergebnis.",
+    "untaggedMany": "{{count}} Anrufe haben noch kein Ergebnis.",
+    "reviewCalls": "Anrufe prüfen"
+  }
+}
