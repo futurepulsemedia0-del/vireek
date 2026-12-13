@@ -11,17 +11,20 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useRealtimeSubscription } from '@/lib/realtime';
+import { useFeatureFlag } from '@/hooks/useFeatureFlag';
+import { isRingerType } from '@/lib/alertRinger';
 
 export interface NotificationRow {
   [key: string]: unknown;
   id: string;
   user_id: string;
-  type: 'emergency_call' | 'usage_alert' | 'ai_insight' | 'job_update' |   'warranty_alert' | 'quote_viewed' | 'comment_mention' | 'comment_reply' | 'system';
+  type: 'emergency_call' | 'usage_alert' | 'ai_insight' | 'job_update' |   'warranty_alert' | 'quote_viewed' | 'comment_mention' | 'comment_reply' | 'system' | 'missed_call' | 'new_lead';
   title: string;
   message: string;
   is_read: boolean;
   action_url: string | null;
   created_at: string;
+  acknowledged_at?: string | null;
 }
 
 const PAGE_SIZE = 15;
@@ -98,6 +101,8 @@ const NotificationsContext = createContext<NotificationsContextValue | undefined
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { profile, isOwner, teamMember } = useAuth();
   const { toast } = useToast();
+  // instant_alert_ring: the dashboard banner (InstantAlertBanner) rings and shows emergency/missed-call/lead alerts itself.
+  const ringerOn = useFeatureFlag('instant_alert_ring');
 
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -185,7 +190,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   // stay in sync live instead of only on next mount. This is now the ONLY
   // place in the app that opens a realtime channel for notifications.
   // ---------------------------------------------------------------------
-  useRealtimeSubscription<NotificationRow>({
+  const realtimeStatus = useRealtimeSubscription<NotificationRow>({
     channelName: `notifications-${accountOwnerId ?? 'anon'}`,
     table: 'notifications',
     event: '*',
@@ -196,14 +201,14 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         const row = payload.new as NotificationRow;
         setItems((prev) => (prev.some((n) => n.id === row.id) ? prev : [row, ...prev].slice(0, PAGE_SIZE)));
         setUnreadCount((prev) => prev + 1);
-        if (soundOn) playChime();
+        if (soundOn && !(ringerOn && isRingerType(row.type))) playChime();
         if (desktopOn && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          new Notification(row.title, { body: row.message, tag: row.id });
+          new Notification(row.title, { body: row.message, tag: row.id, requireInteraction: ringerOn && row.type === 'emergency_call' });
         }
         if (row.type === 'comment_mention' || row.type === 'comment_reply') {
           toast(row.title, 'info');
         }
-        if (row.type === 'emergency_call') {
+        if (row.type === 'emergency_call' && !ringerOn) {
           toast(`${row.title}: ${row.message}`, 'error');
         }
       } else if (payload.eventType === 'UPDATE') {
@@ -217,6 +222,43 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       }
     },
   });
+
+  // Instant alerts must not wait for a reconnect: a dropped realtime connection can silently miss an emergency.
+  // Re-read the first page when the connection comes back, when the tab becomes visible, and (while it is down) every 20 s.
+  const refreshQuiet = useCallback(async () => {
+    if (!accountOwnerId) return;
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('user_id', accountOwnerId)
+      .order('created_at', { ascending: false })
+      .range(0, PAGE_SIZE - 1);
+    if (error) return;
+    const fresh = (data ?? []) as NotificationRow[];
+    const ids = new Set(fresh.map((n) => n.id));
+    setItems((prev) => [...fresh, ...prev.filter((n) => !ids.has(n.id))]);
+    void loadUnreadCount();
+  }, [accountOwnerId, loadUnreadCount]);
+
+  const previousStatus = useRef(realtimeStatus);
+  useEffect(() => {
+    const was = previousStatus.current;
+    previousStatus.current = realtimeStatus;
+    if (ringerOn && realtimeStatus === 'live' && was === 'reconnecting') void refreshQuiet();
+  }, [ringerOn, realtimeStatus, refreshQuiet]);
+
+  useEffect(() => {
+    if (!ringerOn || !accountOwnerId) return;
+    const poll = realtimeStatus === 'reconnecting' ? window.setInterval(() => void refreshQuiet(), 20_000) : null;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refreshQuiet();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      if (poll !== null) window.clearInterval(poll);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [ringerOn, accountOwnerId, realtimeStatus, refreshQuiet]);
 
   const markRead = useCallback(
     async (row: NotificationRow) => {
