@@ -1,4 +1,4 @@
-import { useCallRoutingT } from '@/i18n/callRoutingLiveNamespace';
+import { useCallRoutingWindowT } from '@/i18n/callRoutingWindowNamespace';
 import {
   WINDOW_DAYS,
   WINDOW_DAYS_DISPLAY,
@@ -28,10 +28,10 @@ interface Props {
 }
 
 export function AfterHoursWindowEditor({ rule, onChange }: Props) {
-  const { t, language } = useCallRoutingT();
+  const { t, language } = useCallRoutingWindowT();
   if (rule.kind !== 'hours') return null;
 
-  const win = rule.window;
+  const win = rule.window ?? null;
   const set = (next: AfterHoursWindow | null) => onChange({ ...rule, window: next });
   const toggleDay = (day: DayKey) => {
     if (!win) return;
@@ -43,7 +43,7 @@ export function AfterHoursWindowEditor({ rule, onChange }: Props) {
 
   return (
     <fieldset className="space-y-3 rounded-xl border border-border p-3">
-      <legend className="px-1 text-xs font-semibold text-text-primary">{t('window.title')}</legend>
+      <legend className="px-1 text-xs font-semibold text-text-primary">{t('title')}</legend>
       <div className="flex items-start gap-2">
         <input
           id={checkId}
@@ -53,16 +53,16 @@ export function AfterHoursWindowEditor({ rule, onChange }: Props) {
           onChange={(e) => set(e.target.checked ? createDefaultWindow() : null)}
         />
         <label htmlFor={checkId} className="text-sm text-text-primary">
-          {t('window.enable')}
+          {t('enable')}
         </label>
       </div>
-      <p className="text-xs text-text-secondary">{t('window.help')}</p>
+      <p className="text-xs text-text-secondary">{t('help')}</p>
 
       {win && (
         <>
           <div>
-            <p className="mb-1 text-xs font-medium text-text-secondary">{t('window.days')}</p>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('window.days')}>
+            <p className="mb-1 text-xs font-medium text-text-secondary">{t('days')}</p>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('days')}>
               {WINDOW_DAYS_DISPLAY.map((day) => {
                 const on = win.days.includes(day);
                 return (
@@ -82,21 +82,21 @@ export function AfterHoursWindowEditor({ rule, onChange }: Props) {
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <label htmlFor={`window-from-${rule.id}`} className="mb-1 block text-xs font-medium text-text-secondary">
-                {t('window.from')}
+                {t('from')}
               </label>
               <input id={`window-from-${rule.id}`} type="time" className={TIME_CLASS} value={win.from} onChange={(e) => set({ ...win, from: e.target.value })} />
             </div>
             <div>
               <label htmlFor={`window-to-${rule.id}`} className="mb-1 block text-xs font-medium text-text-secondary">
-                {t('window.to')}
+                {t('to')}
               </label>
               <input id={`window-to-${rule.id}`} type="time" className={TIME_CLASS} value={win.to} onChange={(e) => set({ ...win, to: e.target.value })} />
             </div>
           </div>
-          <p className="text-xs text-text-secondary">{t('window.overnight')}</p>
+          <p className="text-xs text-text-secondary">{t('overnight')}</p>
           {issue && (
             <p role="alert" className="text-xs font-medium text-error">
-              {t(`window.error.${issue}`)}
+              {t(`error.${issue}`)}
             </p>
           )}
         </>
