@@ -68,7 +68,7 @@ export async function saveDisposition(args: {
   if (error) throw error;
   const payload = data as { disposition?: DispositionRow; task_created?: boolean } | null;
   if (!payload?.disposition) throw new Error('empty_response');
-  return { disposition: payload.disposition, taskCreated: Boolean(payload.task_created) };
+  return { disposition: payload.disposition, taskCreated: Boolean(payload.task_created), taskUpdated: Boolean(payload.task_updated) };
 }
 
 export async function fetchDispositionSummary(from: Date, to: Date): Promise<DispositionSummary> {
