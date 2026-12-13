@@ -1,0 +1,114 @@
+{
+  "title": "通话队列",
+  "subtitle": "接下来该联系谁，按紧急程度和收入排序。",
+  "refresh": "刷新",
+  "refreshing": "正在更新…",
+  "loading": "正在加载队列…",
+  "loadError": "无法加载通话队列。",
+  "stats": {
+    "callNow": "立即致电",
+    "today": "今天",
+    "soon": "即将",
+    "revenue": "队列中的收入"
+  },
+  "afterHours": "当前不在当地时间上午8点至晚上9点之间。现在发短信通常比打电话更合适。",
+  "filterLabel": "按原因筛选",
+  "all": "全部 {{n}}",
+  "chip": "{{label}} {{n}}",
+  "empty": {
+    "caughtUp": "已全部处理完毕——目前没有需要致电的回电、发票、报价、会员或不满意客户。",
+    "filtered": "此筛选条件下没有内容。选择“全部”查看其余项目。"
+  },
+  "nextCall": "下一通电话",
+  "then": "之后",
+  "tier": {
+    "now": "立即致电",
+    "today": "今天",
+    "soon": "即将"
+  },
+  "reason": {
+    "unhappy_customer": "不满意客户",
+    "callback": "回电",
+    "abandoned_booking": "未完成预约",
+    "unpaid_invoice": "未付发票",
+    "quote_followup": "报价跟进",
+    "expiring_membership": "会员",
+    "churn_risk": "挽回客户"
+  },
+  "outcome": {
+    "reached_booked": "已接通——已预约",
+    "reached_resolved": "已接通——已解决",
+    "reached_follow_up": "已接通——稍后回电",
+    "no_answer": "无人接听",
+    "left_voicemail": "已留语音留言",
+    "texted": "已发送短信",
+    "not_interested": "不感兴趣",
+    "wrong_number": "号码错误",
+    "do_not_contact": "请勿联系"
+  },
+  "group": {
+    "reached": "已联系上",
+    "couldNot": "未联系上",
+    "closeOut": "结案"
+  },
+  "age": {
+    "minutes": "{{n}}分钟前",
+    "hours": "{{n}}小时前",
+    "days": "{{n}}天前"
+  },
+  "attempts": "尝试次数：{{n}}",
+  "why": "为什么排第{{rank}}？得分 {{score}}",
+  "factor": {
+    "revenue": "涉及收入",
+    "freshLead": "新线索（不到2小时）",
+    "sameDay": "当天线索",
+    "goingCold": "逐渐变冷（超过3天）",
+    "overdue": "已逾期{{n}}天",
+    "sweetSpot": "最佳跟进时机（2–7天）",
+    "agingQuote": "逐渐过时的报价",
+    "staleQuote": "过期报价",
+    "paymentFailed": "付款失败",
+    "expires7": "7天内到期",
+    "expires14": "14天内到期",
+    "expires30": "30天内到期",
+    "recovery": "挽回窗口（不到48小时）",
+    "oldComplaint": "旧投诉",
+    "oneStar": "1星评价",
+    "nba": "被“下一步最佳行动”标记",
+    "priorAttempts": "此前尝试：{{n}}次",
+    "noPhone": "没有电话号码",
+    "moreReasons": "其他未处理原因：{{n}}个"
+  },
+  "open": "打开",
+  "call": "致电",
+  "text": "短信",
+  "logOutcome": "记录结果",
+  "noUsablePhone": "没有可用的电话号码——请打开记录添加。",
+  "messageLabel": "短信内容",
+  "sending": "发送中…",
+  "sendText": "发送短信",
+  "useMessagesApp": "使用我的信息应用",
+  "noteLabel": "备注",
+  "notePlaceholder": "备注（可选）",
+  "confirmDnc": "要将{{name}}标记为“请勿联系”吗？将屏蔽对其的所有短信和电话。",
+  "toast": {
+    "logged": "已记录：{{outcome}}",
+    "saveError": "无法保存结果。",
+    "sendError": "无法发送短信。",
+    "scheduled": "当前不在可发送短信的时段——已安排在{{when}}发送。尚未送达。",
+    "scheduledNoTime": "当前不在可发送短信的时段——已安排发送。尚未送达。"
+  },
+  "sendError": {
+    "A2P_NOT_APPROVED": "短信功能尚未启用——您的 A2P 10DLC 注册尚未获批。",
+    "OPTED_OUT": "该客户已退订短信。",
+    "NOT_CONFIGURED": "此账户尚未配置短信功能。",
+    "TWILIO_ERROR": "运营商拒绝了这条消息。",
+    "FRAUD_BLOCKED": "这条短信被账户安全检查拦截。",
+    "QUIET_HOURS": "现在不在该客户可接收短信的时段，因此未发送。",
+    "QUEUE_ERROR": "无法安排这条短信。请稍后重试。",
+    "UNKNOWN_CONTACT": "该号码不在此账户的联系人列表中，因此未发送短信。",
+    "RECENTLY_TEXTED": "刚刚已向该联系人发送过短信。再发送其他消息前请先查看收件箱。",
+    "IN_FLIGHT": "这条短信正在发送中。重试前请先查看收件箱。",
+    "INTERNAL": "无法发送短信。请重试，或使用手机自带的信息应用。"
+  }
+}
