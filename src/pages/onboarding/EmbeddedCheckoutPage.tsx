@@ -11,6 +11,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lock } from 'lucide-react';
+import { Icon } from '@/components/ui/Icon';
+import { Img } from '@/components/ui/Img';
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from '@stripe/react-stripe-js';
 import { trackEvent } from '@/lib/analytics';
 import { PRICING_PLANS, type BillingCycle } from '@/lib/pricing';
@@ -71,7 +73,7 @@ export function EmbeddedCheckoutPage() {
         if (promo) setPromoMsg({ tone: 'ok', text: `${promo.toUpperCase()} applied. The discount shows in the payment box.` });
         if (!startedTracked.current) {
           startedTracked.current = true;
-          trackEvent('plan_checkout_started', { plan_id: planId, billing: cycle, ui: 'embedded' });
+          trackEvent('plan_checkout_started'); // registered without parameters in src/lib/analyticsEvents.ts
         }
         return;
       }
@@ -139,7 +141,7 @@ export function EmbeddedCheckoutPage() {
     setApplying(false);
   };
 
-  const useHostedPage = async () => {
+  const openHostedPage = async () => {
     const res = await startPlanCheckout({ plan: parsed.plan, billing });
     if (res.kind === 'redirect') window.location.assign(res.url);
     else if (res.kind === 'already_subscribed') navigate(PLAN_STEP_PATH, { replace: true });
@@ -153,12 +155,13 @@ export function EmbeddedCheckoutPage() {
       <div className="vck-page">
         <header className="vck-head">
           <Link to="/" className="vck-brand" aria-label="Vireek home">
-            <img src="/brand/vireek-tile.svg" alt="" width={36} height={36} />
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative: the link already has aria-label="Vireek home" */}
+            <Img src="/brand/vireek-tile.svg" decorative width={36} height={36} priority />
             Vireek
           </Link>
           <div className="vck-sec">
-            <Lock size={14} aria-hidden="true" />
-            <span>Secure checkout · Powered by Stripe</span>
+            <Icon icon={Lock} size="sm" />
+            <span>Secure checkout<span className="vck-by"> · Powered by Stripe</span></span>
           </div>
         </header>
         <Link to={PLAN_STEP_PATH} className="vck-back">← Back to plans</Link>
@@ -215,7 +218,7 @@ export function EmbeddedCheckoutPage() {
                 <p>{EMBEDDED_ERROR_COPY[phase.code]}</p>
                 <div className="vck-actions">
                   <button type="button" className="vck-btn main" onClick={() => void load(parsed.plan, billing, appliedPromo.current)}>Try again</button>
-                  <button type="button" className="vck-btn" onClick={() => void useHostedPage()}>Use Stripe’s secure page</button>
+                  <button type="button" className="vck-btn" onClick={() => void openHostedPage()}>Use Stripe’s secure page</button>
                   <Link to={PLAN_STEP_PATH} className="vck-btn">Back to plans</Link>
                 </div>
               </div>
