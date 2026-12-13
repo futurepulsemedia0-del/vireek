@@ -453,13 +453,40 @@ export function buildBreakdown(summary: DispositionSummary): DispositionBreakdow
 // --------------------------------------------------------------- errors ---
 
 /** Maps Postgres / RPC error text to a message a person can act on. */
-export function describeDispositionError(err: unknown): string {
+export const DISPOSITION_ERROR_CODES = [
+  'followUpRequired',
+  'callNotFound',
+  'invalidFollowUp',
+  'noteTooLong',
+  'permission',
+  'sessionExpired',
+  'generic',
+] as const;
+export type DispositionErrorCode = (typeof DISPOSITION_ERROR_CODES)[number];
+
+/** Maps Postgres / RPC error text to a stable code. The UI translates the code (callDispositions namespace, errors.*). */
+export function classifyDispositionError(err: unknown): DispositionErrorCode {
   const msg = (err instanceof Error ? err.message : typeof err === 'object' && err && 'message' in err ? String((err as { message: unknown }).message) : String(err ?? '')).toLowerCase();
-  if (msg.includes('follow_up_required')) return 'This outcome needs a follow-up task. Add one and save again.';
-  if (msg.includes('call_not_found')) return 'This call could not be found. It may have been deleted.';
-  if (msg.includes('invalid_follow_up')) return 'The follow-up task needs a title (up to 200 characters).';
-  if (msg.includes('note_too_long')) return `Keep the note under ${NOTE_MAX} characters.`;
-  if (msg.includes('row-level security') || msg.includes('permission denied')) return 'You do not have permission to tag this call or assign that task.';
-  if (msg.includes('not_authenticated') || msg.includes('jwt')) return 'Your session expired. Sign in again and retry.';
-  return 'Could not save the outcome. Check your connection and try again.';
+  if (msg.includes('follow_up_required')) return 'followUpRequired';
+  if (msg.includes('call_not_found')) return 'callNotFound';
+  if (msg.includes('invalid_follow_up')) return 'invalidFollowUp';
+  if (msg.includes('note_too_long')) return 'noteTooLong';
+  if (msg.includes('row-level security') || msg.includes('permission denied')) return 'permission';
+  if (msg.includes('not_authenticated') || msg.includes('jwt')) return 'sessionExpired';
+  return 'generic';
+}
+
+const ERROR_TEXT_EN: Record<DispositionErrorCode, string> = {
+  followUpRequired: 'This outcome needs a follow-up task. Add one and save again.',
+  callNotFound: 'This call could not be found. It may have been deleted.',
+  invalidFollowUp: 'The follow-up task needs a title (up to 200 characters), a valid due date and an assignee from your team.',
+  noteTooLong: `Keep the note under ${NOTE_MAX} characters.`,
+  permission: 'You do not have permission to tag this call or assign that task.',
+  sessionExpired: 'Your session expired. Sign in again and retry.',
+  generic: 'Could not save the outcome. Check your connection and try again.',
+};
+
+/** English fallback text. The UI uses classifyDispositionError() + the callDispositions namespace instead. */
+export function describeDispositionError(err: unknown): string {
+  return ERROR_TEXT_EN[classifyDispositionError(err)];
 }
