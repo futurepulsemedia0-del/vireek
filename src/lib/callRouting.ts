@@ -14,6 +14,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { describeWindow, inWindowAt, normalizeWindow, windowIssue, WINDOW_ISSUE_MESSAGE, type AfterHoursWindow } from '@/lib/callRoutingWindow';
 
 // ============================================================
 // TYPES
@@ -44,6 +45,8 @@ export interface RoutingRule {
   departmentId: string | null;
   /** kind === 'hours' */
   hoursState: HoursState;
+  /** kind === 'hours': optional days/times limiting an after-hours rule. null/undefined = the whole open/closed state. */
+  window?: AfterHoursWindow | null;
   target: RoutingTarget;
   /** Tried when `target` does not answer. null = go straight to the account fallback. */
   overflow: RoutingTarget | null;
@@ -85,6 +88,8 @@ export interface RoutingContext {
   businessHours: BusinessHours | null;
   holidays: RoutingHoliday[];
   members: RoutingMember[];
+  /** business_profile.timezone: live calls evaluate business hours and time windows in this zone. */
+  businessTimezone?: string | null;
 }
 
 export interface WallClock {
@@ -230,17 +235,24 @@ function weekdayOf(date: string): number {
   return new Date(`${date}T00:00:00Z`).getUTCDay();
 }
 
-export function isOpenAt(hours: BusinessHours | null, at: WallClock): { open: boolean; configured: boolean } {
-  if (!hours || Object.keys(hours).length === 0) return { open: true, configured: false };
-  const cfg = hours[DAY_KEYS[weekdayOf(at.date)]];
-  if (!cfg || cfg.closed) return { open: false, configured: true };
+/** One day's shift. `spill` = the part of YESTERDAY's overnight shift (close < open) that falls into today. */
+function isOpenAtDay(cfg: BusinessHours[string] | undefined, now: number, part: 'today' | 'spill'): boolean {
+  if (!cfg || cfg.closed) return false;
   const open = toMinutes(cfg.open);
   const close = toMinutes(cfg.close);
+  if (open === null || close === null || open === close) return false;
+  // close < open means the shift runs past midnight (e.g. 18:00 -> 02:00) and spills into the next calendar day.
+  if (close > open) return part === 'today' && now >= open && now < close;
+  return part === 'today' ? now >= open : now < close;
+}
+
+export function isOpenAt(hours: BusinessHours | null, at: WallClock): { open: boolean; configured: boolean } {
+  if (!hours || Object.keys(hours).length === 0) return { open: true, configured: false };
   const now = toMinutes(at.time);
-  if (open === null || close === null || now === null || open === close) return { open: false, configured: true };
-  // close < open means the shift runs past midnight (e.g. 18:00 -> 02:00).
-  const isOpen = close > open ? now >= open && now < close : now >= open || now < close;
-  return { open: isOpen, configured: true };
+  if (now === null) return { open: false, configured: true };
+  const idx = weekdayOf(at.date);
+  const open = isOpenAtDay(hours[DAY_KEYS[idx]], now, 'today') || isOpenAtDay(hours[DAY_KEYS[(idx + 6) % 7]], now, 'spill');
+  return { open, configured: true };
 }
 
 const sameLanguage = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -258,6 +270,7 @@ export function createRule(kind: RuleKind): RoutingRule {
     languages: [],
     departmentId: null,
     hoursState: 'closed',
+    window: null,
     target: defaultTarget(kind === 'emergency' ? 'ai' : 'voicemail'),
     overflow: null,
   };
@@ -325,6 +338,7 @@ export function normalizeConfig(raw: unknown, fallbackTimezone = 'UTC'): CallRou
       languages: asStringArray(r.languages, 20),
       departmentId: typeof r.departmentId === 'string' ? r.departmentId : null,
       hoursState: r.hoursState === 'open' ? 'open' : 'closed',
+      window: r.kind === 'hours' ? normalizeWindow(r.window) : null,
       target: normalizeTarget(r.target, 'ai'),
       overflow: r.overflow ? normalizeTarget(r.overflow, 'voicemail') : null,
     }));
@@ -408,7 +422,7 @@ export function describeCondition(rule: RoutingRule, config: CallRoutingConfig):
     case 'holiday':
       return 'Today is a holiday';
     case 'hours':
-      return rule.hoursState === 'closed' ? 'Outside business hours' : 'During business hours';
+      return `${rule.hoursState === 'closed' ? 'Outside business hours' : 'During business hours'}${rule.window ? ` · ${describeWindow(rule.window)}` : ''}`;
     case 'language':
       return rule.languages.length ? `Caller speaks ${rule.languages.join(', ')}` : 'No language selected';
     case 'department':
@@ -440,9 +454,12 @@ function evaluateRule(
         : { matched: false, detail: `${input.at.date} is not a holiday` };
     case 'hours': {
       const currentlyOpen = facts.open && !facts.holiday;
-      const matched = rule.hoursState === 'open' ? currentlyOpen : !currentlyOpen;
+      const stateMatches = rule.hoursState === 'open' ? currentlyOpen : !currentlyOpen;
+      const inside = inWindowAt(rule.window, input.at);
+      const matched = stateMatches && inside;
       const state = facts.holiday ? 'closed (holiday)' : currentlyOpen ? 'open' : 'closed';
-      return { matched, detail: `Business is ${state}; rule applies when ${rule.hoursState}` };
+      const windowNote = rule.window ? `; ${inside ? 'inside' : 'outside'} ${describeWindow(rule.window)}` : '';
+      return { matched, detail: `Business is ${state}; rule applies when ${rule.hoursState}${windowNote}` };
     }
     case 'language': {
       if (!input.language.trim()) return { matched: false, detail: 'Caller language not detected' };
@@ -555,6 +572,10 @@ export function validateConfig(config: CallRoutingConfig, ctx: RoutingContext): 
     if (!rule.name.trim()) issues.push({ severity: 'error', message: `Rule ${i + 1} needs a name.`, ruleId: rule.id });
     if (!rule.enabled) return;
     if (rule.kind === 'language' && rule.languages.length === 0) issues.push({ severity: 'error', message: `${label}: pick at least one language.`, ruleId: rule.id });
+    if (rule.kind === 'hours' && rule.window) {
+      const problem = windowIssue(rule.window);
+      if (problem) issues.push({ severity: 'error', message: `${label}: ${WINDOW_ISSUE_MESSAGE[problem]}`, ruleId: rule.id });
+    }
     if (rule.kind === 'department' && !config.departments.some((d) => d.id === rule.departmentId)) {
       issues.push({ severity: 'error', message: `${label}: choose a department.`, ruleId: rule.id });
     }
@@ -619,13 +640,13 @@ export async function fetchRoutingRecord(accountOwnerId: string): Promise<Routin
 
 export async function fetchRoutingContext(accountOwnerId: string): Promise<RoutingContext> {
   const [profileRes, membersRes] = await Promise.all([
-    supabase.from('business_profile').select('business_hours, holidays, assistant_name').eq('user_id', accountOwnerId).maybeSingle(),
+    supabase.from('business_profile').select('business_hours, holidays, assistant_name, timezone').eq('user_id', accountOwnerId).maybeSingle(),
     supabase.from('team_members').select('id, member_name, member_email, member_phone, languages').eq('account_owner_id', accountOwnerId).order('member_name'),
   ]);
   if (profileRes.error) throw profileRes.error;
   if (membersRes.error) throw membersRes.error;
 
-  const profile = (profileRes.data ?? null) as { business_hours?: BusinessHours | null; holidays?: { id?: string; date?: string; label?: string }[] | null; assistant_name?: string | null } | null;
+  const profile = (profileRes.data ?? null) as { business_hours?: BusinessHours | null; holidays?: { id?: string; date?: string; label?: string }[] | null; assistant_name?: string | null; timezone?: string | null } | null;
   const holidays: RoutingHoliday[] = (profile?.holidays ?? [])
     .filter((h) => typeof h?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(h.date))
     .map((h) => ({ id: h.id ?? h.date!, date: h.date!, label: h.label?.trim() || 'Holiday' }));
@@ -635,7 +656,7 @@ export async function fetchRoutingContext(accountOwnerId: string): Promise<Routi
     phone: m.member_phone?.trim() || null,
     languages: m.languages ?? [],
   }));
-  return { assistantName: profile?.assistant_name?.trim() || 'Sarah', businessHours: profile?.business_hours ?? null, holidays, members };
+  return { assistantName: profile?.assistant_name?.trim() || 'Sarah', businessHours: profile?.business_hours ?? null, holidays, members, businessTimezone: profile?.timezone ?? null };
 }
 
 /** Insert (expectedUpdatedAt === null) or update with optimistic locking. Throws RoutingConflictError if someone else saved first. */
@@ -681,4 +702,15 @@ export async function publishRouting(accountOwnerId: string, userId: string, con
   if (error) throw error;
   if (!data || data.length === 0) throw new RoutingConflictError();
   return toRecord(data[0] as Record<string, unknown>, config.timezone) as RoutingRecord;
+}
+
+// ============================================================
+// SERVER REJECTIONS
+// ============================================================
+
+/** Plain-English message for a database rejection of a flow (Postgres 22023 = invalid configuration), or null if unknown. */
+export function routingErrorMessage(err: unknown): string | null {
+  const code = (err as { code?: string } | null)?.code;
+  if (code === '22023') return 'The server rejected this flow because it is not valid. Check phone numbers, the time zone and the time windows.';
+  return null;
 }
