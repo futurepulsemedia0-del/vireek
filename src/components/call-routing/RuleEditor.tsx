@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { AfterHoursWindowEditor } from '@/components/call-routing/AfterHoursWindowEditor';
 import {
   MAX_RING_SECONDS,
   MIN_RING_SECONDS,
@@ -170,7 +171,8 @@ export function RuleEditor({ rule, config, ctx, languageOptions, issues, onChang
           </select>
         </Field>
       )}
-
+      
+      <AfterHoursWindowEditor rule={rule} onChange={onChange} />
       {rule.kind === 'department' && (
         <Field label="Department the caller asks for" htmlFor="rule-dept">
           <select id="rule-dept" className={SELECT_CLASS} value={rule.departmentId ?? ''} onChange={(e) => onChange({ ...rule, departmentId: e.target.value || null })}>
