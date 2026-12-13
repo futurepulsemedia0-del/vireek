@@ -1,0 +1,114 @@
+{
+  "title": "File d’appels",
+  "subtitle": "Qui contacter ensuite, classé par urgence et chiffre d’affaires.",
+  "refresh": "Actualiser",
+  "refreshing": "Actualisation…",
+  "loading": "Chargement de votre file…",
+  "loadError": "Impossible de charger la file d’appels.",
+  "stats": {
+    "callNow": "Appeler maintenant",
+    "today": "Aujourd’hui",
+    "soon": "Bientôt",
+    "revenue": "Chiffre d’affaires en file"
+  },
+  "afterHours": "Il est hors de la plage 8 h–21 h (heure locale). Un SMS vaut généralement mieux qu’un appel en ce moment.",
+  "filterLabel": "Filtrer par motif",
+  "all": "Tout {{n}}",
+  "chip": "{{label}} {{n}}",
+  "empty": {
+    "caughtUp": "Tout est à jour — aucun rappel, facture, devis, abonnement ou client mécontent ne nécessite d’appel pour le moment.",
+    "filtered": "Rien dans ce filtre. Choisissez « Tout » pour voir le reste."
+  },
+  "nextCall": "Prochain appel",
+  "then": "Ensuite",
+  "tier": {
+    "now": "Appeler maintenant",
+    "today": "Aujourd’hui",
+    "soon": "Bientôt"
+  },
+  "reason": {
+    "unhappy_customer": "Client mécontent",
+    "callback": "Rappel",
+    "abandoned_booking": "Réservation abandonnée",
+    "unpaid_invoice": "Facture impayée",
+    "quote_followup": "Relance de devis",
+    "expiring_membership": "Abonnement",
+    "churn_risk": "Reconquête"
+  },
+  "outcome": {
+    "reached_booked": "Joint — réservé",
+    "reached_resolved": "Joint — résolu",
+    "reached_follow_up": "Joint — rappeler plus tard",
+    "no_answer": "Sans réponse",
+    "left_voicemail": "Message vocal laissé",
+    "texted": "SMS envoyé",
+    "not_interested": "Pas intéressé",
+    "wrong_number": "Mauvais numéro",
+    "do_not_contact": "Ne pas contacter"
+  },
+  "group": {
+    "reached": "Joint",
+    "couldNot": "Injoignable",
+    "closeOut": "Clôturer"
+  },
+  "age": {
+    "minutes": "il y a {{n}} min",
+    "hours": "il y a {{n}} h",
+    "days": "il y a {{n}} j"
+  },
+  "attempts": "Tentatives : {{n}}",
+  "why": "Pourquoi n° {{rank}} ? Score {{score}}",
+  "factor": {
+    "revenue": "Chiffre d’affaires en jeu",
+    "freshLead": "Prospect récent (< 2 h)",
+    "sameDay": "Prospect du jour",
+    "goingCold": "Se refroidit (> 3 jours)",
+    "overdue": "{{n}} j de retard",
+    "sweetSpot": "Fenêtre idéale de relance (2–7 j)",
+    "agingQuote": "Devis vieillissant",
+    "staleQuote": "Devis périmé",
+    "paymentFailed": "Paiement échoué",
+    "expires7": "Expire sous 7 jours",
+    "expires14": "Expire sous 14 jours",
+    "expires30": "Expire sous 30 jours",
+    "recovery": "Fenêtre de rattrapage (< 48 h)",
+    "oldComplaint": "Ancienne réclamation",
+    "oneStar": "Note d’une étoile",
+    "nba": "Signalé par Meilleures actions suivantes",
+    "priorAttempts": "Tentatives précédentes : {{n}}",
+    "noPhone": "Aucun numéro de téléphone",
+    "moreReasons": "Autres motifs ouverts : {{n}}"
+  },
+  "open": "Ouvrir",
+  "call": "Appeler",
+  "text": "SMS",
+  "logOutcome": "Enregistrer le résultat",
+  "noUsablePhone": "Aucun numéro utilisable — ouvrez la fiche pour en ajouter un.",
+  "messageLabel": "Texte du SMS",
+  "sending": "Envoi…",
+  "sendText": "Envoyer le SMS",
+  "useMessagesApp": "Utiliser mon app Messages",
+  "noteLabel": "Note",
+  "notePlaceholder": "Note facultative",
+  "confirmDnc": "Marquer {{name}} comme « ne pas contacter » ? Tous les SMS et appels seront bloqués.",
+  "toast": {
+    "logged": "Enregistré : {{outcome}}",
+    "saveError": "Impossible d’enregistrer le résultat.",
+    "sendError": "Impossible d’envoyer le SMS.",
+    "scheduled": "Hors des heures d’envoi — programmé pour {{when}}. Il n’a pas encore été remis.",
+    "scheduledNoTime": "Hors des heures d’envoi — programmé. Il n’a pas encore été remis."
+  },
+  "sendError": {
+    "A2P_NOT_APPROVED": "Les SMS ne sont pas encore activés — votre enregistrement A2P 10DLC n’est pas approuvé.",
+    "OPTED_OUT": "Ce client s’est désabonné des SMS.",
+    "NOT_CONFIGURED": "Les SMS ne sont pas configurés pour ce compte.",
+    "TWILIO_ERROR": "L’opérateur a rejeté ce message.",
+    "FRAUD_BLOCKED": "Ce SMS a été bloqué par les contrôles de sécurité du compte.",
+    "QUIET_HOURS": "Ce client est actuellement hors des heures d’envoi, le SMS n’a donc pas été envoyé.",
+    "QUEUE_ERROR": "Impossible de programmer le SMS. Réessayez dans un instant.",
+    "UNKNOWN_CONTACT": "Ce numéro ne figure pas dans la liste de contacts de ce compte, le SMS n’a donc pas été envoyé.",
+    "RECENTLY_TEXTED": "Ce contact vient de recevoir un SMS. Consultez la boîte de réception avant d’en envoyer un autre.",
+    "IN_FLIGHT": "Ce SMS est déjà en cours d’envoi. Consultez la boîte de réception avant de réessayer.",
+    "INTERNAL": "Impossible d’envoyer le SMS. Réessayez ou utilisez l’app Messages de votre téléphone."
+  }
+}
