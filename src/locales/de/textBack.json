@@ -1,0 +1,66 @@
+{
+  "title": "Rückmeldung bei verpassten Anrufen",
+  "subtitle": "Schickt Anrufern automatisch eine SMS, wenn niemand abgenommen hat, und ruft zurück, falls sie weiter nicht erreicht sind.",
+  "loading": "Einstellungen werden geladen…",
+  "loadError": "Die Einstellungen konnten nicht geladen werden. Bitte erneut versuchen.",
+  "retry": "Erneut versuchen",
+  "saved": "Einstellungen gespeichert.",
+  "saveError": "Die Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
+  "save": "Einstellungen speichern",
+  "saving": "Wird gespeichert…",
+  "enabled": {
+    "label": "Rückmelde-SMS senden",
+    "help": "Ausgeschaltet: Bei verpassten Anrufen wird weder eine SMS gesendet noch zurückgerufen."
+  },
+  "cooldown": {
+    "label": "Eine SMS pro Anrufer alle (Minuten)",
+    "help": "Wiederholte verpasste Anrufe in diesem Zeitraum lösen keine weitere SMS aus. {{min}}–{{max}}."
+  },
+  "maxAge": {
+    "label": "Anrufe ignorieren, die älter sind als (Minuten)",
+    "help": "Ist ein Anruf beim Ausführen älter als dieser Wert, wird keine SMS gesendet. {{min}}–{{max}}."
+  },
+  "voicemail": {
+    "label": "Auch Anrufer anschreiben, die eine Nachricht hinterlassen haben"
+  },
+  "bookingLink": {
+    "label": "Verfolgbaren Buchungslink anhängen"
+  },
+  "optOut": {
+    "label": "Abmeldehinweis anhängen",
+    "help": "Fügt am Ende jeder SMS „STOP antworten, um keine Nachrichten mehr zu erhalten.“ hinzu."
+  },
+  "callback": {
+    "label": "Nach 10 Minuten zurückrufen, falls weiter unerreicht",
+    "help": "Entfällt automatisch, wenn die Person erneut anrief, gebucht hat oder der Kontakt weiter ist."
+  },
+  "language": {
+    "label": "Sprache der Nachricht",
+    "help": "Gilt für die Standardnachricht und den Abmeldehinweis."
+  },
+  "body": {
+    "label": "Eigene Nachricht (optional)",
+    "help": "Mit {{business_name}} wird Ihr Firmenname eingesetzt. Leer lassen für die Standardnachricht.",
+    "placeholder": "Entschuldigung, wir haben Ihren Anruf bei {{business_name}} verpasst. Antworten Sie hier, wir helfen Ihnen.",
+    "count": "{{count}} / {{max}}"
+  },
+  "preview": {
+    "title": "Vorschau",
+    "note": "So liest die Anruferin oder der Anrufer die SMS. Der Buchungslink erscheint nur, wenn Online-Buchung aktiv ist."
+  },
+  "stats": {
+    "title": "Letzte {{days}} Tage",
+    "empty": "Noch keine Rückmelde-SMS.",
+    "sent": "Gesendet",
+    "deferred": "Für später vorgemerkt (Ruhezeiten)",
+    "suppressed": "Blockiert (Abmeldung oder Compliance)",
+    "failed": "Fehlgeschlagen",
+    "ambiguous": "Unbestätigt (bitte prüfen)",
+    "claimed": "In Bearbeitung"
+  },
+  "errors": {
+    "cooldown": "Geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+    "maxAge": "Geben Sie eine ganze Zahl zwischen {{min}} und {{max}} ein.",
+    "body": "Die Nachricht muss zwischen 1 und {{max}} Zeichen lang sein."
+  }
+}
