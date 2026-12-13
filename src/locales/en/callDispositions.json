@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "Booked",
+      "description": "An appointment or job was scheduled."
+    },
+    "quoted": {
+      "label": "Quoted",
+      "description": "A price or estimate was given but nothing is booked yet."
+    },
+    "existing_customer_issue": {
+      "label": "Existing customer issue",
+      "description": "A current customer called about a past job, billing, or warranty."
+    },
+    "no_answer": {
+      "label": "No answer",
+      "description": "We could not reach the caller, or they hung up / left no details."
+    },
+    "vendor": {
+      "label": "Vendor / sales",
+      "description": "A supplier, salesperson, or solicitation."
+    },
+    "wrong_number": {
+      "label": "Wrong number",
+      "description": "The caller dialed the wrong business."
+    },
+    "spam": {
+      "label": "Spam",
+      "description": "Robocall, scam, or unwanted automated call."
+    }
+  },
+  "rule": {
+    "required": "Follow-up required",
+    "optional": "Follow-up optional"
+  },
+  "reason": {
+    "status_spam": "This call is already marked as spam.",
+    "booked": "An appointment was booked on this call.",
+    "wrong_number": "The summary mentions a wrong number.",
+    "vendor": "The call looks like a sales or vendor pitch.",
+    "voicemail": "The caller left a voicemail.",
+    "short_call": "The call was very short with no conversation.",
+    "existing_customer": "The caller appears to be asking about a past job or invoice.",
+    "quoted": "The caller asked about pricing or an estimate."
+  },
+  "panel": {
+    "title": "Call outcome",
+    "loading": "Loading call outcome",
+    "loadError": "Could not load the call outcome.",
+    "retry": "Try again",
+    "notRecorded": "Outcome not recorded for this call.",
+    "setByAi": "Set by AI",
+    "setByAiConfidence": "Set by AI · {{pct}}% confident",
+    "taggedByStaff": "Tagged by staff",
+    "taskDone": "Done",
+    "taskInProgress": "In progress",
+    "taskOpen": "Open",
+    "taskDue": "due {{when}}",
+    "followUpCreated": "Follow-up task created.",
+    "aiNotice": "The AI picked this outcome automatically. Confirm or change it below.",
+    "suggested": "Suggested: {{label}}.",
+    "useSuggestion": "Use suggestion",
+    "question": "How did this call end?",
+    "note": "Note (optional)",
+    "followUpLegend": "Follow-up task",
+    "requiredSuffix": "(required)",
+    "createAnother": "Create another follow-up task",
+    "createFollowUp": "Create a follow-up task",
+    "taskTitle": "Task title",
+    "due": "Due",
+    "priority": "Priority",
+    "assignTo": "Assign to",
+    "unassigned": "Unassigned",
+    "assigneeYou": "{{name}} (you)",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "confirm": "Confirm outcome",
+    "update": "Update outcome",
+    "save": "Save outcome",
+    "toastSaved": "Outcome saved.",
+    "toastCreated": "Outcome saved and follow-up task created.",
+    "toastUpdated": "Outcome saved and follow-up task updated."
+  },
+  "errors": {
+    "outcomeRequired": "Choose how this call ended.",
+    "noteTooLong": "Keep the note under {{max}} characters.",
+    "titleRequired": "Give the follow-up task a title.",
+    "titleTooLong": "Keep the title under {{max}} characters.",
+    "dueInvalid": "Enter a valid due date.",
+    "followUpRequired": "This outcome needs a follow-up task. Add one and save again.",
+    "callNotFound": "This call could not be found. It may have been deleted.",
+    "invalidFollowUp": "The follow-up task needs a title (up to 200 characters), a valid due date and an assignee from your team.",
+    "permission": "You do not have permission to tag this call or assign that task.",
+    "sessionExpired": "Your session expired. Sign in again and retry.",
+    "generic": "Could not save the outcome. Check your connection and try again."
+  },
+  "breakdown": {
+    "title": "Call Dispositions",
+    "subtitle": "How each call ended, this period",
+    "loading": "Loading call dispositions",
+    "loadError": "Could not load call dispositions.",
+    "noCalls": "There are no calls in this period.",
+    "emptyTagged": "Tag calls with an outcome to see the breakdown here.",
+    "openHistory": "Open call history",
+    "taggedLabel": "Calls tagged",
+    "taggedHint": "Share of calls in this period that have an outcome.",
+    "closeLabel": "Close rate",
+    "closeHint": "Booked ÷ (booked + quoted).",
+    "noiseLabel": "Noise",
+    "noiseHint": "Spam, wrong numbers and vendor calls as a share of tagged calls.",
+    "coverageLabel": "Follow-up coverage",
+    "coverageHint": "Share of outcomes that require a follow-up which have a task.",
+    "tasks": "tasks: {{count}}",
+    "rowAria": "{{label}}: {{count}} calls, {{pct}}%",
+    "aiAgreementOne": "Staff agreed with the AI on {{pct}}% of {{reviewed}} reviewed call.",
+    "aiAgreementMany": "Staff agreed with the AI on {{pct}}% of {{reviewed}} reviewed calls.",
+    "untaggedOne": "{{count}} call still needs an outcome.",
+    "untaggedMany": "{{count}} calls still need an outcome.",
+    "reviewCalls": "Review calls"
+  }
+}
