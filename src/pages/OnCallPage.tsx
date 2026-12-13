@@ -6,6 +6,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { supabase, OnCallSchedule, OnCallScheduleMember, EscalationTier, EscalationEvent, TeamMember } from '@/lib/supabase';
 import { ROTATION_TYPE_LABELS, NOTIFY_VIA_LABELS, ESCALATION_STATUS_LABELS, ESCALATION_STATUS_COLORS, formatHandoffHour } from '@/lib/onCall';
+import { WarmTransferLog } from '@/components/oncall/WarmTransferLog';
 
 const inputClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-4 py-2.5 text-sm text-text-primary transition-colors';
@@ -206,7 +207,8 @@ export function OnCallPage() {
             <button onClick={addTier} className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-on-accent hover:bg-accent/90">Add tier</button>
           </div>
         </div>
-
+        
+        <WarmTransferLog />
         <div className="rounded-xl border border-border bg-bg-secondary p-4">
           <h2 className="mb-3 text-sm font-semibold text-text-primary">Recent escalations</h2>
           {events.length === 0 && <p className="text-sm text-text-secondary">No escalations yet.</p>}
