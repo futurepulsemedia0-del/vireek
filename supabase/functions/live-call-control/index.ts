@@ -20,6 +20,10 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isValidE164, maskNumber, type HandoffMode } from "../_shared/live-calls/logic.ts";
+import { findEscalationTarget, type EscalationRuleLite } from "../_shared/voice-hardening/escalation.ts";
+import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
+import type { LegacyOnCallEntry } from "../_shared/on-call-transfer/plan.ts";
+import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -121,11 +125,42 @@ Deno.serve(async (req: Request) => {
     } else {
       const [{ data: owner }, { data: bp }] = await Promise.all([
         admin.from("profiles").select("forwarding_number").eq("id", live.user_id).maybeSingle(),
-        admin.from("business_profile").select("escalation_rules").eq("user_id", live.user_id).maybeSingle(),
+        admin.from("business_profile").select("escalation_rules, on_call_schedule").eq("user_id", live.user_id).maybeSingle(),
       ]);
       const rules = (bp?.escalation_rules ?? []) as EscalationRule[];
       const rule = rules.find((r) => r.trigger === "human_request" && r.action === "transfer" && isValidE164(r.target));
       destination = rule?.target ?? owner?.forwarding_number ?? null;
+
+      // Same resolver as the AI transfer path (on-call rotation, Settings number, rules). Cold transfer only.
+      const rollout = await resolveRollout(live.user_id, Deno.env.get("WARM_TRANSFER_ON_CALL"), (key, tenantId) =>
+        createFlagEvaluator({ rpc: admin.rpc.bind(admin) }).isOn(key, tenantId, false));
+      if (rollout !== "off") {
+        const { data: callRow } = await admin
+          .from("calls")
+          .select("id, is_emergency")
+          .eq("user_id", live.user_id)
+          .eq("vapi_call_id", body.vapi_call_id)
+          .maybeSingle();
+        const planned = await planTransfer(admin, {
+          userId: live.user_id,
+          vapiCallId: body.vapi_call_id,
+          callId: typeof callRow?.id === "string" ? callRow.id : null,
+          isEmergency: Boolean(callRow?.is_emergency),
+          humanRequested: true,
+          legacySchedule: (bp?.on_call_schedule ?? null) as LegacyOnCallEntry[] | null,
+          emergencyRule: findEscalationTarget(rules as EscalationRuleLite[], "emergency"),
+          humanRequestRule: findEscalationTarget(rules as EscalationRuleLite[], "human_request"),
+          forwardingNumber: owner?.forwarding_number ?? null,
+          callerName: null,
+          summary: null,
+          rollout,
+          now: new Date(),
+          attemptNo: 2,
+          initiatedBy: "operator",
+          allowWarm: false,
+        });
+        if (planned && !planned.shadow) destination = planned.candidate.phone;
+      }
       if (!isValidE164(destination)) {
         return json({ error: "No team transfer number is set. Add a forwarding number in your business settings." }, 422);
       }
