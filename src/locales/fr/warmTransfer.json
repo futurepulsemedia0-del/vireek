@@ -1,0 +1,55 @@
+{
+  "log": {
+    "title": "Transferts d'appels vers l'équipe",
+    "subtitle": "Derniers transferts d'appels en direct. Seuls les quatre derniers chiffres du numéro sont conservés.",
+    "loading": "Chargement des transferts…",
+    "error": "Impossible de charger les transferts.",
+    "retry": "Réessayer",
+    "empty": "Aucun transfert pour le moment.",
+    "shadowBadge": "Simple suivi",
+    "shadowHint": "Enregistré uniquement. L'appel a suivi l'acheminement habituel.",
+    "number": "Numéro se terminant par {{last4}}",
+    "initiatedBy": { "ai": "Assistant IA", "operator": "Membre de l'équipe" },
+    "source": {
+      "on_call_rotation": "Rotation d'astreinte",
+      "legacy_schedule": "Planning d'astreinte",
+      "emergency_rule": "Règle d'urgence",
+      "human_request_rule": "Règle de demande d'interlocuteur",
+      "profile_escalation": "Numéro d'escalade",
+      "forwarding_number": "Numéro de renvoi"
+    },
+    "mode": { "cold": "Transfert direct", "warm_message": "Transfert accompagné avec annonce" },
+    "status": {
+      "planned": "Démarré",
+      "connected": "Connecté",
+      "no_answer": "Sans réponse",
+      "busy": "Occupé",
+      "failed": "Échec",
+      "unconfirmed": "Non confirmé"
+    }
+  },
+  "settings": {
+    "title": "Escalade vers une personne",
+    "intro": "Sarah peut faire intervenir un membre de l'équipe dans un appel : pour un appelant mécontent, une demande de parler à quelqu'un, ou tout ce que l'IA ne doit pas gérer seule.",
+    "enableLabel": "Activer l'escalade en direct",
+    "enableHint": "Désactivée par défaut. À activer dès qu'un numéro est prêt à recevoir les appels escaladés.",
+    "phoneLabel": "Numéro d'escalade",
+    "phoneHint": "Le numéro auquel Sarah transfère l'appelant : un mobile, une ligne d'accueil ou un groupe d'appel.",
+    "phonePlaceholder": "+1 (555) 123-4567",
+    "modeHeading": "Comment se passe le transfert",
+    "modeGroup": "Mode d'escalade",
+    "modeWarm": "Transfert accompagné",
+    "modeBarge": "Intervention en cours d'appel",
+    "warmLead": "Transfert accompagné :",
+    "warmBody": "Sarah briefe la personne qui décroche (nom de l'appelant, motif de l'appel, informations déjà recueillies) puis transfère l'appel. L'appelant n'a pas à se répéter.",
+    "warmPlanNote": "Le briefing oral nécessite l'offre Professional ou supérieure. Sur les autres offres, l'appel est transféré directement.",
+    "bargeLead": "Intervention en cours d'appel :",
+    "bargeBody": "Un membre de l'équipe peut rejoindre un appel en cours et écouter en direct avant de décider de prendre la parole. Utile pour le coaching ou une décision rapide sur une intervention urgente.",
+    "triggers": "Les conditions de déclenchement (demande d'un interlocuteur, agacement répété, mot-clé d'urgence) sont réglées avec votre contact d'accompagnement pour que l'escalade ne se déclenche qu'à bon escient.",
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "toastPhoneInvalid": "Saisissez le numéro au format international, par exemple +15551234567.",
+    "toastSaveError": "Impossible d'enregistrer les paramètres d'escalade. Veuillez réessayer.",
+    "toastSaved": "Paramètres d'escalade enregistrés."
+  }
+}
