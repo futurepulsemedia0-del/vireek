@@ -1,0 +1,114 @@
+{
+  "title": "コールキュー",
+  "subtitle": "次に連絡すべき相手を、緊急度と売上の順に表示します。",
+  "refresh": "更新",
+  "refreshing": "更新中…",
+  "loading": "キューを読み込み中…",
+  "loadError": "コールキューを読み込めませんでした。",
+  "stats": {
+    "callNow": "今すぐ電話",
+    "today": "今日",
+    "soon": "まもなく",
+    "revenue": "キュー内の売上"
+  },
+  "afterHours": "現地時間の8時〜21時の範囲外です。今は電話よりテキストメッセージの方が適しています。",
+  "filterLabel": "理由で絞り込み",
+  "all": "すべて {{n}}",
+  "chip": "{{label}} {{n}}",
+  "empty": {
+    "caughtUp": "すべて対応済みです。現在、電話が必要な折り返し、請求書、見積もり、メンバーシップ、不満のあるお客様はありません。",
+    "filtered": "このフィルターには何もありません。「すべて」を選ぶと残りを表示します。"
+  },
+  "nextCall": "次の電話",
+  "then": "その後",
+  "tier": {
+    "now": "今すぐ電話",
+    "today": "今日",
+    "soon": "まもなく"
+  },
+  "reason": {
+    "unhappy_customer": "不満のあるお客様",
+    "callback": "折り返し",
+    "abandoned_booking": "予約の途中離脱",
+    "unpaid_invoice": "未払いの請求書",
+    "quote_followup": "見積もりのフォローアップ",
+    "expiring_membership": "メンバーシップ",
+    "churn_risk": "再獲得"
+  },
+  "outcome": {
+    "reached_booked": "通話済み — 予約確定",
+    "reached_resolved": "通話済み — 解決",
+    "reached_follow_up": "通話済み — 後でかけ直す",
+    "no_answer": "応答なし",
+    "left_voicemail": "留守電を残した",
+    "texted": "テキストを送信",
+    "not_interested": "興味なし",
+    "wrong_number": "番号違い",
+    "do_not_contact": "連絡不要"
+  },
+  "group": {
+    "reached": "連絡できた",
+    "couldNot": "連絡できなかった",
+    "closeOut": "完了にする"
+  },
+  "age": {
+    "minutes": "{{n}}分前",
+    "hours": "{{n}}時間前",
+    "days": "{{n}}日前"
+  },
+  "attempts": "試行回数: {{n}}",
+  "why": "なぜ{{rank}}位? スコア {{score}}",
+  "factor": {
+    "revenue": "見込み売上",
+    "freshLead": "新しいリード（2時間未満）",
+    "sameDay": "当日のリード",
+    "goingCold": "熱が冷めつつある（3日超）",
+    "overdue": "{{n}}日超過",
+    "sweetSpot": "フォローの好機（2〜7日）",
+    "agingQuote": "経過した見積もり",
+    "staleQuote": "古い見積もり",
+    "paymentFailed": "支払い失敗",
+    "expires7": "7日以内に期限切れ",
+    "expires14": "14日以内に期限切れ",
+    "expires30": "30日以内に期限切れ",
+    "recovery": "挽回可能な期間（48時間未満）",
+    "oldComplaint": "過去のクレーム",
+    "oneStar": "星1つの評価",
+    "nba": "ネクストベストアクションで検出",
+    "priorAttempts": "過去の試行: {{n}}回",
+    "noPhone": "電話番号なし",
+    "moreReasons": "ほかの未対応の理由: {{n}}件"
+  },
+  "open": "開く",
+  "call": "電話",
+  "text": "テキスト",
+  "logOutcome": "結果を記録",
+  "noUsablePhone": "使える電話番号がありません。レコードを開いて追加してください。",
+  "messageLabel": "テキストメッセージ",
+  "sending": "送信中…",
+  "sendText": "テキストを送信",
+  "useMessagesApp": "メッセージアプリを使う",
+  "noteLabel": "メモ",
+  "notePlaceholder": "メモ（任意）",
+  "confirmDnc": "{{name}}を「連絡不要」にしますか？すべてのテキストと電話がブロックされます。",
+  "toast": {
+    "logged": "記録しました: {{outcome}}",
+    "saveError": "結果を保存できませんでした。",
+    "sendError": "テキストを送信できませんでした。",
+    "scheduled": "送信可能時間外のため、{{when}}に予約しました。まだ配信されていません。",
+    "scheduledNoTime": "送信可能時間外のため、予約しました。まだ配信されていません。"
+  },
+  "sendError": {
+    "A2P_NOT_APPROVED": "テキスト送信はまだ有効ではありません。A2P 10DLC の登録が承認されていません。",
+    "OPTED_OUT": "このお客様はテキストの受信を停止しています。",
+    "NOT_CONFIGURED": "このアカウントではテキスト送信が設定されていません。",
+    "TWILIO_ERROR": "通信事業者がこのメッセージを拒否しました。",
+    "FRAUD_BLOCKED": "アカウントの安全性チェックによりこのテキストはブロックされました。",
+    "QUIET_HOURS": "このお客様への送信可能時間外のため、今は送信できませんでした。",
+    "QUEUE_ERROR": "テキストを予約できませんでした。しばらくしてからもう一度お試しください。",
+    "UNKNOWN_CONTACT": "この番号はこのアカウントの連絡先にないため、送信しませんでした。",
+    "RECENTLY_TEXTED": "この連絡先にはたった今テキストを送信しました。別のメッセージを送る前に受信トレイを確認してください。",
+    "IN_FLIGHT": "このテキストはすでに送信中です。再試行する前に受信トレイを確認してください。",
+    "INTERNAL": "テキストを送信できませんでした。もう一度お試しいただくか、携帯のメッセージアプリをご利用ください。"
+  }
+}
