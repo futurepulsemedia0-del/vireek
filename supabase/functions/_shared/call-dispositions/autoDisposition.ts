@@ -58,46 +58,27 @@ export async function autoTagCallDisposition(
     const verdict = classifyCallOutcome(call as CallFacts);
     if (!verdict) return { tagged: false, reason: "not_confident" };
 
-    const { data: inserted, error: insertError } = await admin
-      .from("call_dispositions")
-      .upsert(
-        {
-          user_id: args.userId,
-          call_id: args.callId,
-          outcome: verdict.outcome,
-          source: "ai",
-          ai_outcome: verdict.outcome,
-          ai_confidence: verdict.confidence,
-          set_by: null,
-        },
-        { onConflict: "call_id", ignoreDuplicates: true },
-      )
-      .select("id");
-    if (insertError) return { tagged: false, reason: "insert_failed" };
-    if (!inserted || inserted.length === 0) return { tagged: false, reason: "already_tagged" };
-
-    let taskCreated = false;
-    if (verdict.outcome === "no_answer") {
-      const who = (call.caller_name as string | null)?.trim() || (call.caller_phone as string | null)?.trim() || "caller";
-      const due = new Date(Date.now() + 2 * 3_600_000).toISOString();
-      const { data: task, error: taskError } = await admin
-        .from("tasks")
-        .insert({
-          user_id: args.userId,
-          title: `Call back ${who}`.slice(0, 200),
-          description: "Created automatically: the call ended without a conversation.",
-          priority: "normal",
-          due_at: due,
-          customer_id: call.customer_id ?? null,
-        })
-        .select("id")
-        .single();
-      if (!taskError && task?.id) {
-        await admin.from("call_dispositions").update({ follow_up_task_id: task.id }).eq("id", inserted[0].id);
-        taskCreated = true;
+    const who = (call.caller_name as string | null)?.trim() || (call.caller_phone as string | null)?.trim() || "caller";
+    const task = verdict.outcome === "no_answer"
+      ? {
+        title: `Call back ${who}`.slice(0, 200),
+        description: "Created automatically: the call ended without a conversation.",
+        due_at: new Date(Date.now() + 2 * 3_600_000).toISOString(),
       }
-    }
-    return { tagged: true, outcome: verdict.outcome, taskCreated };
+      : null;
+
+    // One transaction in the database: task first, then the disposition that links it.
+    const { data: result, error: rpcError } = await admin.rpc("auto_tag_call_disposition", {
+      p_call_id: args.callId,
+      p_user_id: args.userId,
+      p_outcome: verdict.outcome,
+      p_confidence: verdict.confidence,
+      p_task: task,
+    });
+    if (rpcError) return { tagged: false, reason: "rpc_failed" };
+    const res = result as { tagged?: boolean; reason?: string; task_created?: boolean } | null;
+    if (!res?.tagged) return { tagged: false, reason: typeof res?.reason === "string" ? res.reason : "not_tagged" };
+    return { tagged: true, outcome: verdict.outcome, taskCreated: Boolean(res.task_created) };
   } catch {
     return { tagged: false, reason: "error" };
   }
