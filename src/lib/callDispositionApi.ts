@@ -50,6 +50,8 @@ export async function fetchFollowUp(taskId: string): Promise<LinkedFollowUp | nu
 export interface SaveDispositionResult {
   disposition: DispositionRow;
   taskCreated: boolean;
+  /** An open follow-up task already linked to the call was edited in place instead of creating a second one. */
+  taskUpdated: boolean;
 }
 
 /** Tags the call and (optionally) creates the follow-up task in one transaction. */
@@ -66,7 +68,7 @@ export async function saveDisposition(args: {
     p_task: args.followUp,
   });
   if (error) throw error;
-  const payload = data as { disposition?: DispositionRow; task_created?: boolean } | null;
+  const payload = data as { disposition?: DispositionRow; task_created?: boolean; task_updated?: boolean } | null;
   if (!payload?.disposition) throw new Error('empty_response');
   return { disposition: payload.disposition, taskCreated: Boolean(payload.task_created), taskUpdated: Boolean(payload.task_updated) };
 }
