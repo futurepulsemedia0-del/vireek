@@ -61,11 +61,20 @@ test("wallClockNow uses the business zone, not UTC (DST aware)", () => {
 });
 
 test("isOpenAt handles midnight shifts, closed days and unconfigured hours", () => {
+  // Friday 18:00 -> Saturday 02:00. The early morning belongs to Friday's shift, so it is open on SATURDAY 01:00,
+  // not on Friday 01:00 (which is before Friday's shift starts).
   const h = { fri: { open: "18:00", close: "02:00" } };
   assert.equal(isOpenAt(h, { date: "2027-07-09", time: "23:00" }).open, true);
-  assert.equal(isOpenAt(h, { date: "2027-07-09", time: "01:00" }).open, true);
+  assert.equal(isOpenAt(h, { date: "2027-07-10", time: "01:00" }).open, true);
+  assert.equal(isOpenAt(h, { date: "2027-07-10", time: "03:00" }).open, false);
+  assert.equal(isOpenAt(h, { date: "2027-07-09", time: "01:00" }).open, false);
   assert.equal(isOpenAt(h, { date: "2027-07-09", time: "12:00" }).open, false);
   assert.deepEqual(isOpenAt(null, { date: "2027-07-09", time: "12:00" }), { open: true, configured: false });
+});
+
+test("isOpenAt: equal open/close and unreadable times are closed", () => {
+  assert.equal(isOpenAt({ mon: { open: "08:00", close: "08:00" } }, { date: "2027-07-12", time: "08:00" }).open, false);
+  assert.equal(isOpenAt({ mon: { open: "x", close: "y" } }, { date: "2027-07-12", time: "08:00" }).open, false);
 });
 
 test("language rule: Spanish caller reaches the Spanish-speaking member; case and alias insensitive", () => {
@@ -108,6 +117,48 @@ test("hours rule and holiday use the business time zone", () => {
   assert.equal(decideRoute(cfg([hol]), data, facts({ now: new Date("2027-07-05T15:00:00Z") })).matchedRuleId, "hol");
   // 2027-07-05 23:30 Chicago is already 2027-07-06 in UTC: must still be the holiday
   assert.equal(decideRoute(cfg([hol]), data, facts({ now: new Date("2027-07-06T04:30:00Z") })).matchedRuleId, "hol");
+});
+
+test("custom after-hours windows pick the right rule: evening, overnight (incl. after midnight), weekend, catch-all", () => {
+  const ALL = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+  const c = cfg([
+    rule("eve", "hours", { window: { days: ["mon", "tue", "wed", "thu"], from: "18:00", to: "22:00" }, target: T("phone", { phone: "+15125550111" }) }),
+    rule("night", "hours", { window: { days: [...ALL], from: "22:00", to: "06:00" }, target: T("ai") }),
+    rule("rest", "hours", { target: T("phone", { phone: "+15125550122" }) }),
+  ]);
+  const at = (iso: string) => decideRoute(c, data, facts({ now: new Date(iso) }));
+  assert.equal(at("2027-07-13T00:00:00Z").matchedRuleId, "eve");   // Mon 19:00 Chicago
+  assert.equal(at("2027-07-13T04:00:00Z").matchedRuleId, "night"); // Mon 23:00 Chicago
+  assert.equal(at("2027-07-13T08:00:00Z").matchedRuleId, "night"); // Tue 03:00 Chicago (window started Monday)
+  assert.equal(at("2027-07-10T17:00:00Z").matchedRuleId, "rest");  // Sat 12:00 Chicago: closed all day, outside both windows
+  const open = at("2027-07-12T15:00:00Z");                          // Mon 10:00 Chicago: open => no after-hours rule applies
+  assert.equal(open.matchedRuleId, null);
+  assert.equal(open.chosen.kind, "ai");
+});
+
+test("a window also limits an 'open' rule, and a holiday counts as closed for window rules", () => {
+  const c = cfg([rule("lunch", "hours", { hoursState: "open", window: { days: ["mon"], from: "12:00", to: "13:00" }, target: T("voicemail") })]);
+  assert.equal(decideRoute(c, data, facts({ now: new Date("2027-07-12T17:30:00Z") })).matchedRuleId, "lunch"); // Mon 12:30 Chicago, open
+  assert.equal(decideRoute(c, data, facts({ now: new Date("2027-07-12T15:00:00Z") })).matchedRuleId, null);    // Mon 10:00, outside window
+  const holiday = cfg([rule("ah", "hours", { window: { days: ["mon"], from: "09:00", to: "17:00" }, target: T("voicemail") })]);
+  assert.equal(decideRoute(holiday, data, facts({ now: new Date("2027-07-05T15:00:00Z") })).matchedRuleId, "ah"); // 2027-07-05 is a closure date
+});
+
+test("normalizePublishedConfig: malformed windows fail closed and never catch every call", () => {
+  const n = normalizePublishedConfig({
+    rules: [
+      { id: "a", kind: "hours", window: { days: ["funday"], from: "9", to: "10" }, target: { kind: "voicemail" } },
+      { id: "b", kind: "hours", window: "nope", target: { kind: "voicemail" } },
+      { id: "c", kind: "hours", window: { days: ["mon"], from: "10:00", to: "10:00" }, target: { kind: "voicemail" } },
+      { id: "e", kind: "emergency", window: { days: ["mon"], from: "01:00", to: "02:00" } },
+    ],
+  })!;
+  assert.deepEqual(n.rules.map((r) => r.window), [
+    { days: [], from: "00:00", to: "00:00" }, { days: [], from: "00:00", to: "00:00" }, { days: [], from: "00:00", to: "00:00" }, null,
+  ]);
+  const d = decideRoute(n, data, facts({ now: CLOSED }));
+  assert.equal(d.matchedRuleId, null);
+  assert.deepEqual(d.trace.map((t) => t.status), ["not_matched", "not_matched", "not_matched", "not_matched"]);
 });
 
 test("department rule: hint only selects an existing department (id or exact name); junk selects nothing", () => {
