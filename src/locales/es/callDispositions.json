@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "Reservada",
+      "description": "Se programó una cita o un trabajo."
+    },
+    "quoted": {
+      "label": "Presupuestada",
+      "description": "Se dio un precio o presupuesto, pero aún no hay nada reservado."
+    },
+    "existing_customer_issue": {
+      "label": "Problema de cliente existente",
+      "description": "Un cliente actual llamó por un trabajo anterior, la facturación o la garantía."
+    },
+    "no_answer": {
+      "label": "Sin respuesta",
+      "description": "No pudimos contactar con quien llamó, o colgó o no dejó datos."
+    },
+    "vendor": {
+      "label": "Proveedor / ventas",
+      "description": "Un proveedor, vendedor o llamada comercial."
+    },
+    "wrong_number": {
+      "label": "Número equivocado",
+      "description": "Quien llamó marcó al negocio equivocado."
+    },
+    "spam": {
+      "label": "Spam",
+      "description": "Llamada automática, estafa o llamada automatizada no deseada."
+    }
+  },
+  "rule": {
+    "required": "Seguimiento obligatorio",
+    "optional": "Seguimiento opcional"
+  },
+  "reason": {
+    "status_spam": "Esta llamada ya está marcada como spam.",
+    "booked": "Se reservó una cita en esta llamada.",
+    "wrong_number": "El resumen menciona un número equivocado.",
+    "vendor": "La llamada parece una oferta comercial o de un proveedor.",
+    "voicemail": "Quien llamó dejó un mensaje de voz.",
+    "short_call": "La llamada fue muy corta y sin conversación.",
+    "existing_customer": "Parece que quien llamó pregunta por un trabajo o factura anterior.",
+    "quoted": "Quien llamó preguntó por precios o un presupuesto."
+  },
+  "panel": {
+    "title": "Resultado de la llamada",
+    "loading": "Cargando el resultado de la llamada",
+    "loadError": "No se pudo cargar el resultado de la llamada.",
+    "retry": "Reintentar",
+    "notRecorded": "No se registró un resultado para esta llamada.",
+    "setByAi": "Asignado por la IA",
+    "setByAiConfidence": "Asignado por la IA · {{pct}} % de confianza",
+    "taggedByStaff": "Etiquetado por el equipo",
+    "taskDone": "Hecha",
+    "taskInProgress": "En curso",
+    "taskOpen": "Abierta",
+    "taskDue": "vence {{when}}",
+    "followUpCreated": "Tarea de seguimiento creada.",
+    "aiNotice": "La IA eligió este resultado automáticamente. Confírmalo o cámbialo abajo.",
+    "suggested": "Sugerido: {{label}}.",
+    "useSuggestion": "Usar sugerencia",
+    "question": "¿Cómo terminó esta llamada?",
+    "note": "Nota (opcional)",
+    "followUpLegend": "Tarea de seguimiento",
+    "requiredSuffix": "(obligatoria)",
+    "createAnother": "Crear otra tarea de seguimiento",
+    "createFollowUp": "Crear una tarea de seguimiento",
+    "taskTitle": "Título de la tarea",
+    "due": "Vencimiento",
+    "priority": "Prioridad",
+    "assignTo": "Asignar a",
+    "unassigned": "Sin asignar",
+    "assigneeYou": "{{name}} (tú)",
+    "saved": "Guardado",
+    "saving": "Guardando…",
+    "confirm": "Confirmar resultado",
+    "update": "Actualizar resultado",
+    "save": "Guardar resultado",
+    "toastSaved": "Resultado guardado.",
+    "toastCreated": "Resultado guardado y tarea de seguimiento creada.",
+    "toastUpdated": "Resultado guardado y tarea de seguimiento actualizada."
+  },
+  "errors": {
+    "outcomeRequired": "Elige cómo terminó esta llamada.",
+    "noteTooLong": "Mantén la nota por debajo de {{max}} caracteres.",
+    "titleRequired": "Dale un título a la tarea de seguimiento.",
+    "titleTooLong": "Mantén el título por debajo de {{max}} caracteres.",
+    "dueInvalid": "Introduce una fecha de vencimiento válida.",
+    "followUpRequired": "Este resultado requiere una tarea de seguimiento. Añade una y guarda de nuevo.",
+    "callNotFound": "No se encontró esta llamada. Puede que se haya eliminado.",
+    "invalidFollowUp": "La tarea de seguimiento necesita un título (hasta 200 caracteres), una fecha válida y una persona de tu equipo.",
+    "permission": "No tienes permiso para etiquetar esta llamada ni asignar esa tarea.",
+    "sessionExpired": "Tu sesión expiró. Inicia sesión de nuevo e inténtalo otra vez.",
+    "generic": "No se pudo guardar el resultado. Revisa tu conexión e inténtalo de nuevo."
+  },
+  "breakdown": {
+    "title": "Resultados de las llamadas",
+    "subtitle": "Cómo terminó cada llamada en este período",
+    "loading": "Cargando los resultados de las llamadas",
+    "loadError": "No se pudieron cargar los resultados de las llamadas.",
+    "noCalls": "No hay llamadas en este período.",
+    "emptyTagged": "Etiqueta las llamadas con un resultado para ver aquí el desglose.",
+    "openHistory": "Abrir historial de llamadas",
+    "taggedLabel": "Llamadas etiquetadas",
+    "taggedHint": "Porcentaje de llamadas de este período que tienen un resultado.",
+    "closeLabel": "Tasa de cierre",
+    "closeHint": "Reservadas ÷ (reservadas + presupuestadas).",
+    "noiseLabel": "Ruido",
+    "noiseHint": "Spam, números equivocados y llamadas de proveedores como porcentaje de las llamadas etiquetadas.",
+    "coverageLabel": "Cobertura de seguimiento",
+    "coverageHint": "Porcentaje de resultados que exigen seguimiento y tienen una tarea.",
+    "tasks": "tareas: {{count}}",
+    "rowAria": "{{label}}: {{count}} llamadas, {{pct}} %",
+    "aiAgreementOne": "El equipo coincidió con la IA en el {{pct}} % de {{reviewed}} llamada revisada.",
+    "aiAgreementMany": "El equipo coincidió con la IA en el {{pct}} % de {{reviewed}} llamadas revisadas.",
+    "untaggedOne": "Aún falta el resultado de {{count}} llamada.",
+    "untaggedMany": "Aún falta el resultado de {{count}} llamadas.",
+    "reviewCalls": "Revisar llamadas"
+  }
+}
