@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "予約済み",
+      "description": "予約または作業が確定しました。"
+    },
+    "quoted": {
+      "label": "見積り済み",
+      "description": "金額または見積りを伝えましたが、まだ予約はありません。"
+    },
+    "existing_customer_issue": {
+      "label": "既存顧客の問題",
+      "description": "既存のお客様から、過去の作業・請求・保証について連絡がありました。"
+    },
+    "no_answer": {
+      "label": "応答なし",
+      "description": "発信者と連絡が取れなかった、または切断され詳細が残されませんでした。"
+    },
+    "vendor": {
+      "label": "業者・営業",
+      "description": "仕入先・営業担当・勧誘の電話です。"
+    },
+    "wrong_number": {
+      "label": "間違い電話",
+      "description": "発信者が別の事業者にかけてしまいました。"
+    },
+    "spam": {
+      "label": "スパム",
+      "description": "自動音声、詐欺、または迷惑な自動発信です。"
+    }
+  },
+  "rule": {
+    "required": "フォローアップ必須",
+    "optional": "フォローアップ任意"
+  },
+  "reason": {
+    "status_spam": "この通話はすでにスパムに設定されています。",
+    "booked": "この通話で予約が入りました。",
+    "wrong_number": "要約に間違い電話の記述があります。",
+    "vendor": "営業や業者の売り込みのようです。",
+    "voicemail": "発信者が留守番電話にメッセージを残しました。",
+    "short_call": "通話が非常に短く、会話がありませんでした。",
+    "existing_customer": "発信者は過去の作業や請求書について尋ねているようです。",
+    "quoted": "発信者が料金または見積りについて尋ねました。"
+  },
+  "panel": {
+    "title": "通話の結果",
+    "loading": "通話の結果を読み込み中",
+    "loadError": "通話の結果を読み込めませんでした。",
+    "retry": "再試行",
+    "notRecorded": "この通話の結果は記録されていません。",
+    "setByAi": "AIが設定",
+    "setByAiConfidence": "AIが設定 · 信頼度 {{pct}}%",
+    "taggedByStaff": "スタッフが設定",
+    "taskDone": "完了",
+    "taskInProgress": "進行中",
+    "taskOpen": "未完了",
+    "taskDue": "期限 {{when}}",
+    "followUpCreated": "フォローアップタスクを作成しました。",
+    "aiNotice": "AIがこの結果を自動で選びました。下で確認または変更してください。",
+    "suggested": "候補: {{label}}。",
+    "useSuggestion": "候補を使う",
+    "question": "この通話はどうなりましたか？",
+    "note": "メモ（任意）",
+    "followUpLegend": "フォローアップタスク",
+    "requiredSuffix": "（必須）",
+    "createAnother": "別のフォローアップタスクを作成",
+    "createFollowUp": "フォローアップタスクを作成",
+    "taskTitle": "タスク名",
+    "due": "期限",
+    "priority": "優先度",
+    "assignTo": "担当者",
+    "unassigned": "未割り当て",
+    "assigneeYou": "{{name}}（あなた）",
+    "saved": "保存済み",
+    "saving": "保存中…",
+    "confirm": "結果を確定",
+    "update": "結果を更新",
+    "save": "結果を保存",
+    "toastSaved": "結果を保存しました。",
+    "toastCreated": "結果を保存し、フォローアップタスクを作成しました。",
+    "toastUpdated": "結果を保存し、フォローアップタスクを更新しました。"
+  },
+  "errors": {
+    "outcomeRequired": "この通話の結果を選択してください。",
+    "noteTooLong": "メモは{{max}}文字以内にしてください。",
+    "titleRequired": "フォローアップタスクの名前を入力してください。",
+    "titleTooLong": "タスク名は{{max}}文字以内にしてください。",
+    "dueInvalid": "有効な期限を入力してください。",
+    "followUpRequired": "この結果にはフォローアップタスクが必要です。追加してから再度保存してください。",
+    "callNotFound": "この通話が見つかりません。削除された可能性があります。",
+    "invalidFollowUp": "フォローアップタスクには、タスク名（200文字以内）、有効な期限、チームメンバーの担当者が必要です。",
+    "permission": "この通話の設定やタスクの割り当てを行う権限がありません。",
+    "sessionExpired": "セッションの有効期限が切れました。再度サインインしてやり直してください。",
+    "generic": "結果を保存できませんでした。接続を確認してもう一度お試しください。"
+  },
+  "breakdown": {
+    "title": "通話の結果",
+    "subtitle": "この期間に各通話がどう終わったか",
+    "loading": "通話の結果を読み込み中",
+    "loadError": "通話の結果を読み込めませんでした。",
+    "noCalls": "この期間に通話はありません。",
+    "emptyTagged": "ここで内訳を見るには、通話に結果を設定してください。",
+    "openHistory": "通話履歴を開く",
+    "taggedLabel": "設定済みの通話",
+    "taggedHint": "この期間で結果が設定されている通話の割合。",
+    "closeLabel": "成約率",
+    "closeHint": "予約済み ÷（予約済み + 見積り済み）。",
+    "noiseLabel": "ノイズ",
+    "noiseHint": "スパム・間違い電話・業者の電話が、設定済み通話に占める割合。",
+    "coverageLabel": "フォローアップ率",
+    "coverageHint": "フォローアップが必要な結果のうち、タスクがある割合。",
+    "tasks": "タスク: {{count}}",
+    "rowAria": "{{label}}: {{count}}件、{{pct}}%",
+    "aiAgreementOne": "確認済み{{reviewed}}件の通話のうち、{{pct}}%でスタッフがAIに同意しました。",
+    "aiAgreementMany": "確認済み{{reviewed}}件の通話のうち、{{pct}}%でスタッフがAIに同意しました。",
+    "untaggedOne": "結果が未設定の通話が{{count}}件あります。",
+    "untaggedMany": "結果が未設定の通話が{{count}}件あります。",
+    "reviewCalls": "通話を確認"
+  }
+}
