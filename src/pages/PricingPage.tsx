@@ -43,12 +43,11 @@ import {
   PRICING_FAQS,
   COMPARE_ROWS,
   COMPARE_VALUES,
-  getPlanHref,
-  isExternalLink,
   type BillingCycle,
   type PricingPlan,
   type CompareRow,
 } from '@/lib/pricing';
+import { resolvePlanTarget } from '@/lib/planOnboarding/checkoutTarget';
 
 /** Icon shown on each plan card. Purely presentational — keyed by plan id. */
 const PLAN_ICONS: Record<PricingPlan['id'], typeof Sparkles> = {
@@ -119,9 +118,9 @@ function PlanCard({
   const isCustomPrice = plan.monthly === null;
   const price = billing === 'annual' ? plan.annual : plan.monthly;
   const displayPrice = isCustomPrice ? null : billing === 'annual' ? Math.round((price ?? 0) / 12) : price;
-  const href = getPlanHref(plan.id, billing, user?.id);
+  const { href, external: targetExternal } = resolvePlanTarget(plan.id, billing, user?.id);
  const signupHref = !user && plan.id !== 'free' && plan.id !== 'enterprise' ? buildSignupPath(plan.id, billing) : null;
-const external = isExternalLink(plan.id) && !signupHref;
+const external = targetExternal && !signupHref;
 
   return (
     <motion.div
