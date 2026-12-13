@@ -152,7 +152,7 @@ Deno.serve(async (req: Request) => {
         console.error("Technician lookup failed", techError);
       } else {
         const match = (technicians ?? []).find((t) =>
-normalizedLanguage !== null && (t.languages ?? []).some((lang: string) => languageKey(lang) === normalizedLanguage)
+          normalizedLanguage !== null && (t.languages ?? []).some((lang: string) => languageKey(lang) === normalizedLanguage)
         );
         if (match?.member_phone) {
           resolvedContactPhone = match.member_phone;
@@ -205,7 +205,7 @@ normalizedLanguage !== null && (t.languages ?? []).some((lang: string) => langua
       Kept isolated so a Twilio failure never breaks the emergency DB
       workflow above.
     */
-        // Autonomous Emergency Network: no-op unless the owner switched it on; never breaks this flow.
+    // Autonomous Emergency Network: no-op unless the owner switched it on; never breaks this flow.
     await startEmergencyIncident(supabase, {
       userId: updatedCall.user_id,
       source: "call",
@@ -216,8 +216,10 @@ normalizedLanguage !== null && (t.languages ?? []).some((lang: string) => langua
       description: payload.issue_description ?? payload.summary ?? null,
     });
     if (resolvedContactPhone) {
+      // NOTE: this call previously passed `admin`, which is not defined anywhere in this file (ReferenceError at
+      // runtime whenever a contact phone resolved). The service-role client created above is `supabase`.
       const smsResult = await sendCompliantSms(
-        admin,
+        supabase,
         updatedCall.user_id,
         resolvedContactPhone,
         `EMERGENCY: ${payload.caller_phone ?? 'Unknown caller'} — ${payload.issue_description ?? payload.summary ?? 'no details'}. Reply for details.`, { purpose: "emergency", source: "escalate-emergency" },
