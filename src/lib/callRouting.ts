@@ -146,6 +146,12 @@ export const MAX_RING_SECONDS = 60;
 export const DEFAULT_RING_SECONDS = 20;
 export const MAX_GREETING_LENGTH = 500;
 export const E164_PATTERN = /^\+[1-9]\d{7,14}$/;
+
+/** Same rule the live engine uses: only display formatting is stripped; a country code is never guessed. */
+export function isDialableNumber(value: string | null | undefined): boolean {
+  return typeof value === 'string' && E164_PATTERN.test(value.replace(/[\s().-]/g, ''));
+}
+
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 export const RULE_KIND_META: Record<RuleKind, { label: string; description: string }> = {
@@ -377,13 +383,14 @@ function resolveTarget(target: RoutingTarget, config: CallRoutingConfig, ctx: Ro
       const m = ctx.members.find((x) => x.id === target.memberId);
       if (!m) return { label: 'Removed team member', reachable: false, note: 'Team member no longer exists' };
       if (!m.phone) return { label: m.name, reachable: false, note: 'No phone number on file' };
+      if (!isDialableNumber(m.phone)) return { label: m.name, reachable: false, note: 'Phone number is not in international format' };
       return { label: `${m.name} · ${m.phone}`, reachable: true };
     }
     case 'department': {
       const d = config.departments.find((x) => x.id === target.departmentId);
       if (!d) return { label: 'Removed department', reachable: false, note: 'Department no longer exists' };
-      const people = d.memberIds.map((id) => ctx.members.find((m) => m.id === id)).filter((m): m is RoutingMember => !!m && !!m.phone);
-      if (people.length === 0) return { label: d.name, reachable: false, note: 'Nobody in this department has a phone number' };
+      const people = d.memberIds.map((id) => ctx.members.find((m) => m.id === id)).filter((m): m is RoutingMember => !!m && isDialableNumber(m.phone));
+      if (people.length === 0) return { label: d.name, reachable: false, note: 'Nobody in this department has a number in international format' };
       return { label: `${d.name} · ${people.length} reachable (${d.ringStrategy})`, reachable: true };
     }
   }
@@ -521,11 +528,12 @@ function validateTarget(label: string, t: RoutingTarget, config: CallRoutingConf
     const m = ctx.members.find((x) => x.id === t.memberId);
     if (!m) err('choose a team member.');
     else if (!m.phone) warn(`${m.name} has no phone number, so calls will skip this step.`);
+    else if (!isDialableNumber(m.phone)) warn(`${m.name}'s number is not in international format (for example +15125550123), so live calls will skip this step.`);
   }
   if (t.kind === 'department') {
     const d = config.departments.find((x) => x.id === t.departmentId);
     if (!d) err('choose a department.');
-    else if (!d.memberIds.some((id) => ctx.members.find((m) => m.id === id)?.phone)) warn(`${d.name} has nobody with a phone number, so calls will skip this step.`);
+    else if (!d.memberIds.some((id) => isDialableNumber(ctx.members.find((m) => m.id === id)?.phone))) warn(`${d.name} has nobody with a number in international format, so live calls will skip this step.`);
   }
   return issues;
 }
