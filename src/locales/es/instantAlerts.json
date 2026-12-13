@@ -1,0 +1,16 @@
+{
+  "region": "Alertas inmediatas",
+  "type": {
+    "emergency_call": "Llamada de emergencia",
+    "missed_call": "Llamada perdida",
+    "new_lead": "Nuevo cliente potencial"
+  },
+  "acknowledge": "Confirmar recepción",
+  "acknowledging": "Confirmando…",
+  "open": "Abrir",
+  "silence": "Silenciar timbre",
+  "dismiss": "Descartar",
+  "more": "+{{n}} más",
+  "soundBlocked": "Tu navegador bloquea el sonido de alerta. Toca cualquier parte de la página para activarlo.",
+  "ackFailed": "No se pudo confirmar la alerta. Revisa tu conexión e inténtalo de nuevo."
+}
