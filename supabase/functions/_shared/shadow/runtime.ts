@@ -26,7 +26,27 @@ export interface TrialRow {
 
 const MAX_TRANSCRIPT_IN = 12_000;
 const MAX_TRANSCRIPT_STORED = 20_000;
-const FETCH_CAP = 500;
+const PAGE = 500;
+const MAX_ROWS = 5_000;
+// deno-lint-ignore no-explicit-any
+type PageRows = PromiseLike<{ data: any[] | null; error: { message: string } | null }>;
+
+/** Reads every page (ordered, stable) up to MAX_ROWS per source. A failed query throws: a silently partial
+ *  trial would under-count calls and understate the report. */
+// deno-lint-ignore no-explicit-any
+async function fetchAll(label: string, page: (from: number, to: number) => PageRows): Promise<any[]> {
+  // deno-lint-ignore no-explicit-any
+  const out: any[] = [];
+  for (let from = 0; from < MAX_ROWS; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw new Error(`${label} query failed: ${error.message}`);
+    const rows = data ?? [];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+  console.warn(`shadow: ${label} capped at ${MAX_ROWS} rows for one trial`);
+  return out;
+}
 const GRACE_MS = 24 * 3_600_000;
 
 export function consentConfigOf(t: TrialRow): ConsentConfig {
@@ -76,12 +96,12 @@ export async function collectCandidates(admin: Admin, t: TrialRow, biz: Business
     ...o, accountId: t.user_id, isAfterHours: isAfterHoursIn(biz.hours, biz.holidayDates, o.startedAt, t.timezone),
   });
 
-  const { data: pbx } = await admin.from("pbx_calls")
+  const pbx = await fetchAll("pbx_calls", (from, to) => admin.from("pbx_calls")
     .select("id, from_number, status, started_at, answered_at, duration_seconds, calls_id")
     .eq("account_owner_id", t.user_id).eq("direction", "inbound")
     .gte("started_at", t.started_at).lte("started_at", t.ends_at)
-    .order("started_at", { ascending: true }).limit(FETCH_CAP);
-  const pbxRows: Array<Record<string, unknown>> = (pbx ?? []).filter((r: { status?: string }) => r.status !== "ai_handled");
+    .order("started_at", { ascending: true }).order("id", { ascending: true }).range(from, to));
+  const pbxRows: Array<Record<string, unknown>> = pbx.filter((r: { status?: string }) => r.status !== "ai_handled");
   const callIds = pbxRows.map((r) => r.calls_id).filter((x): x is string => typeof x === "string");
   const pbxIds = pbxRows.map((r) => r.id as string);
 
@@ -105,11 +125,12 @@ export async function collectCandidates(admin: Admin, t: TrialRow, biz: Business
   }
 
   // Standalone voicemails (no pbx call row)
-  const { data: vms } = await admin.from("pbx_voicemails")
+  const vms = await fetchAll("pbx_voicemails", (from, to) => admin.from("pbx_voicemails")
     .select("id, caller_phone, transcript, duration_seconds, created_at")
     .eq("account_owner_id", t.user_id).is("deleted_at", null).is("call_id", null)
-    .gte("created_at", t.started_at).lte("created_at", t.ends_at).order("created_at", { ascending: true }).limit(FETCH_CAP);
-  for (const v of vms ?? []) {
+    .gte("created_at", t.started_at).lte("created_at", t.ends_at)
+    .order("created_at", { ascending: true }).order("id", { ascending: true }).range(from, to));
+  for (const v of vms) {
     out.push(mk({
       source: "voicemail", sourceId: v.id, callerPhone: v.caller_phone ?? null, startedAt: v.created_at, answeredAt: null,
       status: "voicemail", durationSeconds: v.duration_seconds ?? null, transcript: v.transcript ?? null,
@@ -117,12 +138,12 @@ export async function collectCandidates(admin: Admin, t: TrialRow, biz: Business
   }
 
   // Plain calls rows that are not mirrored from pbx_calls
-  const { data: calls } = await admin.from("calls")
+  const calls = await fetchAll("calls", (from, to) => admin.from("calls")
     .select("id, caller_phone, call_datetime, duration_seconds, transcript, status")
     .eq("user_id", t.user_id).gte("call_datetime", t.started_at).lte("call_datetime", t.ends_at)
-    .order("call_datetime", { ascending: true }).limit(FETCH_CAP);
+    .order("call_datetime", { ascending: true }).order("id", { ascending: true }).range(from, to));
   const mirrored = new Set(callIds);
-  for (const c of calls ?? []) {
+  for (const c of calls) {
     if (mirrored.has(c.id)) continue;
     const unanswered = !c.duration_seconds || c.duration_seconds <= 0;
     out.push(mk({
