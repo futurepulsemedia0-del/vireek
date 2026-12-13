@@ -24,10 +24,13 @@ export interface FcmMessage {
   tier?: string;
   /** "default" (also when omitted) = system sound; null = no sound, the `sound` key is omitted from aps. */
   iosSound?: "default" | null;
+  /** Seconds a provider may hold an undelivered message (android.ttl + apns-expiration). Omitted = provider default. */
+  ttlSeconds?: number;
 }
 /** Exists on every installed app version, so it is a safe fallback when no channel is given. */
 export const DEFAULT_ANDROID_CHANNEL = "vireek_normal";
-export type FcmResult = { ok: true } | { ok: false; unregistered: boolean };
+/** `status` = provider HTTP status (0 = network error / timeout). `retryable` = worth another attempt. */
+export type FcmResult = { ok: true } | { ok: false; unregistered: boolean; status?: number; retryable?: boolean };
 
 let account: ServiceAccount | null | undefined;
 let cached: { token: string; exp: number } | null = null;
@@ -77,6 +80,7 @@ async function accessToken(a: ServiceAccount): Promise<string> {
   const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${header}.${claims}`));
 
   const res = await fetch("https://oauth2.googleapis.com/token", {
+    signal: AbortSignal.timeout(8000),
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -91,8 +95,9 @@ async function accessToken(a: ServiceAccount): Promise<string> {
 }
 
 /** Pure builder (no I/O). Every message carries a channel id. */
-export function buildFcmMessage(token: string, m: FcmMessage): Record<string, unknown> {
+export function buildFcmMessage(token: string, m: FcmMessage, nowSec: number = Math.floor(Date.now() / 1000)): Record<string, unknown> {
   const channel = m.androidChannel || DEFAULT_ANDROID_CHANNEL;
+  const ttl = Number.isFinite(m.ttlSeconds) && (m.ttlSeconds as number) > 0 ? Math.floor(m.ttlSeconds as number) : null;
   return {
     token,
     notification: { title: m.title, body: m.body },
@@ -102,9 +107,9 @@ export function buildFcmMessage(token: string, m: FcmMessage): Record<string, un
       ...(m.haptic ? { haptic: m.haptic } : {}),
       ...(m.tier ? { tier: m.tier } : {}),
     },
-    android: { priority: "HIGH", notification: { tag: m.tag, channel_id: channel } },
+    android: { priority: "HIGH", ...(ttl ? { ttl: `${ttl}s` } : {}), notification: { tag: m.tag, channel_id: channel } },
     apns: {
-      headers: { "apns-priority": "10" },
+      headers: { "apns-priority": "10", ...(ttl ? { "apns-expiration": String(nowSec + ttl) } : {}) },
       payload: { aps: {
         ...(m.iosSound === null ? {} : { sound: "default" }),
         "thread-id": m.tag,
@@ -116,13 +121,15 @@ export function buildFcmMessage(token: string, m: FcmMessage): Record<string, un
 }
 
 /** Data-only message for Android. `channel` is always included. */
-export function buildFcmDataMessage(token: string, data: Record<string, string>, opts: { androidChannel?: string } = {}): Record<string, unknown> {
+export function buildFcmDataMessage(token: string, data: Record<string, string>, opts: { androidChannel?: string; ttlSeconds?: number } = {}): Record<string, unknown> {
   const channel = opts.androidChannel || data.channel || DEFAULT_ANDROID_CHANNEL;
-  return { token, data: { ...data, channel }, android: { priority: "HIGH" } };
+  const ttl = Number.isFinite(opts.ttlSeconds) && (opts.ttlSeconds as number) > 0 ? Math.floor(opts.ttlSeconds as number) : null;
+  return { token, data: { ...data, channel }, android: { priority: "HIGH", ...(ttl ? { ttl: `${ttl}s` } : {}) } };
 }
 
 async function postFcm(account: ServiceAccount, message: Record<string, unknown>): Promise<FcmResult> {
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${account.project_id}/messages:send`, {
+    signal: AbortSignal.timeout(8000),
     method: "POST",
     headers: { Authorization: `Bearer ${await accessToken(account)}`, "Content-Type": "application/json" },
     body: JSON.stringify({ message }),
@@ -136,17 +143,29 @@ async function postFcm(account: ServiceAccount, message: Record<string, unknown>
   } catch {
     /* non-JSON error body */
   }
-  return { ok: false, unregistered: res.status === 404 || code === "UNREGISTERED" };
+  const unregistered = res.status === 404 || code === "UNREGISTERED";
+  return { ok: false, unregistered, status: res.status, retryable: !unregistered && (res.status === 408 || res.status === 429 || res.status >= 500) };
+}
+
+/** Never throws: a timeout / network error / OAuth failure becomes a retryable result instead of an exception. */
+async function safePost(a: ServiceAccount, message: Record<string, unknown>): Promise<FcmResult> {
+  try {
+    return await postFcm(a, message);
+  } catch (e) {
+    const oauth = /^fcm_oauth_(\d+)$/.exec(e instanceof Error ? e.message : "");
+    const status = oauth ? Number(oauth[1]) : 0;
+    return { ok: false, unregistered: false, status, retryable: status === 0 || status === 429 || status >= 500 };
+  }
 }
 
 export async function sendFcm(token: string, m: FcmMessage): Promise<FcmResult> {
   const a = loadAccount();
   if (!a) return { ok: false, unregistered: false };
-  return postFcm(a, buildFcmMessage(token, m));
+  return safePost(a, buildFcmMessage(token, m));
 }
 
-export async function sendFcmData(token: string, data: Record<string, string>, opts: { androidChannel?: string } = {}): Promise<FcmResult> {
+export async function sendFcmData(token: string, data: Record<string, string>, opts: { androidChannel?: string; ttlSeconds?: number } = {}): Promise<FcmResult> {
   const a = loadAccount();
   if (!a) return { ok: false, unregistered: false };
-  return postFcm(a, buildFcmDataMessage(token, data, opts));
+  return safePost(a, buildFcmDataMessage(token, data, opts));
 }
