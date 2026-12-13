@@ -2898,6 +2898,7 @@ transcript = pci.text;
   if (message.type === "end-of-call-report" && callRow) {
     const tagged = await autoTagCallDisposition(admin, { callId: callRow.id, userId: callRow.user_id });
     if (tagged.tagged) logEvent("call_disposition_auto_tagged", requestId, { outcome: tagged.outcome, task_created: tagged.taskCreated });
+    else if (tagged.reason === "rpc_failed" || tagged.reason === "error") logError("call_disposition_auto_tag_failed", requestId, tagged.reason);
   }
   // Lead capture safety net: after disposition tagging so spam is already marked. Idempotent; never throws.
   if (message.type === "end-of-call-report" && callRow && vapiCallId) {
