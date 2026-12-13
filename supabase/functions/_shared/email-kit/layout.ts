@@ -111,6 +111,36 @@ const CHROME_JA: Chrome = {
 
 // All nine product languages are translated. Any other tag falls back to English (see resolveLocale).
 const CHROME: Record<string, Chrome> = {
+
+// Chrome for the other supported UI languages. Used ONLY when the caller sets `bodyIsLocalized: true`
+// (i.e. the body copy really is written in that language); legacy callers keep the en/fa-only behaviour,
+// so an English body is never labelled lang="es" or flipped to RTL.
+const mk = (eyebrow: Chrome["eyebrow"], sentBecause: string, preferences: string, help: string, viewInBrowserFallback: string): Chrome =>
+  ({ eyebrow, sentBecause, preferences, help, viewInBrowserFallback });
+const CHROME_ALL: Record<string, Chrome> = {
+  ...CHROME,
+  es: mk({ info: "Aviso", warning: "Atención", high: "Importante", critical: "Alerta de seguridad" },
+    "Recibes este correo por actividad en tu cuenta de Vireek.", "Preferencias de notificaciones",
+    "¿Necesitas ayuda? Responde a este correo o visita el Centro de ayuda.", "Si un botón no funciona, copia este enlace en tu navegador:"),
+  fr: mk({ info: "Avis", warning: "À noter", high: "Important", critical: "Alerte de sécurité" },
+    "Vous recevez cet e-mail en raison d’une activité sur votre compte Vireek.", "Préférences de notification",
+    "Besoin d’aide ? Répondez à cet e-mail ou consultez le Centre d’aide.", "Si un bouton ne fonctionne pas, copiez ce lien dans votre navigateur :"),
+  de: mk({ info: "Hinweis", warning: "Achtung", high: "Wichtig", critical: "Sicherheitswarnung" },
+    "Sie erhalten diese E-Mail wegen Aktivität in Ihrem Vireek-Konto.", "Benachrichtigungseinstellungen",
+    "Hilfe nötig? Antworten Sie auf diese E-Mail oder besuchen Sie das Hilfezentrum.", "Funktioniert eine Schaltfläche nicht, kopieren Sie diesen Link in Ihren Browser:"),
+  zh: mk({ info: "通知", warning: "请注意", high: "重要", critical: "安全警报" },
+    "您收到这封邮件，是因为您的 Vireek 账户有相关活动。", "通知偏好设置",
+    "需要帮助？请回复此邮件或访问帮助中心。", "如果按钮无法使用，请将此链接复制到浏览器中："),
+  ja: mk({ info: "お知らせ", warning: "ご注意", high: "重要", critical: "セキュリティ警告" },
+    "Vireek アカウントでの操作があったため、このメールをお送りしています。", "通知設定",
+    "お困りですか？このメールに返信するか、ヘルプセンターをご覧ください。", "ボタンが動作しない場合は、このリンクをブラウザーにコピーしてください："),
+  hi: mk({ info: "सूचना", warning: "ध्यान दें", high: "महत्वपूर्ण", critical: "सुरक्षा चेतावनी" },
+    "आपको यह ईमेल आपके Vireek खाते की गतिविधि के कारण मिला है।", "सूचना प्राथमिकताएँ",
+    "मदद चाहिए? इस ईमेल का उत्तर दें या सहायता केंद्र देखें।", "यदि बटन काम न करे, तो यह लिंक अपने ब्राउज़र में कॉपी करें:"),
+  ar: mk({ info: "إشعار", warning: "تنبيه", high: "مهم", critical: "تنبيه أمني" },
+    "وصلك هذا البريد بسبب نشاط في حسابك على Vireek.", "تفضيلات الإشعارات",
+    "هل تحتاج إلى مساعدة؟ رد على هذا البريد أو زر مركز المساعدة.", "إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:"),
+};
   en: CHROME_EN, es: CHROME_ES, zh: CHROME_ZH, hi: CHROME_HI, fr: CHROME_FR, de: CHROME_DE, ar: CHROME_AR, fa: CHROME_FA, ja: CHROME_JA,
 };
 export const RTL_LOCALES = new Set(["ar", "fa", "he", "ur"]);
@@ -204,9 +234,10 @@ function button(a: EmailAction, p: Palette, cls = "btn"): string {
 
 export function renderEmail(i: RenderEmailInput): RenderedEmail {
   const severity: Severity = i.severity ?? "info";
-  const lang = resolveLocale(i.locale);
+  const chromeMap = i.bodyIsLocalized ? CHROME_ALL : CHROME;
+  const lang = resolveLocale(i.locale, Object.keys(chromeMap));
   const dir: "ltr" | "rtl" = RTL_LOCALES.has(lang) ? "rtl" : "ltr";
-  const chrome = CHROME[lang] ?? CHROME_EN;
+  const chrome = chromeMap[lang] ?? CHROME_EN;
   const L = LIGHT[severity];
   const D = DARK[severity];
   const brand = i.brandName ?? "Vireek";
