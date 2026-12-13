@@ -85,3 +85,52 @@ describe('live engine parity with simulateCall', () => {
     }
   }
 });
+
+// Custom after-hours windows and overnight shifts, over many instants and time zones.
+const ALL_DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+const windowed = config(
+  [
+    mk('emergency', { id: 'em', target: T('phone', { phone: '+15125559999' }) }),
+    mk('holiday', { id: 'hol', target: T('voicemail') }),
+    mk('hours', { id: 'eve', hoursState: 'closed', window: { days: ['mon', 'tue', 'wed', 'thu'], from: '18:00', to: '22:00' }, target: T('member', { memberId: 'm_ana' }) }),
+    mk('hours', { id: 'night', hoursState: 'closed', window: { days: [...ALL_DAYS], from: '22:00', to: '06:00' }, target: T('ai') }),
+    mk('hours', { id: 'weekend', hoursState: 'closed', window: { days: ['sat', 'sun'], from: '00:00', to: '24:00' }, target: T('voicemail') }),
+    mk('hours', { id: 'lunch', hoursState: 'open', window: { days: ['mon', 'fri'], from: '12:00', to: '13:00' }, target: T('member', { memberId: 'm_bob' }) }),
+    mk('hours', { id: 'rest', hoursState: 'closed', target: T('phone', { phone: '+15125550177' }) }),
+  ],
+  T('ai'),
+);
+const overnightHours = {
+  mon: WEEKDAY, tue: WEEKDAY,
+  wed: { open: '18:00', close: '02:00', closed: false },
+  thu: { closed: true },
+  fri: { open: '09:00', close: '17:00', closed: false },
+  sat: { closed: true }, sun: { closed: true },
+};
+
+describe('windows and overnight shifts: simulator and live engine agree', () => {
+  for (const tz of ['America/Chicago', 'Europe/Berlin', 'Pacific/Auckland', 'Asia/Kolkata']) {
+    for (const [label, hours] of [['weekday hours', ctx.businessHours], ['overnight hours', overnightHours]] as const) {
+      it(`${tz}, ${label}`, () => {
+        const cfg = { ...windowed, timezone: tz };
+        const c: RoutingContext = { ...ctx, businessHours: hours };
+        let compared = 0;
+        for (let minute = 0; minute < 16 * 24 * 60; minute += 31) {
+          const now = new Date(Date.UTC(2026, 11, 14, 0, 0) + minute * 60_000);
+          for (const emergency of [false, true]) {
+            const sim = simulateCall(cfg, c, { at: wallClockNow(tz, now), language: '', departmentId: null, emergency, ringOutcome: 'answered' });
+            const live = decideRoute(
+              cfg as never,
+              { businessHours: hours as never, holidayDates: c.holidays.map((h) => h.date), members: c.members.map((m) => ({ id: m.id, phone: m.phone, languages: m.languages })) },
+              { now, language: null, emergency, departmentHint: null },
+            );
+            expect(live.matchedRuleId, `${now.toISOString()} em=${emergency}`).toBe(sim.matchedRuleId);
+            expect(live.trace.map((t) => t.status), `${now.toISOString()} em=${emergency}`).toEqual(sim.trace.map((t) => t.status));
+            compared++;
+          }
+        }
+        expect(compared).toBeGreaterThan(1000);
+      });
+    }
+  }
+});
