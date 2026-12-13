@@ -10,6 +10,13 @@
       "cleanup": "Remove the flag_evaluate('call_summary_email') calls in supabase/functions/call-summary-email-sweep and the isEnabled('call_summary_email') gate in CallSummaryEmailSettings, drop the flag check from enqueue_call_summary_email() (20290404000000_call_summary_email.sql), then delete the flag row."
     },
     {
+      "key": "call_disposition_auto_tag",
+      "kind": "ops",
+      "owner": "platform-oncall",
+      "created": "2026-12-12",
+      "cleanup": "Permanent kill switch for AI call-disposition auto-tagging. If retired, remove isAutoTagEnabled() and its call in _shared/call-dispositions/autoDisposition.ts, then delete the flag row (rollback note in 20290404000100_call_disposition_auto_tag_flag.sql)."
+    },
+    {
      "key": "rre_certify",
      "kind": "release",
       "owner": "platform-oncall",
