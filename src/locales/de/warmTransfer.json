@@ -1,0 +1,55 @@
+{
+  "log": {
+    "title": "Weiterleitungen an Mitarbeitende",
+    "subtitle": "Letzte Live-Weiterleitungen. Von der Nummer werden nur die letzten vier Ziffern gespeichert.",
+    "loading": "Weiterleitungen werden geladen…",
+    "error": "Weiterleitungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Noch keine Weiterleitungen.",
+    "shadowBadge": "Nur protokolliert",
+    "shadowHint": "Nur aufgezeichnet. Der Anruf wurde wie gewohnt weitergeleitet.",
+    "number": "Nummer endet auf {{last4}}",
+    "initiatedBy": { "ai": "KI-Assistent", "operator": "Teammitglied" },
+    "source": {
+      "on_call_rotation": "Bereitschaftsrotation",
+      "legacy_schedule": "Bereitschaftsplan",
+      "emergency_rule": "Notfallregel",
+      "human_request_rule": "Regel für Gesprächswunsch",
+      "profile_escalation": "Eskalationsnummer",
+      "forwarding_number": "Weiterleitungsnummer"
+    },
+    "mode": { "cold": "Direkte Weiterleitung", "warm_message": "Warme Weiterleitung mit Ansage" },
+    "status": {
+      "planned": "Gestartet",
+      "connected": "Verbunden",
+      "no_answer": "Keine Antwort",
+      "busy": "Besetzt",
+      "failed": "Fehlgeschlagen",
+      "unconfirmed": "Nicht bestätigt"
+    }
+  },
+  "settings": {
+    "title": "Eskalation an eine echte Person",
+    "intro": "Sarah kann eine echte Person ins Gespräch holen: bei verärgerten Anrufenden, bei dem Wunsch, mit jemandem zu sprechen, oder bei allem, was die KI nicht allein lösen sollte.",
+    "enableLabel": "Live-Eskalation aktivieren",
+    "enableHint": "Standardmäßig aus. Aktivieren, sobald eine Nummer für eskalierte Anrufe bereit ist.",
+    "phoneLabel": "Eskalationsnummer",
+    "phoneHint": "Hierhin verbindet Sarah den Anruf: ein Mobiltelefon, ein Empfangsanschluss oder eine Rufgruppe.",
+    "phonePlaceholder": "+1 (555) 123-4567",
+    "modeHeading": "So läuft die Übergabe",
+    "modeGroup": "Eskalationsmodus",
+    "modeWarm": "Warme Weiterleitung",
+    "modeBarge": "Aufschalten",
+    "warmLead": "Warme Weiterleitung:",
+    "warmBody": "Sarah informiert die Person, die abnimmt (Name der anrufenden Person, Anlass, bereits erfasste Angaben), und verbindet dann den Anruf. Die anrufende Person muss sich nicht wiederholen.",
+    "warmPlanNote": "Die gesprochene Kurzinfo setzt den Tarif Professional oder höher voraus. In anderen Tarifen wird der Anruf direkt weitergeleitet.",
+    "bargeLead": "Aufschalten:",
+    "bargeBody": "Ein Teammitglied kann sich in ein laufendes Gespräch einklinken und zunächst live mithören, bevor es sich zuschaltet. Nützlich fürs Coaching oder für schnelle Entscheidungen bei dringenden Aufträgen.",
+    "triggers": "Die Auslöser (Wunsch nach einer Person, wiederholter Ärger, ein Notfallbegriff) werden mit Ihrem Onboarding-Kontakt abgestimmt, damit die Eskalation nur dann greift, wenn sie soll.",
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert…",
+    "toastPhoneInvalid": "Geben Sie die Nummer im internationalen Format ein, zum Beispiel +15551234567.",
+    "toastSaveError": "Die Eskalationseinstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    "toastSaved": "Eskalationseinstellungen gespeichert."
+  }
+}
