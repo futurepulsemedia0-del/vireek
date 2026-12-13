@@ -1,0 +1,66 @@
+{
+  "title": "Respuesta a llamadas perdidas",
+  "subtitle": "Envía un mensaje al instante cuando nadie contestó y vuelve a llamar si la persona sigue sin respuesta.",
+  "loading": "Cargando ajustes…",
+  "loadError": "No se pudieron cargar los ajustes. Inténtalo de nuevo.",
+  "retry": "Reintentar",
+  "saved": "Ajustes guardados.",
+  "saveError": "No se pudieron guardar los ajustes. Inténtalo de nuevo.",
+  "save": "Guardar ajustes",
+  "saving": "Guardando…",
+  "enabled": {
+    "label": "Enviar mensaje de respuesta",
+    "help": "Si está desactivado, no se envía mensaje por llamadas perdidas ni se hace la devolución de llamada."
+  },
+  "cooldown": {
+    "label": "Un mensaje por persona cada (minutos)",
+    "help": "Las llamadas perdidas repetidas dentro de este plazo no generan otro mensaje. {{min}}–{{max}}."
+  },
+  "maxAge": {
+    "label": "Ignorar llamadas anteriores a (minutos)",
+    "help": "Si la llamada es más antigua que esto cuando se ejecuta el flujo, no se envía mensaje. {{min}}–{{max}}."
+  },
+  "voicemail": {
+    "label": "Escribir también a quien dejó un buzón de voz"
+  },
+  "bookingLink": {
+    "label": "Incluir un enlace de reserva con seguimiento"
+  },
+  "optOut": {
+    "label": "Añadir línea para darse de baja",
+    "help": "Añade «Responde STOP para no recibir más mensajes.» al final de cada mensaje."
+  },
+  "callback": {
+    "label": "Devolver la llamada a los 10 minutos si sigue sin respuesta",
+    "help": "Se omite si la persona volvió a llamar, reservó o el contacto ya avanzó."
+  },
+  "language": {
+    "label": "Idioma del mensaje",
+    "help": "Se usa para el mensaje predeterminado y la línea de baja."
+  },
+  "body": {
+    "label": "Mensaje personalizado (opcional)",
+    "help": "Usa {{business_name}} para el nombre de tu negocio. Déjalo vacío para usar el predeterminado.",
+    "placeholder": "Lamentamos no haber atendido tu llamada en {{business_name}}. Responde aquí y te ayudamos.",
+    "count": "{{count}} / {{max}}"
+  },
+  "preview": {
+    "title": "Vista previa",
+    "note": "Así lo lee quien llamó. El enlace de reserva solo aparece si las reservas en línea están activas."
+  },
+  "stats": {
+    "title": "Últimos {{days}} días",
+    "empty": "Aún no hay mensajes de respuesta.",
+    "sent": "Enviados",
+    "deferred": "En cola para más tarde (horario de silencio)",
+    "suppressed": "Bloqueados (baja o cumplimiento)",
+    "failed": "Fallidos",
+    "ambiguous": "Sin confirmar (revisar)",
+    "claimed": "En curso"
+  },
+  "errors": {
+    "cooldown": "Introduce un número entero entre {{min}} y {{max}}.",
+    "maxAge": "Introduce un número entero entre {{min}} y {{max}}.",
+    "body": "El mensaje debe tener entre 1 y {{max}} caracteres."
+  }
+}
