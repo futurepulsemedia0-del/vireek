@@ -27,6 +27,7 @@ import { detectEmergencyText } from "../_shared/voice-resilience/emergencyFastPa
 import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
+import { parseRolloutMode, planTransfer } from "../_shared/on-call-transfer/runtime.ts";
 import { findDuplicateBooking } from "../_shared/voice-hardening/bookingIdempotency.ts";
 import { planDisclosure, recordDisclosureOutcome } from "../_shared/ai-disclosure/ledger.ts";
 import { FAIR_SALE_AGENT_RULES } from "../_shared/fair-sale/scripts.ts";
@@ -1126,13 +1127,14 @@ async function handleTransferDestinationRequest(
   let emergencyTarget: string | null = null;
 
   let humanTransferTarget: string | null = null;
+  let planned: Awaited<ReturnType<typeof planTransfer>> = null;
   let isEmergencyCall = false;
   let humanRequested = false;
 
   if (vapiCallId) {
     const { data: callRow } = await admin
       .from("calls")
-      .select("is_emergency, human_transfer_requested")
+    .select("id, is_emergency, human_transfer_requested, caller_name, summary")
       .eq("vapi_call_id", vapiCallId)
       .eq("user_id", tenant.userId)
       .maybeSingle();
@@ -1143,9 +1145,29 @@ async function handleTransferDestinationRequest(
         resolveOnCallTarget(tenant.onCallSchedule, new Date()) ??
         findEscalationTarget(tenant.escalationRules, "emergency");
     }
-    if (callRow?.human_transfer_requested) {
-      humanRequested = true;
+       if (callRow?.human_transfer_requested) {
       humanTransferTarget = findEscalationTarget(tenant.escalationRules, "human_request");
+    }
+
+    // Warm transfer to the on-call person. WARM_TRANSFER_ON_CALL: unset/off = legacy behaviour only,
+    // shadow = plan + ledger row but answer with the legacy result, on = answer with the plan.
+    const rollout = parseRolloutMode(Deno.env.get("WARM_TRANSFER_ON_CALL"));
+    if (rollout !== "off") {
+      planned = await planTransfer(admin, {
+        userId: tenant.userId,
+        vapiCallId,
+        callId: typeof callRow?.id === "string" ? callRow.id : null,
+        isEmergency: Boolean(callRow?.is_emergency),
+        humanRequested: Boolean(callRow?.human_transfer_requested),
+        legacySchedule: tenant.onCallSchedule,
+        emergencyRule: findEscalationTarget(tenant.escalationRules, "emergency"),
+        humanRequestRule: findEscalationTarget(tenant.escalationRules, "human_request"),
+        forwardingNumber: tenant.forwardingNumber,
+        callerName: typeof callRow?.caller_name === "string" ? callRow.caller_name : null,
+        summary: typeof callRow?.summary === "string" ? callRow.summary : null,
+        rollout,
+        now: new Date(),
+      });
     }
   }
 
@@ -1188,7 +1210,15 @@ async function handleTransferDestinationRequest(
       200,
     );
   }
-
+  if (planned && !planned.shadow) {
+    logEvent("transfer_resolved", requestId, {
+      user_id: tenant.userId,
+      source: planned.candidate.source,
+      mode: planned.mode,
+    });
+    return jsonResponse({ destination: planned.destination });
+  }
+  
   logEvent("transfer_resolved", requestId, {
     user_id: tenant.userId,
     used_emergency_target: Boolean(emergencyTarget),
