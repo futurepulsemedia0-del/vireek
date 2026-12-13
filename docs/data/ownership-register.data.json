@@ -340,6 +340,11 @@
       "counsel": "Evidence must outlive the calls it proves (data-map D11); retention period is undefined."
     },
     "calls": {
+    "call_queue_sms_sends": {
+      "dataClass": "telemetry_operational",
+      "steward": "platform",
+      "ownership": "customer"
+    },
       "dataClass": "personal_sensitive",
       "steward": "voice",
       "ownership": "customer",
