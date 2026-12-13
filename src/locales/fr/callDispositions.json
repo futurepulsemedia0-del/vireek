@@ -1,0 +1,121 @@
+{
+  "outcome": {
+    "booked": {
+      "label": "Réservé",
+      "description": "Un rendez-vous ou une intervention a été planifié."
+    },
+    "quoted": {
+      "label": "Devis donné",
+      "description": "Un prix ou une estimation a été donné, mais rien n’est encore réservé."
+    },
+    "existing_customer_issue": {
+      "label": "Problème d’un client existant",
+      "description": "Un client actuel a appelé au sujet d’une intervention passée, de la facturation ou de la garantie."
+    },
+    "no_answer": {
+      "label": "Pas de réponse",
+      "description": "Nous n’avons pas pu joindre l’appelant, ou il a raccroché sans laisser de détails."
+    },
+    "vendor": {
+      "label": "Fournisseur / démarchage",
+      "description": "Un fournisseur, un commercial ou une sollicitation."
+    },
+    "wrong_number": {
+      "label": "Faux numéro",
+      "description": "L’appelant s’est trompé d’entreprise."
+    },
+    "spam": {
+      "label": "Spam",
+      "description": "Appel automatisé, arnaque ou appel indésirable."
+    }
+  },
+  "rule": {
+    "required": "Suivi obligatoire",
+    "optional": "Suivi facultatif"
+  },
+  "reason": {
+    "status_spam": "Cet appel est déjà marqué comme spam.",
+    "booked": "Un rendez-vous a été pris pendant cet appel.",
+    "wrong_number": "Le résumé mentionne un faux numéro.",
+    "vendor": "L’appel ressemble à un démarchage commercial.",
+    "voicemail": "L’appelant a laissé un message vocal.",
+    "short_call": "L’appel était très court, sans conversation.",
+    "existing_customer": "L’appelant semble poser une question sur une intervention ou une facture passée.",
+    "quoted": "L’appelant a demandé un tarif ou une estimation."
+  },
+  "panel": {
+    "title": "Résultat de l’appel",
+    "loading": "Chargement du résultat de l’appel",
+    "loadError": "Impossible de charger le résultat de l’appel.",
+    "retry": "Réessayer",
+    "notRecorded": "Aucun résultat enregistré pour cet appel.",
+    "setByAi": "Défini par l’IA",
+    "setByAiConfidence": "Défini par l’IA · confiance {{pct}} %",
+    "taggedByStaff": "Étiqueté par l’équipe",
+    "taskDone": "Terminée",
+    "taskInProgress": "En cours",
+    "taskOpen": "Ouverte",
+    "taskDue": "échéance {{when}}",
+    "followUpCreated": "Tâche de suivi créée.",
+    "aiNotice": "L’IA a choisi ce résultat automatiquement. Confirmez-le ou modifiez-le ci-dessous.",
+    "suggested": "Suggestion : {{label}}.",
+    "useSuggestion": "Utiliser la suggestion",
+    "question": "Comment cet appel s’est-il terminé ?",
+    "note": "Note (facultative)",
+    "followUpLegend": "Tâche de suivi",
+    "requiredSuffix": "(obligatoire)",
+    "createAnother": "Créer une autre tâche de suivi",
+    "createFollowUp": "Créer une tâche de suivi",
+    "taskTitle": "Titre de la tâche",
+    "due": "Échéance",
+    "priority": "Priorité",
+    "assignTo": "Assigner à",
+    "unassigned": "Non assignée",
+    "assigneeYou": "{{name}} (vous)",
+    "saved": "Enregistré",
+    "saving": "Enregistrement…",
+    "confirm": "Confirmer le résultat",
+    "update": "Mettre à jour le résultat",
+    "save": "Enregistrer le résultat",
+    "toastSaved": "Résultat enregistré.",
+    "toastCreated": "Résultat enregistré et tâche de suivi créée.",
+    "toastUpdated": "Résultat enregistré et tâche de suivi mise à jour."
+  },
+  "errors": {
+    "outcomeRequired": "Choisissez comment cet appel s’est terminé.",
+    "noteTooLong": "Limitez la note à {{max}} caractères.",
+    "titleRequired": "Donnez un titre à la tâche de suivi.",
+    "titleTooLong": "Limitez le titre à {{max}} caractères.",
+    "dueInvalid": "Saisissez une échéance valide.",
+    "followUpRequired": "Ce résultat nécessite une tâche de suivi. Ajoutez-en une et réenregistrez.",
+    "callNotFound": "Cet appel est introuvable. Il a peut-être été supprimé.",
+    "invalidFollowUp": "La tâche de suivi doit avoir un titre (200 caractères max.), une échéance valide et une personne de votre équipe.",
+    "permission": "Vous n’avez pas l’autorisation d’étiqueter cet appel ni d’assigner cette tâche.",
+    "sessionExpired": "Votre session a expiré. Reconnectez-vous et réessayez.",
+    "generic": "Impossible d’enregistrer le résultat. Vérifiez votre connexion et réessayez."
+  },
+  "breakdown": {
+    "title": "Résultats des appels",
+    "subtitle": "Comment chaque appel s’est terminé sur cette période",
+    "loading": "Chargement des résultats des appels",
+    "loadError": "Impossible de charger les résultats des appels.",
+    "noCalls": "Aucun appel sur cette période.",
+    "emptyTagged": "Attribuez un résultat aux appels pour voir la répartition ici.",
+    "openHistory": "Ouvrir l’historique des appels",
+    "taggedLabel": "Appels étiquetés",
+    "taggedHint": "Part des appels de cette période ayant un résultat.",
+    "closeLabel": "Taux de conclusion",
+    "closeHint": "Réservés ÷ (réservés + devis donnés).",
+    "noiseLabel": "Appels parasites",
+    "noiseHint": "Spam, faux numéros et appels de fournisseurs, en part des appels étiquetés.",
+    "coverageLabel": "Couverture du suivi",
+    "coverageHint": "Part des résultats exigeant un suivi qui ont une tâche.",
+    "tasks": "tâches : {{count}}",
+    "rowAria": "{{label}} : {{count}} appels, {{pct}} %",
+    "aiAgreementOne": "L’équipe était d’accord avec l’IA dans {{pct}} % de {{reviewed}} appel révisé.",
+    "aiAgreementMany": "L’équipe était d’accord avec l’IA dans {{pct}} % de {{reviewed}} appels révisés.",
+    "untaggedOne": "{{count}} appel n’a pas encore de résultat.",
+    "untaggedMany": "{{count}} appels n’ont pas encore de résultat.",
+    "reviewCalls": "Examiner les appels"
+  }
+}
