@@ -1,0 +1,66 @@
+{
+  "title": "SMS après appel manqué",
+  "subtitle": "Envoie automatiquement un SMS à l’appelant quand personne n’a décroché, puis le rappelle s’il reste sans réponse.",
+  "loading": "Chargement des réglages…",
+  "loadError": "Impossible de charger les réglages. Réessayez.",
+  "retry": "Réessayer",
+  "saved": "Réglages enregistrés.",
+  "saveError": "Impossible d’enregistrer les réglages. Réessayez.",
+  "save": "Enregistrer les réglages",
+  "saving": "Enregistrement…",
+  "enabled": {
+    "label": "Envoyer le SMS de rappel",
+    "help": "Désactivé : aucun SMS n’est envoyé après un appel manqué et aucun rappel n’est lancé."
+  },
+  "cooldown": {
+    "label": "Un SMS par appelant toutes les (minutes)",
+    "help": "Les appels manqués répétés dans ce délai ne déclenchent pas un nouveau SMS. {{min}}–{{max}}."
+  },
+  "maxAge": {
+    "label": "Ignorer les appels plus anciens que (minutes)",
+    "help": "Un appel plus ancien que cette durée au moment du traitement ne reçoit pas de SMS. {{min}}–{{max}}."
+  },
+  "voicemail": {
+    "label": "Écrire aussi aux appelants qui ont laissé un message vocal"
+  },
+  "bookingLink": {
+    "label": "Inclure un lien de réservation suivi"
+  },
+  "optOut": {
+    "label": "Ajouter une ligne de désinscription",
+    "help": "Ajoute « Répondez STOP pour vous désinscrire. » à la fin de chaque SMS."
+  },
+  "callback": {
+    "label": "Rappeler après 10 minutes si toujours sans réponse",
+    "help": "Ignoré si l’appelant a rappelé, réservé ou si le contact a avancé."
+  },
+  "language": {
+    "label": "Langue du message",
+    "help": "Utilisée pour le message par défaut et la ligne de désinscription."
+  },
+  "body": {
+    "label": "Message personnalisé (facultatif)",
+    "help": "Utilisez {{business_name}} pour le nom de votre entreprise. Laissez vide pour le message par défaut.",
+    "placeholder": "Désolé, nous n’avons pas pu prendre votre appel chez {{business_name}}. Répondez ici, nous vous aidons.",
+    "count": "{{count}} / {{max}}"
+  },
+  "preview": {
+    "title": "Aperçu",
+    "note": "Voici ce que lit l’appelant. Le lien de réservation n’apparaît que si la réservation en ligne est activée."
+  },
+  "stats": {
+    "title": "{{days}} derniers jours",
+    "empty": "Aucun SMS envoyé pour l’instant.",
+    "sent": "Envoyés",
+    "deferred": "En attente (heures de silence)",
+    "suppressed": "Bloqués (désinscription ou conformité)",
+    "failed": "Échecs",
+    "ambiguous": "Non confirmés (à vérifier)",
+    "claimed": "En cours"
+  },
+  "errors": {
+    "cooldown": "Saisissez un nombre entier entre {{min}} et {{max}}.",
+    "maxAge": "Saisissez un nombre entier entre {{min}} et {{max}}.",
+    "body": "Le message doit contenir entre 1 et {{max}} caractères."
+  }
+}
