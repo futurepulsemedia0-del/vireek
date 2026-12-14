@@ -40,6 +40,7 @@ describe('presets', () => {
     ]);
     // Nothing is removed: every widget stays in the layout, so "Customize" can bring any of them back.
     expect(buildPresetLayout('owner').items.length).toBe(WIDGET_IDS.length);
+});
   });
 
 describe('resolveRolePreset', () => {
