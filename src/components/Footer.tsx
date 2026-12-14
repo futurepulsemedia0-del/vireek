@@ -45,9 +45,11 @@ const COLUMNS: readonly (readonly Group[])[] = [
         ['Enterprise', '/enterprise'],
         ['Switch Guides', '/switch'],
         ['Services', '/services'],
+        ['Solutions', '/solutions'],
         ['Free Missed-Call Audit', '/audit'],
         ['Contact Sales', '/contact-sales'],
         ['Start Free', '/signup'],
+        ['Log In', '/login'],
       ],
     },
     {
@@ -156,6 +158,9 @@ const COLUMNS: readonly (readonly Group[])[] = [
         ['Referral Program', '/referral'],
         ['Beta Program', '/beta'],
         ['Contact', '/contact'],
+        ['Speak Up', '/speak-up'],
+        ['Become a Partner', '/partner-portal/apply'],
+        ['Become a Supplier', '/supplier-portal/apply'],
       ],
     },
     {
@@ -209,6 +214,8 @@ const COLUMNS: readonly (readonly Group[])[] = [
         ['Open Voice Benchmark', '/open-voice-benchmark'],
         ['Fair Sale Promise', '/fair-sale-promise'],
         ['Verified Badge', '/badge'],
+        ['Transparency', '/transparency'],
+        ['Data Promise', '/data-promise'],
       ],
     },
   ],
@@ -240,6 +247,7 @@ const LEGAL_GROUPS: readonly Group[] = [
       ['Refund Policy', '/refund-policy'],
       ['SMS Terms', '/sms-terms'],
       ['Acceptable Use', '/acceptable-use-policy'],
+      ['Cancel Contract', '/cancel-contract'],
     ],
   },
   {
