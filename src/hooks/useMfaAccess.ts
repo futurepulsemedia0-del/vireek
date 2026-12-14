@@ -16,19 +16,30 @@ export interface MfaAccess {
   decision: MfaAccessDecision;
 }
 
+const STEP_UP_OK_TTL_MS = 5 * 60 * 1000;
+let stepUpOkCache: { userId: string; at: number } | null = null;
+
 /** true = AAL1 session with a verified authenticator (step-up needed). null = still checking. Fails open on a network blip. */
 function useStepUpPending(userId: string | null): boolean | null {
-  const [pending, setPending] = useState<boolean | null>(null);
+  const [pending, setPending] = useState<boolean | null>(() =>
+    userId !== null && stepUpOkCache !== null && stepUpOkCache.userId === userId && Date.now() - stepUpOkCache.at < STEP_UP_OK_TTL_MS ? false : null,
+  );
   useEffect(() => {
     if (!userId) {
       setPending(null);
+      return;
+    }
+    if (stepUpOkCache !== null && stepUpOkCache.userId === userId && Date.now() - stepUpOkCache.at < STEP_UP_OK_TTL_MS) {
+      setPending(false);
       return;
     }
     let cancelled = false;
     supabase.auth.mfa
       .getAuthenticatorAssuranceLevel()
       .then(({ data }) => {
-        if (!cancelled) setPending(!!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2');
+        const needs = !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
+        stepUpOkCache = needs ? null : { userId, at: Date.now() };
+        if (!cancelled) setPending(needs);
       })
       .catch(() => {
         if (!cancelled) setPending(false); // the server-side checks stay authoritative
@@ -37,6 +48,13 @@ function useStepUpPending(userId: string | null): boolean | null {
       cancelled = true;
     };
   }, [userId]);
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') stepUpOkCache = null;
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   return pending;
 }
 
