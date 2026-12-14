@@ -19,5 +19,7 @@ function Slot() {
 export function DataRouterShell({ children }: { children: ReactNode }) {
   slot = children;
   router ??= createBrowserRouter([{ path: '*', element: <Slot /> }]);
-  return <RouterProvider router={router} />;
+  // v7_startTransition: navigation is a React transition, so the current page stays visible while the next lazy
+  // page's code downloads instead of being replaced by a full-screen loader.
+  return <RouterProvider router={router} future={{ v7_startTransition: true }} />;
 }
