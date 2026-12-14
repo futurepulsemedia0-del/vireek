@@ -180,7 +180,6 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     tier: 'starter',
   },
   {
-  {
     slug: 'ai-call-lead-capture',
     name: 'AI Call Lead Capture',
     category: 'Missed Call Recovery',
@@ -192,6 +191,7 @@ export const AUTOMATION_TEMPLATES: AutomationTemplate[] = [
     action: 'Create or update a lead',
     tier: 'starter',
   },
+  {
     slug: 'low-csat-auto-escalate',
     name: 'Low Call Satisfaction Auto-Escalate',
     category: 'Alerts & Ops',
