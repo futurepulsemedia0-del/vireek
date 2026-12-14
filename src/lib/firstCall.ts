@@ -34,6 +34,8 @@ async function invoke(body: Record<string, unknown>): Promise<{ session: FirstCa
 export const startFirstCall = (opts: { channel: 'phone' | 'browser'; phone?: string; notifyWhenReady?: boolean }) =>
   invoke({ action: 'start', channel: opts.channel, phone: opts.phone, notify_when_ready: opts.notifyWhenReady === true });
 export const cancelFirstCall = (sessionId: string) => invoke({ action: 'cancel', session_id: sessionId });
+export const refreshFirstCall = (sessionId: string) => invoke({ action: 'refresh', session_id: sessionId });
+export const reportBrowserCall = (sessionId: string, event: 'answered' | 'ended') => invoke({ action: 'browser_event', session_id: sessionId, event });
 
 export async function fetchSession(id: string): Promise<FirstCallSession | null> {
   const { data, error } = await supabase.from('first_call_sessions').select(COLS).eq('id', id).maybeSingle();
