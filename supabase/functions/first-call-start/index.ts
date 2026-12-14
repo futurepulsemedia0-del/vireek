@@ -176,7 +176,7 @@ Deno.serve(async (req: Request) => {
     const who = await resolveOwner(token);
     if ("status" in who) return json({ error: who.status === 401 ? "not_authenticated" : "not_allowed" }, who.status);
 
-    const action = body.action === "start" ? start : body.action === "cancel" ? cancel : body.action === "browser_event" ? browserEvent : null;
+    const action = body.action === "start" ? start : body.action === "cancel" ? cancel : body.action === "browser_event" ? browserEvent : body.action === "refresh" ? refresh : null;
     if (!action) return json({ error: "bad_request" }, 400);
     const r = await action(buildDeps(admin), who.ownerId, body);
     return json(r.body, r.status);
