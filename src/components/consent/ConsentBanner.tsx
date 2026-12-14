@@ -14,7 +14,7 @@ const BTN = `focus-ring inline-flex min-h-[3rem] w-full items-center justify-cen
 const BTN_EQUAL = `${BTN} bg-on-inverse text-surface-inverse hover:brightness-90`;
 const BTN_OUTLINE = `${BTN} border border-border-inverse text-on-inverse hover:brightness-125`;
 const LINK = 'focus-ring inline-flex min-h-touch items-center rounded text-xs underline underline-offset-4 opacity-75 transition-opacity hover:opacity-100 motion-reduce:transition-none';
-const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-inverse py-2 lg:grid-cols-[13rem_minmax(0,1fr)_4rem] lg:gap-x-6 lg:py-4';
+const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-inverse py-2 last:border-b-0 lg:grid-cols-[12rem_minmax(0,1fr)_4rem] lg:gap-x-6 lg:py-3';
 
 /* ---- Signal line: flat when a category is off, a voice wave when it is on. Decorative only. ---- */
 const WAVE_FRAMES = 150; // about 2.5s at 60fps, then the line rests
@@ -67,7 +67,7 @@ function SignalLine({ on, seed }: { on: boolean; seed: number }) {
   // which would collapse this grid column.
   return (
     <div className="order-last col-span-2 min-w-0 lg:order-none lg:col-span-1">
-      <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false" className={`block h-4 w-full transition-colors motion-reduce:transition-none lg:h-12 ${on ? 'text-accent' : 'text-on-inverse opacity-20'}`}>
+      <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false" className={`block h-4 w-full transition-colors motion-reduce:transition-none lg:h-10 ${on ? 'text-accent' : 'text-on-inverse opacity-20'}`}>
         <path ref={pathRef} d={FLAT} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
@@ -92,7 +92,7 @@ interface Props {
  * First-layer banner. Non-modal on purpose: it never blocks content, never traps focus and never
  * takes focus on its own (the manager announces it through a polite live region instead).
  * Fixed positioning => zero layout shift. Accept and Reject share one class string and equal grid
- * cells, so they are identical in size, style and contrast. The buttons stay outside the scroll area,
+ * cells, so they are identical in size, style and contrast. The buttons stay outside the scroll areas,
  * so they are reachable without scrolling on short screens.
  */
 export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onDismiss, onSave, extraLinks }: Props) {
@@ -117,7 +117,8 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
     const el = ref.current;
     if (!el) return undefined;
     const root = document.documentElement;
-    const publish = () => root.style.setProperty('--vk-consent-h', `${Math.ceil(el.getBoundingClientRect().height) + 16}px`);
+    // offsetHeight ignores the entrance transform.
+    const publish = () => root.style.setProperty('--vk-consent-h', `${Math.ceil(el.offsetHeight) + 16}px`);
     publish();
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null;
     observer?.observe(el);
@@ -140,6 +141,8 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
 
   const show = entered && !leaving ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0';
 
+  // Desktop needs a DEFINITE height (lg:h-...), not only max-height: otherwise the 1fr grid row can grow
+  // past the banner and overflow-hidden clips the buttons.
   return (
     <section
       ref={ref}
@@ -148,21 +151,21 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
       aria-describedby="consent-banner-desc"
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      className={`fixed inset-x-2 bottom-2 z-[70] flex max-h-[75dvh] flex-col overflow-hidden rounded-[1.75rem] border border-border-inverse bg-surface-inverse text-on-inverse shadow-elevation-4 outline-none transition duration-500 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-4 md:mx-auto md:max-w-[46rem] lg:bottom-6 lg:grid lg:max-h-[calc(100dvh-3rem)] lg:max-w-[73.75rem] lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:rounded-[2rem] print:hidden ${show}`}
+      className={`fixed inset-x-2 bottom-2 z-[70] flex max-h-[85dvh] flex-col overflow-hidden rounded-[1.75rem] border border-border-inverse bg-surface-inverse text-on-inverse shadow-elevation-4 outline-none transition duration-500 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-4 md:mx-auto md:max-w-[46rem] lg:bottom-6 lg:grid lg:h-[min(28rem,calc(100dvh-3rem))] lg:max-h-none lg:max-w-[73.75rem] lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:rounded-[2rem] print:hidden ${show}`}
     >
       <button type="button" onClick={onDismiss} aria-label={t('banner.close')} className="focus-ring absolute end-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface-inverse text-on-inverse hover:brightness-125 lg:end-3 lg:top-3">
         <X size={18} aria-hidden="true" />
       </button>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:contents">
-        <div className="px-5 pt-5 lg:row-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:border-e lg:border-border-inverse lg:px-9 lg:pb-6 lg:pt-10">
-          <h2 id="consent-banner-title" className="pe-12 text-[2rem] font-semibold leading-[0.95] tracking-[-0.045em] lg:max-w-[6ch] lg:pe-0 lg:text-[4.25rem]">
+        <div className="px-5 pt-5 lg:row-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:border-e lg:border-border-inverse lg:px-9 lg:pb-6 lg:pt-9">
+          <h2 id="consent-banner-title" className="break-words pe-12 text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-tight rtl:tracking-normal lg:pe-0 lg:text-[clamp(2.25rem,7vh,3.75rem)]">
             {t('banner.title')}
           </h2>
-          <p id="consent-banner-desc" className="mt-2 max-w-[36ch] text-[0.8125rem] leading-relaxed opacity-75 lg:mt-5 lg:text-base">
+          <p id="consent-banner-desc" className="mt-2 max-w-[36ch] text-[0.8125rem] leading-relaxed opacity-75 lg:mt-4 lg:text-[0.9375rem]">
             {t('banner.body')}
           </p>
-          <div className="flex flex-wrap gap-x-5 lg:mt-auto lg:pt-4">
+          <div className="flex flex-wrap gap-x-5 lg:mt-auto lg:pt-3">
             <Link to="/privacy" className={LINK}>{t('banner.privacy')}</Link>
             <Link to="/cookies" className={LINK}>{t('banner.cookies')}</Link>
             {extraLinks?.map((link) => (
@@ -171,7 +174,7 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
           </div>
         </div>
 
-        <ul className="px-5 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:pt-14">
+        <ul className="px-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pt-14">
           <li className={ROW}>
             <div>
               <p className="text-[0.9375rem] font-semibold lg:text-lg">{t('banner.essential')}</p>
@@ -210,7 +213,7 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
         </ul>
       </div>
 
-      <div className="grid shrink-0 grid-cols-2 gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:col-start-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:px-8 lg:pb-7 lg:pt-5">
+      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border-inverse px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:col-start-2 lg:px-8 lg:pb-6 lg:pt-4">
         <button type="button" onClick={onReject} className={BTN_EQUAL}>{t('banner.reject')}</button>
         <button type="button" onClick={onAcceptAll} className={BTN_EQUAL}>{t('banner.accept')}</button>
         <button
