@@ -382,7 +382,6 @@ export function StatusPage() {
               Last updated {effectiveLastUpdated}
             </p>
           </div>
-        </section>
 
         {/* Subscribe to updates */}
         <section className="px-6 pb-4">
