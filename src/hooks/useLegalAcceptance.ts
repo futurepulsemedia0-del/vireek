@@ -10,7 +10,7 @@ let okCache: { userId: string; at: number } | null = null;
 // An unreadable answer (RPC slow / 504 / not deployed) fails OPEN. Remember that for a short while too, otherwise every
 // page change re-runs the slow call behind a full-screen loader.
 const UNKNOWN_TTL_MS = 60 * 1000;
-const FETCH_TIMEOUT_MS = 4000;
+const FETCH_TIMEOUT_MS = 2000;
 let unknownCache: { userId: string; at: number } | null = null;
 
 function isFresh(userId: string | null): boolean {
