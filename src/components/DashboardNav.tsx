@@ -687,7 +687,7 @@ function AccountMenu({
           id={panelId}
           role="group"
           aria-label={t('nav.account.label', { defaultValue: 'Account' })}
-          className="absolute inset-x-0 bottom-full mb-1.5 rounded-xl border border-border bg-bg-secondary p-1.5 shadow-elevation-3"
+          className="absolute inset-x-0 bottom-full mb-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-bg-secondary p-1.5 shadow-elevation-3"
         >
           <div className="px-2.5 pb-2 pt-1.5">
             <p className="truncate text-[13px] font-medium text-text-primary">{name}</p>
