@@ -41,6 +41,7 @@ Deno.serve(async (req: Request) => {
         });
         logPay("pay_webhook_payout", { transferId: t.id, status: ev.status, result: res?.status });
         return new Response("ok", { status: 200 });                              // invalid_transition is acked, not retried
+        });
       }
       return new Response("Invalid signature", { status: 400 });
     }
