@@ -106,7 +106,7 @@ export function JobHoldDialog({ open, jobLabel, initialStatus = null, policies =
             role="dialog"
             aria-modal="true"
             aria-labelledby={`${uid}-title`}
-            className="fixed left-1/2 top-1/2 z-[120] max-h-[92vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover dark:shadow-card-hover-dark sm:p-6"
+            className="fixed left-1/2 top-1/2 z-[120] max-h-[calc(100dvh-2rem)] w-[92vw] max-w-md overflow-y-auto rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover dark:shadow-card-hover-dark sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-subtle text-warning">
