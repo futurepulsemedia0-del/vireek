@@ -41,7 +41,7 @@ interface Settings {
   include_owner: boolean; include_co_owners: boolean; extra_recipients: string[];
 }
 interface Profile { id: string; email: string | null; company_name: string | null; invoice_currency: string | null; status: string | null; role: string | null }
-snapshot: Statement & { pilot?: unknown }; status: string; send_attempts: number; generated_at: string }
+interface Stored { id: string; snapshot: Statement & { pilot?: unknown }; status: string; send_attempts: number; generated_at: string }
 
 const DEFAULT_SETTINGS = (userId: string): Settings => ({
   user_id: userId, enabled: false, send_hour: 8, timezone: "America/New_York",
@@ -215,7 +215,7 @@ async function claimDelivery(admin: Admin, statementId: string, userId: string, 
 
 async function deliver(admin: Admin, profile: Profile, stored: Stored, recipients: string[]) {
   const st = stored.snapshot;
-  const mail = renderStatementEmail({ companyName: companyOf(profile), statement: st, siteUrl: siteUrl() } , pilot: pilotBlockFor(profile, st));
+  const mail = renderStatementEmail({ companyName: companyOf(profile), statement: st, siteUrl: siteUrl(), pilot: pilotBlockFor(profile, st) });
   const pdf = tryPdf(profile, st);
   let lastError: string | null = null;
 
