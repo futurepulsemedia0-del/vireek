@@ -17,20 +17,14 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  CalendarCheck,
   Check,
   CheckCircle2,
   ChevronDown,
   Copy,
   CreditCard,
-  GitCompare,
-  LifeBuoy,
   Loader2,
   Phone,
-  Plug,
   Search,
-  Sparkles,
-  Tag,
   X,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -354,15 +348,6 @@ const TABS: readonly Tab[] = [
   },
 ];
 
-const POPULAR = [
-  ['Pricing', '/pricing', Tag],
-  ['Book a Demo', '/demo', CalendarCheck],
-  ['Features', '/features', Sparkles],
-  ['All Integrations', '/integrations', Plug],
-  ['All Comparisons', '/compare', GitCompare],
-  ['Help Center', '/help', LifeBuoy],
-] as const;
-
 /** Lower-cases and drops punctuation, so "text back" finds "SMS Text-Back". Keeps non-Latin letters. */
 const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
@@ -569,7 +554,7 @@ function LinkGroup({ group, compact = false, wide = false }: { group: Group; com
 }
 
 /* ------------------------------------------------------------------ */
-/*  Link finder: instant search, popular links, tabs.                  */
+/*  Link finder: instant search and tabs.                                */
 /*  Every link stays in the DOM; tabs and search only change display.  */
 /* ------------------------------------------------------------------ */
 
@@ -744,24 +729,7 @@ function LinkFinder() {
         )}
       </div>
 
-      <div className={needle ? 'hidden' : 'flex flex-col gap-6'}>
-        {/* Popular */}
-        <ul aria-label={t('footer.popular', { defaultValue: 'Popular pages' })} className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
-          {POPULAR.map(([text, href, Icon]) => (
-            <li key={href}>
-              <Link
-                to={href}
-                className="focus-ring group/popular flex h-full min-h-touch items-center gap-2.5 rounded-xl border border-border bg-bg-secondary p-3 text-sm font-semibold text-text-primary transition-interactive duration-base ease-out-expo hover:border-accent/60 hover:shadow-card-hover motion-safe:hover:-translate-y-0.5 dark:hover:shadow-card-hover-dark"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent transition-interactive duration-base group-hover/popular:bg-accent group-hover/popular:text-on-accent">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                {label(text, href)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
+      <div className={needle ? 'hidden' : ''}>
         {/* Tabs */}
         <div>
           <div role="tablist" aria-label={t('footer.categories', { defaultValue: 'Page categories' })} className="hidden gap-1 border-b border-border md:flex">
@@ -1044,7 +1012,7 @@ export function Footer() {
       )}
 
       {/* Brand + link finder */}
-      <div className={`${CONTAINER} grid gap-10 py-14 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-12`}>
+      <div className={`${CONTAINER} grid gap-10 pb-6 pt-12 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-12`}>
         <div className="flex max-w-xs flex-col items-start gap-4">
           <Logo variant="wordmark" size={30} />
           <p className="text-note leading-relaxed text-text-secondary">
@@ -1137,19 +1105,6 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Oversized brand wordmark that lights up under the cursor */}
-      <div aria-hidden="true" dir="ltr" className="pointer-events-none relative mx-auto max-w-7xl select-none px-6 pb-6">
-        <div className="text-text-primary opacity-[0.05]">
-          <Logo variant="wordmark" tone="mono" size={240} decorative className="!h-auto !w-full" />
-        </div>
-        <div
-          data-spotlight
-          style={spotlightMask(260)}
-          className="absolute inset-0 px-6 pb-6 text-accent opacity-0 transition-opacity duration-500 group-hover/footer:opacity-60 motion-reduce:hidden"
-        >
-          <Logo variant="wordmark" tone="mono" size={240} decorative className="!h-auto !w-full" />
-        </div>
-      </div>
     </footer>
   );
 }
