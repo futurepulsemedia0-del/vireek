@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, CreditCard, Loader2, Phone } fro
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { SARAH_PHONE } from '@/lib/site';
+import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
 import { CurrencySwitcher } from '@/components/CurrencySwitcher';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { PlatformEndorsement, EndorsementStructuredData } from '@/components/brand/PlatformEndorsement';
@@ -13,7 +14,6 @@ import { AppInstallCta } from '@/components/AppInstallCta';
 import { Logo } from '@/components/brand/Logo';
 
 const EMAIL = 'ali@vireek.com';
-const SARAH_PHONE_DISPLAY = '+1 (650) 910-6703';
 
 type LinkItem = readonly [label: string, href: string];
 interface Group {
@@ -402,7 +402,7 @@ function FooterNewsletter() {
         <h3 className="text-base font-semibold text-text-primary">{t('footer.newsletterTitle')}</h3>
         <p className="mt-1 text-sm text-text-secondary">{t('footer.newsletterSubtitle')}</p>
         <p className="mt-1 text-xs text-text-muted">
-          No spam, unsubscribe anytime · Join 2,000+ contractors ·{' '}
+          By subscribing you agree to receive our emails. Unsubscribe anytime ·{' '}
           <Link to="/privacy" className="focus-ring rounded underline underline-offset-2">
             Privacy
           </Link>
@@ -473,29 +473,33 @@ function BottomButton({ onClick, children }: { onClick: () => void; children: Re
 export function Footer() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  // The homepage already ends with its own final call to action.
+  const showCta = pathname !== '/';
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
 
   return (
     <footer className="border-t border-border bg-bg-tertiary">
       {/* Call to action */}
-      <div className="border-b border-border">
-        <div className={`${CONTAINER} flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-14`}>
-          <div>
-            <h2 className="text-3xl text-text-primary">Ready to answer every call?</h2>
-            <p className="mt-2 text-base text-text-secondary">Sarah works 24/7, so you never lose a job to voicemail.</p>
-          </div>
-          <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
-            <Link to="/signup" className={`${BUTTON} bg-accent text-on-accent hover:brightness-110`}>
-              Start free
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-            <a href={SARAH_PHONE} className={`${BUTTON} border border-border bg-bg-secondary text-text-primary hover:border-accent/50`}>
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              <span dir="ltr">{SARAH_PHONE_DISPLAY}</span>
-            </a>
+      {showCta && (
+        <div className="border-b border-border">
+          <div className={`${CONTAINER} flex flex-col gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-14`}>
+            <div>
+              <h2 className="text-3xl text-text-primary">Ready to answer every call?</h2>
+              <p className="mt-2 text-base text-text-secondary">Sarah works 24/7, so you never lose a job to voicemail.</p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row">
+              <Link to="/signup" className={`${BUTTON} bg-accent text-on-accent hover:brightness-110`}>
+                Start free
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </Link>
+              <a href={SARAH_PHONE} className={`${BUTTON} border border-border bg-bg-secondary text-text-primary hover:border-accent/50`}>
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span dir="ltr">{SARAH_PHONE_DISPLAY}</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Brand + navigation */}
       <div className={`${CONTAINER} grid gap-10 py-14 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-12`}>
