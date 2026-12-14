@@ -69,4 +69,5 @@ Deno.serve(async (req: Request) => {
     console.error(JSON.stringify({ event: "financing_webhook_failed", error: error instanceof Error ? error.message : String(error) }));
     return new Response("error", { status: 500 });
   }
+  });
 });
