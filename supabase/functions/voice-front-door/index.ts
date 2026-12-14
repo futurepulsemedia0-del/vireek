@@ -122,6 +122,8 @@ Deno.serve(async (req: Request) => {
         } else {
           await notifyInApp(admin, owner, "New voicemail", alert);
         }
+        return new Response(null, { status: 204 });
+      }
       default:
         return xml(wrap("<Say>Sorry, an error occurred.</Say><Hangup/>"));
     }
