@@ -39,7 +39,7 @@ function useStepUpPending(userId: string | null): boolean | null {
     // for 60 s only (the server-side AAL2 checks stay authoritative).
     const TIMEOUT = Symbol('timeout');
     withTimeout<Awaited<ReturnType<typeof supabase.auth.mfa.getAuthenticatorAssuranceLevel>> | typeof TIMEOUT>(
-      supabase.auth.mfa.getAuthenticatorAssuranceLevel(), 4000, TIMEOUT,
+      supabase.auth.mfa.getAuthenticatorAssuranceLevel(), 2000, TIMEOUT,
     )
       .then((res) => {
         if (res === TIMEOUT) {
