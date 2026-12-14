@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
     // RLS already scopes both to the account, so a stranger's quoteId 404s.
     const { data: quote, error: quoteError } = await callerClient
       .from("quotes")
-      .select("id, user_id, line_items, tax_percent, discount_type, discount_value, promo_discount_cents"))
+      .select("id, user_id, line_items, tax_percent, discount_type, discount_value, promo_discount_cents")
       .eq("id", quoteId)
       .maybeSingle();
     if (quoteError || !quote) return json({ error: "Quote not found." }, 404);
