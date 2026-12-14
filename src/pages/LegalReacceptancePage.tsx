@@ -55,7 +55,7 @@ export function LegalReacceptancePage() {
     }
   };
 
-  if (!loading && !loadFailed && state.required.length === 0 to={from} replace />;
+  if (!loading && !loadFailed && state.required.length === 0) return <Navigate to={from} replace />;
 
   const date = (iso: string) => new Date(iso).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' });
   const titles = (state?.required ?? []).map((d) => d.title).join(', ');
