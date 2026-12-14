@@ -82,9 +82,6 @@ Deno.serve(async (req: Request) => {
     });
     if (!prov.ok && Deno.env.get("PROVIDER_ERASURE_STRICT") === "true") {
       return json({ error: "Some provider-held data could not be removed yet. Please try again shortly." }, 503);
-        return json({ error: `Failed to delete ${table}: ${error.message}` }, 500);
-      }
-    }
     }
     for (const table of OWNED_TABLE_NAMES) {
       const { error } = await admin.from(table).delete().eq("user_id", userId);
