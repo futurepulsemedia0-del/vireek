@@ -1,6 +1,6 @@
 /* `legalAcceptance` i18n namespace: the terms re-acceptance screen. English is bundled (fallback); the other   */
 /* eight languages load on demand; a missing file falls back to English.                                          */
-/* [COUNSEL] Every string in locales/*/legalAcceptance.json is user-facing legal-adjacent wording. The fa/ar/de/   */
+/* [COUNSEL] Every string in locales/<lang>/legalAcceptance.json is user-facing legal-adjacent wording. The fa/ar/de/   */
 /* es/fr/hi/ja/zh versions are machine-assisted drafts and must be reviewed by counsel / a native legal reviewer   */
 /* before this feature is enabled for customers.                                                                  */
 
