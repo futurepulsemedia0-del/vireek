@@ -687,7 +687,7 @@ Deno.serve(async (req: Request) => {
 });
 
 async function handleRequest(req: Request): Promise<Response> {
-  if (req.method === "OPTIONS"
+  if (req.method === "OPTIONS") return new Response(null, { status: 204 });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
