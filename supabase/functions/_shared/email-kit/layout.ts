@@ -111,6 +111,8 @@ const CHROME_JA: Chrome = {
 
 // All nine product languages are translated. Any other tag falls back to English (see resolveLocale).
 const CHROME: Record<string, Chrome> = {
+  en: CHROME_EN, fa: CHROME_FA,
+};
 
 // Chrome for the other supported UI languages. Used ONLY when the caller sets `bodyIsLocalized: true`
 // (i.e. the body copy really is written in that language); legacy callers keep the en/fa-only behaviour,
@@ -140,8 +142,6 @@ const CHROME_ALL: Record<string, Chrome> = {
   ar: mk({ info: "إشعار", warning: "تنبيه", high: "مهم", critical: "تنبيه أمني" },
     "وصلك هذا البريد بسبب نشاط في حسابك على Vireek.", "تفضيلات الإشعارات",
     "هل تحتاج إلى مساعدة؟ رد على هذا البريد أو زر مركز المساعدة.", "إذا لم يعمل الزر، انسخ هذا الرابط إلى متصفحك:"),
-};
-  en: CHROME_EN, es: CHROME_ES, zh: CHROME_ZH, hi: CHROME_HI, fr: CHROME_FR, de: CHROME_DE, ar: CHROME_AR, fa: CHROME_FA, ja: CHROME_JA,
 };
 export const RTL_LOCALES = new Set(["ar", "fa", "he", "ur"]);
 
