@@ -269,7 +269,6 @@ Deno.serve(async (req: Request) => {
         promoteMeasuredOutcomes(admin, userId),
       ]);
       const promotionsToday = memoryResult.created + threatResult.created + measuredResult.created;
-      const promotionsToday = memoryResult.created + threatResult.created;
       totalPromotions += promotionsToday;
 
       await writeSnapshot(admin, userId, promotionsToday);
