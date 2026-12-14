@@ -4,7 +4,7 @@ import { MsaContent } from '@/components/sections/MsaContent';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { useSEO } from '@/lib/seo';
-import { MsaAcceptanceCard } from '@/components/legal/MsaAcceptanceCard';
+import { MsaAcceptanceCard } from '@/components/staff/LegalAcceptanceHistorySection';
 
 export function MsaPage() {
   useSEO({
