@@ -728,11 +728,9 @@ const updateCall = useCallback(
 
         const { error: jobError } = await supabase.from('jobs').insert({
           user_id: accountOwnerId,
-
-        const { error: jobError } = await supabase.from('jobs').insert({
           customer_name: call.caller_name || 'Unknown',
           call_id: call.id,
-          lead_id: leadData.id,
+          lead_id: leadId,
           job_status: 'scheduled',
         });
         if (jobError) throw jobError;
