@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Phone } from 'lucide-react';
+import { Phone, Send, Sparkles } from 'lucide-react';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
 import { SARAH_PHONE } from '@/lib/site';
+import { streamAiChat } from '@/lib/aiStream';
+import { VoiceDemoWidget } from '@/components/VoiceDemoWidget';
+import { MessageBubble, OnlineDot, TypingIndicator } from '@/components/chat/ChatVisuals';
 import { useDemoT } from '@/i18n/demoNamespace';
 import { VoiceDemoCard } from '@/components/demo/VoiceDemoCard';
 import { DemoChatCard } from '@/components/demo/DemoChatCard';
