@@ -129,7 +129,6 @@ Deno.serve(async (req: Request) => {
       case "payment_method.automatically_updated":
         await processBankStripeEvent(admin, event);
         break;
-      }
       case "charge.refund.updated":
       case "refund.updated":
       case "refund.failed": {
