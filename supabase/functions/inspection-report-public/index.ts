@@ -8,7 +8,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isUuid, shareState, type ReportPhoto } from "../_shared/inspection/reportEngine.ts";
 import { MEASUREMENT_IMAGE_BUCKET, readReportMeasurements, toPublicMeasurement } from "../_shared/inspection/measurements.ts";
-import { logSensitiveRead }. from "../_shared/privacy/readLog.ts";
+import { logSensitiveRead } from "../_shared/privacy/readLog.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
