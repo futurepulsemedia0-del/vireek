@@ -278,7 +278,7 @@ export function SupportAgent() {
   return (
     <>
       {/* Launcher rail: the only floating launcher in the bottom-right corner (public site). */}
-      <div data-floating-launcher className={`fixed right-5 bottom-[calc(1.25rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px)_+_var(--vk-bottom-bar-h,0px))] transition-[bottom] duration-300 ease-out motion-reduce:transition-none z-overlay print:hidden [html[data-a11y-open=true]_&]:hidden ${open ? 'max-sm:hidden' : ''}`}>
+      <div data-floating-launcher className={`fixed right-5 sm:right-8 bottom-[calc(1.25rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px)_+_var(--vk-bottom-bar-h,0px))] sm:bottom-[calc(2rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px)_+_var(--vk-bottom-bar-h,0px))] transition-[bottom] duration-300 ease-out motion-reduce:transition-none z-overlay print:hidden [html[data-a11y-open=true]_&]:hidden ${open ? 'max-sm:hidden' : ''}`}>
         <AnimatePresence>
           {d.nudge && !open && (
             <motion.div
@@ -306,9 +306,19 @@ export function SupportAgent() {
           aria-expanded={open}
           aria-haspopup="dialog"
           whileHover={reduced ? undefined : { scale: 1.06 }} whileTap={reduced ? undefined : { scale: 0.94 }}
-          className="focus-ring relative flex h-12 w-12 items-center justify-center rounded-control border border-on-inverse/30 bg-accent text-on-accent shadow-glow-accent"
+          className="focus-ring relative flex h-12 w-12 items-center justify-center rounded-control border border-on-inverse/30 bg-accent text-on-accent shadow-glow-accent sm:h-16 sm:w-16 sm:rounded-2xl"
         >
-          {open ? <X size={20} aria-hidden="true" /> : <SupportAgentIcon size="md" state={d.iconState} />}
+          {open ? (
+            <>
+              <X size={20} aria-hidden="true" className="sm:hidden" />
+              <X size={28} aria-hidden="true" className="hidden sm:block" />
+            </>
+          ) : (
+            <>
+              <span className="flex sm:hidden"><SupportAgentIcon size="md" state={d.iconState} /></span>
+              <span className="hidden sm:flex"><SupportAgentIcon size="xl" state={d.iconState} /></span>
+            </>
+          )}
           {d.nudge && !open && (
             <span className="absolute -right-1 -top-1 flex h-3 w-3" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full rounded-full bg-cta opacity-75 motion-safe:animate-ping" />
@@ -319,7 +329,7 @@ export function SupportAgent() {
             {tooltip && !open && !d.nudge && (
               <motion.span
                 initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: dur }}
-                className="pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-control border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary shadow-elevation-2"
+                className="pointer-events-none absolute right-14 sm:right-[4.75rem] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-control border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary shadow-elevation-2"
               >
                 Vireek Support
               </motion.span>
@@ -339,7 +349,7 @@ export function SupportAgent() {
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: dur, ease: [0.16, 1, 0.3, 1] }}
               role="dialog" aria-modal="false" aria-label="Vireek Support"
-              className="fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] shadow-elevation-4 sm:inset-x-auto sm:right-5 sm:bottom-[calc(5rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-8rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
+              className="fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] shadow-elevation-4 sm:inset-x-auto sm:right-8 sm:bottom-[calc(7rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-10rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
             >
               <header className="flex items-center gap-3 border-b border-border/80 px-4 py-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-inset bg-accent text-on-accent">
