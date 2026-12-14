@@ -241,6 +241,7 @@ async function runCallStep(admin: SupabaseClient, enrollment: Enrollment, step: 
       status: "failed", outcome_notes: `Blocked by safety checks (${fraud.blocked.code}): ${fraud.blocked.message}`,
     });
     return { blocked: fraud.blocked };
+  }
 
   const variableValues: Record<string, string> = {
     customer_name: enrollment.customer_name,
@@ -249,7 +250,6 @@ async function runCallStep(admin: SupabaseClient, enrollment: Enrollment, step: 
   if (step !== "legacy_call" && step.call_context) variableValues.followup_context = step.call_context;
 
   try {
-      await releaseOutboundReservation(asFraudDb(admin), fraud);
     const res = await fetch(VAPI_CALL_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${vapiKey}`, "Content-Type": "application/json" },
@@ -262,20 +262,20 @@ async function runCallStep(admin: SupabaseClient, enrollment: Enrollment, step: 
     });
 
     if (!res.ok) {
+      await releaseOutboundReservation(asFraudDb(admin), fraud);
       const bodyText = await res.text();
-    await attachOutboundCall(asFraudDb(admin), fraud, json.id ?? null);
-    await registerOutboundDisclosure(admin, { userId: enrollment.user_id, vapiCallId: json.id ?? null });
       await admin.from("outbound_calls").insert({
         user_id: enrollment.user_id, campaign_type: enrollment.campaign_type, enrollment_id: enrollment.id,
         step_number: stepNumber, lead_id: enrollment.lead_id, job_id: enrollment.job_id,
         customer_name: enrollment.customer_name, customer_phone: enrollment.customer_phone,
         status: "failed", outcome_notes: `Vapi error ${res.status}: ${bodyText.slice(0, 300)}`,
-    await attachOutboundCall(asFraudDb(admin), fraud, json.id ?? null);
       });
       return false;
     }
 
     const json = await res.json();
+    await attachOutboundCall(asFraudDb(admin), fraud, json.id ?? null);
+    await registerOutboundDisclosure(admin, { userId: enrollment.user_id, vapiCallId: json.id ?? null });
     await admin.from("outbound_calls").insert({
       user_id: enrollment.user_id, campaign_type: enrollment.campaign_type, enrollment_id: enrollment.id,
       step_number: stepNumber, lead_id: enrollment.lead_id, job_id: enrollment.job_id,
