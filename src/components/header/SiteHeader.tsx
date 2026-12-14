@@ -61,6 +61,17 @@ function DesktopActions() {
   );
 }
 
+/** Compact sign-up shortcut for tablet widths, where the desktop actions are hidden. */
+function TabletCta() {
+  const { t } = useTranslation();
+  if (useIsSignedIn()) return null;
+  return (
+    <Link to="/signup" className="focus-ring hidden h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent shadow-sm sm:flex lg:hidden">
+      {t('cta.startFreeTrial')}
+    </Link>
+  );
+}
+
 function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
@@ -268,7 +279,16 @@ export function SiteHeader() {
             <DesktopMegaNav />
 
             <div className="flex items-center gap-2 sm:gap-3">
+              <a
+                href={SARAH_PHONE}
+                aria-label={t('cta.talkToSarah')}
+                title={t('cta.talkToSarah')}
+                className="focus-ring hidden h-9 w-9 items-center justify-center rounded-xl border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary xl:flex"
+              >
+                <Phone size={15} aria-hidden="true" />
+              </a>
               <DesktopActions />
+              <TabletCta />
               <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
             </div>
           </div>
@@ -283,7 +303,7 @@ export function SiteHeader() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              onClick={() => closeDrawer()}
+              onClick={() => closeDrawer(true)}
               aria-hidden="true"
               className="fixed inset-0 z-overlay bg-overlay/60 backdrop-blur-md lg:hidden"
             />
