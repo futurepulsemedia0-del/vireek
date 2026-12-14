@@ -51,7 +51,7 @@
       'a11y-reduce-motion': on('reduceMotion'), 'a11y-stop-animations': on('stopAnimations'),
       'a11y-hide-images': on('hideImages'), 'a11y-screen-reader': on('screenReaderMode'),
       'a11y-text-scaled': !near(ts, 1), 'a11y-zoomed': !near(cs, 1),
-      'a11y-lh': !near(lh, 1.6), 'a11y-ls': ls > 0, 'a11y-ws': ws > 0
+      'a11y-lh': !near(lh, 1.6), 'a11y-ls': ls > 0, 'a11y-ws': ws > 0,
       'a11y-unstick': on('unstickHeaders'), 'a11y-custom-focus': fcol !== 'default' || !near(fw, 3),
       'a11y-cursor-black': ccol === 'black', 'a11y-cursor-white': ccol === 'white', 'a11y-cursor-yellow': ccol === 'yellow', 'a11y-cursor-blue': ccol === 'blue',
     };
