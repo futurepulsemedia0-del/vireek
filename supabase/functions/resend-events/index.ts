@@ -88,4 +88,5 @@ Deno.serve(async (req: Request) => {
     console.error("resend-events error", e);
     return json({ error: "Processing failed" }, 500); // Resend retries on non-2xx
   }
+  });
 });
