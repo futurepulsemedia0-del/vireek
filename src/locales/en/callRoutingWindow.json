@@ -1,0 +1,14 @@
+{
+  "title": "Only at certain times",
+  "enable": "Only use this rule during a time window",
+  "help": "Choose the days and hours when this rule applies. Outside the window, the rule is skipped.",
+  "days": "Days",
+  "from": "From",
+  "to": "To",
+  "overnight": "If the end time is earlier than the start time, the window continues overnight into the next day.",
+  "error": {
+    "noDays": "Pick at least one day for the time window.",
+    "sameTime": "The time window must start and end at different times.",
+    "badTime": "Enter a valid start and end time for the time window."
+  }
+}
