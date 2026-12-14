@@ -261,7 +261,7 @@ async function callBuiltinAgent(
     maxTokens: 1500,
     temperature: 0.2,
     timeoutMs,
-    correlation: { marketplaceRunId: run.id
+    correlation: { marketplaceRunId: run.id },
     extraInstructions: `${manifest.system_prompt ?? ""}\n\n${outputContract(allowed, maxActions)}`,
     messages: [{ role: "user", content: JSON.stringify({ trigger: run.trigger, allowed_actions: allowed, context }) }],
   });
