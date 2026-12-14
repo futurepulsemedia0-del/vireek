@@ -111,7 +111,7 @@ export async function assignJobsWithRules(admin: SupabaseClient, userId: string,
       : eligibleInOrder;
     let outcome: RulesAssignResult | null = null;
     const blockedNotes: string[] = [];
-    for (const cand of tryOrder) {.
+    for (const cand of tryOrder) {
       const { data, error } = await admin.rpc('assign_technician_to_job', { p_job_id: job.id, p_technician_id: cand.technician_id });
       const res = (data ?? {}) as { status?: string; reason?: string };
       if (!error && res.status === 'assigned') {
@@ -192,7 +192,7 @@ function causalFields(pick: ExplorationOutcome, followedPick: boolean): Record<s
   if (followedPick) {
     return { propensity: pick.propensity, indifference_set: pick.log, set_size: pick.setSize, arm: pick.arm, policy_version: POLICY_VERSION };
   }
-  return { propensity: 1, indifference_set: { ...pick.log, reason: 'gate_fallback', drawn_id: pick.chosenId }., set_size: pick.setSize, arm: 'exploit', policy_version: POLICY_VERSION };
+  return { propensity: 1, indifference_set: { ...pick.log, reason: 'gate_fallback', drawn_id: pick.chosenId }, set_size: pick.setSize, arm: 'exploit', policy_version: POLICY_VERSION };
 }
 async function legacy(admin: SupabaseClient, userId: string, jobs: AutoAssignJob[]): Promise<RulesAssignResult[]> {
   const out: RulesAssignResult[] = [];
