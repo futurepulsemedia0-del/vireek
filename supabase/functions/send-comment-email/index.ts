@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     const path = typeof n.action_url === "string" && n.action_url.startsWith("/") ? n.action_url : "/dashboard";
     const link = `${siteUrl}${path}`;
 
-    c  const mail = renderEmail({
+    const { html, text } = renderEmail({
     subject: n.title,
     preheader: n.message.replace(/\s+/g, " ").slice(0, 90),
     title: n.title,
