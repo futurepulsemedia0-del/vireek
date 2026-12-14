@@ -24,7 +24,7 @@ import { runScreening } from "../_shared/sanctions/gate.ts";
 
 interface HookPayload {
   metadata?: { ip_address?: string };
-  user?: { email?: string; user_metadata?: { device_id?: unknown; full_name?: unknown }. };
+  user?: { email?: string; user_metadata?: { device_id?: unknown; full_name?: unknown } };
 }
 
 Deno.serve(async (req: Request) => {
