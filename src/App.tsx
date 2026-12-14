@@ -114,7 +114,7 @@ const CalendarFeedsPage = lazy(() => import('@/pages/CalendarFeedsPage').then((m
 const DirectMailPage = lazy(() => import('@/pages/DirectMailPage').then((m) => ({ default: m.DirectMailPage })));
 const VoiceResiliencePage = lazy(() => import('@/pages/VoiceResiliencePage').then((m) => ({ default: m.VoiceResiliencePage })));
 const RenewalCampaignPage = lazy(() => import('@/pages/RenewalCampaignPage').then((m) => ({ default: m.RenewalCampaignPage })));
-const PhoneIntegrationsPage = lazy(() => import('@/pages/PhoneIntegrationsPage').then((m) => ({ default: m.PhoneIntegrationsPage })));
+const PhoneIntegrationsPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
 const WorkOrderGuardPage = lazy(() => import('@/pages/WorkOrderGuardPage').then((m) => ({ default: m.WorkOrderGuardPage })));
 const CanvassingPage = lazy(() => import('@/pages/CanvassingPage').then((m) => ({ default: m.CanvassingPage })));
 const MailerRedirectPage = lazy(() => import('@/pages/MailerRedirectPage').then((m) => ({ default: m.MailerRedirectPage })));
@@ -170,8 +170,8 @@ const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then(
 const StaffPricingGovernancePage = lazy(() => import('@/pages/StaffPricingGovernancePage').then((m) => ({ default: m.StaffPricingGovernancePage })));
 const StaffDataRightsPage = lazy(() => import('@/pages/StaffDataRightsPage').then((m) => ({ default: m.StaffDataRightsPage })));
 const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
-const StaffMfaPolicyPage = lazy(() => import('@/pages/StaffMfaPolicyPage').then((m) => ({ default: m.StaffMfaPolicyPage })));
-const StaffPrivacyRequestsPage = lazy(() => import('@/pages/StaffPrivacyRequestsPage').then((m) => ({ default: m.StaffPrivacyRequestsPage })));
+const StaffMfaPolicyPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
+const StaffPrivacyRequestsPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
 const StaffDisputeRatioPage = lazy(() => import('@/pages/StaffDisputeRatioPage').then((m) => ({ default: m.StaffDisputeRatioPage })));
 const StaffAssistantGapsPage = lazy(() => import('@/pages/StaffAssistantGapsPage').then((m) => ({ default: m.StaffAssistantGapsPage })));
 const StaffAbusePage = lazy(() => import('@/pages/admin/StaffAbusePage').then((m) => ({ default: m.StaffAbusePage })));
@@ -432,9 +432,9 @@ const EmbeddedCheckoutPage = lazy(() => import('@/pages/onboarding/EmbeddedCheck
 const EmbeddedCheckoutPage = lazy(() => import('@/pages/onboarding/EmbeddedCheckoutPage').then((m) => ({ default: m.EmbeddedCheckoutPage })));
 const FirstCallPage = lazy(() => import('@/components/first-call/FirstCallExperience').then((m) => ({ default: m.FirstCallExperience })));
 const WallboardSettingsPage = lazy(() => import('@/pages/WallboardSettingsPage').then((m) => ({ default: m.WallboardSettingsPage })));
-const KioskPage = lazy(() => import('@/pages/KioskPage').then((m) => ({ default: m.KioskPage })));
-const KioskSettingsPage = lazy(() => import('@/pages/KioskSettingsPage').then((m) => ({ default: m.KioskSettingsPage })));
-const DlpSettingsPage = lazy(() => import('@/pages/DlpSettingsPage').then((m) => ({ default: m.DlpSettingsPage })));
+const KioskPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
+const KioskSettingsPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
+const DlpSettingsPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
 const FieldEvidencePage = lazy(() => import('@/pages/FieldEvidencePage').then((m) => ({ default: m.FieldEvidencePage })));
 const CustomerTrustBankPage = lazy(() => import('@/pages/CustomerTrustBankPage').then((m) => ({ default: m.CustomerTrustBankPage })));
 const SwitchingShieldPage = lazy(() => import('@/pages/SwitchingShieldPage').then((m) => ({ default: m.SwitchingShieldPage })));
@@ -782,7 +782,7 @@ const StaffTransparencyPage = lazy(() => import('@/pages/admin/StaffTransparency
 const TransparencyPage = lazy(() => import('@/pages/TransparencyPage').then((m) => ({ default: m.TransparencyPage })));
 const DataPromisePage = lazy(() => import('@/pages/DataPromisePage').then((m) => ({ default: m.DataPromisePage })));
 const StaffMarketplaceVettingPage = lazy(() => import('@/pages/admin/StaffMarketplaceVettingPage').then((m) => ({ default: m.StaffMarketplaceVettingPage })));
-const StaffRatingDisputesPage = lazy(() => import('@/pages/admin/StaffRatingDisputesPage').then((m) => ({ default: m.StaffRatingDisputesPage })));
+const StaffRatingDisputesPage = lazy(() => import('@/pages/FeatureUnavailablePage').then((m) => ({ default: m.FeatureUnavailablePage })));
 const StaffContentReportsPage = lazy(() => import('@/pages/admin/StaffContentReportsPage').then((m) => ({ default: m.StaffContentReportsPage })));
 const TechnicianProfilePage = lazy(() => import('@/pages/TechnicianProfilePage').then((m) => ({ default: m.TechnicianProfilePage })));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
