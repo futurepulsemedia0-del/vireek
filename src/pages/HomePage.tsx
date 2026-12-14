@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo } from 'react';
+import { Component, Suspense, lazy, useMemo, type ReactNode } from 'react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -7,7 +7,8 @@ import { IntegrationsMarquee } from '@/components/sections/IntegrationsMarquee';
 import { StickyMobileCta } from '@/components/home/StickyMobileCta';
 import { useSEO } from '@/lib/seo';
 import { useScrollDepthTracking } from '@/lib/homeAnalytics';
-import { HOME_FAQS, SARAH_SAMPLE_AUDIO, SITE_URL, TRIAL_CARD_PHRASE } from '@/lib/homeContent';
+import { HOME_FAQS, HOME_SEO, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeContent';
+import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
 
 // Everything below the fold is code-split so the hero paints without waiting on it.
 const CostOfMissedCalls = lazy(() => import('@/components/home/CostOfMissedCalls').then((m) => ({ default: m.CostOfMissedCalls })));
@@ -21,16 +22,34 @@ const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) =>
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
 
-/** Reserves space while a lazy section loads, so nothing below shifts when it arrives (CLS). */
-function Slot({ minHeight, children }: { minHeight: number; children: React.ReactNode }) {
+/** A section whose chunk fails to load (offline, new deploy) disappears instead of blanking the whole page. */
+class SectionBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/**
+ * Reserves space while a lazy section loads, so nothing below shifts when it arrives (CLS).
+ * `anchorId` keeps in-page links working before the section has loaded.
+ */
+function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?: string; children: ReactNode }) {
   return (
-    <Suspense fallback={<div aria-hidden="true" style={{ minHeight }} />}>{children}</Suspense>
+    <SectionBoundary>
+      <Suspense fallback={<div id={anchorId} aria-hidden="true" style={{ minHeight }} />}>{children}</Suspense>
+    </SectionBoundary>
   );
 }
 
 /**
- * Homepage order: Hero → integrations/trades → cost of missed calls → how it works → live demo →
- * product proof → founding customers → pricing → FAQ → final CTA.
+ * Homepage order: Hero → integrations/trades → live demo → sample call → cost of missed calls → how it works →
+ * product proof → founding customers → founder note → pricing → FAQ → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
  */
@@ -48,30 +67,30 @@ export function HomePage() {
     [],
   );
 
-useSEO({
- title: 'Vireek',
-  description: `Vireek answers every call for home-service contractors, 24/7: books the job, flags emergencies and texts the customer. 14-day free trial, ${TRIAL_CARD_PHRASE}.`,
-  canonical: `${SITE_URL}/`,
-  jsonLd,
-});
+  useSEO({
+    title: HOME_SEO.title,
+    description: HOME_SEO.description,
+    canonical: `${SITE_URL}/`,
+    jsonLd,
+  });
 
   useScrollDepthTracking();
 
   return (
     <>
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <IntegrationsMarquee />
-        <Slot minHeight={760}><LiveDemo /></Slot>
+        <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
         {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
         <Slot minHeight={640}><CostOfMissedCalls /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
-        <Slot minHeight={760}><HomePricing /></Slot>
-        <Slot minHeight={720}><HomeFaq /></Slot>
+        <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
+        <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
         <Slot minHeight={380}><FinalCta /></Slot>
       </main>
       <Footer />
