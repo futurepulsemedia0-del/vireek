@@ -102,7 +102,7 @@ export function useComplianceStartGuard(): {
             aria-modal="true"
             aria-labelledby="compliance-guard-title"
             aria-describedby="compliance-guard-description"
-            className="fixed left-1/2 top-1/2 z-[120] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-bg-secondary p-6 shadow-card-hover dark:shadow-card-hover-dark"
+            className="fixed left-1/2 top-1/2 z-[120] max-h-[calc(100dvh-2rem)] w-[92vw] max-w-md overflow-y-auto rounded-2xl border border-border bg-bg-secondary p-6 shadow-card-hover dark:shadow-card-hover-dark"
           >
             <div className="flex items-start justify-between gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger/10 text-danger">
