@@ -11,6 +11,10 @@ import type { Session, User } from '@supabase/supabase-js';
 import { supabase, Profile, TeamMember } from '@/lib/supabase';
 import { clearSessionStart } from '@/lib/enterpriseSecurity';
 import { recordLoginEvent } from '@/lib/loginSecurity';
+
+// Supabase re-emits SIGNED_IN (tab focus) and INITIAL_SESSION / TOKEN_REFRESHED for the same user. Those must not
+// re-download the profile or re-record the login each time.
+let loginRecordedFor: string | null = null;
 import { clearScheduleCache } from '@/lib/technicianSchedule';
 import { isIntentionalSignOut } from '@/lib/session/signOutIntent';
 
@@ -60,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [teamMember, setTeamMember] = useState<TeamMember | null>(null);
   const [loading, setLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(false);
+  const profileUserRef = useRef<string | null>(null);
 
   // fetchProfile can be triggered from several independent places (initial
   // getSession(), every onAuthStateChange event — including the
@@ -145,6 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user) {
+        profileUserRef.current = session.user.id;
         fetchProfile(session.user.id);
       }
     });
@@ -159,9 +165,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(newSession);
         setUser(newSession?.user ?? null);
         if (newSession?.user) {
-          await fetchProfile(newSession.user.id);
-          if (event === 'SIGNED_IN') void recordLoginEvent();
+          const passive = event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN';
+          if (!(passive && profileUserRef.current === newSession.user.id)) {
+            profileUserRef.current = newSession.user.id;
+            await fetchProfile(newSession.user.id);
+          }
+          if (event === 'SIGNED_IN' && loginRecordedFor !== newSession.user.id) {
+            loginRecordedFor = newSession.user.id;
+            void recordLoginEvent();
+          }
         } else {
+          profileUserRef.current = null;
+          loginRecordedFor = null;
           setProfile(null);
           setTeamMember(null);
         }
