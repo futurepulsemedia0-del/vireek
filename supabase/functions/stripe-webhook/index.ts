@@ -643,6 +643,7 @@ Deno.serve(async (req: Request) => {
         // Not a dunning-relevant event — acknowledged and ignored.
         break;
     }
+  } catch (err) {
     console.error(`Error handling Stripe event ${event.type} (${event.id}):`, err);
     await admin.rpc("complete_billing_event", {
       p_event_id: event.id,
