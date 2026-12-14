@@ -304,7 +304,7 @@ async function processAccount(admin: Admin, userId: string, equipment: Row[], si
         }
         if (!delivered && customer.email) {
           const html = `<p>Hi ${first},</p><p>${action.explanation}</p><p><a href="${link}">View your proactive quote</a> — valid ${QUOTE_VALID_DAYS} days.</p><p>${business}</p>`;
-          const res = await sendGatedEmail(admin, userId, customer.email, `${business}: your ${friendly} health check`, html, `${action.explanation}\n\nView your quote: ${link}\n\n${business}`);{ purpose: "marketing", source: "home-health-agent" }
+          const res = await sendGatedEmail(admin, userId, customer.email, `${business}: your ${friendly} health check`, html, `${action.explanation}\n\nView your quote: ${link}\n\n${business}`, { purpose: "marketing", source: "home-health-agent" });
           delivered = res.ok; if (!res.ok) failure = res.error ?? failure;
         }
 
