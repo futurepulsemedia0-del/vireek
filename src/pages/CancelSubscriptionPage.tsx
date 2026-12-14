@@ -413,7 +413,7 @@ export function CancelSubscriptionPage() {
 
             <fieldset className="mt-5">
               <legend className="mb-2 text-sm font-semibold text-text-primary">
-                What’s the main reason you’re leaving?< <span className="font-normal text-text-secondary">(optional)</span>
+                What’s the main reason you’re leaving? <span className="font-normal text-text-secondary">(optional)</span>
               </legend>
               <div className="space-y-2">
                 {CANCEL_REASON_OPTIONS.map((o, i) => (
@@ -465,10 +465,7 @@ export function CancelSubscriptionPage() {
             <Button type="button" variant="ghost" onClick={goBack}>
               Keep my subscription
             </Button>
-                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
-            <Button type="button" variant="ghost" onClick={goBack}>
-              Keep my subscription
-            </Button>
+
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
               <Button type="button" variant="ghost" onClick={() => setStep('confirm')} disabled={busy !== null}>
                 Skip and cancel now
@@ -479,6 +476,7 @@ export function CancelSubscriptionPage() {
               </Button>
             </div>
           </div>
+        </div>
       );
     } else if (step === 'alternatives') {
       const resume = previewResumeDate(new Date(), pauseMonths);
