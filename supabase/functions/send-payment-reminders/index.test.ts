@@ -73,7 +73,7 @@ describe('send-payment-reminders — auth', () => {
      expect(deliver.sendSms).not.toHaveBeenCalled();
      expect(deliver.sendEmail).not.toHaveBeenCalled();
    });
-
+});
 describe('send-payment-reminders — selection', () => {
   it('reminds sent/overdue requests that are >3 days since the last reminder and under 3 reminders', async () => {
     table().push(
