@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { requireCronAuth } from "./cronAuth.ts";
 
 // vitest runs on Node: provide a minimal Deno.env when the real one is absent.
@@ -13,7 +13,8 @@ describe("requireCronAuth (fail closed)", () => {
   beforeEach(() => { Deno.env.delete("CRON_SECRET"); Deno.env.delete("CRON_SECRET_NEXT"); });
 
   it("rejects with 500 when the secret is unset, even with no header", () => {
-    const r = requireCronAuth(req());
+  it("uses misconfiguredStatus when the secret is unset", () => {
+    const r = requireCronAuth(req(), { misconfiguredStatus: 503 });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(500);
   });
