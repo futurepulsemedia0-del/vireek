@@ -38,9 +38,9 @@ jobs:
       run:
         working-directory: infra/terraform
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -50,7 +50,7 @@ jobs:
           node scripts/infra/check-infra.mjs
           node --test scripts/infra/check-infra.test.mjs
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
@@ -80,9 +80,9 @@ jobs:
       TF_VAR_supabase_access_token: ${{ secrets.TF_SUPABASE_ACCESS_TOKEN }}
       TF_VAR_vercel_api_token: ${{ secrets.TF_VERCEL_API_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TF_VERSION }}
           terraform_wrapper: false
