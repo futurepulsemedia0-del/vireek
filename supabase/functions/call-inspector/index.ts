@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     if (msg.includes("step_up_required")) return json({ error: "Step-up required" }, 403);
     if (audit.error.code === "42501") return json({ error: "Forbidden" }, 403);
     return json({ error: "Audit failed" }, 500);
-  } ? "Forbidden" : "Audit failed" }, audit.error.code === "42501" ? 403 : 500);
+  }
 
   const admin = createClient(url, service, { auth: { autoRefreshToken: false, persistSession: false } });
   try {
