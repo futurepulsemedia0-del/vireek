@@ -113,7 +113,7 @@ export function InstantPayoutDialog({ eligibility, onClose, onDone }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="instant-payout-title"
-        className="fixed left-1/2 top-1/2 z-[105] max-h-[90vh] w-[92vw] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover sm:p-6 dark:shadow-card-hover-dark"
+        className="fixed left-1/2 top-1/2 z-[105] max-h-[calc(100dvh-2rem)] w-[92vw] max-w-md overflow-y-auto rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover sm:p-6 dark:shadow-card-hover-dark"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
