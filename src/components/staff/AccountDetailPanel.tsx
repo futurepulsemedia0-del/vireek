@@ -9,7 +9,6 @@ import { ImpersonateDialog } from './ImpersonateDialog';
 import { AccountSuccessSection } from './AccountSuccessSection';
 import { ExecSponsorSection } from './ExecSponsorSection';
 import { AccountSuccessPlanSection } from './AccountSuccessPlanSection';
-import { LegalAcceptanceHistorySection } from './LegalAcceptanceHistorySection';
 import { AUDIT_ACTION_LABELS, fetchAccountDetail, type AccountDetail, type DailyUsage, type StaffAccount } from '@/lib/staffCustomers';
 
 /** Last 30 calendar days, zero-filled, oldest first. */
@@ -194,7 +193,6 @@ export function AccountDetailPanel({ account, onClose }: AccountDetailPanelProps
           </Card>
         </>
       )}
-       <LegalAcceptanceHistorySection accountId={account.id} />
       <ImpersonateDialog open={impersonating} accountId={account.id} accountLabel={`${label} · ${account.email}`} onClose={() => { setImpersonating(false); void load(); }} />
     </div>
   );
