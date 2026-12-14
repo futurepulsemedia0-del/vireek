@@ -26,8 +26,6 @@ const corsHeaders = {
 interface CloneRequestBody {
   storagePath: string;
   consentId: string;
-}
-  storagePath: string;
   /** Must be literally `true`: the owner confirmed they may clone this voice. */
   consent?: boolean;
 }
@@ -94,13 +92,6 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-        // Explicit, per-request consent. Never inferred, never defaulted.
-    if (body.consent !== true) {
-      return new Response(JSON.stringify({ error: "Consent confirmation is required before cloning a voice." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
     const consentId = (body.consentId ?? "").trim();
     const { data: consent } = await admin
       .from("voice_clone_consents")
@@ -121,32 +112,7 @@ Deno.serve(async (req: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    // Only commit if the row is still 'processing'. If the owner deleted the clone
-    // while ElevenLabs was working, remove the new voice instead of resurrecting it.
-    const { data: committed } = await admin
-      .from("business_profile")
-      .update({
-        custom_voice_id: elevenData.voice_id,
-        custom_voice_status: "ready",
-        custom_voice_error: null,
-      })
-      .eq("user_id", caller.id)
-      .eq("custom_voice_status", "processing")
-      .select("user_id");
-
-    if (!committed || committed.length === 0) {
-      await deleteElevenLabsVoice(elevenLabsKey, elevenData.voice_id);
-      return new Response(JSON.stringify({ error: "The voice was removed before cloning finished." }), {
-        status: 409,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Replacing a sample must not leave the old voice behind at ElevenLabs (best effort).
-    if (previousVoiceId && previousVoiceId !== elevenData.voice_id) {
-      await deleteElevenLabsVoice(elevenLabsKey, previousVoiceId);
-    }
-          // Remember the voice being replaced so it can be removed at ElevenLabs once the new one is saved.
+    // Remember the voice being replaced so it can be removed at ElevenLabs once the new one is saved.
     const { data: previous } = await admin
       .from("business_profile")
       .select("custom_voice_id")
@@ -163,16 +129,34 @@ Deno.serve(async (req: Request) => {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    await admin.from("business_profile").update({ custom_voice_status: "processing", custom_voice_error: null }).eq("user_id", caller.id);
 
     const { data: fileData, error: downloadError } = await admin.storage
       .from("voice-samples")
       .download(storagePath);
 
     if (downloadError || !fileData) {
-      await admin
+      // Only commit if the row is still 'processing'. If the owner deleted the clone
+    // while ElevenLabs was working, remove the new voice instead of resurrecting it.
+    const { data: committed } = await admin
         .from("business_profile")
         .update({ custom_voice_status: "failed", custom_voice_error: "Could not read the uploaded sample." })
-        .eq("user_id", caller.id);
+        .eq("user_id", caller.id)
+      .eq("custom_voice_status", "processing")
+      .select("user_id");
+
+    if (!committed || committed.length === 0) {
+      await deleteElevenLabsVoice(elevenLabsKey, elevenData.voice_id);
+      return new Response(JSON.stringify({ error: "The voice was removed before cloning finished." }), {
+        status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Replacing a sample must not leave the old voice behind at ElevenLabs (best effort).
+    if (previousVoiceId && previousVoiceId !== elevenData.voice_id) {
+      await deleteElevenLabsVoice(elevenLabsKey, previousVoiceId);
+    }
       return new Response(JSON.stringify({ error: "Could not read the uploaded sample." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
