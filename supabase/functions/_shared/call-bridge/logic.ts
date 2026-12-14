@@ -59,10 +59,7 @@ export interface DialArgs {
 }
 
 /** TwiML that connects the caller to `number`, showing `callerId`. Throws on invalid numbers. */
-export function dialTwiml({ callerId, number, action, timeout = 30 }: DialArgs): string {
-  if (!isE164(callerId) || !isE164(number)) throw new Error('dialTwiml: numbers must be E.164');
-  const t = Math.min(Math.max(Math.trunc(timeout), 5), 60);
- export function dialTwiml({ callerId, number, action, timeout = 30, timeLimit }: DialArgs): string {
+export function dialTwiml({ callerId, number, action, timeout = 30, timeLimit }: DialArgs): string {
   if (!isE164(callerId) || !isE164(number)) throw new Error('dialTwiml: numbers must be E.164');
   const t = Math.min(Math.max(Math.trunc(timeout), 5), 60);
   const limit = timeLimit && Number.isFinite(timeLimit) ? ` timeLimit="${Math.min(Math.max(Math.trunc(timeLimit), 10), 14_400)}"` : '';
