@@ -13,7 +13,7 @@ export type Platform = "google" | "yelp" | "facebook" | "podium" | "birdeye";
 export type ReviewStatus = "new" | "replied" | "dismissed";
 export type Sentiment = "positive" | "neutral" | "negative";
 
-... ["google", "yelp", "facebook", "podium", "birdeye"];
+export const PLATFORMS: Platform[] = ["google", "yelp", "facebook", "podium", "birdeye"];
 
 export const PLATFORM_LABEL: Record<Platform, string> = {
   google: "Google",
@@ -62,7 +62,7 @@ export function clip(input: unknown, max: number): string {
   return String(input ?? "").replace(/\r\n?/g, "\n").replace(CONTROL, "").trim().slice(0, max);
 }
 
-const ALLOWED_HOST_SUFFIXES = ["google.com", "g.page", "goo.gl", "yelp.com", "facebook.com", "fb.com", "fb.me"];
+const ALLOWED_HOST_SUFFIXES = ["google.com", "g.page", "goo.gl", "yelp.com", "facebook.com", "fb.com", "fb.me", "podium.com", "birdeye.com"];
 
 /** Review links come from third parties: https only, known review hosts only (no javascript: / data: / phishing hosts). */
 export function safeReviewUrl(input: unknown): string | null {
@@ -297,7 +297,7 @@ export function computeTrends(rows: TrendRow[], now: Date, months = 12): Trends 
   const last30: number[] = [];
   const prev30: number[] = [];
   const byMonth = new Map<string, number[]>();
-  const byPlat: Record<Platform, number[]> = { google: [], yelp: [], facebook: [] };
+  const byPlat: Record<Platform, number[]> = { google: [], yelp: [], facebook: [], podium: [], birdeye: [] };
   let unanswered = 0;
   let needsAttention = 0;
   let replied = 0;
