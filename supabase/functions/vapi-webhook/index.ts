@@ -2409,8 +2409,8 @@ async function handleToolCalls(admin: SupabaseClient, message: VapiMessage, requ
         try {
           const callText = collectToolStrings(rawArgs, 2).join(". ");
           if (callText) {
+            const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d) }, callText, Deno.env.get("VOICE_WEATHER_URGENCY"));
             const ov = await applyEmergencyOverride(admin, traceCtx ?? null, callText, {
-const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId, callId: vapiCallId ?? null, log: (e, d) => logEvent(e, requestId, d) }, callText, Deno.env.get("VOICE_WEATHER_URGENCY"));
               isAlreadyFlagged: async () => {
                 if (!vapiCallId) return false;
                 const { data: cr } = await admin.from("calls").select("is_emergency").eq("vapi_call_id", vapiCallId).eq("user_id", tenant.userId).maybeSingle();
@@ -2433,7 +2433,7 @@ const outdoorTempF = await outdoorTempForRules({ admin, tenantId: tenant.userId,
           const g = await guardToolCall(vs, { tenantId: tenant.userId, tool: name, rawArgs, call: callRef });
           if (!g.allow) {
             logEvent("tool_call_denied", requestId, { tool: name, code: g.code });
-            return { toolCallId, result: emergencyPrefix ? \${emergencyPrefix}\n${g.spoken}` : g.spoken };`
+            return { toolCallId, result: emergencyPrefix ? `${emergencyPrefix}\n${g.spoken}` : g.spoken };
           }
           gate = g;
           args = g.args;
