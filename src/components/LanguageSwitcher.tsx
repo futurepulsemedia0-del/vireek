@@ -67,7 +67,7 @@ export function LanguageSwitcher({ variant = 'header', className = '' }: Languag
             transition={{ duration: 0.12 }}
             role="listbox"
             aria-label={t('language.switchLanguage')}
-            className="absolute right-0 z-50 mt-2 max-h-80 w-56 overflow-y-auto rounded-2xl border border-border/70 bg-bg-secondary/95 p-1.5 shadow-2xl backdrop-blur-xl"
+            className={`absolute z-50 max-h-80 w-56 overflow-y-auto rounded-2xl border border-border/70 bg-bg-secondary/95 p-1.5 shadow-2xl backdrop-blur-xl ${variant === 'footer' ? 'bottom-full start-0 mb-2' : 'right-0 mt-2'}`}
           >
             {LANGUAGES.map((lang) => (
               <button
