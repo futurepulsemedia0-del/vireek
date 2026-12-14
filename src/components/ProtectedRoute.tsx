@@ -97,8 +97,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   useSessionPolicyEnforcement(Boolean(session));
-  const mfaPending = useMfaPending(session?.user?.id ?? null);
-  const enforcement = useMfaEnforcement(session?.user?.id ?? null);
+  const mfa = useMfaAccess(session?.user?.id ?? null);
   const legal = useLegalAcceptance(session?.user?.id ?? null, location.pathname);
   useLoginAlert(Boolean(session));
 
