@@ -35,11 +35,19 @@ import {
 } from '@/lib/planOnboarding/api';
 import { TRIAL_DAYS } from '@/lib/planOnboarding/trial';
 import { buildCheckoutPath, embeddedCheckoutEnabled } from '@/lib/planOnboarding/embedded';
-import { buildCheckoutPath, embeddedCheckoutEnabled } from '@/lib/planOnboarding/embedded';
 import { usePlanStepT } from '@/i18n/planStepNamespace';
 
 const PLANS = PRICING_PLANS.filter((p) => p.id !== 'free') as (PricingPlan & { id: SelectablePlanId })[];
-const usd = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+// Cents only when they exist: $2490 a year is $207.50 a month, and must not be shown as $208.
+const usd = (n: number) => {
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+};
+// "N months free" is shown only when it is the same for every plan that has both prices.
+const FREE_MONTHS = (() => {
+  const all = PLANS.flatMap((p) => (p.monthly && p.annual ? [(p.monthly * 12 - p.annual) / p.monthly] : []));
+  return all.length && all.every((m) => m === all[0] && Number.isInteger(m) && m > 0) ? all[0] : null;
+})();
 const CONFIRM_POLL_MS = 2000;
 const CONFIRM_MAX_MS = 45_000;
 
@@ -142,10 +150,24 @@ export function PlanStepPage() {
       returnHandledRef.current = true;
       setConfirming(true);
       const started = Date.now();
+      let inFlight = false;
+      let done = false;
       const timer = window.setInterval(async () => {
+        if (done) return;
+        if (Date.now() - started > CONFIRM_MAX_MS) {
+          done = true;
+          window.clearInterval(timer);
+          setConfirming(false);
+          setConfirmTimedOut(true);
+          return;
+        }
+        if (inFlight) return;
+        inFlight = true;
         try {
           const s = await fetchPlanState();
+          if (done) return;
           if (!s.canUseStep && s.reason === 'subscribed') {
+            done = true;
             window.clearInterval(timer);
             trackEvent('plan_checkout_completed', { plan_id: state.plan ?? 'unknown', billing: state.billing });
             navigate('/dashboard', { replace: true });
@@ -153,14 +175,14 @@ export function PlanStepPage() {
           }
         } catch {
           /* keep polling until the deadline */
-        }
-        if (Date.now() - started > CONFIRM_MAX_MS) {
-          window.clearInterval(timer);
-          setConfirming(false);
-          setConfirmTimedOut(true);
+        } finally {
+          inFlight = false;
         }
       }, CONFIRM_POLL_MS);
-      return () => window.clearInterval(timer);
+      return () => {
+        done = true;
+        window.clearInterval(timer);
+      };
     }
     if (checkoutParam === 'cancelled') {
       returnHandledRef.current = true;
@@ -235,11 +257,6 @@ export function PlanStepPage() {
       await savePlanIntent({ plan: plan.id, billing, source: 'plan_step', answers: hasAnyAnswer(answers) ? answers : null, reminderConsent: consent });
     } catch {
       /* not fatal: the server re-validates the plan at checkout */
-    }
-    if (embeddedCheckoutEnabled()) {
-      // Branded in-page checkout (same edge function, same webhook). Promo travels in router state, never in the URL.
-      navigate(buildCheckoutPath(plan.id as Exclude<SelectablePlanId, 'enterprise'>, billing), { state: promo?.trim() ? { promoCode: promo.trim() } : undefined });
-      return;
     }
     if (embeddedCheckoutEnabled()) {
       // Branded in-page checkout (same edge function, same webhook). Promo travels in router state, never in the URL.
@@ -343,7 +360,7 @@ export function PlanStepPage() {
       : t('cta.pay');
 
   return (
-    <main id="main-content" className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+    <main id="main-content" className="mx-auto min-h-screen max-w-6xl px-4 py-8 max-sm:[&_:focus-visible]:scroll-mb-40 sm:px-6 lg:py-12">
       <header className="max-w-2xl">
         <h1 className="text-3xl font-bold tracking-tight text-text-primary">{t('title')}</h1>
         <p className="mt-2 text-text-secondary">{t('subtitle')}</p>
@@ -366,20 +383,75 @@ export function PlanStepPage() {
       {/* billing cycle */}
       <fieldset className="mt-4">
         <legend className="mb-2 text-sm font-medium text-text-primary">{t('billing.legend')}</legend>
-        <div className="inline-flex rounded-lg border border-border p-1">
-          {(['monthly', 'annual'] as const).map((b) => (
-            <label key={b} className="relative">
-              <input type="radio" name="billing" value={b} checked={billing === b} onChange={() => onBilling(b)} className="peer sr-only" />
-              <span className="block min-h-[44px] cursor-pointer rounded-md px-4 py-2.5 text-sm font-medium text-text-secondary peer-checked:bg-accent peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2">
-                {t(`billing.${b}`)}
-              </span>
-            </label>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-full border border-border bg-bg-secondary p-1">
+            {(['monthly', 'annual'] as const).map((b) => (
+              <label key={b} className="relative">
+                <input type="radio" name="billing" value={b} checked={billing === b} onChange={() => onBilling(b)} className="peer sr-only" />
+                <span className="block min-h-[44px] min-w-[6.5rem] cursor-pointer rounded-full px-4 py-2.5 text-center text-sm font-semibold text-text-secondary transition-colors peer-checked:bg-accent peer-checked:text-[rgb(var(--on-accent))] peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
+                  {t(`billing.${b}`)}
+                </span>
+              </label>
+            ))}
+          </div>
+          {FREE_MONTHS !== null && <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-primary">{t('billing.monthsFree', { months: FREE_MONTHS })}</span>}
         </div>
       </fieldset>
 
+      {/* plan cards */}
+      <fieldset className="mt-8">
+        <legend className="mb-3 text-lg font-semibold text-text-primary">{t('plans.legend')}</legend>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {PLANS.map((p) => {
+            const price = priceFor(p);
+            const checked = selected === p.id;
+            const saving = p.monthly !== null && p.annual !== null ? p.monthly * 12 - p.annual : 0;
+            const highlighted = suggestion ? suggestion.planId === p.id : !!p.recommended;
+            const badges = [
+              p.recommended ? t('plans.popular') : null,
+              suggestion?.planId === p.id ? t('plans.suggested') : null,
+            ].filter(Boolean) as string[];
+            return (
+              <label key={p.id} className="relative block h-full">
+                <input type="radio" name="plan" value={p.id} checked={checked} onChange={() => choose(p.id, 'card')} className="peer sr-only" />
+                <span className={`flex h-full cursor-pointer flex-col rounded-2xl border bg-bg-secondary p-5 transition-[border-color,box-shadow] hover:shadow-md motion-reduce:transition-none ${highlighted ? 'border-accent shadow-card' : 'border-border'} peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2`}>
+                  <span className="flex min-h-[1.75rem] flex-wrap gap-2">
+                    {badges.map((b) => <span key={b} className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-[rgb(var(--accent-text))]">{b}</span>)}
+                  </span>
+                  <span className="mt-2 text-xl font-bold text-text-primary">{p.name}</span>
+                  <span className="mt-1 text-sm text-text-secondary">{p.tagline}</span>
+                  <span className="mt-4 block min-h-[4.5rem]">
+                    {price === null ? (
+                      <>
+                        <span className="text-2xl font-bold text-text-primary">{t('plans.custom')}</span>
+                        {p.startingAt ? <span className="block text-sm text-text-secondary">{t('plans.from', { price: usd(p.startingAt) })}</span> : null}
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-3xl font-bold tabular-nums tracking-tight text-text-primary">{usd(billing === 'annual' ? Math.round((price * 100) / 12) / 100 : price)}</span>
+                        <span className="text-sm text-text-secondary"> / {t('period.month')}</span>
+                        <span className="block text-sm text-text-secondary">
+                          {billing === 'annual' ? t('plans.billedYearly', { price: usd(price), saving: usd(saving) }) : t('plans.billedMonthly')}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  <ul className="mt-4 space-y-1.5 text-sm text-text-primary">
+                    {p.features.slice(0, 6).map((f) => (
+                      <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>{f}</span></li>
+                    ))}
+                  </ul>
+                  <span className="sr-only">{checked ? t('plans.selected') : ''}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-text-muted">{t('plans.taxNote')}</p>
+      </fieldset>
+
       {/* right-size helper */}
-      <section aria-labelledby="size-h" className="mt-8 rounded-2xl border border-border bg-bg-secondary p-4 sm:p-6">
+      <section aria-labelledby="size-h" className="mt-6 rounded-2xl border border-dashed border-border p-4 sm:p-6">
         <h2 id="size-h" className="text-lg font-semibold text-text-primary">{t('size.title')}</h2>
         <p className="mt-1 text-sm text-text-secondary">{t('size.hint', { minutes: ASSUMED_MINUTES_PER_CALL })}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -418,73 +490,24 @@ export function PlanStepPage() {
         <p className="mt-1 text-xs text-text-muted">{t('suggest.editable')}</p>
       </section>
 
-      {/* plan cards */}
-      <fieldset className="mt-8">
-        <legend className="mb-3 text-lg font-semibold text-text-primary">{t('plans.legend')}</legend>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {PLANS.map((p) => {
-            const price = priceFor(p);
-            const checked = selected === p.id;
-            const saving = p.monthly !== null && p.annual !== null ? p.monthly * 12 - p.annual : 0;
-            const badges = [
-              p.recommended ? t('plans.popular') : null,
-              suggestion?.planId === p.id ? t('plans.suggested') : null,
-            ].filter(Boolean) as string[];
-            return (
-              <label key={p.id} className="relative block h-full">
-                <input type="radio" name="plan" value={p.id} checked={checked} onChange={() => choose(p.id, 'card')} className="peer sr-only" />
-                <span className="flex h-full cursor-pointer flex-col rounded-2xl border border-border bg-bg-secondary p-5 transition-colors peer-checked:border-accent peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2">
-                  <span className="flex min-h-[1.75rem] flex-wrap gap-2">
-                    {badges.map((b) => <span key={b} className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">{b}</span>)}
-                  </span>
-                  <span className="mt-2 text-xl font-bold text-text-primary">{p.name}</span>
-                  <span className="mt-1 text-sm text-text-secondary">{p.tagline}</span>
-                  <span className="mt-4 block min-h-[4.5rem]">
-                    {price === null ? (
-                      <>
-                        <span className="text-2xl font-bold text-text-primary">{t('plans.custom')}</span>
-                        {p.startingAt ? <span className="block text-sm text-text-secondary">{t('plans.from', { price: usd(p.startingAt) })}</span> : null}
-                      </>
-                    ) : (
-                      <>
-                        <span className="text-3xl font-bold text-text-primary">{usd(billing === 'annual' ? Math.round(price / 12) : price)}</span>
-                        <span className="text-sm text-text-secondary"> / {t('period.month')}</span>
-                        <span className="block text-sm text-text-secondary">
-                          {billing === 'annual' ? t('plans.billedYearly', { price: usd(price), saving: usd(saving) }) : t('plans.billedMonthly')}
-                        </span>
-                      </>
-                    )}
-                  </span>
-                  <ul className="mt-4 space-y-1.5 text-sm text-text-primary">
-                    {p.features.slice(0, 6).map((f) => (
-                      <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" /><span>{f}</span></li>
-                    ))}
-                  </ul>
-                  <span className="sr-only">{checked ? t('plans.selected') : ''}</span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-        <p className="mt-3 text-xs text-text-muted">{t('plans.taxNote')}</p>
-      </fieldset>
-
       {/* plain comparison */}
       <section aria-labelledby="compare-h" className="mt-8">
         <h2 id="compare-h" className="text-lg font-semibold text-text-primary">{t('compare.title')}</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-border">
+        <p className="mt-1 text-xs text-text-muted md:hidden">{t('compare.scrollHint')}</p>
+        <div className="relative mt-3">
+        <div role="region" aria-labelledby="compare-h" tabIndex={0} className="focus-ring overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-[640px] text-sm">
             <caption className="sr-only">{t('compare.caption')}</caption>
             <thead>
               <tr className="bg-bg-secondary">
-                <th scope="col" className="p-3 text-start font-medium text-text-secondary">{t('compare.feature')}</th>
+                <th scope="col" className="sticky start-0 z-10 bg-bg-secondary p-3 text-start font-medium text-text-secondary">{t('compare.feature')}</th>
                 {PLANS.map((p) => <th key={p.id} scope="col" className="p-3 text-start font-semibold text-text-primary">{p.name}</th>)}
               </tr>
             </thead>
             <tbody>
               {COMPARE_ROWS.map((row) => (
                 <tr key={row.key} className="border-t border-border">
-                  <th scope="row" className="p-3 text-start font-medium text-text-secondary">{row.label}</th>
+                  <th scope="row" className="sticky start-0 z-10 bg-bg-primary p-3 text-start font-medium text-text-secondary">{row.label}</th>
                   {PLANS.map((p) => {
                     const direct = ({ minutes: p.minutes, overage: p.overage, seats: p.seats, locations: p.locations } as Record<string, string | null>)[row.key];
                     const v = direct !== undefined ? direct : COMPARE_VALUES[row.key]?.[p.id];
@@ -498,6 +521,8 @@ export function PlanStepPage() {
               ))}
             </tbody>
           </table>
+        </div>
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-px end-px w-8 rounded-e-xl bg-gradient-to-l from-bg-primary to-transparent rtl:bg-gradient-to-r md:hidden" />
         </div>
       </section>
 
@@ -522,9 +547,9 @@ export function PlanStepPage() {
         )}
         <p className="mt-3 text-sm text-text-secondary">
           {t('terms.links.lead')}{' '}
-          <Link className="text-accent underline" to="/terms">{t('terms.links.terms')}</Link>,{' '}
-          <Link className="text-accent underline" to="/refund-policy">{t('terms.links.refunds')}</Link>,{' '}
-          <Link className="text-accent underline" to="/privacy">{t('terms.links.privacy')}</Link>.
+          <Link className="text-[rgb(var(--accent-text))] underline" to="/terms">{t('terms.links.terms')}</Link>,{' '}
+          <Link className="text-[rgb(var(--accent-text))] underline" to="/refund-policy">{t('terms.links.refunds')}</Link>,{' '}
+          <Link className="text-[rgb(var(--accent-text))] underline" to="/privacy">{t('terms.links.privacy')}</Link>.
         </p>
 
         {plan && !isEnterprise && (
@@ -548,18 +573,29 @@ export function PlanStepPage() {
           checked={consent}
           onChange={(e) => { setConsent(e.target.checked); persist({ consent: e.target.checked }); }}
         />
+      </section>
 
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button size="lg" tone="cta" loading={busy === 'checkout' || busy === 'sales'} loadingLabel={t('cta.working')} disabled={!plan || !!busy} disabledReason={!plan ? t('cta.pickFirst') : undefined} onClick={() => void onContinue()}>
-            {ctaLabel}
-            <ArrowRight size={18} aria-hidden="true" className="rtl:rotate-180" />
-          </Button>
-          {policy.allowSkip && state.canUseStep && (
+      {/* One primary action. Direct child of <main>, so on phones it stays in reach without covering the end of the page. */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-6 border-t border-border bg-bg-primary px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:border-0 sm:p-0">
+        {plan && (
+          <p className="mb-2 flex justify-between gap-3 text-sm sm:hidden">
+            <span className="font-semibold text-text-primary">{plan.name}</span>
+            <span className="tabular-nums text-text-secondary">{planPrice === null ? t('plans.custom') : `${usd(planPrice)} / ${periodWord}`}</span>
+          </p>
+        )}
+        <Button size="lg" tone="cta" className="w-full sm:w-auto" loading={busy === 'checkout' || busy === 'sales'} loadingLabel={t('cta.working')} disabled={!plan || !!busy} disabledReason={!plan ? t('cta.pickFirst') : undefined} onClick={() => void onContinue()}>
+          {ctaLabel}
+          <ArrowRight size={18} aria-hidden="true" className="rtl:rotate-180" />
+        </Button>
+      </div>
+      {policy.allowSkip && (
+        <div className="mt-3 flex flex-col items-start gap-1">
+          {state.canUseStep && (
             <Button variant="ghost" size="lg" loading={busy === 'skip'} disabled={!!busy} onClick={() => void onSkip()}>{t('skip.label')}</Button>
           )}
+          <p className="text-xs text-text-muted">{t('skip.help')}</p>
         </div>
-        {policy.allowSkip && <p className="mt-2 text-xs text-text-muted">{t('skip.help')}</p>}
-      </section>
+      )}
     </main>
   );
 }
