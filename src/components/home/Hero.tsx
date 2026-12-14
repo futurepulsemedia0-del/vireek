@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { ArrowRight, BellRing, CalendarCheck, Mic, PhoneIncoming, Siren } from 'lucide-react';
+import { ArrowRight, BellRing, CalendarCheck, Mic, Pause, Phone, PhoneIncoming, Play, Siren } from 'lucide-react';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { useExperiment } from '@/contexts/ExperimentContext';
-import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
-import { HERO_HEADLINES, HERO_PROOF, TRADES, TRIAL } from '@/lib/homeContent';
+import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
+import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRADES, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
 import { container, exampleChip } from './sectionStyles';
 
@@ -23,51 +23,66 @@ const EXAMPLE_STEPS = [
   { icon: BellRing, label: 'Customer texted a confirmation' },
 ] as const;
 
-function ExampleTranscript() {
+/**
+ * Line N of the transcript belongs to step N, so the highlighted row follows the conversation.
+ * Screen readers get the whole exchange once; the rotating line is visual only and can be paused (WCAG 2.2.2).
+ */
+function ProductVisual() {
   const reduceMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const animated = !reduceMotion;
 
   useEffect(() => {
-    if (reduceMotion) return;
+    if (!animated || paused) return undefined;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % EXAMPLE_LINES.length), 3600);
     return () => window.clearInterval(id);
-  }, [reduceMotion]);
+  }, [animated, paused]);
 
-  // Reduced motion: show the whole exchange as static text instead of an auto-rotating line.
-  if (reduceMotion) {
-    return (
-      <ul className="space-y-1.5 px-4 py-4 text-[0.8125rem] italic leading-snug text-text-secondary">
-        {EXAMPLE_LINES.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    );
-  }
-
-  return (
-    <div className="flex h-16 items-center px-4" role="img" aria-label="Example of what Sarah says on a call">
-      <p key={index} className="motion-safe:animate-fade-in text-[0.8125rem] italic leading-snug text-text-secondary">
-        {EXAMPLE_LINES[index]}
-      </p>
-    </div>
-  );
-}
-
-/** Live recreation of the product flow. Clearly labelled as an example; contains no performance figures. */
-function ProductVisual() {
   return (
     <figure className="w-full max-w-md" aria-label="Example call handled by Sarah">
       <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-card dark:shadow-card-dark">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <span className="text-sm font-semibold text-text-primary">Sarah · incoming call</span>
-          <span className={exampleChip}>Example</span>
+          <span className="flex items-center gap-2">
+            <span className={exampleChip}>Example</span>
+            {animated && (
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? 'Play example call' : 'Pause example call'}
+                className="focus-ring flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
+              >
+                {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+              </button>
+            )}
+          </span>
         </div>
         <div className="border-b border-border bg-bg-tertiary/60">
-          <ExampleTranscript />
+          {animated ? (
+            <>
+              <div className="flex min-h-[4.5rem] items-center px-4 py-2" aria-hidden="true">
+                <p key={index} className="motion-safe:animate-fade-in text-[0.8125rem] italic leading-snug text-text-secondary">
+                  {EXAMPLE_LINES[index]}
+                </p>
+              </div>
+              <ul className="sr-only">
+                {EXAMPLE_LINES.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <ul className="space-y-1.5 px-4 py-4 text-[0.8125rem] italic leading-snug text-text-secondary">
+              {EXAMPLE_LINES.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
         </div>
         <ol className="divide-y divide-border/60">
-          {EXAMPLE_STEPS.map(({ icon: Icon, label }) => (
-            <li key={label} className="flex items-center gap-3 px-4 py-3">
+          {EXAMPLE_STEPS.map(({ icon: Icon, label }, i) => (
+            <li key={label} className={`flex items-center gap-3 px-4 py-3 transition-colors motion-reduce:transition-none ${animated && i === index ? 'bg-bg-tertiary' : ''}`}>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bg-tertiary text-text-secondary">
                 <Icon size={15} aria-hidden="true" />
               </span>
@@ -130,6 +145,14 @@ export function Hero() {
             </ButtonAnchor>
           </div>
           <p className="mt-3 text-sm text-text-secondary">{TRIAL.short}</p>
+          <a
+            href={SARAH_PHONE}
+            onClick={() => trackHomeCta('hero_demo')}
+            className="focus-ring mt-1 inline-flex min-h-[44px] items-center gap-2 rounded text-sm font-semibold text-text-primary underline-offset-4 hover:underline"
+          >
+            <Phone size={15} aria-hidden="true" />
+            Or call Sarah: <span dir="ltr">{SARAH_PHONE_DISPLAY}</span>
+          </a>
 
           <dl className="mt-10 grid gap-5 border-t border-border pt-6 sm:grid-cols-3">
             {HERO_PROOF.map((item) => (
