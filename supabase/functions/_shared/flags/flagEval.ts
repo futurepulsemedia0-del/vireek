@@ -25,11 +25,14 @@ export function createFlagEvaluator({ rpc, now = Date.now, ttlMs = 10_000, maxSt
   const cache = new Map<string, { value: boolean; at: number }>();
   const inflight = new Map<string, Promise<boolean | null>>();
 
-    async function fetchValue(key: string, tenantId: string, userId: string | null): Promise<boolean | null> {
+  async function fetchValue(key: string, tenantId: string, userId: string | null): Promise<boolean | null> {
     try {
       const { data, error } = userId
         ? await rpc('flag_evaluate_for_user', { p_key: key, p_tenant: tenantId, p_user: userId })
         : await rpc('flag_evaluate', { p_key: key, p_tenant: tenantId });
+      return error || typeof data !== 'boolean' ? null : data;
+    } catch {
+      return null;
     }
   }
 
@@ -37,13 +40,12 @@ export function createFlagEvaluator({ rpc, now = Date.now, ttlMs = 10_000, maxSt
     async isOn(key, tenantId, fallback = false, ctx) {
       const userId = typeof ctx?.userId === 'string' && ctx.userId !== '' ? ctx.userId : null;
       const id = `${key}:${tenantId}:${userId ?? ''}`;
-      const id = `${key}:${tenantId}`;
       const hit = cache.get(id);
       if (hit && now() - hit.at < ttlMs) return hit.value;
 
       let p = inflight.get(id);
       if (!p) {
-        p = fetchValue(key, tenantId).finally(() => inflight.delete(id));
+        p = fetchValue(key, tenantId, userId).finally(() => inflight.delete(id));
         inflight.set(id, p);
       }
       const value = await p;
