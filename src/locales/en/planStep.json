@@ -3,7 +3,7 @@
   "title": "Choose your plan",
   "subtitle": "Pick the plan that fits your business. You can change it later from Billing.",
   "period": { "month": "month", "year": "year" },
-  "billing": { "legend": "Billing period", "monthly": "Monthly", "annual": "Annual" },
+  "billing": { "legend": "Billing period", "monthly": "Monthly", "annual": "Annual", "monthsFree": "{{months}} months free" },
   "size": {
     "title": "Not sure which plan? Tell us roughly how big you are",
     "hint": "Optional. We estimate about {{minutes}} minutes per call. This only highlights a plan; every plan stays available.",
@@ -36,7 +36,7 @@
     "billedYearly": "{{price}} billed yearly (save {{saving}} vs monthly)",
     "taxNote": "Prices are in US dollars and exclude taxes. Any tax that applies is calculated at checkout."
   },
-  "compare": { "title": "Compare plans", "caption": "Plan comparison", "feature": "Feature", "yes": "Included", "no": "Not included" },
+  "compare": { "title": "Compare plans", "caption": "Plan comparison", "feature": "Feature", "yes": "Included", "no": "Not included", "scrollHint": "Swipe sideways to compare plans" },
   "terms": {
     "title": "Before you pay",
     "pick": "Choose a plan to see exactly what will be charged and when.",
