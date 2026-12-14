@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useMfaEnforcement } from '@/hooks/useMfaEnforcement';
+import { withTimeout } from '@/lib/withTimeout';
 import type { MfaEnforcementDecision, MfaEnforcementState } from '@/lib/mfaEnforcementLogic';
 
 /**
@@ -34,9 +35,19 @@ function useStepUpPending(userId: string | null): boolean | null {
       return;
     }
     let cancelled = false;
-    supabase.auth.mfa
-      .getAuthenticatorAssuranceLevel()
-      .then(({ data }) => {
+    // 4 s cap: a slow auth server must not hold a full-screen loader on every page change. On timeout we fail open
+    // for 60 s only (the server-side AAL2 checks stay authoritative).
+    const TIMEOUT = Symbol('timeout');
+    withTimeout<Awaited<ReturnType<typeof supabase.auth.mfa.getAuthenticatorAssuranceLevel>> | typeof TIMEOUT>(
+      supabase.auth.mfa.getAuthenticatorAssuranceLevel(), 4000, TIMEOUT,
+    )
+      .then((res) => {
+        if (res === TIMEOUT) {
+          stepUpOkCache = { userId, at: Date.now() - (STEP_UP_OK_TTL_MS - 60_000) };
+          if (!cancelled) setPending(false);
+          return;
+        }
+        const { data } = res;
         const needs = !!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2';
         stepUpOkCache = needs ? null : { userId, at: Date.now() };
         if (!cancelled) setPending(needs);
