@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
     const { data: existingTouch } = await admin
       .from("marketing_attribution_touches")
       .select("id")
-      .eq("user_id", body.user_id).
+      .eq("user_id", body.user_id)
       .eq("anonymous_id", body.anonymous_id)
       .limit(1)
       .maybeSingle();
