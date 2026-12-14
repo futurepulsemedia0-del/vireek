@@ -9,6 +9,7 @@ import { PRICING_PLANS } from '@/lib/pricing';
 
 export const SITE_URL = 'https://vireek.com';
 
+export const SARAH_PHONE_DISPLAY = '+1 (650) 910-6703';
 
 /**
  * THE one switch for the trial's card policy. Every homepage string below derives from it.
@@ -26,6 +27,12 @@ export const TRIAL = {
   days: 14,
   short: `14-day free trial · ${TRIAL_REQUIRES_CARD ? 'Card required' : 'No credit card required'} · Cancel anytime`,
 } as const;
+
+/** Whole-percent saving of annual vs. 12 x monthly, derived from pricing.ts (never hand-typed). */
+export function annualSavingPercent(monthly: number | null, annual: number | null): number {
+  if (!monthly || annual === null) return 0;
+  return Math.max(0, Math.floor((1 - annual / (monthly * 12)) * 100));
+}
 
 /**
  * OWNER_CONFIRM: "about 15 minutes" is used across the existing site (FAQ, hero, final CTA) but
@@ -92,6 +99,11 @@ export interface FaqItem {
   a: string;
 }
 
+export const HOME_SEO = {
+  title: 'Vireek | 24/7 AI Receptionist for Home-Service Contractors',
+  description: `Vireek answers every call for home-service contractors, 24/7: books the job, flags emergencies and texts the customer. 14-day free trial, ${TRIAL_CARD_PHRASE}.`,
+} as const;
+
 /**
  * Answers use only behaviour that is verifiable in the repo (pricing.ts plan features, RefundPolicyContent,
  * existing FAQ copy) and avoid unverified numbers. Rendered in the page AND emitted as FAQPage JSON-LD,
@@ -111,6 +123,14 @@ export const HOME_FAQS: FaqItem[] = [
     a: 'Every call gets a summary, and paid plans keep the call transcript so you can see exactly what was said and fix anything. If a caller asks for a person, Sarah tells them someone will follow up. Sarah is software, and she says so.',
   },
   {
+    q: 'Can I hear Sarah before I sign up?',
+    a: `Yes. Try the live demo on this page, or call Sarah at ${SARAH_PHONE_DISPLAY}.`,
+  },
+  {
+    q: 'Which tools does Vireek work with?',
+    a: `Calendar and CRM: ${INTEGRATION_GROUPS[0].names.join(', ')}. Price-book import: ${INTEGRATION_GROUPS[1].names.join(', ')}. Connecting a tool is optional.`,
+  },
+  {
     q: 'Do I have to change or port my phone number?',
     a: 'No. You keep your number and forward calls to Sarah, so your customers and your marketing do not change. You can stop forwarding at any time.',
   },
@@ -128,6 +148,6 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     q: 'How much does it cost?',
-    a: `Plans start at $${STARTER_MONTHLY} a month, with a 14-day free trial (${TRIAL_CARD_PHRASE}, ${TRIAL_MINUTES} voice minutes included). Prices are shown above and on the pricing page.`,
+    a: `Plans start at $${STARTER_MONTHLY} a month when billed monthly, with a ${TRIAL.days}-day free trial (${TRIAL_CARD_PHRASE}, ${TRIAL_MINUTES} voice minutes included). Prices are shown above and on the pricing page.`,
  },
 ];
