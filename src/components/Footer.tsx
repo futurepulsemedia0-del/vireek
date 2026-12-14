@@ -10,6 +10,7 @@ import { PlatformEndorsement, EndorsementStructuredData } from '@/components/bra
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
 import { AppInstallCta } from '@/components/AppInstallCta';
+import { Logo } from '@/components/brand/Logo';
 
 const EMAIL = 'ali@vireek.com';
 const SARAH_PHONE_DISPLAY = '+1 (650) 910-6703';
@@ -499,7 +500,7 @@ export function Footer() {
       {/* Brand + navigation */}
       <div className={`${CONTAINER} grid gap-10 py-14 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-12`}>
         <div className="flex max-w-xs flex-col items-start gap-4">
-          <span className="text-2xl font-bold tracking-tight text-accent">Vireek</span>
+          <Logo variant="wordmark" size={30} />
           <p className="text-note leading-relaxed text-text-secondary">
             An AI voice receptionist for home-service businesses.
           </p>
