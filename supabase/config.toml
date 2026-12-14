@@ -189,3 +189,12 @@ verify_jwt = false
 verify_jwt = false
 [functions.chat-widget-answer]
 verify_jwt = false
+
+[functions.manage-subscription-plan]
+verify_jwt = false
+
+[functions.billing-profile]
+verify_jwt = false
+
+[functions.login-alert]
+verify_jwt = false
