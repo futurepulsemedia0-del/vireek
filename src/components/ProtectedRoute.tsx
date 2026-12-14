@@ -92,6 +92,11 @@ function useMfaPending(userId: string | null): boolean | null {
   return pending;
 }
 
+// Every dashboard route mounts its own ProtectedRoute. The full-screen loader is only for the FIRST gate pass of a
+// signed-in user; after that, page changes render immediately and the gates refresh silently (a redirect still
+// happens if a gate later says so).
+let gatePassedFor: string | null = null;
+
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
   const location = useLocation();
@@ -101,6 +106,14 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const legal = useLegalAcceptance(session?.user?.id ?? null, location.pathname);
   useLoginAlert(Boolean(session));
 
+  const userId = session?.user?.id ?? null;
+  const gatesBusy = mfa.loading || legal.loading;
+  useEffect(() => {
+    if (!userId) gatePassedFor = null;
+    else if (!gatesBusy) gatePassedFor = userId;
+  }, [userId, gatesBusy]);
+  const gatesAlreadyPassed = userId !== null && gatePassedFor === userId;
+
   if (loading) {
     return <RouteFallback variant="data" fullScreen />;
   }
@@ -108,7 +121,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   if (!session) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
-    if (mfa.loading || legal.loading) {
+  if (gatesBusy && !gatesAlreadyPassed) {
     return <RouteFallback variant="data" fullScreen />;
   }
 
