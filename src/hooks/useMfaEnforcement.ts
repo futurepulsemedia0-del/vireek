@@ -7,7 +7,7 @@ const MFA_OK_TTL_MS = 5 * 60 * 1000;
 let mfaOkCache: { userId: string; at: number } | null = null;
 // Unreadable answer (slow / 504) fails open; remember it briefly so page changes never wait on the slow call again.
 const MFA_UNKNOWN_TTL_MS = 60 * 1000;
-const MFA_FETCH_TIMEOUT_MS = 4000;
+const MFA_FETCH_TIMEOUT_MS = 2000;
 let mfaUnknownCache: { userId: string; at: number } | null = null;
 
 function mfaFresh(userId: string | null): boolean {
