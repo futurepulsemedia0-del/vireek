@@ -1,13 +1,78 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { motionClass, pressable } from '@/lib/ui/interaction';
 import { useConsentT } from '@/i18n/consentNamespace';
 
+export type BannerChoices = { analytics: boolean; marketing: boolean };
+type OptionalCategory = keyof BannerChoices;
+
+const OPTIONAL: readonly OptionalCategory[] = ['analytics', 'marketing'];
+
 // Accept and Reject MUST render from the SAME class string: equal size, colour and contrast (asserted in ConsentManager.test.tsx).
-const CHOICE_BASE = `focus-ring inline-flex min-h-touch w-full items-center justify-center rounded-control px-4 py-3 text-center text-sm font-semibold leading-tight ${motionClass} ${pressable}`;
-const CHOICE_EQUAL = `${CHOICE_BASE} bg-on-inverse text-surface-inverse hover:brightness-90`;
-const CHOICE_OUTLINE = `${CHOICE_BASE} border border-border-inverse text-on-inverse hover:brightness-125`;
+const BTN = `focus-ring inline-flex min-h-[3rem] w-full items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold leading-tight ${motionClass} ${pressable}`;
+const BTN_EQUAL = `${BTN} bg-on-inverse text-surface-inverse hover:brightness-90`;
+const BTN_OUTLINE = `${BTN} border border-border-inverse text-on-inverse hover:brightness-125`;
+const LINK = 'focus-ring inline-flex min-h-touch items-center rounded text-xs underline underline-offset-4 opacity-75 transition-opacity hover:opacity-100 motion-reduce:transition-none';
+const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-inverse py-2 lg:grid-cols-[13rem_minmax(0,1fr)_4rem] lg:gap-x-6 lg:py-4';
+
+/* ---- Signal line: flat when a category is off, a voice wave when it is on. Decorative only. ---- */
+const WAVE_FRAMES = 150; // about 2.5s at 60fps, then the line rests
+
+function wavePath(amplitude: number, seed: number, phase: number): string {
+  let d = '';
+  for (let x = 0; x <= 400; x += 4) {
+    const envelope = Math.pow(Math.max(0, Math.sin((Math.PI * x) / 400)), 1.4);
+    const y = 26 + amplitude * envelope * 20 * (Math.sin(x / 9 + phase + seed) * 0.6 + Math.sin(x / 23 - phase * 0.7 + seed * 3) * 0.4);
+    d += `${x ? 'L' : 'M'}${x} ${y.toFixed(1)}`;
+  }
+  return d;
+}
+const FLAT = wavePath(0, 0, 0);
+
+function prefersStillness(): boolean {
+  if (document.documentElement.classList.contains('a11y-reduce-motion')) return true;
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function SignalLine({ on, seed }: { on: boolean; seed: number }) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const amplitude = useRef(0);
+
+  useEffect(() => {
+    const path = pathRef.current;
+    const target = on ? 1 : 0;
+    if (!path || (target === 0 && amplitude.current === 0)) return undefined;
+
+    if (prefersStillness()) {
+      amplitude.current = target;
+      path.setAttribute('d', wavePath(target, seed, WAVE_FRAMES / 14));
+      return undefined;
+    }
+
+    let frame = 0;
+    let id = 0;
+    const tick = () => {
+      frame += 1;
+      const done = frame >= WAVE_FRAMES;
+      amplitude.current = done ? target : amplitude.current + (target - amplitude.current) * 0.09;
+      path.setAttribute('d', wavePath(amplitude.current, seed, frame / 14));
+      if (!done) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [on, seed]);
+
+  // The wrapper is deliberately not aria-hidden: screen reader mode in index.css removes [aria-hidden] nodes,
+  // which would collapse this grid column.
+  return (
+    <div className="order-last col-span-2 min-w-0 lg:order-none lg:col-span-1">
+      <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false" className={`block h-4 w-full transition-colors motion-reduce:transition-none lg:h-12 ${on ? 'text-accent' : 'text-on-inverse opacity-20'}`}>
+        <path ref={pathRef} d={FLAT} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
+  );
+}
 
 interface Props {
   /** True during the exit animation (the manager unmounts the banner right after). */
@@ -17,23 +82,33 @@ interface Props {
   onCustomize: () => void;
   /** X button or Escape: NOT a consent decision. Optional cookies stay off. */
   onDismiss: () => void;
-/** Extra legal links for the visitor's region (regional legal pack). None = the banner is unchanged. */
-extraLinks?: ReadonlyArray<{ path: string; label: string }>;
+  /** Stores a per-category decision. When given, the optional lines get switches; without it they are read-only. */
+  onSave?: (choices: BannerChoices) => void;
+  /** Extra legal links for the visitor's region (regional legal pack). None = the banner is unchanged. */
+  extraLinks?: ReadonlyArray<{ path: string; label: string }>;
 }
 
 /**
  * First-layer banner. Non-modal on purpose: it never blocks content, never traps focus and never
  * takes focus on its own (the manager announces it through a polite live region instead).
- * Fixed positioning => zero layout shift. Accept and Reject share one component, variant, size and
- * grid cell, so they are identical in size, style and contrast. Customize is a clearly visible third option.
+ * Fixed positioning => zero layout shift. Accept and Reject share one class string and equal grid
+ * cells, so they are identical in size, style and contrast. The buttons stay outside the scroll area,
+ * so they are reachable without scrolling on short screens.
  */
-export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onDismiss, extraLinks }: Props) {
+export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onDismiss, onSave, extraLinks }: Props) {
   const { t } = useConsentT();
   const ref = useRef<HTMLElement>(null);
   const [entered, setEntered] = useState(false);
+  // Optional categories always start off (no pre-ticked boxes).
+  const [choices, setChoices] = useState<BannerChoices>({ analytics: false, marketing: false });
+  const [touched, setTouched] = useState(false);
+  const [essentialLive, setEssentialLive] = useState(false);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setEntered(true));
+    const frame = requestAnimationFrame(() => {
+      setEntered(true);
+      setEssentialLive(true);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -58,50 +133,94 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
     onDismiss();
   };
 
-  const visible = entered && !leaving;
-  const show = visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-3 opacity-0';
-  const BTN = `focus-ring inline-flex min-h-touch w-full items-center justify-center rounded-control px-4 py-2.5 text-center text-sm font-semibold leading-tight ${motionClass} ${pressable}`;
-  const linkCls = 'focus-ring inline-flex min-h-touch items-center rounded underline underline-offset-2 transition-colors motion-reduce:transition-none';
-  const legal = (tone: string) => (
-    <>
-      <Link to="/privacy" className={`${linkCls} ${tone}`}>{t('banner.privacy')}</Link>
-      <Link to="/cookies" className={`${linkCls} ${tone}`}>{t('banner.cookies')}</Link>
-      {extraLinks?.map((l) => (
-        <Link key={l.path} to={l.path} className={`${linkCls} ${tone}`}>{l.label}</Link>
-      ))}
-    </>
-  );
-  const common = {
-    ref,
-    id: 'consent-banner',
-    'aria-label': t('banner.region'),
-    'aria-describedby': 'consent-banner-desc',
-    tabIndex: -1,
-    onKeyDown,
-  } as const;
+  const toggle = (category: OptionalCategory) => {
+    setChoices((current) => ({ ...current, [category]: !current[category] }));
+    setTouched(true);
+  };
 
-  const BTN_EQUAL = `${BTN} bg-text-primary text-bg-primary hover:opacity-90`;
+  const show = entered && !leaving ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0';
+
   return (
     <section
-      {...common}
-      className={`fixed inset-x-3 bottom-3 z-[70] max-h-[60dvh] overflow-y-auto overscroll-contain rounded-overlay border border-border bg-bg-primary/90 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-text-primary shadow-elevation-4 outline-none backdrop-blur-xl transition duration-300 ease-out motion-reduce:transition-none sm:inset-x-auto sm:bottom-6 sm:start-6 sm:w-[24rem] print:hidden ${show}`}
+      ref={ref}
+      id="consent-banner"
+      aria-label={t('banner.region')}
+      aria-describedby="consent-banner-desc"
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      className={`fixed inset-x-2 bottom-2 z-[70] flex max-h-[75dvh] flex-col overflow-hidden rounded-[1.75rem] border border-border-inverse bg-surface-inverse text-on-inverse shadow-elevation-4 outline-none transition duration-500 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-4 md:mx-auto md:max-w-[46rem] lg:bottom-6 lg:grid lg:max-h-[calc(100dvh-3rem)] lg:max-w-[73.75rem] lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:rounded-[2rem] print:hidden ${show}`}
     >
-      <div className="flex items-center gap-3">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-inset bg-gradient-to-br from-brand-from to-brand-to text-on-brand">
-          <ShieldCheck size={16} aria-hidden="true" />
-        </span>
-        <h2 id="consent-banner-title" className="min-w-0 flex-1 text-[0.95rem] font-semibold tracking-tight">{t('banner.title')}</h2>
-        <button type="button" onClick={onDismiss} aria-label={t('banner.close')} className="focus-ring -me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-text-muted transition-colors hover:text-text-primary motion-reduce:transition-none">
-          <X size={18} aria-hidden="true" />
+      <button type="button" onClick={onDismiss} aria-label={t('banner.close')} className="focus-ring absolute end-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface-inverse text-on-inverse hover:brightness-125 lg:end-3 lg:top-3">
+        <X size={18} aria-hidden="true" />
+      </button>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:contents">
+        <div className="px-5 pt-5 lg:row-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:border-e lg:border-border-inverse lg:px-9 lg:pb-6 lg:pt-10">
+          <h2 id="consent-banner-title" className="pe-12 text-[2rem] font-semibold leading-[0.95] tracking-[-0.045em] lg:max-w-[6ch] lg:pe-0 lg:text-[4.25rem]">
+            {t('banner.title')}
+          </h2>
+          <p id="consent-banner-desc" className="mt-2 max-w-[36ch] text-[0.8125rem] leading-relaxed opacity-75 lg:mt-5 lg:text-base">
+            {t('banner.body')}
+          </p>
+          <div className="flex flex-wrap gap-x-5 lg:mt-auto lg:pt-4">
+            <Link to="/privacy" className={LINK}>{t('banner.privacy')}</Link>
+            <Link to="/cookies" className={LINK}>{t('banner.cookies')}</Link>
+            {extraLinks?.map((link) => (
+              <Link key={link.path} to={link.path} className={LINK}>{link.label}</Link>
+            ))}
+          </div>
+        </div>
+
+        <ul className="px-5 lg:min-h-0 lg:overflow-y-auto lg:px-8 lg:pt-14">
+          <li className={ROW}>
+            <div>
+              <p className="text-[0.9375rem] font-semibold lg:text-lg">{t('banner.essential')}</p>
+              <p className="text-xs leading-snug opacity-70">{t('banner.essentialHint')}</p>
+            </div>
+            <SignalLine on={essentialLive} seed={0} />
+            <span className="justify-self-end text-end text-xs font-semibold">{t('banner.alwaysOn')}</span>
+          </li>
+          {OPTIONAL.map((category, index) => (
+            <li key={category} className={ROW}>
+              <div>
+                <p id={`consent-banner-${category}`} className="text-[0.9375rem] font-semibold lg:text-lg">{t(`banner.${category}`)}</p>
+                <p id={`consent-banner-${category}-hint`} className="text-xs leading-snug opacity-70">{t(`banner.${category}Hint`)}</p>
+              </div>
+              <SignalLine on={choices[category]} seed={(index + 1) * 2.1} />
+              {onSave ? (
+                // 44px hit area around a 32px track (index.css forces min-height: 44px on phone buttons).
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={choices[category]}
+                  aria-labelledby={`consent-banner-${category}`}
+                  aria-describedby={`consent-banner-${category}-hint`}
+                  onClick={() => toggle(category)}
+                  className="focus-ring flex h-11 w-14 items-center justify-self-end rounded-full"
+                >
+                  <span className={`flex h-8 w-14 items-center rounded-full border p-[3px] transition-colors motion-reduce:transition-none ${choices[category] ? 'border-accent bg-accent' : 'border-on-inverse'}`}>
+                    <span className={`h-6 w-6 rounded-full transition-all motion-reduce:transition-none ${choices[category] ? 'ms-6 bg-on-accent' : 'ms-0 bg-on-inverse'}`} />
+                  </span>
+                </button>
+              ) : (
+                <span className="justify-self-end text-end text-xs font-semibold opacity-70">{t('banner.off')}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="grid shrink-0 grid-cols-2 gap-2 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:col-start-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:px-8 lg:pb-7 lg:pt-5">
+        <button type="button" onClick={onReject} className={BTN_EQUAL}>{t('banner.reject')}</button>
+        <button type="button" onClick={onAcceptAll} className={BTN_EQUAL}>{t('banner.accept')}</button>
+        <button
+          type="button"
+          onClick={onSave && touched ? () => onSave(choices) : onCustomize}
+          className={`${BTN_OUTLINE} col-span-2 sm:col-span-1 sm:min-w-[11rem]`}
+        >
+          {onSave && touched ? t('banner.save') : t('banner.customize')}
         </button>
       </div>
-      <p id="consent-banner-desc" className="mt-2 text-[0.8125rem] leading-relaxed text-text-secondary">{t('banner.body')}</p>
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" onClick={onAcceptAll} className={BTN_EQUAL}>{t('banner.accept')}</button>
-        <button type="button" onClick={onReject} className={BTN_EQUAL}>{t('banner.reject')}</button>
-      </div>
-      <button type="button" onClick={onCustomize} className={`${BTN} mt-2 border border-border text-text-primary hover:bg-bg-tertiary`}>{t('banner.customize')}</button>
-      <div className="mt-1 flex flex-wrap gap-x-4 text-xs">{legal('text-text-muted hover:text-text-primary')}</div>
     </section>
   );
 }
