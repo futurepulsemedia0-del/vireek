@@ -1,12 +1,23 @@
 {
   "banner": {
-    "title": "Your cookie choices",
+    "region": "Cookie choices",
+    "title": "Your call.",
     "body": "We use essential cookies to run Vireek. With your permission we also use analytics (Google Analytics) and campaign measurement. Nothing optional loads until you choose.",
     "accept": "Accept all",
     "reject": "Reject non-essential",
     "customize": "Choose settings",
+    "save": "Save choices",
+    "close": "Close and keep optional cookies off",
     "privacy": "Privacy Policy",
-    "cookies": "Cookie Policy"
+    "cookies": "Cookie Policy",
+    "essential": "Essential",
+    "essentialHint": "Sign-in, security and your settings",
+    "analytics": "Analytics",
+    "analyticsHint": "Google Analytics: which pages are used",
+    "marketing": "Marketing measurement",
+    "marketingHint": "Which campaign link brought you here",
+    "alwaysOn": "Always on",
+    "off": "Off"
   },
   "center": {
     "title": "Cookie settings",
