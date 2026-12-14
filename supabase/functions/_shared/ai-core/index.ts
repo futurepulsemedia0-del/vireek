@@ -510,8 +510,6 @@ export async function askVireekAi(
   const accountId = opts.accountId ?? opts.security?.userId;
   await checkBudget(accountId, opts.task);
 
-  const result = await routeChat(
-    opts.task,
   // ---- Response cache (AI_RESPONSE_CACHE=1, per-call opt-in, deterministic requests only) ----
   const eligibility = cacheEligibility({
     flagOn: readCostFlags((n) => Deno.env.get(n)).responseCache,
@@ -555,6 +553,8 @@ export async function askVireekAi(
       };
     }
   }
+  const result = await routeChat(
+    opts.task,
     {
       system,
       messages: guardedMessages,
