@@ -1,5 +1,5 @@
-import { registryModelId } from './lib/modelRegistry.mjs';
 #!/usr/bin/env node
+import { registryModelId } from './lib/modelRegistry.mjs';
 // scripts/ingest-brand-knowledge.mjs
 //
 // Populates the `brand_knowledge` table (see
