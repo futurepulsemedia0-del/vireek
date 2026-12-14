@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Phone } from 'lucide-react';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
