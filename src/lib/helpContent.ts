@@ -197,6 +197,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         q: 'Where can I see my full notification history?',
         a: 'Dashboard → Notifications keeps a complete, searchable history and lets you mark items as read individually or all at once.',
+      },
       {
         q: 'How do the ringing alerts for emergency calls, missed calls and new leads work?',
         a: 'While Vireek is open in your browser or the app, one of these alerts opens a banner at the top of the dashboard. An emergency call rings every few seconds for up to a minute, until you tap Acknowledge. A missed call rings twice and a new lead chimes once. Tap Open to go straight to the call or lead, or Silence ringing to stop the sound while keeping the alert on screen. The sound follows the Sound switch in the notification bell, so turn it on there if you only see the banner.',
@@ -208,7 +209,6 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       {
         q: 'What do emergency, missed-call and new-lead alerts show on my phone\u2019s lock screen?',
         a: 'By default only a generic line such as Missed call or New lead, never the customer\u2019s name, number or address. Open the app to see the details. To show the full text on the lock screen, switch off Hide customer names and addresses on the lock screen in your mobile settings.',
-      },
       },
     ],
   },
