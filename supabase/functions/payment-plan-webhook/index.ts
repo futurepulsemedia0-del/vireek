@@ -20,7 +20,7 @@ Deno.serve(async (req: Request) => {
   const obj = event?.data?.object;
   const planId = obj?.metadata?.payment_plan_id as string | undefined;
   const PLAN_EVENTS = ["checkout.session.completed", "payment_intent.succeeded", "payment_intent.processing", "payment_intent.requires_action", "payment_intent.payment_failed"];
-  if (!planId || !PLAN_EVENTS.includes(event.type)) return json({ received: true, ignored: true }); return json({ received: true, ignored: true });
+  if (!planId || !PLAN_EVENTS.includes(event.type)) return json({ received: true, ignored: true });
 
   const secretKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
   const admin = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
@@ -74,4 +74,5 @@ Deno.serve(async (req: Request) => {
     console.error(JSON.stringify({ event: "payment_plan_webhook_failed", type: event?.type, error: error instanceof Error ? error.message : String(error) }));
     return json({ error: "Webhook handling failed." }, 500); // Stripe retries; RPCs are idempotent
   }
+  });
 });
