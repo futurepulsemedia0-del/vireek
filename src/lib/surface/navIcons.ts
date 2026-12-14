@@ -34,7 +34,7 @@ import {
   LocateFixed, Lock, LockKeyhole, LogOut, Magnet, Mail, MailPlus, Mailbox,
   Map, MapPin, MapPinOff, MapPinned, Medal, Megaphone, Merge, MessageCircle,
   MessageCircleQuestion, MessageSquare, MessageSquareHeart, MessageSquarePlus, MessageSquareQuote, MessageSquareText, MessagesSquare, Mic,
-  Microscope, Milestone, MonitorPlay, MonitorSmartphone, MousePointerClick, MousePointerSquare, Navigation, Network,
+  Microscope, Milestone, MonitorPlay, MonitorSmartphone, MousePointerClick, SquareMousePointer as MousePointerSquare, Navigation, Network,
   Newspaper, Nfc, NotebookPen, NotebookTabs, NotebookText, NotepadText, NotepadTextDashed, Nut,
   Orbit, Package, Package2, PackageCheck, PackageOpen, PackageSearch, Paintbrush, Palette,
   PanelRight, PartyPopper, PencilRuler, Percent, Phone, PhoneCall, PhoneForwarded, PhoneIncoming,
