@@ -34,7 +34,6 @@ export function AccessibilityStatementContent() {
       <section className="mt-10">
         <h2 className="text-xl font-semibold text-text-primary">Ongoing work</h2>
         <p className="mt-3 text-sm leading-relaxed text-text-secondary">
-        <p className="mt-3 text-sm leading-relaxed text-text-secondary">
           Accessibility is an ongoing process, not a one-time audit. Automated axe-core checks run on a sample of
           pages in our continuous integration for pull requests. For the current status and known issues, see our{' '}
           <a href="/accessibility/conformance" className="font-semibold text-accent underline underline-offset-2">WCAG conformance statement</a>.
