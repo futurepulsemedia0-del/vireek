@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLegalAcceptanceT } from '@/i18n/legalAcceptanceNamespace';
 
-/** Non-blocking notice while updated legal terms are inside their grace window. [COUNSEL] wording lives in locales/*/legalAcceptance.json */
+/** Non-blocking notice while updated legal terms are inside their grace window. [COUNSEL] wording lives in locales/<lang>/legalAcceptance.json */
 export function LegalGraceBanner({ deadline }: { deadline: string | null }) {
   const { t, language } = useLegalAcceptanceT();
   if (!deadline) return null;
