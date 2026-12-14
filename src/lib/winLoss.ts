@@ -51,7 +51,7 @@ export interface WinLossRecord {
 
 export type WinLossPayload = Pick<
   WinLossRecord,
-  'deal_name' | 'outcome' | 'competitor' | 'reasons' | 'notes' | 'closed_on' | 'deal_value_cents' | 'interview_status' | 'stage'.
+  'deal_name' | 'outcome' | 'competitor' | 'reasons' | 'notes' | 'closed_on' | 'deal_value_cents' | 'interview_status' | 'stage'
 >;
 
 export interface WinLossDraft {
@@ -63,11 +63,12 @@ export interface WinLossDraft {
   closedOn: string;
   dealValue: string; // whole or decimal dollars, as typed
   interviewStatus: InterviewStatus;
+  stage: string;
 }
 
 export type DraftErrorKey =
   | 'dealNameRequired' | 'dealNameTooLong' | 'outcomeRequired' | 'competitorRequiredForLoss' | 'competitorTooLong'
-  | 'reasonsRequired' | 'reasonsTooMany' | 'notesTooLong' | 'dateInvalid' | 'dateFuture' | 'valueInvalid';
+  | 'reasonsRequired' | 'reasonsTooMany' | 'notesTooLong' | 'dateInvalid' | 'dateFuture' | 'valueInvalid' | 'stageInvalid';
 
 export type DraftErrors = Partial<Record<keyof WinLossDraft, DraftErrorKey>>;
 
@@ -84,6 +85,7 @@ export const draftFromRecord = (r: WinLossRecord): WinLossDraft => ({
   closedOn: r.closed_on,
   dealValue: r.deal_value_cents === null ? '' : String(r.deal_value_cents / 100),
   interviewStatus: r.interview_status,
+  stage: r.stage ?? '',
 });
 
 /** "1,250.50" / "1250" -> cents. null = blank. NaN = invalid. */
@@ -149,13 +151,13 @@ export function validateDraft(
       closed_on: d.closedOn,
       deal_value_cents: cents,
       interview_status: d.interviewStatus,
-      stage: stage || null,.
+      stage: stage || null,
     },
   };
 }
 
 // ---------- aggregate view (win_loss_summary) ----------
-export type SummaryDimension = 'overall' | 'competitor' | 'reason' | 'quarter' | 'stage';.
+export type SummaryDimension = 'overall' | 'competitor' | 'reason' | 'quarter' | 'stage';
 
 export interface SummaryRow {
   dimension: SummaryDimension;
@@ -176,7 +178,7 @@ export function groupSummary(rows: readonly SummaryRow[]): GroupedSummary {
   const out: GroupedSummary = { overall: [], competitor: [], reason: [], quarter: [], stage: [] };
   for (const r of rows) if (r.dimension in out) out[r.dimension].push(r);
   out.quarter.sort((a, b) => b.bucket.localeCompare(a.bucket));
-  for (const k of ['competitor', 'reason', 'stage'] as const.) {
+  for (const k of ['competitor', 'reason', 'stage'] as const) {
     out[k].sort((a, b) => b.decided + b.no_decisions - (a.decided + a.no_decisions) || a.bucket.localeCompare(b.bucket));
   }
   return out;
