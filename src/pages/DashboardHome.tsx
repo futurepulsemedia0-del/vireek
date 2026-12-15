@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { GettingStartedCard } from '@/components/GettingStartedCard';
 import { TodayHome } from '@/components/today/TodayHome';
@@ -10,18 +11,24 @@ import { useSimpleMode } from '@/hooks/useSimpleMode';
  */
 export function DashboardHome() {
   const { active, setShowEverything } = useSimpleMode();
+  const { t } = useTranslation('dashboard');
   if (!active) return <DashboardPage />;
+  // A plain <div>: the dashboard shell already provides <main> and the page padding.
   return (
-    <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-text-primary">Today</h1>
-          <p className="text-sm text-text-secondary">What your receptionist did today, and what needs you.</p>
+          <h1 className="text-page-title text-text-primary">{t('home.today.title', { defaultValue: 'Today' })}</h1>
+          <p className="mt-1 text-sm text-text-secondary">
+            {t('home.today.subtitle', { defaultValue: 'What your receptionist did today, and what needs you.' })}
+          </p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setShowEverything(true)}>Show all features</Button>
+        <Button variant="secondary" size="sm" onClick={() => setShowEverything(true)}>
+          {t('nav.simple.show', { defaultValue: 'Show all features' })}
+        </Button>
       </header>
       <GettingStartedCard />
       <TodayHome />
-    </main>
+    </div>
   );
 }
