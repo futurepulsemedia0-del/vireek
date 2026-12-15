@@ -41,13 +41,13 @@ function NavAnchor({
 
 function MegaItemLink({ link, compact, onNavigate }: { link: MegaLink; compact?: boolean; onNavigate: () => void }) {
   const cls = `focus-ring block rounded-lg px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
-    compact ? 'py-1.5' : 'py-2'
+    compact ? 'py-1' : 'py-1.5'
   }`;
   return (
     <NavAnchor href={link.href} className={cls} onClick={onNavigate}>
-      <span className="block text-sm font-medium text-text-primary">{link.label}</span>
+      <span className="block text-[0.8125rem] font-medium text-text-primary">{link.label}</span>
       {!compact && link.description && (
-        <span className="mt-0.5 block text-[0.8125rem] leading-snug text-text-secondary">{link.description}</span>
+        <span className="mt-0.5 block text-xs leading-snug text-text-secondary">{link.description}</span>
       )}
     </NavAnchor>
   );
@@ -59,8 +59,8 @@ function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () 
     <>
       <div className="flex items-stretch gap-2 p-2">
         {panel.groups.map((g) => (
-          <div key={g.title} className={g.compact ? 'w-44' : 'w-56'}>
-            <p className="px-3 pb-1.5 pt-2 text-[0.8125rem] font-medium text-text-secondary">{g.title}</p>
+          <div key={g.title} className={g.compact ? 'w-40' : 'w-52'}>
+            <p className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">{g.title}</p>
             <ul>
               {g.links.map((l) => (
                 <li key={`${l.href}-${l.label}`}>
@@ -71,14 +71,14 @@ function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () 
           </div>
         ))}
         {f && (
-          <div className="ms-1 hidden w-60 flex-col rounded-xl bg-bg-tertiary p-4 xl:flex">
-            <p className="text-[0.8125rem] font-medium text-text-secondary">{f.eyebrow}</p>
-            <p className="mt-1 text-base font-semibold leading-snug text-text-primary">{f.title}</p>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">{f.description}</p>
+          <div className="ms-1 hidden w-56 flex-col rounded-xl bg-bg-tertiary p-4 xl:flex">
+            <p className="text-xs font-medium text-text-secondary">{f.eyebrow}</p>
+            <p className="mt-1 text-sm font-semibold leading-snug text-text-primary">{f.title}</p>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-text-secondary">{f.description}</p>
             <NavAnchor
               href={f.cta.href}
               onClick={onNavigate}
-              className="focus-ring group mt-auto inline-flex items-center gap-1.5 rounded pt-4 text-sm font-semibold text-accent"
+              className="focus-ring group mt-auto inline-flex items-center gap-1.5 rounded pt-4 text-[0.8125rem] font-semibold text-accent"
             >
               {f.cta.label}
               <ArrowRight size={14} className={ARROW} aria-hidden="true" />
@@ -90,7 +90,7 @@ function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () 
         <NavAnchor
           href={panel.overview.href}
           onClick={onNavigate}
-          className="focus-ring group inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-bg-tertiary"
+          className="focus-ring group inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[0.8125rem] font-medium text-text-primary transition-colors duration-150 hover:bg-bg-tertiary"
         >
           {panel.overview.label}
           <ArrowRight size={14} className={ARROW} aria-hidden="true" />
@@ -247,13 +247,13 @@ export function DesktopMegaNav() {
       onBlur={onWrapBlur}
     >
       <nav aria-label="Main">
-        <ul className="flex items-center gap-1.5">
+        <ul className="flex items-center gap-1">
           {NAV_ITEMS.map((item, index) => {
             const label = t(item.labelKey);
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
+            const cls = `focus-ring group relative inline-flex h-8 items-center gap-1 rounded-full px-3 text-[0.8125rem] font-medium transition-colors duration-150 ${
               open
                 ? 'bg-text-primary text-bg-primary'
                 : active
@@ -278,7 +278,7 @@ export function DesktopMegaNav() {
                     onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen(item.id)}
                   >
                     {label}
-                    <ChevronDown size={13} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={12} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
