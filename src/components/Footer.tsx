@@ -6,7 +6,6 @@ import {
   useState,
   type FormEvent,
   type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -422,46 +421,64 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 /*  Accordion row. Links stay in the DOM when closed (SEO).            */
 /* ------------------------------------------------------------------ */
 
-/** Pointer position for the soft header glow; written straight to CSS, so no re-renders. */
-const trackPointer = (e: PointerEvent<HTMLElement>) => {
-  if (e.pointerType !== 'mouse') return;
-  const { left } = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--x', `${e.clientX - left}px`);
-};
+/** Hovering or keyboard-focusing one item softens its siblings. */
+const DIM_ROWS =
+  '[@media(hover:hover)]:[&:has(>li>h3>button:hover)>li>h3>button:not(:hover):not([aria-expanded=true])]:opacity-50 [&:has(>li>h3>button:focus-visible)>li>h3>button:not(:focus-visible):not([aria-expanded=true])]:opacity-50';
+const DIM_LINKS =
+  '[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-50 [&:has(a:focus-visible)_a:not(:focus-visible)]:opacity-50';
 
-/** Hovering one item softens its siblings. Mouse devices only. */
-const DIM_ROWS = '[@media(hover:hover)]:[&:has(>li>h3>button:hover)>li>h3>button:not(:hover):not([aria-expanded=true])]:opacity-50';
-const DIM_LINKS = '[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-50';
+/** Closed content uses hidden="until-found", so Ctrl+F still finds it and opens the row. */
+function useUntilFound(open: boolean, onFound: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+  const found = useRef(onFound);
+  found.current = onFound;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const delay = first.current ? 0 : 300; // let the closing animation finish
+    first.current = false;
+    if (open) {
+      el.removeAttribute('hidden');
+      return;
+    }
+    const timer = window.setTimeout(() => el.setAttribute('hidden', 'until-found'), delay);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onMatch = () => found.current();
+    el.addEventListener('beforematch', onMatch);
+    return () => el.removeEventListener('beforematch', onMatch);
+  }, []);
+
+  return ref;
+}
 
 function AccordionRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const id = useId();
-  const single = row.sections.length === 1;
-  const total = row.sections.reduce((sum, section) => sum + section.links.length, 0);
-  const hasCurrent = row.sections.some((section) => section.links.some(([, href]) => href === pathname));
+  const panelId = useId();
+  const contentRef = useUntilFound(open, onToggle);
 
   const links = (section: Group) =>
-    section.links.map(([label, href], index) => {
+    section.links.map(([label, href]) => {
       const current = pathname === href;
       return (
-        <li
-          key={href}
-          style={{ transitionDelay: open ? `${Math.min(index * 18, 240)}ms` : '0ms' }}
-          className={`break-inside-avoid transition-[opacity,transform] duration-slow ease-out-expo motion-reduce:!delay-0 motion-reduce:transition-none ${
-            open ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
-          }`}
-        >
+        <li key={href} className="flex min-h-[3rem] items-center border-b border-border last:border-b-0 md:min-h-[4rem]">
           <Link
             to={href}
             aria-current={current ? 'page' : undefined}
-            className={`focus-ring group/link inline-flex items-center gap-1.5 rounded py-2 text-sm transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary md:py-1.5 ${
+            className={`focus-ring group/link pointer-events-auto inline-flex items-center gap-1.5 rounded py-2 text-base transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary ${
               current ? 'font-medium text-text-primary' : 'text-text-secondary'
             }`}
           >
             {t(`footerLinks.${href}`, { defaultValue: label })}
             <ArrowUpRight
-              className="h-3 w-3 shrink-0 -translate-x-1 text-accent opacity-0 transition-[opacity,transform] duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 motion-reduce:transition-none"
+              className="h-3.5 w-3.5 shrink-0 opacity-60 transition-[opacity,transform] duration-200 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:opacity-100 motion-reduce:transform-none motion-reduce:transition-none rtl:-scale-x-100"
               aria-hidden="true"
             />
           </Link>
@@ -470,75 +487,45 @@ function AccordionRow({ row, open, onToggle }: { row: Row; open: boolean; onTogg
     });
 
   return (
-    <li className="relative border-b border-border">
+    <li data-accordion-row className="border-b border-border md:min-h-[4rem]">
       <h3>
         <button
           type="button"
-          id={`${id}-header`}
           data-accordion-header
           aria-expanded={open}
-          aria-controls={`${id}-panel`}
+          aria-controls={panelId}
           onClick={onToggle}
-          onPointerMove={trackPointer}
-          className={`focus-ring group/row relative flex min-h-[3.75rem] w-full items-center justify-between gap-4 overflow-hidden rounded-lg text-start text-base font-medium transition-[color,opacity] duration-base hover:text-text-primary focus-visible:text-text-primary ${
+          className={`focus-ring flex h-14 w-full items-center justify-between gap-4 rounded text-start text-base font-medium transition-[color,opacity] duration-base hover:text-text-primary focus-visible:text-text-primary md:h-16 ${
             open ? 'text-text-primary' : 'text-text-secondary'
           }`}
         >
-          <span
+          {t(row.key, { defaultValue: row.title })}
+          <ChevronDown
+            className={`h-5 w-5 shrink-0 transition-transform duration-slow ease-out-expo motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+            strokeWidth={1.5}
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(220px_circle_at_var(--x,50%)_50%,rgb(var(--accent-primary)/0.09),transparent_70%)] opacity-0 transition-opacity duration-slow group-hover/row:opacity-100 motion-reduce:hidden"
           />
-          <span className="relative flex items-center gap-2.5 transition-transform duration-slow ease-out-expo group-hover/row:translate-x-1 rtl:group-hover/row:-translate-x-1 motion-reduce:transform-none motion-reduce:transition-none">
-            {t(row.key, { defaultValue: row.title })}
-            {hasCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
-          </span>
-          <span className="relative flex items-center gap-3">
-            <span
-              aria-hidden="true"
-              className={`text-xs font-normal tabular-nums transition-opacity duration-base ${open ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100'}`}
-            >
-              {total}
-            </span>
-            <span
-              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-interactive duration-slow ease-out-expo motion-reduce:transition-none ${
-                open ? 'rotate-180 border-accent/50 text-accent' : 'border-transparent group-hover/row:border-border'
-              }`}
-            >
-              <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            </span>
-          </span>
         </button>
       </h3>
 
-      {/* Accent line that draws across the divider on hover and stays while open */}
-      <span
-        aria-hidden="true"
-        className={`absolute inset-x-0 -bottom-px h-px origin-left bg-accent transition-transform duration-slow ease-out-expo rtl:origin-right motion-reduce:transition-none ${
-          open ? 'scale-x-100' : 'scale-x-0'
-        }`}
-      />
-
+      {/* From md up the links sit beside the title, in the second half of the row */}
       <div
-        id={`${id}-panel`}
-        role="region"
-        aria-labelledby={`${id}-header`}
-        className={`grid transition-[grid-template-rows,visibility] duration-slow ease-out-expo motion-reduce:transition-none ${
-          open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'
+        id={panelId}
+        className={`pointer-events-none grid transition-[grid-template-rows,opacity] duration-slow ease-out-expo motion-reduce:transition-none md:-mt-16 md:ms-[50%] ${
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          {single ? (
-            <ul className={`${DIM_LINKS} gap-x-8 px-1 pb-6 pt-2 sm:columns-2 lg:columns-3`}>{links(row.sections[0])}</ul>
-          ) : (
-            <div className="grid gap-x-8 gap-y-6 px-1 pb-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-              {row.sections.map((section) => (
-                <div key={section.key}>
-                  <h4 className="pb-1 text-xs font-semibold text-text-primary">{t(section.key, { defaultValue: section.title })}</h4>
-                  <ul className={DIM_LINKS}>{links(section)}</ul>
-                </div>
-              ))}
-            </div>
-          )}
+          <div ref={contentRef} className="px-1.5 pe-10 [&[hidden=until-found]]:!block [&[hidden=until-found]]:[content-visibility:hidden]">
+            {row.sections.map((section) => (
+              <div key={section.key} className="border-b border-border last:border-b-0">
+                {row.sections.length > 1 && (
+                  <h4 className="pt-6 text-xs font-semibold text-text-primary">{t(section.key, { defaultValue: section.title })}</h4>
+                )}
+                <ul className={DIM_LINKS}>{links(section)}</ul>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </li>
@@ -559,14 +546,16 @@ function LinkFinder() {
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState('');
-  const [openRow, setOpenRow] = useState<string | null>(null);
+  const [openRows, setOpenRows] = useState<readonly string[]>([]);
+
+  const toggle = (key: string) => setOpenRows((rows) => (rows.includes(key) ? rows.filter((k) => k !== key) : [...rows, key]));
 
   const label = (text: string, href: string) => t(`footerLinks.${href}`, { defaultValue: text });
 
   // A new page starts with a closed list and an empty search.
   useEffect(() => {
     setQuery('');
-    setOpenRow(null);
+    setOpenRows([]);
   }, [pathname]);
 
   // "/" focuses the search, only while the finder is on screen and nobody is typing.
@@ -638,10 +627,12 @@ function LinkFinder() {
   // Arrow keys, Home and End move between headers; Escape closes the open one.
   const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
     const headers = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-accordion-header]'));
-    if (e.key === 'Escape' && openRow) {
-      const header = (e.target as HTMLElement).closest('li.relative')?.querySelector<HTMLButtonElement>('[data-accordion-header]');
-      setOpenRow(null);
-      header?.focus();
+    if (e.key === 'Escape') {
+      const header = (e.target as HTMLElement).closest('[data-accordion-row]')?.querySelector<HTMLButtonElement>('[data-accordion-header]');
+      if (header?.getAttribute('aria-expanded') === 'true') {
+        header.click();
+        header.focus();
+      }
       return;
     }
     const index = headers.indexOf(e.target as HTMLButtonElement);
@@ -653,12 +644,10 @@ function LinkFinder() {
   };
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-6">
-      <p aria-live="polite" className="sr-only">
-        {needle ? t('footer.searchCount', { defaultValue: '{{total}} results', total: results.length }) : ''}
-      </p>
-
-          <div role="search" className="relative w-full md:ms-auto md:w-72">
+    <div ref={rootRef} className={ROW}>
+      <div className="flex flex-col items-start gap-6">
+        <Logo variant="wordmark" size={30} />
+          <div role="search" className="relative w-full max-w-sm">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -692,6 +681,13 @@ function LinkFinder() {
               </kbd>
             )}
           </div>
+      </div>
+
+      <div className="min-w-0">
+      <p aria-live="polite" className="sr-only">
+        {needle ? t('footer.searchCount', { defaultValue: '{{total}} results', total: results.length }) : ''}
+      </p>
+
 
       {/* Results */}
       <div id={`${id}-results`} className={needle ? 'md:min-h-[24rem]' : 'hidden'}>
@@ -721,9 +717,10 @@ function LinkFinder() {
 
       <ul onKeyDown={onListKey} className={needle ? 'hidden' : `${DIM_ROWS} border-t border-border`}>
         {ROWS.map((row) => (
-          <AccordionRow key={row.key} row={row} open={openRow === row.key} onToggle={() => setOpenRow((v) => (v === row.key ? null : row.key))} />
+          <AccordionRow key={row.key} row={row} open={openRows.includes(row.key)} onToggle={() => toggle(row.key)} />
         ))}
       </ul>
+      </div>
     </div>
   );
 }
@@ -942,66 +939,72 @@ export function Footer() {
         </div>
       )}
 
-      {/* Brand + link finder */}
-      <div className={`${CONTAINER} ${ROW} pb-12 pt-14`}>
-        <div className="flex max-w-sm flex-col items-start gap-6">
-          <Logo variant="wordmark" size={30} />
-          <div>
-            <h2 className="text-base font-medium text-text-primary">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              {t('footer.mission', {
-                defaultValue:
-                  'Vireek is an AI voice receptionist for home-service businesses. It answers, qualifies leads and escalates urgent jobs, day or night.',
-              })}
-            </p>
-          </div>
-        </div>
-
-        <Reveal>
-          <nav aria-label="Footer">
-            <LinkFinder />
-          </nav>
-        </Reveal>
-      </div>
+      {/* Logo + search | accordion */}
+      <Reveal>
+        <nav aria-label="Footer" className={`${CONTAINER} pb-4 pt-14`}>
+          <LinkFinder />
+        </nav>
+      </Reveal>
 
       <div className={CONTAINER}>
         <Reveal>
           <FooterNewsletter />
         </Reveal>
 
-        {/* Contact and preferences */}
-        <div className="flex flex-col gap-5 border-t border-border py-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <ul className="-ms-3 flex items-center">
+        {/* Social and contact | mission | log in */}
+        <div className={`${ROW} border-t border-border py-12`}>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-xs text-text-secondary">
+              © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
+            </p>
+            <ul className="-ms-3 flex flex-wrap items-center">
               {SOCIAL_LINKS.map(({ label, href, icon }) => (
                 <li key={href}>
                   <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} title={label} className={ICON_LINK}>
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
                       <path d={icon} />
                     </svg>
                   </a>
                 </li>
               ))}
             </ul>
-            <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
             <CopyEmail />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <CurrencySwitcher className="h-8 max-w-[10.5rem] !rounded-lg !px-2 !py-0 !text-xs !font-medium !text-text-secondary hover:border-accent/40" />
-            <AppInstallCta
-              variant="compact"
-              className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!px-2.5 [&_a]:!text-xs [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!px-2.5 [&_button]:!text-xs [&_svg]:!h-3.5 [&_svg]:!w-3.5"
-            />
+          <div className="grid content-start gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="max-w-md">
+              <h2 className="text-base font-medium text-text-primary">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
+              <p className="mt-1 text-base leading-relaxed text-text-secondary">
+                {t('footer.mission', {
+                  defaultValue:
+                    'Vireek is an AI voice receptionist for home-service businesses. It answers, qualifies leads and escalates urgent jobs, day or night.',
+                })}
+              </p>
+            </div>
+            <div>
+              <h2 className="text-base font-medium text-text-primary">{t('footerLinks./login', { defaultValue: 'Log In' })}</h2>
+              <ul className="mt-1">
+                {(
+                  [
+                    ['footer.dashboard', 'Vireek dashboard', '/login'],
+                    ['footer.ctaButton', 'Start free', '/signup'],
+                  ] as const
+                ).map(([key, label, href]) => (
+                  <li key={href}>
+                    <Link to={href} className={`${UTILITY} gap-1.5 text-base`}>
+                      {t(key, { defaultValue: label })}
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-60 rtl:-scale-x-100" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Legal line */}
+        {/* Preferences and legal line */}
         <div className="flex flex-col gap-3 border-t border-border py-6 text-xs text-text-secondary">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6">
-              <p>
-                © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
-              </p>
               <Link to="/sitemap" className={UTILITY}>
                 {t('footerLinks./sitemap', { defaultValue: 'Sitemap' })}
               </Link>
@@ -1011,13 +1014,21 @@ export function Footer() {
               <BottomButton onClick={openAccessibilityCenter}>
                 {t('footer.accessibilityPreferences', { defaultValue: 'Accessibility Preferences' })}
               </BottomButton>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-6">
-              <p className="flex items-center gap-2">
+              <p className="flex min-h-touch items-center gap-2">
                 <CreditCard className="h-4 w-4 text-graphic-muted" aria-hidden="true" />
                 {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
               </p>
-              <button type="button" onClick={scrollToTop} className={`${UTILITY} group/top gap-1.5`}>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {/* 32px pill, 44px touch target */}
+              <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-border">
+                <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-text-secondary md:!text-xs [&>option]:bg-bg-secondary" />
+              </span>
+              <AppInstallCta
+                variant="compact"
+                className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!px-2.5 [&_a]:!text-xs [&_button]:relative [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!px-2.5 [&_button]:!text-xs [&_button]:after:absolute [&_button]:after:inset-x-0 [&_button]:after:-inset-y-1.5 [&_button]:after:content-[''] [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1.5 [&_a]:after:content-[''] [&_svg]:!h-3.5 [&_svg]:!w-3.5"
+              />
+              <button type="button" onClick={scrollToTop} className={`${UTILITY} group/top gap-1.5 ps-4`}>
                 {t('footer.backToTop', { defaultValue: 'Back to top' })}
                 <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover/top:-translate-y-0.5" aria-hidden="true" />
               </button>
