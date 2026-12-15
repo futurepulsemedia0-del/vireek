@@ -39,7 +39,7 @@ function DesktopActions() {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
   const primary =
-    'focus-ring group relative hidden h-9 items-center gap-1.5 overflow-hidden rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent shadow-sm transition-all duration-200 hover:shadow-glow-accent active:scale-95 lg:flex';
+    'focus-ring group relative hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent transition-all duration-200 hover:shadow-glow-accent active:scale-95 lg:flex';
 
   if (signedIn) {
     return (
@@ -55,7 +55,6 @@ function DesktopActions() {
       <Link to="/signup" className={primary}>
         <span className="relative">{t('cta.startFreeTrial')}</span>
         <ArrowRight size={15} className="relative transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-        <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-500 group-hover:translate-x-full motion-reduce:hidden rtl:hidden" />
       </Link>
     </>
   );
@@ -66,7 +65,7 @@ function TabletCta() {
   const { t } = useTranslation();
   if (useIsSignedIn()) return null;
   return (
-    <Link to="/signup" className="focus-ring hidden h-10 items-center rounded-xl bg-accent px-4 text-sm font-semibold text-on-accent shadow-sm sm:flex lg:hidden">
+    <Link to="/signup" className="focus-ring hidden h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent sm:flex lg:hidden">
       {t('cta.startFreeTrial')}
     </Link>
   );
@@ -76,7 +75,7 @@ function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
   const base =
-    'focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all active:scale-[0.98]';
+    'focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all active:scale-[0.98]';
   return (
     <div className="space-y-3 border-t border-border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
       {signedIn ? (
@@ -120,7 +119,7 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary lg:hidden"
+      className="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary lg:hidden"
     >
       <div className="relative flex h-4 w-5 flex-col justify-between">
         <motion.span
@@ -316,9 +315,9 @@ export function SiteHeader() {
               animate={{ x: 0 }}
               exit={{ x: isRtl ? '-100%' : '100%' }}
               transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
-              className="fixed inset-y-0 end-0 z-modal flex w-11/12 max-w-sm flex-col border-s border-border bg-bg-secondary shadow-elevation-4 lg:hidden"
+              className="fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border lg:hidden"
             >
-              <div className="flex items-center justify-between border-b border-border px-5 py-4">
+              <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
                   <Logo px={32} />
                   <span className="text-base font-bold tracking-tight text-text-primary">Vireek</span>
@@ -327,7 +326,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => closeDrawer(true)}
                   aria-label={t('menu.close')}
-                  className="focus-ring flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg-tertiary text-text-secondary transition-colors hover:text-text-primary active:scale-95"
+                  className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg-tertiary text-text-secondary transition-colors hover:text-text-primary active:scale-95"
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18M6 6l12 12" />
