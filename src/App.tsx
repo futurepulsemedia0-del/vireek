@@ -3239,14 +3239,6 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-<Route
-  path="/dashboard/pilot-results"
-  element={
-    <ProtectedRoute>
-      <PilotResultsPage />
-    </ProtectedRoute>
-  }
-/>
         <Route
           path="/dashboard/revenue-protection"
           element={
@@ -3268,14 +3260,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <WorkflowCompilerPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/workflows"
-          element={
-            <ProtectedRoute>
-              <WorkflowsPage />
             </ProtectedRoute>
           }
         />
@@ -3587,14 +3571,6 @@ function AppRoutes() {
        </ProtectedRoute>
      }
    />
-   <Route
-     path="/dashboard/bi-connectors"
-     element={
-       <ProtectedRoute>
-         <BiConnectorsPage />
-       </ProtectedRoute>
-     }
-   />
         <Route
           path="/dashboard/reports/scheduled"
           element={
@@ -3620,7 +3596,7 @@ function AppRoutes() {
   }
 />
 <Route
-  path="/dashboard/accounting"
+  path="/dashboard/accounting/overview"
   element={
     <ProtectedRoute>
       <AccountingPage />
@@ -3724,26 +3700,10 @@ function AppRoutes() {
   }
 />
 <Route
-  path="/dashboard/bank-intelligence"
-  element={
-    <ProtectedRoute>
-      <BankIntelligencePage />
-    </ProtectedRoute>
-  }
-/>
-<Route
   path="/dashboard/payroll"
   element={
     <ProtectedRoute>
       <PayrollPage />
-    </ProtectedRoute>
-  }
-/>
-<Route
-  path="/dashboard/tax"
-  element={
-    <ProtectedRoute>
-      <TaxCenterPage />
     </ProtectedRoute>
   }
 />
@@ -3789,14 +3749,6 @@ function AppRoutes() {
         />
         <Route path="/dashboard/settings/statuses" element={<ProtectedRoute><StatusSettingsPage /></ProtectedRoute>} />
         <Route path="/dashboard/settings/center" element={<ProtectedRoute><SettingsCenterPage /></ProtectedRoute>} />
-        <Route
-          path="/dashboard/settings/statuses"
-          element={
-            <ProtectedRoute>
-              <StatusSettingsPage />
-            </ProtectedRoute>
-          }
-        />
         <Route
           path="/dashboard/settings/chat-widget"
           element={
@@ -3874,14 +3826,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <ProtectionPlansPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/service-recovery"
-          element={
-            <ProtectedRoute>
-              <ServiceRecoveryPage />
             </ProtectedRoute>
           }
         />
@@ -3970,14 +3914,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <GiftCardsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/loyalty"
-          element={
-            <ProtectedRoute>
-              <LoyaltyPage />
             </ProtectedRoute>
           }
         />
@@ -4443,14 +4379,6 @@ function AppRoutes() {
           }
         />
         <Route
-          path="/dashboard/fixed-assets"
-          element={
-            <ProtectedRoute>
-              <FixedAssetsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/dashboard/break-compliance"
           element={
             <ProtectedRoute>
@@ -4479,14 +4407,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <HelpPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/inventory"
-          element={
-            <ProtectedRoute>
-              <InventoryPage />
             </ProtectedRoute>
           }
         />
@@ -4797,14 +4717,6 @@ function AppRoutes() {
           }
         />
         <Route
-          path="/dashboard/adaptive-diagnostics"
-          element={
-            <ProtectedRoute>
-              <AdaptiveDiagnosticsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/dashboard/live-copilot"
           element={
             <TechnicianRoute>
@@ -5069,7 +4981,7 @@ function AppRoutes() {
           }
         />
 <Route
-  path="/dashboard/insights"
+  path="/dashboard/settings/insights"
   element={
     <ProtectedRoute>
       <InsightsSettingsPage />
@@ -5433,14 +5345,6 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <FinancingPartnersPage />
-            </ProtectedRoute>
-          }
-        />
-                <Route
-          path="/dashboard/benchmarks"
-          element={
-            <ProtectedRoute>
-              <BenchmarksPage />
             </ProtectedRoute>
           }
         />
