@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
@@ -92,6 +92,8 @@ import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { isNavItemActive } from '@/lib/navActive';
 import { navIcon } from '@/lib/surface/navIcons';
+import { AllFeaturesDialog, type FeatureCategory } from '@/components/nav/AllFeaturesDialog';
+import { RouteAccessGuard } from '@/components/nav/RouteAccessGuard';
 import { PwaInstallBanner } from '@/components/mobile/PwaInstallBanner';
 
 interface NavItem {
@@ -593,6 +595,8 @@ export const ACCOUNT_ITEMS: NavItem[] = [
 
 type NavGates = Partial<Record<'landscaping', boolean>>;
 const NO_MODULES: ReadonlySet<string> = new Set();
+/** Rows a sidebar group shows before "N more". Nothing is removed: the rest is one click away. */
+const HUB_PREVIEW = 7;
 const PILLAR_ICONS: Record<PillarId, typeof LayoutDashboard> = {
   answer: PhoneCall,
   dispatch: Calendar,
@@ -867,6 +871,9 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   });
   const [openHubs, setOpenHubs] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
+  const [fullHubs, setFullHubs] = useState<Record<string, boolean>>({});
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const closeDirectory = useCallback(() => setDirectoryOpen(false), []);
   const backRef = useRef<HTMLButtonElement>(null);
   const rowRefs = useRef<Partial<Record<PillarId, HTMLButtonElement | null>>>({});
   const focusIntent = useRef<'back' | PillarId | null>(null);
@@ -937,12 +944,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
             aria-pressed={pinned}
             aria-label={pinLabel}
             title={pinLabel}
-            onClick={() => {
-              const result = navPrefs.toggle(item.href, pinAllowed);
-              if (!result.ok && result.reason === 'limit') {
-                toast(t('nav.pin.limit', { count: 12, defaultValue: 'You can keep up to {{count}} shortcuts. Remove one to add another.' }), 'warning');
-              }
-            }}
+            onClick={() => togglePin(item.href)}
             className={`focus-ring absolute end-1 top-1/2 -translate-y-1/2 rounded-md p-1 transition-opacity hover:bg-bg-tertiary ${
               pinned
                 ? 'text-accent opacity-100'
@@ -955,6 +957,34 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       </div>
     );
   }
+
+  const togglePin = (href: string) => {
+    const result = navPrefs.toggle(href, pinAllowed);
+    if (!result.ok && result.reason === 'limit') {
+      toast(t('nav.pin.limit', { count: 12, defaultValue: 'You can keep up to {{count}} shortcuts. Remove one to add another.' }), 'warning');
+    }
+  };
+  // Built only while the directory is open. Includes Labs, so every page the person can open is listed.
+  const directory: FeatureCategory[] = directoryOpen
+    ? groupByPillar(allVisible, { audience, showLabs: true }).map(({ pillar, items }) => ({
+        id: pillar,
+        title: t(`nav.pillars.${pillar}`, { defaultValue: PILLARS.find((p) => p.id === pillar)!.label }),
+        sections: groupByHub(pillar, items).map(({ hub, items: hubItems }) => ({
+          id: hub.id,
+          title: t(`nav.hubs.${hub.id}`, { defaultValue: hub.label }),
+          entries: hubItems.map((item) => {
+            const name = label(plainLabel(item.href, item.label));
+            return {
+              href: item.href,
+              name,
+              search: `${name} ${item.label} ${searchTerms(item.href)}`.toLowerCase(),
+              icon: navIcon(item.href, item.icon),
+              pinned: isPinned(navPrefs.prefs, item.href),
+            };
+          }),
+        })),
+      }))
+    : [];
 
   const q = query.trim().toLowerCase();
   const panelGroup = panel ? pillarGroups.find((g) => g.pillar === panel) : undefined;
@@ -1007,6 +1037,20 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
           );
         })}
       </div>
+      {!simpleMode.active && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setDrawerOpen(false);
+            setDirectoryOpen(true);
+          }}
+          className="focus-ring mt-2 flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] leading-5 text-text-secondary transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary"
+        >
+          <Icon icon={LayoutGrid} size="sm" className="text-text-muted" />
+          <span className="min-w-0 flex-1 truncate">{t('nav.all.title', { defaultValue: 'All features' })}</span>
+        </button>
+      )}
       {simpleMode.eligible && (
         <button
           type="button"
@@ -1088,9 +1132,24 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
                 </button>
                 {open && (
                   <div className="ms-4 mt-0.5 flex flex-col gap-0.5 border-s border-border ps-1.5">
-                    {items.map((item) => (
+                    {(q || fullHubs[hub.id] || items.length <= HUB_PREVIEW + 2
+                      ? items
+                      : items.filter((item, i) => i < HUB_PREVIEW || isActive(item.href) || pinnedSet.has(normalizeHref(item.href)))
+                    ).map((item) => (
                       <NavLink key={item.href} item={item} />
                     ))}
+                    {!q && items.length > HUB_PREVIEW + 2 && (
+                      <button
+                        type="button"
+                        aria-expanded={Boolean(fullHubs[hub.id])}
+                        onClick={() => setFullHubs((v) => ({ ...v, [hub.id]: !v[hub.id] }))}
+                        className="focus-ring rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-text-muted hover:text-text-primary"
+                      >
+                        {fullHubs[hub.id]
+                          ? t('nav.less', { defaultValue: 'Show less' })
+                          : t('nav.more', { count: items.length - items.filter((item, i) => i < HUB_PREVIEW || isActive(item.href) || pinnedSet.has(normalizeHref(item.href))).length, defaultValue: '{{count}} more' })}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -1141,6 +1200,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
         }}
         onCancel={() => setSignOutConfirmOpen(false)}
       />
+      <AllFeaturesDialog open={directoryOpen} categories={directory} onClose={closeDirectory} onTogglePin={togglePin} />
       {/* Desktop sidebar */}
       <aside
         data-active-label={activeLabel}
@@ -1276,7 +1336,9 @@ function DashboardChrome({
                   <PwaInstallBanner />
                 </div>
                 <div key={i18n.language} className="contents">
-                  <LoaderInsetProvider>{children}</LoaderInsetProvider>
+                  <LoaderInsetProvider>
+                    <RouteAccessGuard items={ALL_NAV_ITEMS}>{children}</RouteAccessGuard>
+                  </LoaderInsetProvider>
                 </div>
               </main>
             </div>
