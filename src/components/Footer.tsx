@@ -4,9 +4,9 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type FormEvent,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -310,39 +310,35 @@ const LEGAL_GROUPS: readonly Group[] = [
 ];
 
 /* ------------------------------------------------------------------ */
-/*  Tabs (md and up). Every group above belongs to exactly one tab.    */
+/*  Accordion rows (all screen sizes)                                  */
 /* ------------------------------------------------------------------ */
 
 const ALL_GROUPS: readonly Group[] = COLUMNS.flat();
 const byKey = (key: string) => ALL_GROUPS.find((g) => g.key === key)!;
 
-interface Tab {
-  id: string;
+interface Row {
+  key: string;
   title: string;
-  groups: readonly { group: Group; wide?: boolean }[];
+  sections: readonly Group[];
 }
 
-const TABS: readonly Tab[] = [
-  {
-    id: 'product',
-    title: 'Product',
-    groups: [{ group: byKey('footer.product'), wide: true }, { group: byKey('footer.useCases') }, { group: byKey('footer.integrations') }],
-  },
-  {
-    id: 'compare',
-    title: 'Compare & industries',
-    groups: [{ group: byKey('nav.compare'), wide: true }, { group: byKey('footer.industries'), wide: true }],
-  },
-  {
-    id: 'resources',
-    title: 'Resources',
-    groups: [{ group: byKey('footer.learn'), wide: true }, { group: byKey('footer.support') }, { group: byKey('footer.developers') }],
-  },
-  {
-    id: 'company',
-    title: 'Company & trust',
-    groups: [{ group: byKey('footer.company'), wide: true }, { group: byKey('footer.trust'), wide: true }],
-  },
+const ROWS: readonly Row[] = [
+  ...[
+    'footer.product',
+    'footer.useCases',
+    'footer.industries',
+    'nav.compare',
+    'footer.integrations',
+    'footer.developers',
+    'footer.learn',
+    'footer.support',
+    'footer.company',
+    'footer.trust',
+  ].map((key) => {
+    const group = byKey(key);
+    return { key, title: group.title, sections: [group] };
+  }),
+  { key: 'footer.legal', title: 'Terms & policies', sections: LEGAL_GROUPS },
 ];
 
 /** Lower-cases and drops punctuation, so "text back" finds "SMS Text-Back". Keeps non-Latin letters. */
@@ -389,23 +385,8 @@ const ICON_LINK = `${QUIET} inline-flex h-11 w-11 items-center justify-center`;
 const ROW = 'grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-12';
 
 /* ------------------------------------------------------------------ */
-/*  Media query + scroll reveal                                        */
+/*  Scroll reveal                                                      */
 /* ------------------------------------------------------------------ */
-
-const DESKTOP_QUERY = '(min-width: 768px)';
-
-const subscribeDesktop = (onChange: () => void) => {
-  const media = window.matchMedia(DESKTOP_QUERY);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-};
-
-const useIsDesktop = () =>
-  useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP_QUERY).matches,
-    () => true,
-  );
 
 /** Content is visible by default (prerender, no JS); it is only hidden if it starts below the fold. */
 function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -438,95 +419,154 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 }
 
 /* ------------------------------------------------------------------ */
-/*  Link group: animated accordion on mobile, always open from md up.  */
-/*  Links stay in the DOM when collapsed, so crawlers still see them.  */
+/*  Accordion row. Links stay in the DOM when closed (SEO).            */
 /* ------------------------------------------------------------------ */
 
-function LinkGroup({ group, compact = false, wide = false }: { group: Group; compact?: boolean; wide?: boolean }) {
+/** Pointer position for the soft header glow; written straight to CSS, so no re-renders. */
+const trackPointer = (e: PointerEvent<HTMLElement>) => {
+  if (e.pointerType !== 'mouse') return;
+  const { left } = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--x', `${e.clientX - left}px`);
+};
+
+/** Hovering one item softens its siblings. Mouse devices only. */
+const DIM_ROWS = '[@media(hover:hover)]:[&:has(>li>h3>button:hover)>li>h3>button:not(:hover):not([aria-expanded=true])]:opacity-50';
+const DIM_LINKS = '[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-50';
+
+function AccordionRow({ row, open, onToggle }: { row: Row; open: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const panelId = useId();
-  const [open, setOpen] = useState(false);
-  const title = t(group.key, { defaultValue: group.title });
+  const id = useId();
+  const single = row.sections.length === 1;
+  const total = row.sections.reduce((sum, section) => sum + section.links.length, 0);
+  const hasCurrent = row.sections.some((section) => section.links.some(([, href]) => href === pathname));
+
+  const links = (section: Group) =>
+    section.links.map(([label, href], index) => {
+      const current = pathname === href;
+      return (
+        <li
+          key={href}
+          style={{ transitionDelay: open ? `${Math.min(index * 18, 240)}ms` : '0ms' }}
+          className={`break-inside-avoid transition-[opacity,transform] duration-slow ease-out-expo motion-reduce:!delay-0 motion-reduce:transition-none ${
+            open ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'
+          }`}
+        >
+          <Link
+            to={href}
+            aria-current={current ? 'page' : undefined}
+            className={`focus-ring group/link inline-flex items-center gap-1.5 rounded py-2 text-sm transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary md:py-1.5 ${
+              current ? 'font-medium text-text-primary' : 'text-text-secondary'
+            }`}
+          >
+            {t(`footerLinks.${href}`, { defaultValue: label })}
+            <ArrowUpRight
+              className="h-3 w-3 shrink-0 -translate-x-1 text-accent opacity-0 transition-[opacity,transform] duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </Link>
+        </li>
+      );
+    });
 
   return (
-    <div className={`group/links border-b border-border md:border-0 ${wide ? 'md:col-span-2' : ''}`}>
-      <h3 className={`font-medium text-text-primary ${compact ? 'text-xs' : 'text-sm'}`}>
+    <li className="relative border-b border-border">
+      <h3>
         <button
           type="button"
+          id={`${id}-header`}
+          data-accordion-header
           aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-          className={`focus-ring flex min-h-[3.5rem] w-full items-center justify-between rounded text-start text-base transition-colors hover:text-text-primary md:hidden ${
+          aria-controls={`${id}-panel`}
+          onClick={onToggle}
+          onPointerMove={trackPointer}
+          className={`focus-ring group/row relative flex min-h-[3.75rem] w-full items-center justify-between gap-4 overflow-hidden rounded-lg text-start text-base font-medium transition-[color,opacity] duration-base hover:text-text-primary focus-visible:text-text-primary ${
             open ? 'text-text-primary' : 'text-text-secondary'
           }`}
         >
-          {title}
-          <ChevronDown
-            className={`h-4 w-4 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+          <span
             aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(220px_circle_at_var(--x,50%)_50%,rgb(var(--accent-primary)/0.09),transparent_70%)] opacity-0 transition-opacity duration-slow group-hover/row:opacity-100 motion-reduce:hidden"
           />
+          <span className="relative flex items-center gap-2.5 transition-transform duration-slow ease-out-expo group-hover/row:translate-x-1 rtl:group-hover/row:-translate-x-1 motion-reduce:transform-none motion-reduce:transition-none">
+            {t(row.key, { defaultValue: row.title })}
+            {hasCurrent && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
+          </span>
+          <span className="relative flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className={`text-xs font-normal tabular-nums transition-opacity duration-base ${open ? 'opacity-100' : 'opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100'}`}
+            >
+              {total}
+            </span>
+            <span
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-interactive duration-slow ease-out-expo motion-reduce:transition-none ${
+                open ? 'rotate-180 border-accent/50 text-accent' : 'border-transparent group-hover/row:border-border'
+              }`}
+            >
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </span>
         </button>
-        <span className="hidden md:block">{title}</span>
       </h3>
 
+      {/* Accent line that draws across the divider on hover and stays while open */}
+      <span
+        aria-hidden="true"
+        className={`absolute inset-x-0 -bottom-px h-px origin-left bg-accent transition-transform duration-slow ease-out-expo rtl:origin-right motion-reduce:transition-none ${
+          open ? 'scale-x-100' : 'scale-x-0'
+        }`}
+      />
+
       <div
-        id={panelId}
-        className={`grid transition-[grid-template-rows,visibility] duration-slow ease-out-expo md:grid-rows-[1fr] md:[visibility:inherit] ${
+        id={`${id}-panel`}
+        role="region"
+        aria-labelledby={`${id}-header`}
+        className={`grid transition-[grid-template-rows,visibility] duration-slow ease-out-expo motion-reduce:transition-none ${
           open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'
         }`}
       >
-        <div className="min-h-0 overflow-hidden md:overflow-visible">
-          <ul className={`[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-60 pb-3 md:mt-3 md:pb-0 ${compact ? 'text-xs' : 'text-note'} ${wide ? 'md:columns-2 md:gap-x-6' : ''}`}>
-            {group.links.map(([label, href]) => {
-              const current = pathname === href;
-              return (
-                <li key={href} className="break-inside-avoid">
-                  <Link
-                    to={href}
-                    aria-current={current ? 'page' : undefined}
-                    className={`focus-ring inline-block rounded py-2 transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary ${
-                      current ? 'font-medium text-text-primary' : 'text-text-secondary'
-                    } ${compact ? 'md:py-1' : 'md:py-1.5'}`}
-                  >
-                    {t(`footerLinks.${href}`, { defaultValue: label })}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="min-h-0 overflow-hidden">
+          {single ? (
+            <ul className={`${DIM_LINKS} gap-x-8 px-1 pb-6 pt-2 sm:columns-2 lg:columns-3`}>{links(row.sections[0])}</ul>
+          ) : (
+            <div className="grid gap-x-8 gap-y-6 px-1 pb-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+              {row.sections.map((section) => (
+                <div key={section.key}>
+                  <h4 className="pb-1 text-xs font-semibold text-text-primary">{t(section.key, { defaultValue: section.title })}</h4>
+                  <ul className={DIM_LINKS}>{links(section)}</ul>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-    </div>
+    </li>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Link finder: instant search and tabs.                                */
-/*  Every link stays in the DOM; tabs and search only change display.  */
+/*  Link finder: instant search and accordion.                                */
+/*  Every link stays in the DOM; the accordion and search only change display.  */
 /* ------------------------------------------------------------------ */
 
 function LinkFinder() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const isDesktop = useIsDesktop();
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLUListElement>(null);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [query, setQuery] = useState('');
-  const tabForPath = () => TABS.find((tab) => tab.groups.some(({ group }) => group.links.some(([, href]) => href === pathname)))?.id;
-  const [active, setActive] = useState(() => tabForPath() ?? TABS[0].id);
+  const [openRow, setOpenRow] = useState<string | null>(null);
 
   const label = (text: string, href: string) => t(`footerLinks.${href}`, { defaultValue: text });
 
-  // Follow the route: open the matching tab and clear the previous search.
+  // A new page starts with a closed list and an empty search.
   useEffect(() => {
     setQuery('');
-    const next = tabForPath();
-    if (next) setActive(next);
+    setOpenRow(null);
   }, [pathname]);
 
   // "/" focuses the search, only while the finder is on screen and nobody is typing.
@@ -595,18 +635,21 @@ function LinkFinder() {
     }
   };
 
-  const onTabKey = (e: KeyboardEvent, index: number) => {
-    const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
-    const backward = forward === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
-    let next: number;
-    if (e.key === forward) next = (index + 1) % TABS.length;
-    else if (e.key === backward) next = (index - 1 + TABS.length) % TABS.length;
-    else if (e.key === 'Home') next = 0;
-    else if (e.key === 'End') next = TABS.length - 1;
-    else return;
+  // Arrow keys, Home and End move between headers; Escape closes the open one.
+  const onListKey = (e: KeyboardEvent<HTMLUListElement>) => {
+    const headers = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[data-accordion-header]'));
+    if (e.key === 'Escape' && openRow) {
+      const header = (e.target as HTMLElement).closest('li.relative')?.querySelector<HTMLButtonElement>('[data-accordion-header]');
+      setOpenRow(null);
+      header?.focus();
+      return;
+    }
+    const index = headers.indexOf(e.target as HTMLButtonElement);
+    if (index < 0) return;
+    const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: headers.length - 1 }[e.key];
+    if (next === undefined) return;
     e.preventDefault();
-    setActive(TABS[next].id);
-    tabRefs.current[next]?.focus();
+    headers[(next + headers.length) % headers.length].focus();
   };
 
   return (
@@ -615,39 +658,7 @@ function LinkFinder() {
         {needle ? t('footer.searchCount', { defaultValue: '{{total}} results', total: results.length }) : ''}
       </p>
 
-      {/* Tabs and search share one bar */}
-      <div className="flex flex-col-reverse gap-3 lg:flex-row lg:items-end lg:justify-between lg:border-b lg:border-border">
-        <div role="tablist" aria-label={t('footer.categories', { defaultValue: 'Page categories' })} className="hidden gap-6 border-b border-border md:flex lg:border-b-0">
-            {TABS.map((tab, index) => {
-              const selected = tab.id === active;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`${id}-tab-${tab.id}`}
-                  aria-selected={selected}
-                  aria-controls={`${id}-panel-${tab.id}`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => {
-                    setActive(tab.id);
-                    setQuery('');
-                  }}
-                  onKeyDown={(e) => onTabKey(e, index)}
-                  className={`focus-ring relative whitespace-nowrap rounded-t py-3.5 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent after:transition-transform after:duration-slow after:ease-out-expo ${
-                    selected ? 'text-text-primary after:scale-x-100' : 'text-text-secondary after:scale-x-0 hover:text-text-primary'
-                  }`}
-                >
-                  {t(`footer.tabs.${tab.id}`, { defaultValue: tab.title })}
-                </button>
-              );
-            })}
-        </div>
-          {/* Search */}
-          <div role="search" className="relative w-full lg:mb-2 lg:w-60 lg:shrink-0">
+          <div role="search" className="relative w-full md:ms-auto md:w-72">
             <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -681,7 +692,6 @@ function LinkFinder() {
               </kbd>
             )}
           </div>
-      </div>
 
       {/* Results */}
       <div id={`${id}-results`} className={needle ? 'md:min-h-[24rem]' : 'hidden'}>
@@ -709,26 +719,11 @@ function LinkFinder() {
         )}
       </div>
 
-      <div className={needle ? 'hidden' : ''}>
-          {/* Panels share one grid cell on desktop, so switching tabs never shifts the page. */}
-          <div className="md:grid md:pt-2">
-            {TABS.map((tab) => (
-              <div
-                key={tab.id}
-                id={`${id}-panel-${tab.id}`}
-                role={isDesktop ? 'tabpanel' : undefined}
-                aria-labelledby={isDesktop ? `${id}-tab-${tab.id}` : undefined}
-                className={`md:grid md:grid-cols-4 md:content-start md:gap-x-6 md:gap-y-8 md:transition-[opacity,transform,visibility] md:duration-slow md:ease-out-expo md:[grid-area:1/1] ${
-                  tab.id === active ? 'md:visible md:translate-y-0 md:opacity-100' : 'md:invisible md:translate-y-2 md:opacity-0'
-                }`}
-              >
-                {tab.groups.map(({ group, wide }) => (
-                  <LinkGroup key={group.key} group={group} wide={wide} />
-                ))}
-              </div>
-            ))}
-          </div>
-      </div>
+      <ul onKeyDown={onListKey} className={needle ? 'hidden' : `${DIM_ROWS} border-t border-border`}>
+        {ROWS.map((row) => (
+          <AccordionRow key={row.key} row={row} open={openRow === row.key} onToggle={() => setOpenRow((v) => (v === row.key ? null : row.key))} />
+        ))}
+      </ul>
     </div>
   );
 }
@@ -785,7 +780,7 @@ function FooterNewsletter() {
   };
 
   return (
-    <div className={`${ROW} border-t border-border py-10`}>
+    <div className={`${ROW} py-10`}>
       <h3 className="text-sm font-medium text-text-primary">{t('footer.newsletterTitle')}</h3>
       <div className="grid gap-4 lg:grid-cols-2 lg:gap-10">
       <div>
@@ -974,15 +969,6 @@ export function Footer() {
           <FooterNewsletter />
         </Reveal>
 
-        <div className={`${ROW} border-t border-border py-10`}>
-          <div className="hidden xl:block" />
-          <nav aria-label="Legal" className="grid gap-x-6 md:grid-cols-3 md:gap-y-8 lg:grid-cols-5">
-            {LEGAL_GROUPS.map((group) => (
-              <LinkGroup key={group.key} group={group} compact />
-            ))}
-          </nav>
-        </div>
-
         {/* Contact and preferences */}
         <div className="flex flex-col gap-5 border-t border-border py-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -1000,9 +986,12 @@ export function Footer() {
             <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
             <CopyEmail />
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <CurrencySwitcher className="h-10 max-w-[12rem] !rounded-xl !px-3 !py-0 !text-sm !font-medium !text-text-secondary hover:border-accent/40" />
-            <AppInstallCta variant="compact" />
+          <div className="flex flex-wrap items-center gap-2">
+            <CurrencySwitcher className="h-8 max-w-[10.5rem] !rounded-lg !px-2 !py-0 !text-xs !font-medium !text-text-secondary hover:border-accent/40" />
+            <AppInstallCta
+              variant="compact"
+              className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!px-2.5 [&_a]:!text-xs [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!px-2.5 [&_button]:!text-xs [&_svg]:!h-3.5 [&_svg]:!w-3.5"
+            />
           </div>
         </div>
 
