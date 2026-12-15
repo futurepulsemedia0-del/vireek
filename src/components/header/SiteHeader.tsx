@@ -157,6 +157,8 @@ export function SiteHeader() {
   const { isRtl } = useDirection();
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(readCompact);
+  const [overFooter, setOverFooter] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
@@ -174,11 +176,24 @@ export function SiteHeader() {
       const y = window.scrollY;
       setScrolled(y > 12);
       setCompact((prev) => (y > COMPACT_ON ? true : y < COMPACT_OFF ? false : prev));
+      // Hide the header once the footer has scrolled up underneath it (pages without a footer never hide it).
+      const head = headerRef.current;
+      const footer = document.querySelector('[data-site-footer]');
+      if (head && footer) {
+        const covered = footer.getBoundingClientRect().top <= head.offsetHeight;
+        setOverFooter(covered && !head.contains(document.activeElement));
+      } else {
+        setOverFooter(false);
+      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [pathname]);
 
   // Lock page scroll while the drawer is open. Compensates for a classic scrollbar
   // disappearing (no layout jump) and restores whatever inline styles were there before.
@@ -253,9 +268,15 @@ export function SiteHeader() {
   return (
     <>
       <motion.header
+        ref={headerRef}
+        onFocus={() => setOverFooter(false)}
         initial={reduce ? false : { y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.5, ease: EASE }}
+        animate={
+          overFooter && !drawerOpen
+            ? { y: '-100%', opacity: 0, transitionEnd: { visibility: 'hidden' } }
+            : { y: 0, opacity: 1, visibility: 'visible' }
+        }
+        transition={{ duration: reduce ? 0 : overFooter ? 0.25 : 0.4, ease: EASE }}
         className={`fixed inset-x-0 top-0 z-sticky transition-colors duration-300 ${
           scrolled ? 'bg-bg-primary/85 backdrop-blur-md' : 'bg-transparent'
         }`}
