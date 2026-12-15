@@ -170,6 +170,7 @@ export function ConsentManager() {
           extraLinks={bannerExtraLinks}
           onAcceptAll={() => decide(consent.acceptAll)}
           onReject={() => decide(consent.rejectNonEssential)}
+          onSave={(choices) => decide(() => consent.saveChoices(choices))}
           onCustomize={openCenter}
           onDismiss={dismissBanner}
         />
