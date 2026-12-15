@@ -1,15 +1,12 @@
 import {
-  useCallback,
   useEffect,
   useId,
   useMemo,
   useRef,
   useState,
   useSyncExternalStore,
-  type FocusEvent,
   type FormEvent,
   type KeyboardEvent,
-  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +20,7 @@ import {
   Copy,
   CreditCard,
   Loader2,
+  Mail,
   Phone,
   Search,
   X,
@@ -32,7 +30,6 @@ import { supabase } from '@/lib/supabase';
 import { SARAH_PHONE } from '@/lib/site';
 import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
 import { CurrencySwitcher } from '@/components/CurrencySwitcher';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { PlatformEndorsement, EndorsementStructuredData } from '@/components/brand/PlatformEndorsement';
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
@@ -351,52 +348,45 @@ const TABS: readonly Tab[] = [
 /** Lower-cases and drops punctuation, so "text back" finds "SMS Text-Back". Keeps non-Latin letters. */
 const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
-const SOCIAL_LINKS: readonly LinkItem[] = [
-  ['LinkedIn', 'https://www.linkedin.com/in/ali-moradi-741346339'],
-  ['Instagram', 'https://www.instagram.com/vireek.ai/'],
-  ['Facebook', 'https://www.facebook.com/profile.php?id=61591755299005'],
-  ['TikTok', 'https://www.tiktok.com/@ai_vireek?lang=en'],
-  ['Reddit', 'https://www.reddit.com/user/Livid_Upstairs5570/'],
-];
+/** Official brand glyphs (24x24), drawn in the current text color. */
+const SOCIAL_LINKS = [
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/ali-moradi-741346339',
+    icon: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/vireek.ai/',
+    icon: 'M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z',
+  },
+  {
+    label: 'Facebook',
+    href: 'https://www.facebook.com/profile.php?id=61591755299005',
+    icon: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+  },
+  {
+    label: 'TikTok',
+    href: 'https://www.tiktok.com/@ai_vireek?lang=en',
+    icon: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+  },
+  {
+    label: 'Reddit',
+    href: 'https://www.reddit.com/user/Livid_Upstairs5570/',
+    icon: 'M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z',
+  },
+] as const;
 
 const CONTAINER = 'relative mx-auto max-w-7xl px-6';
 const TEXT_LINK = 'focus-ring rounded text-text-secondary transition-colors hover:text-text-primary';
 const BUTTON =
   'focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-control px-5 text-sm font-semibold transition-interactive duration-base ease-out-expo motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0';
-const CHIP =
-  'focus-ring group/chip inline-flex min-h-touch items-center gap-1.5 rounded-full border border-border bg-bg-secondary px-3.5 text-text-secondary transition-interactive duration-base ease-out-expo hover:border-accent/60 hover:bg-accent/10 hover:text-text-primary motion-safe:hover:-translate-y-0.5';
-
-/* ------------------------------------------------------------------ */
-/*  Cursor spotlight: writes CSS variables directly, so moving the     */
-/*  mouse never re-renders React. One update per animation frame.      */
-/* ------------------------------------------------------------------ */
-
-const spotlightMask = (size: number) => {
-  const gradient = `radial-gradient(${size}px circle at var(--mx, -999px) var(--my, -999px), #000, transparent 70%)`;
-  return { maskImage: gradient, WebkitMaskImage: gradient };
-};
-
-function useSpotlight() {
-  const rootRef = useRef<HTMLElement>(null);
-  const frame = useRef(0);
-
-  const onPointerMove = useCallback((e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const { clientX, clientY } = e;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      rootRef.current?.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${clientX - rect.left}px`);
-        el.style.setProperty('--my', `${clientY - rect.top}px`);
-      });
-    });
-  }, []);
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
-
-  return { rootRef, onPointerMove };
-}
+/** Muted by default, turns bright on hover and keyboard focus. */
+const QUIET = 'focus-ring rounded text-text-secondary transition-colors duration-200 hover:text-text-primary focus-visible:text-text-primary';
+const UTILITY = `${QUIET} inline-flex min-h-touch items-center`;
+const ICON_LINK = `${QUIET} inline-flex h-11 w-11 items-center justify-center`;
+/** Shared two-column grid, so every section starts on the same line. */
+const ROW = 'grid gap-8 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-12';
 
 /* ------------------------------------------------------------------ */
 /*  Media query + scroll reveal                                        */
@@ -449,7 +439,6 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 
 /* ------------------------------------------------------------------ */
 /*  Link group: animated accordion on mobile, always open from md up.  */
-/*  A single highlight glides between links on hover and focus.        */
 /*  Links stay in the DOM when collapsed, so crawlers still see them.  */
 /* ------------------------------------------------------------------ */
 
@@ -457,53 +446,28 @@ function LinkGroup({ group, compact = false, wide = false }: { group: Group; com
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const panelId = useId();
-  const highlightRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const title = t(group.key, { defaultValue: group.title });
 
-  const moveHighlight = (target: EventTarget) => {
-    const box = highlightRef.current;
-    const link = (target as HTMLElement).closest('a');
-    if (!box || !link) return;
-    // First appearance fades in place; after that it glides.
-    box.style.transitionProperty = box.style.opacity === '1' ? 'transform, width, height, opacity' : 'opacity';
-    box.style.transform = `translate(${link.offsetLeft}px, ${link.offsetTop}px)`;
-    box.style.width = `${link.offsetWidth}px`;
-    box.style.height = `${link.offsetHeight}px`;
-    box.style.opacity = '1';
-  };
-
-  const hideHighlight = () => {
-    if (highlightRef.current) highlightRef.current.style.opacity = '0';
-  };
-
-  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget)) hideHighlight();
-  };
-
   return (
     <div className={`group/links border-b border-border md:border-0 ${wide ? 'md:col-span-2' : ''}`}>
-      <h3 className={`font-semibold text-text-primary ${compact ? 'text-xs' : 'text-sm'}`}>
+      <h3 className={`font-medium text-text-primary ${compact ? 'text-xs' : 'text-sm'}`}>
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
-          className="focus-ring flex min-h-touch w-full items-center justify-between rounded py-2 text-start md:hidden"
+          className={`focus-ring flex min-h-[3.5rem] w-full items-center justify-between rounded text-start text-base transition-colors hover:text-text-primary md:hidden ${
+            open ? 'text-text-primary' : 'text-text-secondary'
+          }`}
         >
           {title}
           <ChevronDown
-            className={`h-4 w-4 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180 text-accent' : 'text-graphic-muted'}`}
+            className={`h-4 w-4 transition-transform duration-300 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
         </button>
-        <span className="hidden md:inline-flex md:flex-col md:gap-2">
-          {title}
-          <span
-            aria-hidden="true"
-            className="h-0.5 w-5 rounded-full bg-accent opacity-40 transition-all duration-300 group-focus-within/links:w-full group-focus-within/links:opacity-100 group-hover/links:w-full group-hover/links:opacity-100 motion-reduce:transition-none"
-          />
-        </span>
+        <span className="hidden md:block">{title}</span>
       </h3>
 
       <div
@@ -512,20 +476,8 @@ function LinkGroup({ group, compact = false, wide = false }: { group: Group; com
           open ? 'visible grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'
         }`}
       >
-        <div
-          className="relative min-h-0 overflow-hidden md:overflow-visible"
-          onPointerOver={(e) => e.pointerType === 'mouse' && moveHighlight(e.target)}
-          onPointerLeave={hideHighlight}
-          onFocus={(e) => moveHighlight(e.target)}
-          onBlur={handleBlur}
-        >
-          <span
-            ref={highlightRef}
-            aria-hidden="true"
-            style={{ opacity: 0 }}
-            className="pointer-events-none absolute left-0 top-0 rounded-lg border border-accent/30 bg-accent/10 duration-slow ease-out-expo motion-reduce:!transition-none"
-          />
-          <ul className={`pb-3 md:mt-3 md:pb-0 ${compact ? 'text-xs' : 'text-note'} ${wide ? 'md:columns-2 md:gap-x-6' : ''}`}>
+        <div className="min-h-0 overflow-hidden md:overflow-visible">
+          <ul className={`[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-60 pb-3 md:mt-3 md:pb-0 ${compact ? 'text-xs' : 'text-note'} ${wide ? 'md:columns-2 md:gap-x-6' : ''}`}>
             {group.links.map(([label, href]) => {
               const current = pathname === href;
               return (
@@ -533,15 +485,11 @@ function LinkGroup({ group, compact = false, wide = false }: { group: Group; com
                   <Link
                     to={href}
                     aria-current={current ? 'page' : undefined}
-                    className={`focus-ring group/link -mx-2 inline-flex items-center gap-1 rounded-lg px-2 py-2 transition-colors duration-200 hover:text-text-primary ${
-                      current ? 'font-semibold text-accent' : 'text-text-secondary'
+                    className={`focus-ring inline-block rounded py-2 transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary ${
+                      current ? 'font-medium text-text-primary' : 'text-text-secondary'
                     } ${compact ? 'md:py-1' : 'md:py-1.5'}`}
                   >
-                    <span>{t(`footerLinks.${href}`, { defaultValue: label })}</span>
-                    <ArrowUpRight
-                      className="h-3 w-3 shrink-0 -translate-x-1 text-accent opacity-0 transition-all duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:opacity-100 motion-reduce:transition-none"
-                      aria-hidden="true"
-                    />
+                    {t(`footerLinks.${href}`, { defaultValue: label })}
                   </Link>
                 </li>
               );
@@ -663,45 +611,77 @@ function LinkFinder() {
 
   return (
     <div ref={rootRef} className="flex flex-col gap-6">
-      {/* Search */}
-      <div role="search" className="relative">
-        <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
-        <input
-          ref={inputRef}
-          type="text"
-          inputMode="search"
-          enterKeyHint="go"
-          autoComplete="off"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onSearchKey}
-          aria-label={t('footer.searchLabel', { defaultValue: 'Search all pages' })}
-          aria-controls={`${id}-results`}
-          placeholder={t('footer.searchPlaceholder', { defaultValue: 'Search all pages…' })}
-          className="focus-ring h-14 w-full rounded-2xl border border-border bg-bg-secondary pe-14 ps-12 text-base text-text-primary shadow-card transition-interactive duration-base placeholder:text-text-placeholder hover:border-accent/50 dark:shadow-card-dark"
-        />
-        {query ? (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              inputRef.current?.focus();
-            }}
-            aria-label={t('footer.searchClear', { defaultValue: 'Clear search' })}
-            className="focus-ring absolute end-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary hover:bg-accent/10 hover:text-accent"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        ) : (
-          <kbd aria-hidden="true" className="absolute end-4 top-1/2 hidden -translate-y-1/2 rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-secondary md:block">
-            /
-          </kbd>
-        )}
-      </div>
-
       <p aria-live="polite" className="sr-only">
         {needle ? t('footer.searchCount', { defaultValue: '{{total}} results', total: results.length }) : ''}
       </p>
+
+      {/* Tabs and search share one bar */}
+      <div className="flex flex-col-reverse gap-3 lg:flex-row lg:items-end lg:justify-between lg:border-b lg:border-border">
+        <div role="tablist" aria-label={t('footer.categories', { defaultValue: 'Page categories' })} className="hidden gap-6 border-b border-border md:flex lg:border-b-0">
+            {TABS.map((tab, index) => {
+              const selected = tab.id === active;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`${id}-tab-${tab.id}`}
+                  aria-selected={selected}
+                  aria-controls={`${id}-panel-${tab.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => {
+                    setActive(tab.id);
+                    setQuery('');
+                  }}
+                  onKeyDown={(e) => onTabKey(e, index)}
+                  className={`focus-ring relative whitespace-nowrap rounded-t py-3.5 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent after:transition-transform after:duration-slow after:ease-out-expo ${
+                    selected ? 'text-text-primary after:scale-x-100' : 'text-text-secondary after:scale-x-0 hover:text-text-primary'
+                  }`}
+                >
+                  {t(`footer.tabs.${tab.id}`, { defaultValue: tab.title })}
+                </button>
+              );
+            })}
+        </div>
+          {/* Search */}
+          <div role="search" className="relative w-full lg:mb-2 lg:w-60 lg:shrink-0">
+            <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="text"
+              inputMode="search"
+              enterKeyHint="go"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onSearchKey}
+              aria-label={t('footer.searchLabel', { defaultValue: 'Search all pages' })}
+              aria-controls={`${id}-results`}
+              placeholder={t('footer.searchPlaceholder', { defaultValue: 'Search all pages…' })}
+              className="focus-ring h-11 w-full rounded-full border border-border bg-transparent pe-11 ps-10 text-base text-text-primary transition-colors placeholder:text-text-placeholder hover:border-accent/50 md:text-sm"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  inputRef.current?.focus();
+                }}
+                aria-label={t('footer.searchClear', { defaultValue: 'Clear search' })}
+                className="focus-ring absolute end-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary hover:text-text-primary"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <kbd aria-hidden="true" className="absolute end-3 top-1/2 hidden -translate-y-1/2 rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-secondary md:block">
+                /
+              </kbd>
+            )}
+          </div>
+      </div>
 
       {/* Results */}
       <div id={`${id}-results`} className={needle ? 'md:min-h-[24rem]' : 'hidden'}>
@@ -730,35 +710,8 @@ function LinkFinder() {
       </div>
 
       <div className={needle ? 'hidden' : ''}>
-        {/* Tabs */}
-        <div>
-          <div role="tablist" aria-label={t('footer.categories', { defaultValue: 'Page categories' })} className="hidden gap-1 border-b border-border md:flex">
-            {TABS.map((tab, index) => {
-              const selected = tab.id === active;
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => (tabRefs.current[index] = el)}
-                  type="button"
-                  role="tab"
-                  id={`${id}-tab-${tab.id}`}
-                  aria-selected={selected}
-                  aria-controls={`${id}-panel-${tab.id}`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => setActive(tab.id)}
-                  onKeyDown={(e) => onTabKey(e, index)}
-                  className={`focus-ring relative rounded-t-lg px-4 py-3 text-sm font-semibold transition-interactive duration-base after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent after:transition-transform after:duration-slow after:ease-out-expo ${
-                    selected ? 'text-text-primary after:scale-x-100' : 'text-text-secondary after:scale-x-0 hover:bg-accent/10 hover:text-text-primary'
-                  }`}
-                >
-                  {t(`footer.tabs.${tab.id}`, { defaultValue: tab.title })}
-                </button>
-              );
-            })}
-          </div>
-
           {/* Panels share one grid cell on desktop, so switching tabs never shifts the page. */}
-          <div className="md:grid md:pt-6">
+          <div className="md:grid md:pt-2">
             {TABS.map((tab) => (
               <div
                 key={tab.id}
@@ -775,7 +728,6 @@ function LinkFinder() {
               </div>
             ))}
           </div>
-        </div>
       </div>
     </div>
   );
@@ -833,11 +785,12 @@ function FooterNewsletter() {
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-border bg-bg-secondary p-6 transition-colors duration-300 focus-within:border-accent/60 hover:border-accent/40 md:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10">
+    <div className={`${ROW} border-t border-border py-10`}>
+      <h3 className="text-sm font-medium text-text-primary">{t('footer.newsletterTitle')}</h3>
+      <div className="grid gap-4 lg:grid-cols-2 lg:gap-10">
       <div>
-        <h3 className="text-base font-semibold text-text-primary">{t('footer.newsletterTitle')}</h3>
-        <p className="mt-1 text-sm text-text-secondary">{t('footer.newsletterSubtitle')}</p>
-        <p className="mt-1 text-xs text-text-muted">
+        <p className="text-sm text-text-secondary">{t('footer.newsletterSubtitle')}</p>
+        <p className="mt-2 text-xs text-text-muted">
           {t('footer.newsletterConsent', { defaultValue: 'By subscribing you agree to receive our emails. Unsubscribe anytime' })} ·{' '}
           <Link to="/privacy" className="focus-ring rounded underline underline-offset-2">
             {t('footerLinks./privacy', { defaultValue: 'Privacy' })}
@@ -845,7 +798,7 @@ function FooterNewsletter() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="w-full lg:max-w-md">
+      <form onSubmit={handleSubmit} noValidate className="w-full">
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             ref={inputRef}
@@ -894,6 +847,7 @@ function FooterNewsletter() {
           {message}
         </p>
       </form>
+      </div>
     </div>
   );
 }
@@ -923,17 +877,13 @@ function CopyEmail() {
   const Icon = copied ? Check : Copy;
 
   return (
-    <div className="flex items-center gap-1">
-      <a href={`mailto:${EMAIL}`} className={`${TEXT_LINK} text-note font-medium`}>
+    <div className="flex items-center">
+      <a href={`mailto:${EMAIL}`} className={`${UTILITY} gap-2.5 text-sm`}>
+        <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
         {EMAIL}
       </a>
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={t('footer.copyEmail', { defaultValue: 'Copy email address' })}
-        className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-accent/10 hover:text-accent"
-      >
-        <Icon className="h-4 w-4" aria-hidden="true" />
+      <button type="button" onClick={copy} aria-label={t('footer.copyEmail', { defaultValue: 'Copy email address' })} className={ICON_LINK}>
+        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       <span aria-live="polite" className="sr-only">
         {copied ? t('footer.copied', { defaultValue: 'Copied' }) : ''}
@@ -944,7 +894,7 @@ function CopyEmail() {
 
 function BottomButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={CHIP}>
+    <button type="button" onClick={onClick} className={UTILITY}>
       {children}
     </button>
   );
@@ -962,26 +912,12 @@ const scrollToTop = () => {
 export function Footer() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { rootRef, onPointerMove } = useSpotlight();
   // The homepage already ends with its own final call to action.
   const showCta = pathname !== '/';
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
 
   return (
-    <footer
-      ref={rootRef}
-      onPointerMove={onPointerMove}
-      className="group/footer relative isolate overflow-clip border-t border-border bg-bg-tertiary"
-    >
-      {/* Accent hairline and cursor glow, both built from the brand accent */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
-      <div
-        data-spotlight
-        aria-hidden="true"
-        style={spotlightMask(480)}
-        className="pointer-events-none absolute inset-0 -z-10 bg-accent opacity-0 transition-opacity duration-500 group-hover/footer:opacity-[0.07] motion-reduce:hidden"
-      />
-
+    <footer className="relative isolate overflow-clip border-t border-border bg-bg-tertiary">
       {/* Call to action */}
       {showCta && (
         <div className="bg-gradient-aurora relative border-b border-border">
@@ -1012,18 +948,18 @@ export function Footer() {
       )}
 
       {/* Brand + link finder */}
-      <div className={`${CONTAINER} grid gap-10 pb-6 pt-12 xl:grid-cols-[13rem_minmax(0,1fr)] xl:gap-12`}>
-        <div className="flex max-w-xs flex-col items-start gap-4">
+      <div className={`${CONTAINER} ${ROW} pb-12 pt-14`}>
+        <div className="flex max-w-sm flex-col items-start gap-6">
           <Logo variant="wordmark" size={30} />
-          <p className="text-note leading-relaxed text-text-secondary">
-            {t('footer.tagline', { defaultValue: 'An AI voice receptionist for home-service businesses.' })}
-          </p>
-          <CopyEmail />
-          <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher variant="footer" className="border border-border bg-bg-secondary !text-xs" />
-            <CurrencySwitcher className="max-w-[11rem] !rounded-lg !px-2.5 !py-1.5 !text-xs" />
+          <div>
+            <h2 className="text-base font-medium text-text-primary">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              {t('footer.mission', {
+                defaultValue:
+                  'Vireek is an AI voice receptionist for home-service businesses. It answers, qualifies leads and escalates urgent jobs, day or night.',
+              })}
+            </p>
           </div>
-          <AppInstallCta variant="compact" />
         </div>
 
         <Reveal>
@@ -1034,63 +970,69 @@ export function Footer() {
       </div>
 
       <div className={CONTAINER}>
-        <Reveal className="py-6">
+        <Reveal>
           <FooterNewsletter />
         </Reveal>
 
-        <nav aria-label="Legal" className="grid gap-x-6 border-t border-border py-10 md:grid-cols-3 md:gap-y-8 lg:grid-cols-5">
-          {LEGAL_GROUPS.map((group) => (
-            <LinkGroup key={group.key} group={group} compact />
-          ))}
-        </nav>
+        <div className={`${ROW} border-t border-border py-10`}>
+          <div className="hidden xl:block" />
+          <nav aria-label="Legal" className="grid gap-x-6 md:grid-cols-3 md:gap-y-8 lg:grid-cols-5">
+            {LEGAL_GROUPS.map((group) => (
+              <LinkGroup key={group.key} group={group} compact />
+            ))}
+          </nav>
+        </div>
 
-        {/* Utility bar */}
-        <div className="flex flex-col gap-5 border-t border-border py-8 text-xs text-text-secondary">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <ul className="flex flex-wrap gap-2">
-              <li>
-                <Link to="/sitemap" className={CHIP}>
-                  {t('footerLinks./sitemap', { defaultValue: 'Sitemap' })}
-                </Link>
-              </li>
-              <li>
-                <BottomButton onClick={() => window.dispatchEvent(new Event('vireek:open-consent'))}>
-                  {t('footer.cookiePreferences', { defaultValue: 'Cookie Preferences' })}
-                </BottomButton>
-              </li>
-              <li>
-                <BottomButton onClick={openAccessibilityCenter}>
-                  {t('footer.accessibilityPreferences', { defaultValue: 'Accessibility Preferences' })}
-                </BottomButton>
-              </li>
-            </ul>
-            <ul className="flex flex-wrap gap-2">
-              {SOCIAL_LINKS.map(([label, href]) => (
+        {/* Contact and preferences */}
+        <div className="flex flex-col gap-5 border-t border-border py-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <ul className="-ms-3 flex items-center">
+              {SOCIAL_LINKS.map(({ label, href, icon }) => (
                 <li key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} className={CHIP}>
-                    {label}
-                    <ArrowUpRight
-                      className="h-3 w-3 transition-transform group-hover/chip:-translate-y-0.5 group-hover/chip:translate-x-0.5"
-                      aria-hidden="true"
-                    />
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} title={label} className={ICON_LINK}>
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
+                      <path d={icon} />
+                    </svg>
                   </a>
                 </li>
               ))}
             </ul>
+            <span aria-hidden="true" className="hidden h-5 w-px bg-border sm:block" />
+            <CopyEmail />
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <CurrencySwitcher className="h-10 max-w-[12rem] !rounded-xl !px-3 !py-0 !text-sm !font-medium !text-text-secondary hover:border-accent/40" />
+            <AppInstallCta variant="compact" />
+          </div>
+        </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
-            </p>
-            <p className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-graphic-muted" aria-hidden="true" />
-              {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
-            </p>
-            <button type="button" onClick={scrollToTop} className={`${CHIP} self-start sm:self-auto`}>
-              {t('footer.backToTop', { defaultValue: 'Back to top' })}
-              <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover/chip:-translate-y-0.5" aria-hidden="true" />
-            </button>
+        {/* Legal line */}
+        <div className="flex flex-col gap-3 border-t border-border py-6 text-xs text-text-secondary">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-x-6">
+              <p>
+                © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
+              </p>
+              <Link to="/sitemap" className={UTILITY}>
+                {t('footerLinks./sitemap', { defaultValue: 'Sitemap' })}
+              </Link>
+              <BottomButton onClick={() => window.dispatchEvent(new Event('vireek:open-consent'))}>
+                {t('footer.cookiePreferences', { defaultValue: 'Cookie Preferences' })}
+              </BottomButton>
+              <BottomButton onClick={openAccessibilityCenter}>
+                {t('footer.accessibilityPreferences', { defaultValue: 'Accessibility Preferences' })}
+              </BottomButton>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6">
+              <p className="flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-graphic-muted" aria-hidden="true" />
+                {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
+              </p>
+              <button type="button" onClick={scrollToTop} className={`${UTILITY} group/top gap-1.5`}>
+                {t('footer.backToTop', { defaultValue: 'Back to top' })}
+                <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover/top:-translate-y-0.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           {showEndorsement && (
@@ -1104,7 +1046,6 @@ export function Footer() {
           )}
         </div>
       </div>
-
     </footer>
   );
 }
