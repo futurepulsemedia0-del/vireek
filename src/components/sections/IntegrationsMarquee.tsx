@@ -30,12 +30,13 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
  * `logo` (see the brand guidelines of each vendor).
  */
 const ROW_A: readonly MarqueeItem[] = [
+  // Order is deliberate: the three field-service platforms never sit next to each other (also across the loop seam).
   { id: 'servicetitan', name: 'ServiceTitan', href: '/integrations/servicetitan', showName: true, logo: <ServiceTitanMark /> },
-  { id: 'jobber', name: 'Jobber', href: '/integrations/jobber', showName: true, logo: <JobberMark /> },
-  { id: 'housecall-pro', name: 'Housecall Pro', href: '/integrations', showName: true, logo: <HousecallProMark /> },
   { id: 'hubspot', name: 'HubSpot', href: '/integrations/hubspot', showName: true, logo: <HubSpotMark /> },
-  { id: 'salesforce', name: 'Salesforce', href: '/integrations/salesforce', showName: true, logo: <SalesforceMark /> },
+  { id: 'jobber', name: 'Jobber', href: '/integrations/jobber', showName: true, logo: <JobberMark /> },
   { id: 'quickbooks', name: 'QuickBooks', href: '/integrations/quickbooks', showName: true, logo: <QuickBooksMark /> },
+  { id: 'housecall-pro', name: 'Housecall Pro', href: '/integrations', showName: true, logo: <HousecallProMark /> },
+  { id: 'salesforce', name: 'Salesforce', href: '/integrations/salesforce', showName: true, logo: <SalesforceMark /> },
 ];
 
 const ROW_B: readonly MarqueeItem[] = [
@@ -87,14 +88,14 @@ export function IntegrationsMarquee() {
                   items={ROW_A}
                   label="Field service, CRM and accounting integrations"
                   direction="left"
-                  speed={48}
+                  speed={26}
                   paused={paused}
                 />
                 <LogoMarquee
                   items={ROW_B}
                   label="Calendar, messaging and payments integrations"
                   direction="right"
-                  speed={42}
+                  speed={22}
                   paused={paused}
                 />
               </div>
