@@ -88,7 +88,13 @@ describe('DesktopMegaNav', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'nav.platform' }), { key: 'ArrowLeft' });
     expect(first).toHaveFocus();
   });
-
+  it('closes when the window is resized, because the panel position is measured on open', () => {
+    renderNav();
+    fireEvent.click(screen.getByRole('button', { name: 'nav.features' }));
+    expect(screen.getByRole('group', { name: 'nav.features' })).toBeInTheDocument();
+    fireEvent(window, new Event('resize'));
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
   it('closes on a press outside the menu', () => {
     renderNav();
     fireEvent.click(screen.getByRole('button', { name: 'nav.features' }));
