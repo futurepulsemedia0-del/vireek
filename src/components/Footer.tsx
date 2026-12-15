@@ -624,7 +624,7 @@ export function Footer() {
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
 
   return (
-    <footer className="relative isolate overflow-clip border-t border-border bg-bg-tertiary font-sans">
+        <footer data-site-footer className="relative isolate overflow-clip border-t border-border bg-bg-tertiary font-sans">
       {/* Call to action */}
       {showCta && (
         <div className="bg-gradient-aurora relative border-b border-border">
