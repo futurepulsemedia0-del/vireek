@@ -11,7 +11,8 @@ import { HOME_FAQS, HOME_SEO, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeCon
 import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
 
 // Everything below the fold is code-split so the hero paints without waiting on it.
-const CostOfMissedCalls = lazy(() => import('@/components/home/CostOfMissedCalls').then((m) => ({ default: m.CostOfMissedCalls })));
+const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then((m) => ({ default: m.CostOfSilence })));
+const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) => ({ default: m.PlatformMap })));
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
 const ProductProof = lazy(() => import('@/components/home/ProductProof').then((m) => ({ default: m.ProductProof })));
@@ -48,7 +49,7 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 }
 
 /**
- * Homepage order: Hero → integrations/trades → live demo → sample call → cost of missed calls → how it works →
+ * Homepage order: Hero → integrations/trades → live demo → sample call → cost of silence → platform map → how it works →
  * product proof → founding customers → founder note → pricing → FAQ → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
@@ -84,7 +85,8 @@ export function HomePage() {
         <IntegrationsMarquee />
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
         {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
-        <Slot minHeight={640}><CostOfMissedCalls /></Slot>
+        <Slot minHeight={640}><CostOfSilence /></Slot>
+        <Slot minHeight={640} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
