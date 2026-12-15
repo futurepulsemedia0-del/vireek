@@ -1,0 +1,10 @@
+.vk-wm{display:flex;align-items:center;justify-content:flex-start;flex:none;line-height:0;direction:ltr}
+[dir='rtl'] .vk-wm{direction:rtl}
+.vk-wm svg{display:block;flex:none;overflow:hidden}
+.vk-wm__ink{fill:rgb(var(--text-primary,20 20 19))}
+.vk-wm__acc{fill:rgb(var(--accent-graphic,217 90 46))}
+.vk-wm__ring{fill:none;stroke:rgb(var(--accent-graphic,217 90 46));stroke-width:2.4;transform-box:fill-box;transform-origin:center}
+.vk-wm__ring.is-on{animation:vk-wm-ring 2.6s ease-out infinite}
+@keyframes vk-wm-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.2);opacity:0}}
+html[data-vrk-paused] .vk-wm__ring{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.vk-wm__ring.is-on{animation:none}}
