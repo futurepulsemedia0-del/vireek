@@ -56,7 +56,7 @@ import {
   UserCheck, UserCog, UserMinus, UserPlus, UserRound, UserRoundCheck, UserRoundPlus, UserRoundSearch,
   UserSearch, Users, UsersRound, Vault, VenetianMask, Vibrate, Video, View,
   Voicemail, Volume2, Vote, Wallet, Wallet2, WalletCards, Warehouse, Waves,
-  Waypoints, Webhook, Workflow, Wrench, XOctagon, Zap, ZapOff,
+  Waypoints, Webhook, Workflow, Wrench, XOctagon, Zap, ZapOff, SquareMousePointer,
 } from 'lucide-react';
 
 /**
@@ -427,7 +427,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/geo-grid': Grid2x2,
   '/dashboard/trade-playbooks': NotebookTabs,
   '/dashboard/agent-governance': UserCog,
-  '/dashboard/agent-actions': MousePointerSquare,
+  '/dashboard/agent-actions': SquareMousePointer,
   '/dashboard/security-center': KeyRound,
   '/dashboard/ai-reliability': CircleDot,
   '/dashboard/ai-transparency': Lamp,
