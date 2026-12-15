@@ -56,9 +56,9 @@ const HALVES = 'grid gap-10 md:grid-cols-2';
 
 const BUTTON =
   'focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-control px-5 text-sm font-semibold transition-interactive duration-base ease-out-expo motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0';
-const TEXT_LINK = 'focus-ring rounded text-text-secondary transition-colors hover:text-text-primary';
+const TEXT_LINK = 'focus-ring rounded text-text-primary/70 transition-colors hover:text-text-primary';
 /** Muted by default, bright on hover and keyboard focus. */
-const QUIET = 'focus-ring rounded text-text-secondary transition-colors duration-200 hover:text-text-primary focus-visible:text-text-primary';
+const QUIET = 'focus-ring rounded text-text-primary/70 transition-colors duration-200 hover:text-text-primary focus-visible:text-text-primary';
 const UTILITY = `${QUIET} inline-flex min-h-touch items-center`;
 const ICON_LINK = `${QUIET} inline-flex h-11 w-11 items-center justify-center`;
 
@@ -108,9 +108,9 @@ function Reveal({ children, className = '' }: { children: ReactNode; className?:
 
 /** Hovering or keyboard-focusing one item softens its siblings. */
 const DIM_ROWS =
-  '[@media(hover:hover)]:[&:has(>li>h3>button:hover)>li>h3>button:not(:hover):not([aria-expanded=true])]:opacity-50 [&:has(>li>h3>button:focus-visible)>li>h3>button:not(:focus-visible):not([aria-expanded=true])]:opacity-50';
+  '[@media(hover:hover)]:[&:has(>li>h3>button:hover)>li>h3>button:not(:hover):not([aria-expanded=true])]:opacity-60 [&:has(>li>h3>button:focus-visible)>li>h3>button:not(:focus-visible):not([aria-expanded=true])]:opacity-60';
 const DIM_LINKS =
-  '[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-50 [&:has(a:focus-visible)_a:not(:focus-visible)]:opacity-50';
+  '[@media(hover:hover)]:[&:has(a:hover)_a:not(:hover)]:opacity-60 [&:has(a:focus-visible)_a:not(:focus-visible)]:opacity-60';
 
 /** Closed content uses hidden="until-found", so Ctrl+F still finds it and opens the row. */
 function useUntilFound(open: boolean, onFound: () => void) {
@@ -150,7 +150,7 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
   const contentRef = useUntilFound(open, onToggle);
 
   return (
-    <li data-accordion-row className="border-b border-border md:min-h-[4.5rem]">
+    <li data-accordion-row className="border-b border-border md:min-h-16">
       <h3>
         <button
           type="button"
@@ -158,13 +158,13 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className={`focus-ring flex h-16 w-full items-center justify-between gap-4 rounded text-start text-lg font-medium transition-[color,opacity] duration-base hover:text-text-primary focus-visible:text-text-primary md:h-[4.5rem] ${
-            open ? 'text-text-primary' : 'text-text-secondary'
+          className={`focus-ring flex h-14 w-full items-center justify-between gap-4 rounded text-start text-copy font-normal transition-[color,opacity] duration-base hover:text-text-primary focus-visible:text-text-primary md:h-16 ${
+            open ? 'text-text-primary' : 'text-text-primary/70'
           }`}
         >
           {t(row.key, { defaultValue: row.title })}
           <ChevronDown
-            className={`h-5 w-5 shrink-0 transition-transform duration-slow ease-out-expo motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+            className={`h-5 w-5 shrink-0 transition-transform duration-slow ease-out-expo motion-reduce:transition-none ${open ? 'rotate-180 text-accent' : ''}`}
             strokeWidth={1.5}
             aria-hidden="true"
           />
@@ -173,17 +173,17 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
 
       <div
         id={panelId}
-        className={`pointer-events-none grid transition-[grid-template-rows,opacity] duration-slow ease-out-expo motion-reduce:transition-none md:-mt-[4.5rem] md:ms-[50%] ${
+        className={`pointer-events-none grid transition-[grid-template-rows,opacity] duration-slow ease-out-expo motion-reduce:transition-none md:-mt-16 md:ms-[50%] ${
           open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          {/* md:pt-2 centers the first link (56px) on the title (72px) */}
+          {/* md:pt-2 centers the first link (48px) on the title (64px) */}
           <div ref={contentRef} className="md:pe-12 md:pt-2 [&[hidden=until-found]]:!block [&[hidden=until-found]]:[content-visibility:hidden]">
             {row.sections.map((section: Group) => (
               <div key={section.key} className="overflow-hidden">
                 {row.sections.length > 1 && (
-                  <h4 className="pb-1 pt-6 text-xs font-medium text-text-muted">{t(section.key, { defaultValue: section.title })}</h4>
+                  <h4 className="pb-1 pt-6 text-xs font-medium text-text-primary/55">{t(section.key, { defaultValue: section.title })}</h4>
                 )}
                 {/* -mb-px lets the clipped wrapper hide the last hairline, so it never doubles the row border */}
                 <ul className={`-mb-px ${DIM_LINKS}`}>
@@ -194,13 +194,13 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
                         <Link
                           to={href}
                           aria-current={current ? 'page' : undefined}
-                          className={`focus-ring group/link pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded py-2 text-base transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary md:min-h-14 ${
-                            current ? 'font-medium text-text-primary' : 'text-text-secondary'
+                          className={`focus-ring group/link pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded py-2 text-copy transition-[color,opacity] duration-200 hover:text-text-primary focus-visible:text-text-primary ${
+                            current ? 'font-medium text-text-primary' : 'text-text-primary/70'
                           }`}
                         >
                           <span>{t(`footerLinks.${href}`, { defaultValue: label })}</span>
                           <ArrowUpRight
-                            className="h-4 w-4 shrink-0 -translate-x-1 translate-y-1 opacity-0 transition-[opacity,transform] duration-200 group-hover/link:translate-x-0 group-hover/link:translate-y-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:translate-y-0 group-focus-visible/link:opacity-100 motion-reduce:transform-none motion-reduce:transition-none rtl:-scale-x-100"
+                            className="h-4 w-4 shrink-0 -translate-x-1 translate-y-1 text-accent opacity-0 transition-[opacity,transform] duration-200 group-hover/link:translate-x-0 group-hover/link:translate-y-0 group-hover/link:opacity-100 group-focus-visible/link:translate-x-0 group-focus-visible/link:translate-y-0 group-focus-visible/link:opacity-100 motion-reduce:transform-none motion-reduce:transition-none rtl:-scale-x-100"
                             aria-hidden="true"
                           />
                         </Link>
@@ -345,8 +345,8 @@ function LinkFinder() {
 
       {/* Right: search, then results or accordion */}
       <div className="min-w-0">
-        <div role="search" className="relative border-y border-border">
-          <Search className="pointer-events-none absolute start-0 top-1/2 h-5 w-5 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
+        <div role="search" className="relative border-y border-border transition-colors focus-within:border-text-primary">
+          <Search className="pointer-events-none absolute start-0 top-1/2 h-4 w-4 -translate-y-1/2 text-graphic-muted" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -359,7 +359,7 @@ function LinkFinder() {
             aria-label={t('footer.searchLabel', { defaultValue: 'Search all pages' })}
             aria-controls={`${id}-results`}
             placeholder={t('footer.searchPlaceholder', { defaultValue: 'Search all pages…' })}
-            className="focus-ring h-16 w-full rounded bg-transparent pe-14 ps-9 text-lg text-text-primary placeholder:text-text-placeholder md:h-[4.5rem]"
+            className="h-14 w-full bg-transparent pe-14 ps-9 text-copy text-text-primary outline-none placeholder:text-text-placeholder md:h-16"
           />
           {query ? (
             <button
@@ -369,14 +369,14 @@ function LinkFinder() {
                 inputRef.current?.focus();
               }}
               aria-label={t('footer.searchClear', { defaultValue: 'Clear search' })}
-              className="focus-ring absolute end-0 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary hover:text-text-primary"
+              className="focus-ring absolute end-0 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-text-primary/70 hover:text-text-primary"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           ) : (
             <kbd
               aria-hidden="true"
-              className="absolute end-0 top-1/2 hidden -translate-y-1/2 rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-secondary md:block"
+              className="absolute end-0 top-1/2 hidden -translate-y-1/2 rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-primary/70 md:block"
             >
               /
             </kbd>
@@ -395,10 +395,10 @@ function LinkFinder() {
                 <li key={item.href} className="border-b border-border">
                   <Link
                     to={item.href}
-                    className="focus-ring group/result flex min-h-14 items-center justify-between gap-4 rounded py-3 text-text-primary transition-colors md:min-h-[4.5rem]"
+                    className="focus-ring group/result flex min-h-14 items-center justify-between gap-4 rounded py-3 text-text-primary transition-colors md:min-h-16"
                   >
-                    <span className="text-lg">{item.name}</span>
-                    <span className="flex shrink-0 items-center gap-3 text-sm text-text-secondary">
+                    <span className="text-copy">{item.name}</span>
+                    <span className="flex shrink-0 items-center gap-3 text-sm text-text-primary/70">
                       {item.groupTitle}
                       <ArrowUpRight
                         className="h-4 w-4 opacity-40 transition-opacity group-hover/result:opacity-100 group-focus-visible/result:opacity-100 rtl:-scale-x-100"
@@ -410,7 +410,7 @@ function LinkFinder() {
               ))}
             </ul>
           ) : (
-            <p className="py-12 text-base text-text-secondary">
+            <p className="py-12 text-base text-text-primary/70">
               {t('footer.searchEmpty', { defaultValue: 'No page matches that. Try another word.' })}
             </p>
           )}
@@ -480,12 +480,12 @@ function FooterNewsletter() {
 
   return (
     <div className={`${ROW} py-14`}>
-      <h3 className="text-base font-medium text-text-primary">{t('footer.newsletterTitle')}</h3>
+      <h3 className="text-sm font-medium text-text-primary">{t('footer.newsletterTitle')}</h3>
 
       <div className={HALVES}>
         <div>
-          <p className="text-base text-text-secondary md:text-lg">{t('footer.newsletterSubtitle')}</p>
-          <p className="mt-3 text-xs text-text-muted">
+          <p className="text-[0.9375rem] leading-relaxed text-text-primary/70">{t('footer.newsletterSubtitle')}</p>
+          <p className="mt-3 text-xs text-text-primary/55">
             {t('footer.newsletterConsent', { defaultValue: 'By subscribing you agree to receive our emails. Unsubscribe anytime' })} ·{' '}
             <Link to="/privacy" className="focus-ring rounded underline underline-offset-2">
               {t('footerLinks./privacy', { defaultValue: 'Privacy' })}
@@ -518,7 +518,7 @@ function FooterNewsletter() {
                   setMessage('');
                 }
               }}
-              className="focus-ring h-14 min-w-0 flex-1 rounded bg-transparent text-base text-text-primary placeholder:text-text-placeholder disabled:opacity-60"
+              className="h-12 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-text-primary outline-none placeholder:text-text-placeholder disabled:opacity-60"
             />
             <button
               type="submit"
@@ -624,7 +624,7 @@ export function Footer() {
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
 
   return (
-    <footer className="relative isolate overflow-clip border-t border-border bg-bg-tertiary">
+    <footer className="relative isolate overflow-clip border-t border-border bg-bg-tertiary font-sans">
       {/* Call to action */}
       {showCta && (
         <div className="bg-gradient-aurora relative border-b border-border">
@@ -633,7 +633,7 @@ export function Footer() {
               <h2 className="font-display text-display-lg text-text-primary">
                 {t('footer.ctaTitle', { defaultValue: 'Ready to answer every call?' })}
               </h2>
-              <p className="mt-3 text-base text-text-secondary md:text-lg">
+              <p className="mt-3 text-[0.9375rem] text-text-primary/70">
                 {t('footer.ctaSubtitle', { defaultValue: 'Sarah works 24/7, so you never lose a job to voicemail.' })}
               </p>
             </div>
@@ -669,7 +669,7 @@ export function Footer() {
         {/* Copyright and social | mission | log in */}
         <div className={`${ROW} pb-16 pt-2`}>
           <div className="flex flex-col items-start gap-4">
-            <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
+            <p className="max-w-xs text-sm leading-relaxed text-text-primary/70">
               © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
             </p>
             <ul className="-ms-3 flex flex-wrap items-center">
@@ -688,8 +688,8 @@ export function Footer() {
 
           <div className={HALVES}>
             <div className="max-w-md">
-              <h2 className="text-base font-medium text-text-primary">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
-              <p className="mt-1 text-base leading-relaxed text-text-secondary md:text-lg">
+              <h2 className="font-sans text-sm font-medium tracking-normal text-text-primary">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-text-primary/70">
                 {t('footer.mission', {
                   defaultValue:
                     'Vireek is an AI voice receptionist for home-service businesses. It answers, qualifies leads and escalates urgent jobs, day or night.',
@@ -697,7 +697,7 @@ export function Footer() {
               </p>
             </div>
             <div>
-              <h2 className="text-base font-medium text-text-primary">{t('footerLinks./login', { defaultValue: 'Log In' })}</h2>
+              <h2 className="font-sans text-sm font-medium tracking-normal text-text-primary">{t('footerLinks./login', { defaultValue: 'Log In' })}</h2>
               <ul className="mt-1">
                 {(
                   [
@@ -706,9 +706,9 @@ export function Footer() {
                   ] as const
                 ).map(([key, label, href]) => (
                   <li key={href}>
-                    <Link to={href} className={`${UTILITY} gap-1.5 text-base md:text-lg`}>
+                    <Link to={href} className={`${UTILITY} gap-1.5 text-[0.9375rem]`}>
                       {t(key, { defaultValue: label })}
-                      <ArrowUpRight className="h-4 w-4 opacity-60 rtl:-scale-x-100" aria-hidden="true" />
+                      <ArrowUpRight className="h-3.5 w-3.5 opacity-60 rtl:-scale-x-100" aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
@@ -718,7 +718,7 @@ export function Footer() {
         </div>
 
         {/* Preferences and legal line */}
-        <div className="flex flex-col gap-3 border-t border-border py-6 text-xs text-text-secondary">
+        <div className="flex flex-col gap-3 border-t border-border py-6 text-xs text-text-primary/70">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6">
               <Link to="/sitemap" className={UTILITY}>
@@ -738,7 +738,7 @@ export function Footer() {
             <div className="flex flex-wrap items-center gap-2">
               {/* 32px pill, 44px touch target */}
               <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-border">
-                <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-text-secondary md:!text-xs [&>option]:bg-bg-secondary" />
+                <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-text-primary/70 md:!text-xs [&>option]:bg-bg-secondary" />
               </span>
               <AppInstallCta
                 variant="compact"
