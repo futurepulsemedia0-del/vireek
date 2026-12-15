@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
@@ -13,103 +13,88 @@ import {
 } from '@/lib/headerNav';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const COLS = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' } as const;
+const ARROW =
+  'transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5';
 
-function MegaItemLink({ link, compact, onNavigate }: { link: MegaLink; compact?: boolean; onNavigate: () => void }) {
-  const Icon = link.icon;
-  const cls = `focus-ring group flex gap-3 rounded-xl px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
-    compact ? 'items-center py-2' : 'items-start py-2.5'
-  }`;
-  const inner = (
-    <>
-      {Icon && (
-        <span
-          className={`flex shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10 text-accent transition-colors group-hover:border-accent/40 ${
-            compact ? 'h-7 w-7' : 'mt-0.5 h-8 w-8'
-          }`}
-        >
-          <Icon size={compact ? 14 : 16} aria-hidden="true" />
-        </span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-text-primary">{link.label}</span>
-        {!compact && link.description && (
-          <span className="mt-0.5 block text-xs leading-snug text-text-secondary">{link.description}</span>
-        )}
-      </span>
-    </>
-  );
-  return isInternalHref(link.href) ? (
-    <Link to={link.href} className={cls} onClick={onNavigate}>
-      {inner}
+/** Internal routes use client-side <Link>; tel:/mailto:/https: fall back to a plain <a>. */
+function NavAnchor({
+  href,
+  className,
+  onClick,
+  children,
+}: {
+  href: string;
+  className: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return isInternalHref(href) ? (
+    <Link to={href} className={className} onClick={onClick}>
+      {children}
     </Link>
   ) : (
-    <a href={link.href} className={cls} onClick={onNavigate}>
-      {inner}
+    <a href={href} className={className} onClick={onClick}>
+      {children}
     </a>
+  );
+}
+
+function MegaItemLink({ link, compact, onNavigate }: { link: MegaLink; compact?: boolean; onNavigate: () => void }) {
+  const cls = `focus-ring block rounded-lg px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
+    compact ? 'py-1.5' : 'py-2'
+  }`;
+  return (
+    <NavAnchor href={link.href} className={cls} onClick={onNavigate}>
+      <span className="block text-sm font-medium text-text-primary">{link.label}</span>
+      {!compact && link.description && (
+        <span className="mt-0.5 block text-[0.8125rem] leading-snug text-text-secondary">{link.description}</span>
+      )}
+    </NavAnchor>
   );
 }
 
 function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () => void }) {
   const f = panel.featured;
-  const FIcon = f?.icon;
-  const cols = COLS[Math.min(Math.max(panel.groups.length, 1), 3) as 1 | 2 | 3];
   return (
     <>
-      <div className="grid grid-cols-12 gap-6 p-6">
-        <div className={`grid gap-x-4 ${f ? 'col-span-9' : 'col-span-12'} ${cols}`}>
-          {panel.groups.map((g) => (
-            <div key={g.title}>
-              <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-text-secondary">{g.title}</p>
-              <ul>
-                {g.links.map((l) => (
-                  <li key={`${l.href}-${l.label}`}>
-                    <MegaItemLink link={l} compact={g.compact} onNavigate={onNavigate} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {f && FIcon && (
-          <div className="col-span-3 flex flex-col rounded-xl border border-border bg-bg-tertiary p-5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent ring-1 ring-accent/20">
-              <FIcon size={18} aria-hidden="true" />
-            </span>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-text-secondary">{f.eyebrow}</p>
-            <p className="mt-1 text-base font-bold leading-snug text-text-primary">{f.title}</p>
+      <div className="flex items-stretch gap-2 p-2">
+        {panel.groups.map((g) => (
+          <div key={g.title} className={g.compact ? 'w-44' : 'w-56'}>
+            <p className="px-3 pb-1.5 pt-2 text-[0.8125rem] font-medium text-text-secondary">{g.title}</p>
+            <ul>
+              {g.links.map((l) => (
+                <li key={`${l.href}-${l.label}`}>
+                  <MegaItemLink link={l} compact={g.compact} onNavigate={onNavigate} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        {f && (
+          <div className="ms-1 hidden w-60 flex-col rounded-xl bg-bg-tertiary p-4 xl:flex">
+            <p className="text-[0.8125rem] font-medium text-text-secondary">{f.eyebrow}</p>
+            <p className="mt-1 text-base font-semibold leading-snug text-text-primary">{f.title}</p>
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">{f.description}</p>
-            {isInternalHref(f.cta.href) ? (
-              <Link
-                to={f.cta.href}
-                onClick={onNavigate}
-                className="focus-ring group mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-accent"
-              >
-                {f.cta.label}
-                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-              </Link>
-            ) : (
-              <a
-                href={f.cta.href}
-                onClick={onNavigate}
-                className="focus-ring group mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-accent"
-              >
-                {f.cta.label}
-                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-              </a>
-            )}
+            <NavAnchor
+              href={f.cta.href}
+              onClick={onNavigate}
+              className="focus-ring group mt-auto inline-flex items-center gap-1.5 rounded pt-4 text-sm font-semibold text-accent"
+            >
+              {f.cta.label}
+              <ArrowRight size={14} className={ARROW} aria-hidden="true" />
+            </NavAnchor>
           </div>
         )}
       </div>
-      <div className="flex items-center justify-end border-t border-border px-6 py-3">
-        <Link
-          to={panel.overview.href}
+      <div className="border-t border-border p-2">
+        <NavAnchor
+          href={panel.overview.href}
           onClick={onNavigate}
-          className="focus-ring group inline-flex items-center gap-1.5 rounded text-sm font-semibold text-text-primary hover:text-accent"
+          className="focus-ring group inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-text-primary transition-colors duration-150 hover:bg-bg-tertiary"
         >
           {panel.overview.label}
-          <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-        </Link>
+          <ArrowRight size={14} className={ARROW} aria-hidden="true" />
+        </NavAnchor>
       </div>
     </>
   );
@@ -162,6 +147,28 @@ export function DesktopMegaNav() {
       panelRef.current?.querySelector<HTMLElement>('a[href]')?.focus();
     }
   }, [openId]);
+
+  // Anchor the panel under its trigger, then clamp it inside the viewport (16px margin).
+  // Measured before paint and written straight to the DOM (no re-render, no flash at a stale position).
+  useLayoutEffect(() => {
+    if (!openId) return;
+    const wrap = wrapRef.current;
+    const panel = panelRef.current;
+    const trigger = triggers.current[NAV_ITEMS.findIndex((i) => i.id === openId)];
+    if (!wrap || !panel || !trigger) return;
+    const margin = 16;
+    const width = panel.offsetWidth;
+    const maxLeft = Math.max(margin, window.innerWidth - margin - width);
+    const left = Math.min(Math.max(trigger.getBoundingClientRect().left, margin), maxLeft);
+    panel.style.left = `${left - wrap.getBoundingClientRect().left}px`;
+  }, [openId]);
+
+  // A resize changes every measurement above; closing is simpler and safer than re-measuring.
+  useEffect(() => {
+    if (!openId) return;
+    window.addEventListener('resize', close);
+    return () => window.removeEventListener('resize', close);
+  }, [openId, close]);
 
   const hoverOpen = (id: string) => {
     clear();
@@ -231,7 +238,7 @@ export function DesktopMegaNav() {
   return (
     <div
       ref={wrapRef}
-      className="hidden items-center self-stretch lg:flex"
+      className="relative hidden items-center self-stretch lg:flex"
       onPointerEnter={clear}
       onPointerLeave={(e) => {
         if (e.pointerType === 'mouse' && mode.current !== 'pinned') scheduleClose();
@@ -240,24 +247,19 @@ export function DesktopMegaNav() {
       onBlur={onWrapBlur}
     >
       <nav aria-label="Main">
-        <ul className="flex items-center gap-0.5">
+        <ul className="flex items-center gap-1.5">
           {NAV_ITEMS.map((item, index) => {
             const label = t(item.labelKey);
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors duration-150 ${
-              active || open ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'
+            const cls = `focus-ring group relative inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 ${
+              open
+                ? 'bg-text-primary text-bg-primary'
+                : active
+                  ? 'bg-bg-tertiary text-text-primary'
+                  : 'bg-bg-tertiary/60 text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
             }`;
-            const underline = active ? (
-              <motion.span
-                layoutId="header-active-underline"
-                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                className="absolute inset-x-2.5 bottom-0.5 h-px bg-accent"
-              />
-            ) : (
-              <span className="absolute bottom-0.5 start-2.5 h-px w-0 bg-accent transition-all duration-200 ease-out group-hover:w-[calc(100%-1.25rem)]" />
-            );
             return (
               <li key={item.id}>
                 {hasPanel ? (
@@ -277,7 +279,6 @@ export function DesktopMegaNav() {
                   >
                     {label}
                     <ChevronDown size={13} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-                    {underline}
                   </button>
                 ) : (
                   <Link
@@ -293,7 +294,6 @@ export function DesktopMegaNav() {
                     }}
                   >
                     {label}
-                    {underline}
                   </Link>
                 )}
               </li>
@@ -314,7 +314,7 @@ export function DesktopMegaNav() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
             transition={{ duration: reduce ? 0 : 0.16, ease: EASE }}
-            className="absolute inset-x-0 top-full z-dropdown pt-3"
+            className="absolute top-full z-dropdown w-max max-w-[calc(100vw-2rem)] pt-3"
           >
             <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-elevation-4">
               <PanelContent key={openItem.id} panel={openItem.panel} onNavigate={close} />
