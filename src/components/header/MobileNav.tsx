@@ -109,7 +109,7 @@ function MobileFeatured({ featured, onNavigate }: { featured: MegaFeatured; onNa
         <Icon icon={featured.icon} size="md" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{featured.eyebrow}</span>
+        <span className="block text-[0.8125rem] font-medium text-text-secondary">{featured.eyebrow}</span>
         <span className="mt-0.5 block text-sm font-semibold leading-snug text-text-primary">{featured.title}</span>
         <span className="mt-1 block text-[0.8125rem] leading-snug text-text-secondary">{featured.description}</span>
         <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
@@ -147,7 +147,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
           const label = t(item.labelKey);
           const active = isNavItemActive(item, pathname);
           const open = expanded === item.id;
-          const rowCls = `focus-ring flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-base font-medium transition-colors ${
+          const rowCls = `focus-ring flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-[1.0625rem] font-medium transition-colors ${
             active ? 'bg-accent/10 text-accent' : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
           }`;
           return (
@@ -186,7 +186,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                             const titleId = `${baseId}-${item.id}-g${gi}`;
                             return (
                               <div key={g.title} role="group" aria-labelledby={titleId}>
-                                <p id={titleId} className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-text-secondary">
+                                <p id={titleId} className="px-3 pb-1 text-[0.8125rem] font-medium text-text-secondary">
                                   {g.title}
                                 </p>
                                 {g.links.map((l) => (
