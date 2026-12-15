@@ -183,7 +183,7 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
             {row.sections.map((section: Group) => (
               <div key={section.key} className="overflow-hidden">
                 {row.sections.length > 1 && (
-                  <h4 className="pb-1 pt-6 text-xs font-medium text-text-primary/55">{t(section.key, { defaultValue: section.title })}</h4>
+                  <h4 className="pb-1 pt-6 text-xs font-medium text-text-primary/65">{t(section.key, { defaultValue: section.title })}</h4>
                 )}
                 {/* -mb-px lets the clipped wrapper hide the last hairline, so it never doubles the row border */}
                 <ul className={`-mb-px ${DIM_LINKS}`}>
@@ -485,7 +485,7 @@ function FooterNewsletter() {
       <div className={HALVES}>
         <div>
           <p className="text-[0.9375rem] leading-relaxed text-text-primary/70">{t('footer.newsletterSubtitle')}</p>
-          <p className="mt-3 text-xs text-text-primary/55">
+          <p className="mt-3 text-xs text-text-primary/65">
             {t('footer.newsletterConsent', { defaultValue: 'By subscribing you agree to receive our emails. Unsubscribe anytime' })} ·{' '}
             <Link to="/privacy" className="focus-ring rounded underline underline-offset-2">
               {t('footerLinks./privacy', { defaultValue: 'Privacy' })}
@@ -735,7 +735,8 @@ export function Footer() {
                 {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            {/* md:pe-20 keeps "Back to top" clear of the floating chat launcher at the bottom-right */}
+            <div className="flex flex-wrap items-center gap-2 md:pe-20">
               {/* 32px pill, 44px touch target */}
               <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-border">
                 <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-text-primary/70 md:!text-xs [&>option]:bg-bg-secondary" />
