@@ -2,16 +2,16 @@
 //
 // Engine behind the voice tool `lookup_customer` and the pre-call caller context.
 // Pure logic + injected ports: no Deno / Supabase imports, so it is unit-testable and the
-// webhook only wires it. Tenant isolation: every port call is bound to the tenant's user id by the
+// webhook only wires it. Tenant isolation: every record read is bound to the tenant's user id by the
 // adapter (`createSupabaseLookupPorts`), and the tool policy already binds the phone to the caller.
 //
 // What this fixes compared with the previous inline implementation:
-//   * exact-string phone matching  -> a bounded set of stored phone formats
+//   * exact-string phone matching  -> normalized matching (RPC) / bounded stored formats (fallback)
 //   * calls / jobs keyed by phone only -> also keyed by the resolved customer id (identity band "high")
 //   * soft-deleted / merged customers, ambiguous duplicate phones -> never used, never guessed
 //   * future appointments reported as "most recent job" -> upcoming vs past split
 //   * NULL scheduled_datetime sorted first (Postgres DESC) -> nulls last
-//   * `date` warranty compared as a UTC instant -> inclusive calendar-day comparison
+//   * `date` warranty compared as a UTC instant -> inclusive calendar-day comparison in the business zone
 //   * caller-authored free text (call summary, names, notes) inserted raw -> neutralized / quarantined
 //   * silent query errors -> explicit partial-result handling, never claims "no membership" on error
 //   * no outcome telemetry -> PII-free `meta` for structured logs
@@ -43,21 +43,33 @@ export interface LookupEquipmentRow {
 }
 export interface LookupMembershipRow { status: string; plan_name: string | null }
 
-export interface PortResult<T> { data: T; error: boolean }
+export interface LookupRecords {
+  /** Live (not deleted, not merged) customers whose phone matches; at most 2 (2 = ambiguous). */
+  customerIds: string[];
+  calls: LookupCallRow[];
+  jobs: LookupJobRow[];
+  memberships: LookupMembershipRow[];
+  /** Active equipment of the identity-bound or uniquely phone-matched customer; [] when ambiguous. */
+  equipment: LookupEquipmentRow[];
+  /** One active membership plan of the tenant that can be offered. */
+  planName: string | null;
+  /** business_profile.timezone (IANA) of the tenant, if set. */
+  timeZone: string | null;
+}
+/**
+ * `error`: calls/jobs could not be read -> the lookup must fail safe.
+ * `partial`: optional sections that failed ("customer" | "memberships" | "equipment"); they are never reported as "none".
+ */
+export interface RecordsResult { records: LookupRecords; error: boolean; partial: string[] }
+export interface RecordsInput { phone: string; variants: readonly string[]; identityId: string | null }
 
-export interface CustomerMatch { ids: string[]; error: boolean }
+export const EMPTY_RECORDS: LookupRecords = { customerIds: [], calls: [], jobs: [], memberships: [], equipment: [], planName: null, timeZone: null };
 
 export interface LookupPorts {
   /** identity_lookup RPC wrapper. Must never throw (lookupCallerIdentity already guarantees this). */
   identity(phone: string): Promise<IdentityLookup>;
-  /** Live (not deleted, not merged) customers whose phone equals one of the variants. */
-  customersByPhone(variants: readonly string[]): Promise<CustomerMatch>;
-  equipment(customerId: string): Promise<PortResult<LookupEquipmentRow[]>>;
-  calls(variants: readonly string[], customerId: string | null): Promise<PortResult<LookupCallRow[]>>;
-  jobs(variants: readonly string[], customerId: string | null): Promise<PortResult<LookupJobRow[]>>;
-  memberships(variants: readonly string[]): Promise<PortResult<LookupMembershipRow[]>>;
-  /** Name of one active membership plan of the tenant, if any. */
-  activePlanName(): Promise<PortResult<string | null>>;
+  /** All tenant-scoped records for the number (+ identity-bound records when `identityId` is set). */
+  records(input: RecordsInput): Promise<RecordsResult>;
 }
 
 export interface LookupMeta {
@@ -73,7 +85,7 @@ export interface LookupOutput { text: string; meta: LookupMeta }
 
 export interface LookupOptions {
   now?: Date;
-  /** IANA zone of the business. UNKNOWN per-tenant source in the repo snapshot -> defaults to UTC. */
+  /** IANA zone override. Default: business_profile.timezone returned with the records, else UTC. */
   timeZone?: string;
   scan: InjectionScanner;
 }
@@ -88,8 +100,8 @@ const ACTIVE_JOB_STATUSES = new Set(["scheduled", "en_route", "in_progress"]);
 // ---------------------------------------------------------------- phone
 /**
  * Stored phone columns are free text, so the same number can be saved in several formats.
- * Returns a bounded, de-duplicated list usable with `.in()` (index-friendly equality). [] = not a usable number.
- * NANP numbers get the common stored formats; other numbers get "+digits" and "digits".
+ * Returns a bounded, de-duplicated list usable with `.in()` (fallback path only; the RPC normalizes in SQL).
+ * [] = not a usable number. NANP numbers get the common stored formats; other numbers get "+digits" and "digits".
  */
 export function phoneVariants(raw: unknown): string[] {
   if (typeof raw !== "string") return [];
@@ -219,7 +231,6 @@ function warrantyPhrase(expires: string | null, notes: string | null, now: Date,
 // ---------------------------------------------------------------- orchestration
 export async function lookupCustomerContext(ports: LookupPorts, phone: string | null | undefined, opts: LookupOptions): Promise<LookupOutput> {
   const now = opts.now ?? new Date();
-  const tz = opts.timeZone;
   const scan = opts.scan;
   const meta: LookupMeta = { outcome: "new_caller", identityBand: "none", matchedBy: "none", calls: 0, jobs: 0, equipment: 0, partial: [] };
 
@@ -238,48 +249,29 @@ export async function lookupCustomerContext(ports: LookupPorts, phone: string | 
   const ambiguous = !!identity && identity.alternatives.some((a) => identity.score - a.score < 15);
   const identityId = identity && identity.band === "high" && !identity.conflict && !ambiguous && identity.customerId ? identity.customerId : null;
 
-  let customerId: string | null = identityId;
-  if (identityId) {
-    meta.matchedBy = "identity";
-  } else {
-    let m: CustomerMatch;
-    try {
-      m = await ports.customersByPhone(variants);
-    } catch {
-      m = { ids: [], error: true };
-    }
-    if (m.error) meta.partial.push("customer");
-    else if (m.ids.length === 1) {
-      customerId = m.ids[0];
-      meta.matchedBy = "phone";
-    } else if (m.ids.length > 1) meta.matchedBy = "ambiguous"; // two live customers share this number: never guess whose equipment it is
+  let rr: RecordsResult;
+  try {
+    rr = await ports.records({ phone, variants, identityId });
+  } catch {
+    rr = { records: EMPTY_RECORDS, error: true, partial: [] };
   }
+  meta.partial.push(...rr.partial);
+  if (rr.error) return { text: MSG_UNAVAILABLE, meta: { ...meta, outcome: "records_unavailable" } };
 
-  const safe = async <T>(p: () => Promise<PortResult<T[]>>): Promise<PortResult<T[]>> => {
-    try {
-      return await p();
-    } catch {
-      return { data: [], error: true };
-    }
-  };
-  const [callsR, jobsR, memR, eqR] = await Promise.all([
-    safe(() => ports.calls(variants, identityId)),
-    safe(() => ports.jobs(variants, identityId)),
-    safe(() => ports.memberships(variants)),
-    customerId ? safe(() => ports.equipment(customerId as string)) : Promise.resolve<PortResult<LookupEquipmentRow[]>>({ data: [], error: false }),
-  ]);
-  if (callsR.error || jobsR.error) return { text: MSG_UNAVAILABLE, meta: { ...meta, outcome: "records_unavailable" } };
-  if (memR.error) meta.partial.push("memberships");
-  if (eqR.error) meta.partial.push("equipment");
+  const rec = rr.records;
+  const tz = opts.timeZone ?? rec.timeZone ?? undefined;
+  if (identityId) meta.matchedBy = "identity";
+  else if (rec.customerIds.length === 1) meta.matchedBy = "phone";
+  else if (rec.customerIds.length > 1) meta.matchedBy = "ambiguous"; // two live customers share this number: never guess whose equipment it is
 
-  const calls = callsR.data;
-  const { upcoming, past } = splitJobs(jobsR.data, now);
-  const equipment = eqR.data.slice(0, 5);
+  const calls = rec.calls;
+  const { upcoming, past } = splitJobs(rec.jobs, now);
+  const equipment = rec.equipment.slice(0, 5);
   meta.calls = calls.length;
-  meta.jobs = jobsR.data.length;
+  meta.jobs = rec.jobs.length;
   meta.equipment = equipment.length;
 
-  if (calls.length === 0 && jobsR.data.length === 0 && equipment.length === 0 && !identityId) {
+  if (calls.length === 0 && rec.jobs.length === 0 && equipment.length === 0 && !identityId) {
     return { text: MSG_NEW, meta };
   }
 
@@ -338,20 +330,14 @@ export async function lookupCustomerContext(ports: LookupPorts, phone: string | 
     parts.push(`On file: ${type} (${label})${inst ? `, installed ${inst}` : ""}${wText}. Confirm with the caller this is the unit they mean before assuming.`);
   }
 
-  if (!memR.error) {
-    const active = memR.data.find((m) => m.status === "active");
-    const offered = memR.data.find((m) => m.status === "offered");
+  if (!meta.partial.includes("memberships")) {
+    const active = rec.memberships.find((m) => m.status === "active");
+    const offered = rec.memberships.find((m) => m.status === "offered");
     const planOf = (m: LookupMembershipRow) => cleanField(m.plan_name, 60, scan) ?? "a membership plan";
     if (active) parts.push(`This customer already has an active membership (${planOf(active)}) — no need to pitch one.`);
     else if (offered) parts.push(`This customer was previously offered ${planOf(offered)} but hasn't started it — a good moment to follow up on that.`);
     else {
-      let plan: PortResult<string | null>;
-      try {
-        plan = await ports.activePlanName();
-      } catch {
-        plan = { data: null, error: true };
-      }
-      const name = plan.error ? null : cleanField(plan.data, 60, scan);
+      const name = cleanField(rec.planName, 60, scan);
       if (name) parts.push(`This customer has no active membership — "${name}" is available to offer if it fits the call.`);
     }
   }
