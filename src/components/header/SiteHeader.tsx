@@ -17,7 +17,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /*  Logo (mark + wordmark)                                             */
 /* ------------------------------------------------------------------ */
 
-function Logo({ px = 36 }: { px?: number }) {
+function Logo({ px = 28 }: { px?: number }) {
   return <BrandLogo variant="tile" size={px} decorative />;
 }
 
@@ -39,12 +39,12 @@ function DesktopActions() {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
   const primary =
-    'focus-ring group relative hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent transition-all duration-200 hover:shadow-glow-accent active:scale-95 lg:flex';
+    'focus-ring group relative hidden h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent transition-all duration-200 hover:shadow-glow-accent active:scale-95 lg:flex';
 
   if (signedIn) {
     return (
       <Link to="/dashboard" className={primary}>
-        <LayoutDashboard size={15} className="relative" aria-hidden="true" />
+        <LayoutDashboard size={13} className="relative" aria-hidden="true" />
         <span className="relative">Dashboard</span>
       </Link>
     );
@@ -54,7 +54,7 @@ function DesktopActions() {
       <HeaderLoginButton />
       <Link to="/signup" className={primary}>
         <span className="relative">{t('cta.startFreeTrial')}</span>
-        <ArrowRight size={15} className="relative transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+        <ArrowRight size={13} className="relative transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
       </Link>
     </>
   );
@@ -65,7 +65,7 @@ function TabletCta() {
   const { t } = useTranslation();
   if (useIsSignedIn()) return null;
   return (
-    <Link to="/signup" className="focus-ring hidden h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-on-accent sm:flex lg:hidden">
+    <Link to="/signup" className="focus-ring hidden h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent sm:flex lg:hidden">
       {t('cta.startFreeTrial')}
     </Link>
   );
@@ -119,7 +119,7 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary lg:hidden"
+      className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary lg:hidden"
     >
       <div className="relative flex h-4 w-5 flex-col justify-between">
         <motion.span
@@ -249,7 +249,9 @@ export function SiteHeader() {
         initial={reduce ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: EASE }}
-        className="fixed inset-x-0 top-0 z-sticky"
+        className={`fixed inset-x-0 top-0 z-sticky transition-colors duration-300 ${
+          scrolled ? 'bg-bg-primary/85 backdrop-blur-md' : 'bg-transparent'
+        }`}
       >
         {/* Scroll progress */}
         <motion.div
@@ -258,13 +260,9 @@ export function SiteHeader() {
           className="scroll-progress pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left bg-accent"
         />
 
-        <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 sm:pt-4">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div
-            className={`relative flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5 transition-all duration-300 ease-out sm:px-5 sm:py-3 ${
-              scrolled
-                ? 'border border-border/70 bg-bg-secondary/80 shadow-lg shadow-text-secondary/5 backdrop-blur-xl'
-                : 'border border-transparent bg-transparent'
-            }`}
+            className="relative flex items-center justify-between gap-4 py-3"
           >
             <Link
               to="/"
@@ -272,7 +270,7 @@ export function SiteHeader() {
               aria-label="Vireek home"
             >
               <Logo />
-              <span className="text-base font-bold tracking-tight text-text-primary">Vireek</span>
+              <span className="text-[0.9375rem] font-bold tracking-tight text-text-primary">Vireek</span>
             </Link>
 
             <DesktopMegaNav />
@@ -282,9 +280,9 @@ export function SiteHeader() {
                 href={SARAH_PHONE}
                 aria-label={t('cta.talkToSarah')}
                 title={t('cta.talkToSarah')}
-                className="focus-ring hidden h-9 w-9 items-center justify-center rounded-xl border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary xl:flex"
+                className="focus-ring hidden h-8 w-8 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary xl:flex"
               >
-                <Phone size={15} aria-hidden="true" />
+                <Phone size={14} aria-hidden="true" />
               </a>
               <DesktopActions />
               <TabletCta />
