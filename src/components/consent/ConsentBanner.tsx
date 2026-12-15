@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Lock, X } from 'lucide-react';
 import { motionClass, pressable } from '@/lib/ui/interaction';
 import { useConsentT } from '@/i18n/consentNamespace';
 
@@ -10,11 +10,11 @@ type OptionalCategory = keyof BannerChoices;
 const OPTIONAL: readonly OptionalCategory[] = ['analytics', 'marketing'];
 
 // Accept and Reject MUST render from the SAME class string: equal size, colour and contrast (asserted in ConsentManager.test.tsx).
-const BTN = `focus-ring inline-flex min-h-[3rem] w-full items-center justify-center rounded-full px-5 py-3 text-center text-sm font-semibold leading-tight ${motionClass} ${pressable}`;
+const BTN = `focus-ring inline-flex min-h-[2.75rem] w-full items-center justify-center rounded-full px-5 py-2 text-center text-sm font-semibold leading-tight ${motionClass} ${pressable}`;
 const BTN_EQUAL = `${BTN} bg-on-inverse text-surface-inverse hover:brightness-90`;
 const BTN_OUTLINE = `${BTN} border border-border-inverse text-on-inverse hover:brightness-125`;
 const LINK = 'focus-ring inline-flex min-h-touch items-center rounded text-xs underline underline-offset-4 opacity-75 transition-opacity hover:opacity-100 motion-reduce:transition-none';
-const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-inverse py-2 last:border-b-0 lg:grid-cols-[12rem_minmax(0,1fr)_4rem] lg:gap-x-6 lg:py-3';
+const ROW = 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-inverse py-2 last:border-b-0 lg:grid-cols-[14rem_minmax(0,1fr)_3.5rem] lg:gap-x-5 lg:py-2';
 
 /* ---- Signal line: flat when a category is off, a voice wave when it is on. Decorative only. ---- */
 const WAVE_FRAMES = 150; // about 2.5s at 60fps, then the line rests
@@ -66,8 +66,8 @@ function SignalLine({ on, seed }: { on: boolean; seed: number }) {
   // The wrapper is deliberately not aria-hidden: screen reader mode in index.css removes [aria-hidden] nodes,
   // which would collapse this grid column.
   return (
-    <div className="order-last col-span-2 min-w-0 lg:order-none lg:col-span-1">
-      <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false" className={`block h-4 w-full transition-colors motion-reduce:transition-none lg:h-10 ${on ? 'text-accent' : 'text-on-inverse opacity-20'}`}>
+    <div className="hidden min-w-0 lg:block">
+      <svg viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true" focusable="false" className={`block h-8 w-full transition-colors motion-reduce:transition-none ${on ? 'text-accent' : 'text-on-inverse opacity-20'}`}>
         <path ref={pathRef} d={FLAT} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
@@ -151,18 +151,18 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
       aria-describedby="consent-banner-desc"
       tabIndex={-1}
       onKeyDown={onKeyDown}
-      className={`fixed inset-x-2 bottom-2 z-[70] flex max-h-[85dvh] flex-col overflow-hidden rounded-[1.75rem] border border-border-inverse bg-surface-inverse text-on-inverse shadow-elevation-4 outline-none transition duration-500 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-4 md:mx-auto md:max-w-[46rem] lg:bottom-6 lg:grid lg:h-[min(28rem,calc(100dvh-3rem))] lg:max-h-none lg:max-w-[73.75rem] lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:rounded-[2rem] print:hidden ${show}`}
+      className={`fixed inset-x-2 bottom-2 z-[70] flex max-h-[75dvh] flex-col overflow-hidden rounded-[1.75rem] border border-border-inverse bg-surface-inverse text-on-inverse shadow-elevation-4 outline-none transition duration-500 ease-out motion-reduce:transition-none sm:inset-x-4 sm:bottom-4 md:mx-auto md:max-w-[46rem] lg:bottom-6 lg:grid lg:h-[min(23.5rem,calc(100dvh-3rem))] lg:max-h-none lg:max-w-[62rem] lg:grid-cols-[18rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:rounded-[2rem] print:hidden ${show}`}
     >
       <button type="button" onClick={onDismiss} aria-label={t('banner.close')} className="focus-ring absolute end-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-surface-inverse text-on-inverse hover:brightness-125 lg:end-3 lg:top-3">
         <X size={18} aria-hidden="true" />
       </button>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain lg:contents">
-        <div className="px-5 pt-5 lg:row-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:border-e lg:border-border-inverse lg:px-9 lg:pb-6 lg:pt-9">
-          <h2 id="consent-banner-title" className="break-words pe-12 text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-tight rtl:tracking-normal lg:pe-0 lg:text-[clamp(2.25rem,7vh,3.75rem)]">
+        <div className="px-5 pt-4 lg:row-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:border-e lg:border-border-inverse lg:px-7 lg:pb-5 lg:pt-7">
+          <h2 id="consent-banner-title" className="break-words pe-12 text-[1.375rem] font-semibold leading-[1.05] tracking-[-0.04em] rtl:leading-tight rtl:tracking-normal lg:pe-0 lg:text-[clamp(1.625rem,4.5vh,2.25rem)]">
             {t('banner.title')}
           </h2>
-          <p id="consent-banner-desc" className="mt-2 max-w-[36ch] text-[0.8125rem] leading-relaxed opacity-75 lg:mt-4 lg:text-[0.9375rem]">
+          <p id="consent-banner-desc" className="mt-2 max-w-[44ch] text-[0.8125rem] leading-relaxed opacity-75 lg:mt-3">
             {t('banner.body')}
           </p>
           <div className="flex flex-wrap gap-x-5 lg:mt-auto lg:pt-3">
@@ -174,19 +174,27 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
           </div>
         </div>
 
-        <ul className="px-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-8 lg:pt-14">
+        <ul className="px-5 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:px-7 lg:pt-12">
           <li className={ROW}>
             <div>
-              <p className="text-[0.9375rem] font-semibold lg:text-lg">{t('banner.essential')}</p>
+              <p className="text-[0.9375rem] font-semibold">{t('banner.essential')}</p>
               <p className="text-xs leading-snug opacity-70">{t('banner.essentialHint')}</p>
+              <p className="mt-0.5 text-xs font-semibold">{t('banner.alwaysOn')}</p>
             </div>
             <SignalLine on={essentialLive} seed={0} />
-            <span className="justify-self-end text-end text-xs font-semibold">{t('banner.alwaysOn')}</span>
+            {/* Visual only: essential cookies cannot be switched off, so this is not a control. */}
+            <span aria-hidden="true" className="flex h-11 w-14 cursor-not-allowed items-center justify-self-end">
+              <span className="flex h-8 w-14 items-center rounded-full border border-accent bg-accent p-[3px] opacity-60">
+                <span className="ms-6 flex h-6 w-6 items-center justify-center rounded-full bg-on-accent text-accent">
+                  <Lock size={12} strokeWidth={2.5} />
+                </span>
+              </span>
+            </span>
           </li>
           {OPTIONAL.map((category, index) => (
             <li key={category} className={ROW}>
               <div>
-                <p id={`consent-banner-${category}`} className="text-[0.9375rem] font-semibold lg:text-lg">{t(`banner.${category}`)}</p>
+                <p id={`consent-banner-${category}`} className="text-[0.9375rem] font-semibold">{t(`banner.${category}`)}</p>
                 <p id={`consent-banner-${category}-hint`} className="text-xs leading-snug opacity-70">{t(`banner.${category}Hint`)}</p>
               </div>
               <SignalLine on={choices[category]} seed={(index + 1) * 2.1} />
@@ -213,7 +221,7 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
         </ul>
       </div>
 
-      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border-inverse px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:col-start-2 lg:px-8 lg:pb-6 lg:pt-4">
+      <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-border-inverse px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] lg:col-start-2 lg:px-7 lg:pb-5 lg:pt-3">
         <button type="button" onClick={onReject} className={BTN_EQUAL}>{t('banner.reject')}</button>
         <button type="button" onClick={onAcceptAll} className={BTN_EQUAL}>{t('banner.accept')}</button>
         <button
