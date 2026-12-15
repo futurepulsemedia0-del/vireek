@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Copy your code &middot; Vireek</title>
+<style>
+  :root{color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0B0B0A;color:#FAF9F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+  .card{width:100%;max-width:440px;text-align:center;padding:40px 32px 32px;border:1px solid #2E2D29;border-radius:24px;background:linear-gradient(180deg,#221B17 0%,#161614 40%);box-shadow:0 0 70px rgba(217,119,87,.12);}
+  .logo{font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:700;letter-spacing:-1px;margin-bottom:28px;}
+  .logo i{color:#E78363;font-style:normal;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#E78363;}
+  h1{font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:38px;letter-spacing:-.8px;margin:12px 0 8px;}
+  p{margin:0;color:#B9B7AD;font-size:15px;line-height:24px;}
+  .code{margin:28px 0 20px;padding:24px 12px;border:1px solid #3A2A22;border-radius:18px;background:#0F0F0E;box-shadow:0 0 44px rgba(231,131,99,.16);font-family:'SF Mono',SFMono-Regular,ui-monospace,Menlo,Consolas,monospace;font-size:44px;line-height:52px;font-weight:700;letter-spacing:10px;padding-left:22px;color:#fff;word-break:break-all;user-select:all;}
+  button{appearance:none;border:0;cursor:pointer;width:100%;padding:17px 24px;border-radius:14px;font:700 15px/20px inherit;font-family:inherit;color:#141413;background:linear-gradient(180deg,#F09A7C,#E78363);box-shadow:0 8px 24px rgba(231,131,99,.3);transition:transform .15s,filter .15s;}
+  button:hover{filter:brightness(1.05);} button:active{transform:scale(.98);}
+  button.done{background:#7FD8A4;box-shadow:0 8px 24px rgba(127,216,164,.25);}
+  .note{margin-top:18px;font-size:12px;line-height:18px;color:#8A887E;}
+  .hide{display:none;}
+  @media (max-width:420px){.code{font-size:32px;letter-spacing:6px;padding-left:12px}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">Vireek<i>.</i></div>
+
+  <section id="has">
+    <div class="eyebrow">Secure sign-in</div>
+    <h1>Copy your code</h1>
+    <p>Paste it back where you were signing in.</p>
+    <div class="code" id="code" aria-live="polite"></div>
+    <button id="btn" type="button">Copy code</button>
+    <p class="note">Single use &middot; expires 5 minutes after it was sent.</p>
+  </section>
+
+  <section id="none" class="hide">
+    <h1>No code found</h1>
+    <p>Open this page from the button in your verification email.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  var code=(location.hash||'').slice(1).replace(/[^A-Za-z0-9]/g,'').slice(0,12);
+  // Remove the code from the address bar and history right away.
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  if(!code){document.getElementById('has').classList.add('hide');document.getElementById('none').classList.remove('hide');return;}
+  var el=document.getElementById('code'),btn=document.getElementById('btn');
+  el.textContent=code;
+  function fallback(){
+    var r=document.createRange();r.selectNodeContents(el);
+    var s=getSelection();s.removeAllRanges();s.addRange(r);
+    try{return document.execCommand('copy');}catch(e){return false;}
+  }
+  function done(){btn.textContent='Copied ✓';btn.classList.add('done');setTimeout(function(){btn.textContent='Copy code';btn.classList.remove('done');},2200);}
+  function copy(){
+    if(navigator.clipboard&&window.isSecureContext){
+      navigator.clipboard.writeText(code).then(done,function(){if(fallback())done();});
+    }else if(fallback()){done();}
+  }
+  btn.addEventListener('click',copy);
+  // Best effort: some browsers allow copying right after the tap that opened this page.
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(code).then(done,function(){});}
+})();
+</script>
+</body>
+</html>
