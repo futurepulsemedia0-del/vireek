@@ -18,7 +18,7 @@ export interface LogoMarqueeProps {
   items: readonly MarqueeItem[];
   /** Accessible name of the real list exposed to screen readers. */
   label: string;
-  /** Scroll speed in px/s (calm range: 40–60). */
+  /** Scroll speed in px/s (calm range: 20–30). */
   speed?: number;
   direction?: 'left' | 'right';
   /** Controlled pause (WCAG 2.2.2). The owner renders the pause/play button. */
@@ -26,7 +26,7 @@ export interface LogoMarqueeProps {
   className?: string;
 }
 
-const DEFAULT_SPEED = 48;
+const DEFAULT_SPEED = 26;
 const FALLBACK_DURATION_S = 40;
 
 const LINK_CLASS =
@@ -81,7 +81,7 @@ function Entries({
       {items.map((item) => (
         <li
           key={item.id}
-          className={padded ? (item.logo && item.showName ? 'shrink-0 pr-3 sm:pr-4' : 'shrink-0 pr-12 sm:pr-14') : undefined}
+          className={padded ? (item.logo && item.showName ? 'shrink-0 pr-4 sm:pr-5' : 'shrink-0 pr-12 sm:pr-14') : undefined}
         >
           <Mark item={item} decorative={decorative} />
         </li>
