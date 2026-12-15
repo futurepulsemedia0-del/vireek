@@ -86,7 +86,7 @@ import { FrequentPages } from '@/components/nav/FrequentPages';
 import { PinnedShortcuts } from '@/components/nav/PinnedShortcuts';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
 import { isPinned, visiblePinned } from '@/lib/navPrefs';
-import { normalizeHref } from '@/lib/navFrequent';
+import { loadStore, normalizeHref, topFrequent } from '@/lib/navFrequent';
 import { LayoutGrid, Pin, PinOff } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -965,6 +965,16 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     }
   };
   // Built only while the directory is open. Includes Labs, so every page the person can open is listed.
+  const toEntry = (item: NavItem) => {
+    const name = label(plainLabel(item.href, item.label));
+    return {
+      href: item.href,
+      name,
+      search: `${name} ${item.label} ${searchTerms(item.href)}`.toLowerCase(),
+      icon: navIcon(item.href, item.icon),
+      pinned: isPinned(navPrefs.prefs, item.href),
+    };
+  };
   const directory: FeatureCategory[] = directoryOpen
     ? groupByPillar(allVisible, { audience, showLabs: true }).map(({ pillar, items }) => ({
         id: pillar,
@@ -972,18 +982,15 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
         sections: groupByHub(pillar, items).map(({ hub, items: hubItems }) => ({
           id: hub.id,
           title: t(`nav.hubs.${hub.id}`, { defaultValue: hub.label }),
-          entries: hubItems.map((item) => {
-            const name = label(plainLabel(item.href, item.label));
-            return {
-              href: item.href,
-              name,
-              search: `${name} ${item.label} ${searchTerms(item.href)}`.toLowerCase(),
-              icon: navIcon(item.href, item.icon),
-              pinned: isPinned(navPrefs.prefs, item.href),
-            };
-          }),
+          entries: hubItems.map(toEntry),
         })),
       }))
+    : [];
+  const frequentEntries = directoryOpen
+    ? topFrequent(loadStore(user?.id), pinAllowed, Date.now()).flatMap((href) => {
+        const item = itemByHref.get(href);
+        return item ? [toEntry(item)] : [];
+      })
     : [];
 
   const q = query.trim().toLowerCase();
@@ -1200,7 +1207,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
         }}
         onCancel={() => setSignOutConfirmOpen(false)}
       />
-      <AllFeaturesDialog open={directoryOpen} categories={directory} onClose={closeDirectory} onTogglePin={togglePin} />
+      <AllFeaturesDialog open={directoryOpen} categories={directory} frequent={frequentEntries} onClose={closeDirectory} onTogglePin={togglePin} />
       {/* Desktop sidebar */}
       <aside
         data-active-label={activeLabel}
