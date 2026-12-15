@@ -9,7 +9,7 @@ import { SARAH_PHONE } from '@/lib/site';
 import { DesktopMegaNav } from '@/components/header/MegaMenu';
 import { MobileNav } from '@/components/header/MobileNav';
 import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
-import { Logo as BrandLogo } from '@/components/brand/Logo';
+import { ScrollWordmark, wordmarkWidth } from '@/components/brand/ScrollWordmark';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -17,9 +17,11 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /*  Logo (mark + wordmark)                                             */
 /* ------------------------------------------------------------------ */
 
-function Logo({ px = 28 }: { px?: number }) {
-  return <BrandLogo variant="tile" size={px} decorative />;
-}
+const WORDMARK_H = 28;
+// Hysteresis: collapse past 36px of scroll, rebuild only once back under 10px (no flicker near the edge).
+const COMPACT_ON = 36;
+const COMPACT_OFF = 10;
+const readCompact = (): boolean => typeof window !== 'undefined' && window.scrollY > COMPACT_ON;
 
 /* ------------------------------------------------------------------ */
 /*  Auth-aware actions                                                 */
@@ -154,6 +156,7 @@ export function SiteHeader() {
   const reduce = useReducedMotion();
   const { isRtl } = useDirection();
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(readCompact);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
@@ -167,7 +170,11 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      setCompact((prev) => (y > COMPACT_ON ? true : y < COMPACT_OFF ? false : prev));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -264,14 +271,16 @@ export function SiteHeader() {
           <div
             className="relative flex items-center justify-between gap-4 py-3"
           >
-            <Link
-              to="/"
-              className="focus-ring flex shrink-0 items-center gap-2.5 rounded-lg transition-opacity duration-200 hover:opacity-90"
-              aria-label="Vireek home"
-            >
-              <Logo />
-              <span className="text-[0.9375rem] font-bold tracking-tight text-text-primary">Vireek</span>
-            </Link>
+            {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
+            <div className="shrink-0" style={{ width: wordmarkWidth(WORDMARK_H) }}>
+              <Link
+                to="/"
+                className="focus-ring inline-flex rounded-lg transition-opacity duration-200 hover:opacity-90"
+                aria-label="Vireek home"
+              >
+                <ScrollWordmark collapsed={compact} height={WORDMARK_H} reserveSpace={false} decorative />
+              </Link>
+            </div>
 
             <DesktopMegaNav />
 
@@ -317,8 +326,7 @@ export function SiteHeader() {
             >
               <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
-                  <Logo px={32} />
-                  <span className="text-base font-bold tracking-tight text-text-primary">Vireek</span>
+                  <ScrollWordmark height={30} reserveSpace={false} decorative />
                 </Link>
                 <button
                   type="button"
