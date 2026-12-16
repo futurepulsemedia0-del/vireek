@@ -1,7 +1,7 @@
 {
 "stack": {
     "eyebrow": "From first ring to repeat customer",
-    "title": "Six moments where a job is won or lost",
+     "title": "Seven moments where a job is won or lost",
     "lead": "You are on a roof, under a sink or asleep. Here is what Vireek does with the call in each case.",
     "featuresUsed": "Features used",
     "items": [
@@ -15,6 +15,16 @@
         "link": "See how it works",
         "alt": "A tradesperson working while a phone rings nearby"
       },
+{
+  "title": "A real person built Vireek, and you can write to him.",
+  "stat1": "Founder & CEO",
+  "label1": "started Vireek for the trades",
+  "stat2": "5",
+  "label2": "trades: HVAC, plumbing, electrical, roofing, restoration",
+  "features": "Call answering, triage and booking, built by someone who saw the missed calls first-hand",
+  "link": "Meet the founder",
+  "alt": "The founder of Vireek at work"
+},
       {
         "title": "Vireek flags an emergency and alerts you by text.",
         "stat1": "SMS",
