@@ -253,12 +253,12 @@ export function DesktopMegaNav() {
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-8 items-center gap-1 rounded-full px-3 text-[0.8125rem] font-medium transition-colors duration-150 ${
+            const cls = `focus-ring group relative inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[0.9375rem] font-medium tracking-[-0.005em] transition-colors duration-150 ${
               open
-                ? 'bg-text-primary text-bg-primary'
+                ? 'border-text-primary bg-text-primary text-bg-primary'
                 : active
-                  ? 'bg-bg-tertiary text-text-primary'
-                  : 'bg-bg-tertiary/60 text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
+                  ? 'border-border bg-bg-tertiary text-text-primary'
+                  : 'border-border bg-bg-secondary/60 text-text-primary hover:bg-bg-tertiary'
             }`;
             return (
               <li key={item.id}>
