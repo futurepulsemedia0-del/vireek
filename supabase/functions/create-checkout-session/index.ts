@@ -19,8 +19,6 @@ import { chooseBillingCurrency, normalizeCurrency, parseEnabledCurrencies, price
 import { checkoutLocaleFor } from "../_shared/billing/billingProfile.ts";
 import { dbRateLimiter } from "../_shared/http/rateLimit.ts";
 import { reconcileOnboardingCheckout, runOnboardingCheckout } from "../_shared/billing/planOnboardingCheckout.ts";
-import { dbRateLimiter } from "../_shared/http/rateLimit.ts";
-import { reconcileOnboardingCheckout, runOnboardingCheckout } from "../_shared/billing/planOnboardingCheckout.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
