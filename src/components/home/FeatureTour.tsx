@@ -3,8 +3,8 @@ import {
   type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode,
 } from 'react';
 import {
-  ArrowLeft, ArrowRight, CalendarCheck, Camera, Check, ClipboardList, Columns3, MessageSquare, Moon, Pause, Phone,
-  Play, Plug, Route, ThumbsUp, Thermometer, TriangleAlert, type LucideIcon,
+  ArrowLeft, ArrowRight, BookOpen, CalendarCheck, Camera, Check, ClipboardList, Columns3, MessageCircle, MessageSquare, Moon,
+  Pause, Phone, Play, Plug, Route, ShieldCheck, Tag, ThumbsUp, Thermometer, TriangleAlert, Wrench, type LucideIcon,
 } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useMotionLoop } from '@/hooks/useMotionLoop';
@@ -17,14 +17,18 @@ import './featureTour.css';
 /* ------------------------------------------------------------------ */
 /*  Product tour: a row of cards, one open at a time, with autoplay.   */
 /*  Copy lives in locales/en/home.json under `tour`. Every screen in   */
+/*  Photos: drop public/tour/<key>.jpg (key = TOUR_KEYS) and it covers  */
+/*  that card's artwork. A missing file is skipped without any error.   */
 /*  the cards is an illustration with made-up data and says so.        */
 /*  Claims are limited to what the repo supports (see homeContent.ts). */
 /* ------------------------------------------------------------------ */
 
-export const TOUR_KEYS = ['call', 'night', 'intake', 'book', 'sms', 'urgent', 'wx', 'board', 'disp', 'photo', 'approve', 'int'] as const;
+export const TOUR_KEYS = ['call', 'night', 'intake', 'book', 'sms', 'urgent', 'wx', 'board', 'disp', 'photo', 'approve', 'int', 'dm', 'trades', 'proof', 'secure', 'plans'] as const;
 export type TourKey = (typeof TOUR_KEYS)[number];
 export const TOUR_TRADES = ['hvac', 'plumbing', 'electrical', 'roofing'] as const;
 export type TourTrade = (typeof TOUR_TRADES)[number];
+/** Seconds per card the visitor can choose. The first one is the default. */
+export const TOUR_SECONDS = [3, 2, 5] as const;
 type Tone = 'cta' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'inverse';
 
 interface TourItem { key: TourKey; icon: LucideIcon; tone: Tone; href: string }
@@ -33,7 +37,7 @@ interface TourItem { key: TourKey; icon: LucideIcon; tone: Tone; href: string }
 export const TOUR_ITEMS: readonly TourItem[] = [
   { key: 'call', icon: Phone, tone: 'cta', href: '/features' },
   { key: 'night', icon: Moon, tone: 'inverse', href: '/features' },
-  { key: 'intake', icon: ClipboardList, tone: 'info', href: '/features' },
+  { key: 'intake', icon: ClipboardList, tone: 'info', href: '/features/lead-qualification' },
   { key: 'book', icon: CalendarCheck, tone: 'warning', href: '/features' },
   { key: 'sms', icon: MessageSquare, tone: 'success', href: '/features/sms-text-back' },
   { key: 'urgent', icon: TriangleAlert, tone: 'danger', href: '/features/live-escalation' },
@@ -43,6 +47,11 @@ export const TOUR_ITEMS: readonly TourItem[] = [
   { key: 'photo', icon: Camera, tone: 'warning', href: '/features' },
   { key: 'approve', icon: ThumbsUp, tone: 'success', href: '/features' },
   { key: 'int', icon: Plug, tone: 'neutral', href: '/integrations' },
+  { key: 'dm', icon: MessageCircle, tone: 'success', href: '/features/whatsapp-instagram-dm' },
+  { key: 'trades', icon: Wrench, tone: 'warning', href: '/industries' },
+  { key: 'proof', icon: BookOpen, tone: 'neutral', href: '/case-studies' },
+  { key: 'secure', icon: ShieldCheck, tone: 'inverse', href: '/security' },
+  { key: 'plans', icon: Tag, tone: 'cta', href: '/pricing' },
 ];
 
 /* ---------------------------- layout maths ---------------------------- */
@@ -92,6 +101,8 @@ interface Ctx {
   x: (field: string) => string;
   /** Array of strings from `tour.ui.*` */
   list: (key: string) => string[];
+  /** Field of the open card, from `tour.items.<key>.*` */
+  i: (field: string) => string;
 }
 
 const at = (left: number, top: number, width: number | undefined, delay: number): CSSProperties =>
@@ -111,6 +122,14 @@ function Hd({ icon, title, sub, badge }: { icon: ReactNode; title: ReactNode; su
 const WAVE = [10, 39, 51, 41, 19, 17, 18, 12, 18, 10, 30, 47, 46, 25, 27, 49, 49, 30, 11, 20, 15, 15, 15, 20, 40, 49, 37, 12, 41, 52, 41, 19, 19, 21];
 const STARS: ReadonlyArray<readonly [number, number]> = [[10, 8], [141, 79], [272, 150], [403, 221], [34, 62], [165, 133], [296, 204], [427, 45], [58, 116], [189, 187], [320, 28], [451, 99], [82, 170], [213, 11], [344, 82], [475, 153], [106, 224], [237, 65]];
 const CHECK = <Check size={22} strokeWidth={2.6} aria-hidden="true" />;
+
+/** Simple artwork for the cards that are mostly a page link: one icon and one card. Meant to sit under a photo. */
+const plain = (Icon: LucideIcon) => (c: Ctx): ReactNode => (
+  <>
+    <div className="ft-ui ft-in" style={at(70, 40, 380, 0.15)}><Hd icon={<Icon {...ic} />} title={c.i('short')} sub={c.i('line')} /></div>
+    <div className="ft-core ft-in" style={at(215, 190, undefined, 0.6)}><Icon size={40} aria-hidden="true" /></div>
+  </>
+);
 
 const SCENES: Record<TourKey, (c: Ctx) => ReactNode> = {
   call: (c) => (
@@ -252,6 +271,11 @@ const SCENES: Record<TourKey, (c: Ctx) => ReactNode> = {
       </>
     );
   },
+  dm: plain(MessageCircle),
+  trades: plain(Wrench),
+  proof: plain(BookOpen),
+  secure: plain(ShieldCheck),
+  plans: plain(Tag),
 };
 
 /** Same artwork for every trade except the subject; the visible subject follows the trade chip via data-trade on the root. */
@@ -295,6 +319,8 @@ export function FeatureTour() {
   const [active, setActive] = useState(0);
   const [trade, setTrade] = useState<TourTrade>('hvac');
   const [hold, setHold] = useState(false);
+  const [sec, setSec] = useState<number>(TOUR_SECONDS[0]);
+  const [photo, setPhoto] = useState<Record<string, 'ok' | 'no'>>({});
   const [size, setSize] = useState({ w: 1104, h: 520 });
   const trackRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -332,6 +358,17 @@ export function FeatureTour() {
     strip.scrollBy({ left: b.left + b.width / 2 - (s.left + s.width / 2), behavior: scrollBehavior() });
   }, [active]);
 
+  /* Load the next card's photo ahead of time; a missing file is remembered so it is not requested again. */
+  useEffect(() => {
+    const key = TOUR_ITEMS[(active + 1) % count]!.key;
+    if (photo[key]) return undefined;
+    const im = new Image();
+    im.onload = () => setPhoto((p) => ({ ...p, [key]: 'ok' }));
+    im.onerror = () => setPhoto((p) => ({ ...p, [key]: 'no' }));
+    im.src = `/tour/${key}.jpg`;
+    return () => { im.onload = null; im.onerror = null; };
+  }, [active, count, photo]);
+
   const layout = computeTourLayout(size.w, size.h, count, active);
 
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -360,6 +397,7 @@ export function FeatureTour() {
   const ctx: Ctx = {
     u: (k, vars) => t(`tour.ui.${k}`, vars),
     x: (f) => t(`tour.trades.${trade}.${f}`),
+    i: (f) => t(`tour.items.${item.key}.${f}`),
     list: (k) => { const v = t(`tour.ui.${k}`, { returnObjects: true }) as unknown; return Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []; },
   };
   const itemText = (f: string) => t(`tour.items.${item.key}.${f}`);
@@ -374,6 +412,7 @@ export function FeatureTour() {
       className={`ft ${sectionY} border-t border-border`}
       data-trade={trade}
       data-hold={String(frozen)}
+      style={{ '--ft-dur': `${sec}s`, '--ft-k': Math.min(1, sec / 6) } as CSSProperties}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHold(true); }}
       onPointerLeave={() => setHold(false)}
       onFocus={(e) => {
@@ -407,7 +446,8 @@ export function FeatureTour() {
           </div>
         </div>
 
-        <div role="group" aria-label={t('tour.tradeGroup')} className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div role="group" aria-label={t('tour.tradeGroup')} className="flex flex-wrap items-center gap-2">
           <span className="me-1 text-sm text-text-secondary">{t('tour.tradeLabel')}</span>
           {TOUR_TRADES.map((k) => (
             <button key={k} type="button" aria-pressed={k === trade} onClick={() => setTrade(k)}
@@ -415,6 +455,18 @@ export function FeatureTour() {
               {t(`tour.trades.${k}.name`)}
             </button>
           ))}
+        </div>
+        {!reduced && (
+          <div role="group" aria-label={t('tour.controls.speed')} className="flex flex-wrap items-center gap-2">
+            <span className="me-1 text-sm text-text-secondary">{t('tour.controls.speed')}</span>
+            {TOUR_SECONDS.slice().sort((a, b) => a - b).map((n) => (
+              <button key={n} type="button" aria-pressed={n === sec} onClick={() => setSec(n)}
+                className={`focus-ring min-h-[44px] rounded-full border px-4 text-sm font-medium transition-[background-color,color,border-color] ${n === sec ? 'border-text-primary bg-text-primary text-text-inverse' : 'border-border text-text-primary hover:bg-bg-tertiary'}`}>
+                {n}s
+              </button>
+            ))}
+          </div>
+        )}
         </div>
 
         <div
@@ -433,6 +485,7 @@ export function FeatureTour() {
                 role="presentation"
                 aria-hidden="true"
                 data-open={open}
+                data-photo={String(photo[it.key] === 'ok')}
                 className={`ft-card ft-tone-${it.tone}`}
                 style={{ width: w, marginInlineEnd: w ? 0 : -layout.gap }}
                 onClick={() => { if (!open) select(k); }}
@@ -441,6 +494,17 @@ export function FeatureTour() {
                 {open && (
                   <>
                     <div key={`${it.key}-${trade}`} className="ft-scene"><div className="ft-stage">{SCENES[it.key](ctx)}</div></div>
+                    {photo[it.key] !== 'no' && (
+                      <img
+                        className="ft-photo"
+                        src={`/tour/${it.key}.jpg`}
+                        alt=""
+                        decoding="async"
+                        draggable={false}
+                        onLoad={() => setPhoto((p) => (p[it.key] === 'ok' ? p : { ...p, [it.key]: 'ok' }))}
+                        onError={() => setPhoto((p) => ({ ...p, [it.key]: 'no' }))}
+                      />
+                    )}
                     <p className="ft-cap">{t(`tour.items.${it.key}.title`)}</p>
                   </>
                 )}
@@ -465,7 +529,7 @@ export function FeatureTour() {
             >
               {k === active && (
                 <span
-                  key={`${k}-${trade}`}
+                  key={`${k}-${trade}-${sec}`}
                   aria-hidden="true"
                   className="ft-fill"
                   data-run={playing}
