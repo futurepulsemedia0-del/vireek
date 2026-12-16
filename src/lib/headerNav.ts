@@ -1,40 +1,5 @@
-import {
-  Activity,
-  BookOpen,
-  Braces,
-  Briefcase,
-  Building2,
-  Calculator,
-  FileText,
-  FlaskConical,
-  GraduationCap,
-  HelpCircle,
-  History,
-  Layers,
-  LifeBuoy,
-  Lock,
-  MessageCircle,
-  MessagesSquare,
-  Mic,
-  Newspaper,
-  Phone,
-  PhoneForwarded,
-  Plug,
-  Quote,
-  Rocket,
-  Scale,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Store,
-  Tag,
-  Terminal,
-  TrendingUp,
-  Users,
-  Video,
-  Workflow,
-  type LucideIcon,
-} from 'lucide-react';
+import { BookOpen, Briefcase, Layers, Scale, Sparkles, Tag, type LucideIcon } from 'lucide-react';
+import type { NavGlyphName, NavTone } from '@/lib/navGlyphs';
 import { INDUSTRIES } from '@/lib/industries';
 import { SARAH_PHONE } from '@/lib/site';
 
@@ -42,7 +7,10 @@ export interface MegaLink {
   label: string;
   href: string;
   description?: string;
-  icon?: LucideIcon;
+  /** Sub-menu icon (see src/lib/navGlyphs.ts). Drawn by <NavGlyph>, identical on desktop and mobile. */
+  glyph: NavGlyphName;
+  /** Palette family of the icon tile. */
+  tone: NavTone;
 }
 
 export interface MegaGroup {
@@ -57,7 +25,8 @@ export interface MegaFeatured {
   title: string;
   description: string;
   cta: { label: string; href: string };
-  icon: LucideIcon;
+  glyph: NavGlyphName;
+  tone: NavTone;
 }
 
 export interface MegaPanel {
@@ -74,18 +43,44 @@ export interface NavItem {
   labelKey: string;
   /** Extra path prefixes that should mark this item as the active one. */
   activePrefixes?: string[];
-  /** Leading icon, shown on the top-level rows of the mobile menu. */
+  /** Leading icon of the top-level rows of the mobile menu (unchanged). Sub-menu links use `glyph` instead. */
   icon?: LucideIcon;
   panel?: MegaPanel;
 }
 
-const industryLink = (i: (typeof INDUSTRIES)[number]): MegaLink => ({
-  label: i.name,
-  href: `/industries/${i.slug}`,
-  icon: i.icon,
+/** One sub-menu link. Argument order mirrors how it reads on screen: icon, colour, label, target, optional one-liner. */
+const link = (glyph: NavGlyphName, tone: NavTone, label: string, href: string, description?: string): MegaLink => ({
+  label,
+  href,
+  description,
+  glyph,
+  tone,
 });
 
-const vs = (label: string, slug: string): MegaLink => ({ label, href: `/compare/${slug}`, icon: Scale });
+/** Trade -> icon + colour. Water is blue, fire is clay, power is yellow, green stays green. Unknown slugs get a neutral spark. */
+const INDUSTRY_GLYPH: Record<string, readonly [NavGlyphName, NavTone]> = {
+  hvac: ['hvac', 'info'],
+  plumbing: ['plumbing', 'info'],
+  roofing: ['roofing', 'accent'],
+  electrical: ['electrical', 'warning'],
+  restoration: ['restoration', 'accent'],
+  locksmith: ['locksmith', 'cta'],
+  'pest-control': ['pest-control', 'success'],
+  'lawn-care': ['lawn-care', 'success'],
+  cleaning: ['cleaning', 'cta'],
+  'pool-service': ['pool-service', 'info'],
+  'appliance-repair': ['appliance-repair', 'cta'],
+  solar: ['solar', 'warning'],
+  painting: ['painting', 'accent'],
+};
+
+const industryLink = (i: (typeof INDUSTRIES)[number]): MegaLink => {
+  const [glyph, tone] = INDUSTRY_GLYPH[i.slug] ?? (['spark', 'accent'] as const);
+  return link(glyph, tone, i.name, `/industries/${i.slug}`);
+};
+
+const vsFieldService = (label: string, slug: string): MegaLink => link('toolbox', 'info', label, `/compare/${slug}`);
+const vsAiService = (label: string, slug: string): MegaLink => link('voice-wave', 'cta', label, `/compare/${slug}`);
 
 export const NAV_ITEMS: NavItem[] = [
   {
@@ -99,18 +94,18 @@ export const NAV_ITEMS: NavItem[] = [
         {
           title: 'What Sarah does',
           links: [
-            { label: 'Lead Qualification', href: '/features/lead-qualification', icon: Users, description: 'Screen every caller before they reach your team.' },
-            { label: 'SMS Text-Back', href: '/features/sms-text-back', icon: MessageCircle, description: 'Reply to missed calls by text, instantly.' },
-            { label: 'WhatsApp & Instagram DMs', href: '/features/whatsapp-instagram-dm', icon: Sparkles, description: 'Answer customer messages in the apps they use.' },
-            { label: 'Live Escalation', href: '/features/live-escalation', icon: PhoneForwarded, description: 'Hand urgent calls to a real person.' },
+            link('lead-qualification', 'accent', 'Lead Qualification', '/features/lead-qualification', 'Screen every caller before they reach your team.'),
+            link('sms-text-back', 'info', 'SMS Text-Back', '/features/sms-text-back', 'Reply to missed calls by text, instantly.'),
+            link('dm-apps', 'cta', 'WhatsApp & Instagram DMs', '/features/whatsapp-instagram-dm', 'Answer customer messages in the apps they use.'),
+            link('headset', 'success', 'Live Escalation', '/features/live-escalation', 'Hand urgent calls to a real person.'),
           ],
         },
         {
           title: 'See it in action',
           links: [
-            { label: 'Book a Demo', href: '/demo', icon: Mic, description: 'A guided walkthrough for your business.' },
-            { label: 'Revenue Calculator', href: '/calculator', icon: Calculator, description: 'What missed calls cost you each month.' },
-            { label: 'Customer Stories', href: '/customers', icon: Star, description: 'How other contractors use Sarah.' },
+            link('demo-screen', 'cta', 'Book a Demo', '/demo', 'A guided walkthrough for your business.'),
+            link('calculator', 'accent', 'Revenue Calculator', '/calculator', 'What missed calls cost you each month.'),
+            link('star-badge', 'warning', 'Customer Stories', '/customers', 'How other contractors use Sarah.'),
           ],
         },
       ],
@@ -119,7 +114,8 @@ export const NAV_ITEMS: NavItem[] = [
         title: 'Hear Sarah answer a real call',
         description: 'A real, live conversation — no signup required.',
         cta: { label: 'Talk to Sarah', href: SARAH_PHONE },
-        icon: Phone,
+        glyph: 'headset',
+        tone: 'cta',
       },
     },
   },
@@ -135,28 +131,28 @@ export const NAV_ITEMS: NavItem[] = [
         {
           title: 'Platform',
           links: [
-            { label: 'How It Works', href: '/platform', icon: Workflow, description: 'From the first ring to a booked job.' },
-            { label: 'Integrations', href: '/integrations', icon: Plug, description: 'Connect the tools you already use.' },
-            { label: 'Marketplace', href: '/marketplace', icon: Store, description: 'Extend Vireek with add-ons.' },
-            { label: 'Onboarding Guide', href: '/onboarding-guide', icon: Rocket, description: 'Get set up step by step.' },
+            link('workflow', 'info', 'How It Works', '/platform', 'From the first ring to a booked job.'),
+            link('plug', 'cta', 'Integrations', '/integrations', 'Connect the tools you already use.'),
+            link('storefront', 'warning', 'Marketplace', '/marketplace', 'Extend Vireek with add-ons.'),
+            link('rocket', 'accent', 'Onboarding Guide', '/onboarding-guide', 'Get set up step by step.'),
           ],
         },
         {
           title: 'Developers',
           links: [
-            { label: 'Developer Docs', href: '/docs', icon: BookOpen, description: 'Endpoints and scopes for calls and leads.' },
-            { label: 'API Reference', href: '/developers/api-reference', icon: Braces, description: 'OpenAPI spec, Postman collection, live playground.' },
-            { label: 'SDKs (Node.js & Python)', href: '/sdks', icon: Terminal, description: 'Official client libraries for Node.js and Python.' },
-            { label: 'Sandbox', href: '/sandbox', icon: FlaskConical, description: 'Test integrations with synthetic webhook payloads.' },
-            { label: 'Developer Changelog', href: '/developers/changelog', icon: History, description: 'Release notes for the API, SDKs and webhooks.' },
+            link('book-open', 'info', 'Developer Docs', '/docs', 'Endpoints and scopes for calls and leads.'),
+            link('braces', 'cta', 'API Reference', '/developers/api-reference', 'OpenAPI spec, Postman collection, live playground.'),
+            link('terminal', 'success', 'SDKs (Node.js & Python)', '/sdks', 'Official client libraries for Node.js and Python.'),
+            link('flask', 'warning', 'Sandbox', '/sandbox', 'Test integrations with synthetic webhook payloads.'),
+            link('clock-back', 'accent', 'Developer Changelog', '/developers/changelog', 'Release notes for the API, SDKs and webhooks.'),
           ],
         },
         {
           title: 'Trust & security',
           links: [
-            { label: 'Security', href: '/security', icon: ShieldCheck, description: 'Encryption, account isolation and role-based access.' },
-            { label: 'Trust Center', href: '/trust', icon: Lock, description: 'Data handling, sub-processors and compliance docs.' },
-            { label: 'Enterprise', href: '/enterprise', icon: Building2, description: 'Custom seats, locations, SLA and dedicated onboarding.' },
+            link('shield-check', 'success', 'Security', '/security', 'Encryption, account isolation and role-based access.'),
+            link('lock', 'info', 'Trust Center', '/trust', 'Data handling, sub-processors and compliance docs.'),
+            link('building', 'cta', 'Enterprise', '/enterprise', 'Custom seats, locations, SLA and dedicated onboarding.'),
           ],
         },
       ],
@@ -178,7 +174,8 @@ export const NAV_ITEMS: NavItem[] = [
         title: 'What do missed calls cost you?',
         description: 'Plug in your own numbers and see it in under a minute.',
         cta: { label: 'Open calculator', href: '/calculator' },
-        icon: Calculator,
+        glyph: 'calculator',
+        tone: 'accent',
       },
     },
   },
@@ -196,36 +193,36 @@ export const NAV_ITEMS: NavItem[] = [
           title: 'Field-service software',
           compact: true,
           links: [
-            vs('ServiceTitan', 'servicetitan'),
-            vs('Housecall Pro', 'housecall-pro'),
-            vs('Jobber', 'jobber'),
-            vs('FieldRoutes', 'fieldroutes'),
-            vs('Service Fusion', 'service-fusion'),
-            vs('Workiz', 'workiz'),
+            vsFieldService('ServiceTitan', 'servicetitan'),
+            vsFieldService('Housecall Pro', 'housecall-pro'),
+            vsFieldService('Jobber', 'jobber'),
+            vsFieldService('FieldRoutes', 'fieldroutes'),
+            vsFieldService('Service Fusion', 'service-fusion'),
+            vsFieldService('Workiz', 'workiz'),
           ],
         },
         {
           title: 'AI & answering services',
           compact: true,
           links: [
-            vs('Answering Service', 'answering-service'),
-            vs('Avoca AI', 'avoca-ai'),
-            vs('Sameday AI', 'sameday-ai'),
-            vs('Smith.ai', 'smith-ai'),
-            vs('Podium', 'podium'),
-            vs('Numa', 'numa'),
-            vs('Goodcall', 'goodcall'),
-            vs('Rosie & My AI Front Desk', 'rosie-my-ai-front-desk'),
-            vs('Dialzara', 'dialzara'),
-            vs('Ruby Receptionists', 'ruby-receptionists'),
+            vsAiService('Answering Service', 'answering-service'),
+            vsAiService('Avoca AI', 'avoca-ai'),
+            vsAiService('Sameday AI', 'sameday-ai'),
+            vsAiService('Smith.ai', 'smith-ai'),
+            vsAiService('Podium', 'podium'),
+            vsAiService('Numa', 'numa'),
+            vsAiService('Goodcall', 'goodcall'),
+            vsAiService('Rosie & My AI Front Desk', 'rosie-my-ai-front-desk'),
+            vsAiService('Dialzara', 'dialzara'),
+            vsAiService('Ruby Receptionists', 'ruby-receptionists'),
           ],
         },
         {
           title: 'Switching',
           links: [
-            { label: 'Full Feature Matrix', href: '/compare/matrix', icon: Workflow, description: 'Every feature, side by side.' },
-            { label: 'Switch Guides', href: '/switch', icon: Rocket, description: 'Move over from your current tool.' },
-            { label: 'Revenue Calculator', href: '/calculator', icon: Calculator, description: 'See the cost of missed calls.' },
+            link('matrix', 'info', 'Full Feature Matrix', '/compare/matrix', 'Every feature, side by side.'),
+            link('swap', 'cta', 'Switch Guides', '/switch', 'Move over from your current tool.'),
+            link('calculator', 'accent', 'Revenue Calculator', '/calculator', 'See the cost of missed calls.'),
           ],
         },
       ],
@@ -243,30 +240,30 @@ export const NAV_ITEMS: NavItem[] = [
         {
           title: 'Learn',
           links: [
-            { label: 'Blog', href: '/blog', icon: Newspaper, description: 'Guides on missed calls, scripts and dispatch.' },
-            { label: 'Podcast', href: '/podcast', icon: Mic, description: 'Conversations with home-service owners. Coming soon.' },
-            { label: 'Academy', href: '/academy', icon: GraduationCap, description: 'Self-paced lessons with a completion certificate.' },
-            { label: 'Glossary', href: '/glossary', icon: BookOpen, description: 'AI voice and trade terms in plain language.' },
-            { label: 'Webinars & Events', href: '/webinars', icon: Video, description: 'A 30-minute walkthrough with live Q&A.' },
+            link('newspaper', 'accent', 'Blog', '/blog', 'Guides on missed calls, scripts and dispatch.'),
+            link('microphone', 'cta', 'Podcast', '/podcast', 'Conversations with home-service owners. Coming soon.'),
+            link('grad-cap', 'info', 'Academy', '/academy', 'Self-paced lessons with a completion certificate.'),
+            link('glossary', 'success', 'Glossary', '/glossary', 'AI voice and trade terms in plain language.'),
+            link('video', 'warning', 'Webinars & Events', '/webinars', 'A 30-minute walkthrough with live Q&A.'),
           ],
         },
         {
           title: 'Proof',
           links: [
-            { label: 'Customer Stories', href: '/customers', icon: Star, description: 'How other contractors use Sarah.' },
-            { label: 'Case Studies', href: '/case-studies', icon: FileText, description: 'Missed calls recovered and revenue saved.' },
-            { label: 'Customer ROI', href: '/roi', icon: TrendingUp, description: 'Verified revenue recovered by real customers.' },
-            { label: 'Testimonials', href: '/testimonials', icon: Quote, description: 'Quotes from early-access contractors.' },
+            link('star-badge', 'warning', 'Customer Stories', '/customers', 'How other contractors use Sarah.'),
+            link('case-study', 'info', 'Case Studies', '/case-studies', 'Missed calls recovered and revenue saved.'),
+            link('trend-up', 'success', 'Customer ROI', '/roi', 'Verified revenue recovered by real customers.'),
+            link('quote', 'cta', 'Testimonials', '/testimonials', 'Quotes from early-access contractors.'),
           ],
         },
         {
           title: 'Support',
           links: [
-            { label: 'Help Center', href: '/help', icon: LifeBuoy, description: 'Setup, billing, integrations and troubleshooting.' },
-            { label: 'FAQ', href: '/faq', icon: HelpCircle, description: 'The essentials about Vireek, answered.' },
-            { label: 'Community', href: '/community', icon: MessagesSquare, description: 'Talk with other home-service owners.' },
-            { label: 'Changelog', href: '/changelog', icon: History, description: 'New features, improvements and security updates.' },
-            { label: 'Status', href: '/status', icon: Activity, description: 'Service health for calls, dashboard and alerts.' },
+            link('lifebuoy', 'info', 'Help Center', '/help', 'Setup, billing, integrations and troubleshooting.'),
+            link('faq-bubble', 'cta', 'FAQ', '/faq', 'The essentials about Vireek, answered.'),
+            link('people', 'accent', 'Community', '/community', 'Talk with other home-service owners.'),
+            link('release-tag', 'accent', 'Changelog', '/changelog', 'New features, improvements and security updates.'),
+            link('status-pulse', 'success', 'Status', '/status', 'Service health for calls, dashboard and alerts.'),
           ],
         },
       ],
@@ -275,7 +272,8 @@ export const NAV_ITEMS: NavItem[] = [
         title: 'State of Home Service Calls',
         description: 'Our report on how home-service businesses handle inbound calls.',
         cta: { label: 'Read the report', href: '/report' },
-        icon: Newspaper,
+        glyph: 'newspaper',
+        tone: 'info',
       },
     },
   },
