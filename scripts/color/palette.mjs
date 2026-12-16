@@ -34,6 +34,8 @@ export const AURORA_ALPHA = { 'aurora-1': 0.22, 'aurora-2': 0.16, 'aurora-3': 0.
 // In the dark themes the same wash would lift the page surface and force every secondary text lighter, so index.css uses the
 // alphas scaled by this factor under `.dark` (and the solver uses the same scaled values there).
 export const AURORA_DARK_SCALE = 0.4;
+// Ink-band glow (.bg-ink-glow — the black "final CTA" section): PEAK alphas of its three pools over surface-inverse. Gated in declaredPairs.
+export const INK_GLOW_ALPHA = { 'aurora-1': 0.22, 'aurora-3': 0.22, 'cta-graphic': 0.28 }; // high-contrast themes switch the glow off in CSS
 const AURORA_OKLCH = { 'aurora-1': [0.6724, 0.1308, 38.76], 'aurora-2': [0.7593, 0.1725, 58.85], 'aurora-3': [0.6742, 0.0901, 249.29], 'aurora-4': [0.6118, 0.0713, 127.12] }; // Clay / Stripe orange / Sky / Sage (no purple-pink wash)
 
 // ---------------------------------------------------------------- surfaces & neutrals (OKLCH)
@@ -341,6 +343,12 @@ export function declaredPairs(theme) {
     const a = theme.startsWith('dark') ? a0 * AURORA_DARK_SCALE : a0;
     const c = over(tok[k], a, tok['bg-primary']);
     for (const t of ['text-primary', 'text-secondary']) P.push({ fg: t, bg: `aurora(${k}@${a})`, min: t === 'text-primary' ? 7 : 4.5, label: 'text over aurora wash', fgRgb: tok[t], bgRgb: c });
+  }
+  // ink band glow (.bg-ink-glow over surface-inverse): text on the black section must survive the strongest pool
+  if (!hc) for (const [k, a] of Object.entries(INK_GLOW_ALPHA)) {
+    const c = over(tok[k], a, tok['surface-inverse']);
+    P.push({ fg: 'on-inverse', bg: `ink-glow(${k}@${a})`, min: 7, label: 'text over ink glow', fgRgb: tok['on-inverse'], bgRgb: c });
+    P.push({ fg: 'on-inverse-muted', bg: `ink-glow(${k}@${a})`, min: 4.5, label: 'muted text over ink glow', fgRgb: tok['on-inverse-muted'], bgRgb: c });
   }
   return P;
 }
