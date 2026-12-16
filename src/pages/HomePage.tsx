@@ -20,6 +20,7 @@ const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').t
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
+const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
 
 /** A section whose chunk fails to load (offline, new deploy) disappears instead of blanking the whole page. */
