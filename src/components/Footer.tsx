@@ -203,7 +203,7 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
                           to={href}
                           aria-current={current ? 'page' : undefined}
                           className={`focus-ring group/link pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded py-2 text-[0.9375rem] md:min-h-[58px] transition-[color,opacity] duration-200 hover:text-on-inverse focus-visible:text-on-inverse ${
-                            current ? 'font-medium text-on-inverse' : 'text-on-inverse-muted'
+                            current ? 'font-normal text-on-inverse' : 'text-on-inverse-muted'
                           }`}
                         >
                           <span>{t(`footerLinks.${href}`, { defaultValue: label })}</span>
@@ -367,7 +367,7 @@ function LinkFinder() {
             aria-label={t('footer.searchLabel', { defaultValue: 'Search all pages' })}
             aria-controls={`${id}-results`}
             placeholder={t('footer.searchPlaceholder', { defaultValue: 'Search all pages…' })}
-            className="h-14 w-full bg-transparent pe-14 ps-9 text-base text-on-inverse outline-none placeholder:text-on-inverse-muted md:h-[58px] md:text-[0.9375rem]"
+            className="h-14 w-full bg-transparent pe-14 ps-9 text-base font-normal text-on-inverse outline-none placeholder:text-on-inverse-muted md:h-[58px] md:text-[0.9375rem]"
           />
           {query ? (
             <button
@@ -405,7 +405,7 @@ function LinkFinder() {
                     to={item.href}
                     className="focus-ring group/result flex min-h-14 items-center justify-between gap-4 rounded py-3 text-on-inverse transition-colors md:min-h-[58px]"
                   >
-                    <span className="text-[0.9375rem]">{item.name}</span>
+                    <span className="text-[0.9375rem] font-normal">{item.name}</span>
                     <span className="flex shrink-0 items-center gap-3 text-sm text-on-inverse-muted">
                       {item.groupTitle}
                       <ArrowUpRight
@@ -418,7 +418,7 @@ function LinkFinder() {
               ))}
             </ul>
           ) : (
-            <p className="py-12 text-[0.9375rem] text-on-inverse-muted">
+            <p className="py-12 text-[0.9375rem] font-normal text-on-inverse-muted">
               {t('footer.searchEmpty', { defaultValue: 'No page matches that. Try another word.' })}
             </p>
           )}
