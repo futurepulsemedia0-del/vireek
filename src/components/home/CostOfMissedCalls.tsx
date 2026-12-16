@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CALCULATOR_DEFAULTS, calculateMissedCallCost, type MissedCallInputs } from '@/lib/missedCallMath';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { container, eyebrow, h2, lead, panel, sectionY } from './sectionStyles';
+import { container, eyebrow, h2, lead, panel, sectionY, BLOCKS } from './sectionStyles';
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-US');
@@ -60,12 +60,12 @@ export function CostOfMissedCalls() {
             <Slider label="Average job value" value={inputs.jobValue} min={50} max={2000} step={25} onChange={set('jobValue')} format={usd} />
           </div>
 
-          <div className="flex flex-col justify-center gap-4 border-t border-border bg-bg-tertiary p-6 sm:p-8 md:border-s md:border-t-0">
-            <p className="text-sm font-medium text-text-secondary">Revenue at stake each month</p>
-            <p className="font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl" aria-live="polite" aria-atomic="true">
+          <div className={`flex flex-col justify-center gap-4 border-t border-border p-6 sm:p-8 md:border-s md:border-t-0 ${BLOCKS.clay.box}`}>
+            <p className="text-sm font-medium">Revenue at stake each month</p>
+            <p className="font-display text-4xl font-semibold tracking-tight sm:text-5xl" aria-live="polite" aria-atomic="true">
               {usd(r.monthlyRevenueAtStake)}
             </p>
-            <p className="text-sm text-text-secondary">About {usd(r.annualRevenueAtStake)} a year.</p>
+            <p className="text-sm">About {usd(r.annualRevenueAtStake)} a year.</p>
 
             <div className="rounded-xl border border-border bg-bg-secondary p-4 text-sm leading-relaxed text-text-secondary">
               <p className="font-semibold text-text-primary">How this is calculated</p>
@@ -79,12 +79,12 @@ export function CostOfMissedCalls() {
               </p>
             </div>
 
-            <p className="text-xs leading-relaxed text-text-secondary">
+            <p className="text-xs leading-relaxed">
               This is an estimate from the numbers you entered, not a promise of results. Sarah can only recover the
               calls she is able to answer and book.
             </p>
 
-            <ButtonLink to="/signup" size="lg" className="w-full" onClick={() => trackHomeCta('calculator_primary')}>
+            <ButtonLink to="/signup" variant="ink" size="lg" className="w-full" onClick={() => trackHomeCta('calculator_primary')}>
               Start free trial
               <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />
             </ButtonLink>
