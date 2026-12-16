@@ -1,14 +1,17 @@
 /* src/components/home/featureTour.css — styles for <FeatureTour /> (homepage product tour).
+   Layout: one wide card at the start of the row, the next cards shrink away to the end (Stripe "What's happening"),
+   the previous card slides out at the start. Positions are computed in FeatureTour.tsx (computeTourLayout) and arrive
+   here as --x / --w on every card, so the slide is a plain CSS transition on transform + width.
    Rules this file follows (docs/design/COLOR_TOKENS.md, MOTION_POLICY.md):
    - Colours come ONLY from design tokens via rgb(var(--token)); there is no hex / rgb() literal and no gradient,
      so light, dark and any tenant theme follow automatically.
    - The accent (clay) colour is not used here: on the homepage it marks CTAs only.
-   - Motion: the width change of the open card and the entrance of the mini screens are the only animations.
+   - Motion: the slide of the cards and the entrance of the mini screens are the only animations.
      html[data-motion='reduce|stop'] (src/styles/motion.css) already shortens or removes them; the autoplay timer
      itself is switched off in JS in the same cases.
    - Everything is direction-agnostic (logical properties), so the row mirrors in RTL. */
 
-.ft { --ft-dur: 3s; --ft-k: 0.5; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); }
+.ft { --ft-dur: 3s; --ft-k: 0.5; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); --ft-slide: 0.8s; }
 
 /* ---------- tones: one family per card, flat tint + matching border ---------- */
 .ft-tone-cta { --ft-bg: var(--cta-subtle); --ft-bd: var(--cta-subtle-border); --ft-g: var(--cta-graphic); --ft-tx: var(--text-primary); --ft-mu: var(--text-secondary); }
@@ -19,41 +22,91 @@
 .ft-tone-neutral { --ft-bg: var(--bg-tertiary); --ft-bd: var(--border-default); --ft-g: var(--graphic-muted, var(--text-muted)); --ft-tx: var(--text-primary); --ft-mu: var(--text-secondary); }
 .ft-tone-inverse { --ft-bg: var(--surface-inverse); --ft-bd: var(--border-inverse); --ft-g: var(--on-inverse); --ft-tx: var(--on-inverse); --ft-mu: var(--on-inverse-muted); }
 
-/* ---------- track and cards ---------- */
-.ft-track { display: flex; gap: 8px; height: clamp(440px, 44vw, 540px); overflow: hidden; touch-action: pan-y; }
-.ft-card {
-  position: relative; flex: none; height: 100%; overflow: hidden; border-radius: 1rem;
-  background: rgb(var(--ft-bg)); border: 1px solid rgb(var(--ft-bd)); color: rgb(var(--ft-tx));
-  transition: width 0.7s var(--ft-ease), margin 0.7s var(--ft-ease), background-color 0.2s;
+/* ---------- header: title + muted line in the same big type, arrows at the end ---------- */
+.ft-head { display: flex; flex-direction: column; gap: 20px; }
+.ft-h, .ft-sub { font-family: var(--font-display); font-size: clamp(1.875rem, 3.6vw, 2.625rem); line-height: 1.08; letter-spacing: -0.025em; }
+.ft-h { margin-top: 12px; font-weight: 600; color: rgb(var(--text-primary)); }
+.ft-sub { font-weight: 500; color: rgb(var(--text-secondary)); }
+[dir='rtl'] :is(.ft-h, .ft-sub) { letter-spacing: 0; line-height: 1.3; }
+.ft-nav { display: flex; flex: none; gap: 8px; }
+.ft-navbtn {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: rgb(var(--cta-subtle)); color: rgb(var(--cta-text)); border: 1px solid rgb(var(--cta-subtle-border));
+  transition: background-color 0.2s, border-color 0.2s;
 }
+.ft-navbtn:hover { background: rgb(var(--cta-subtle-border)); }
+
+/* ---------- controls: two quiet segmented switches ---------- */
+.ft-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; margin-top: 28px; }
+.ft-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ft-label { font-size: 0.875rem; color: rgb(var(--text-secondary)); }
+.ft-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(var(--bg-tertiary)); }
+.ft-seg button {
+  min-height: 36px; padding: 0 16px; border-radius: 9px; font-size: 0.875rem; font-weight: 500; color: rgb(var(--text-secondary));
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.ft-seg button:hover { color: rgb(var(--text-primary)); }
+.ft-seg button[aria-pressed='true'] {
+  background: rgb(var(--bg-secondary)); color: rgb(var(--text-primary));
+  box-shadow: 0 1px 2px rgb(var(--static-black) / 0.12), 0 0 0 1px rgb(var(--border-default));
+}
+
+/* ---------- track and cards ---------- */
+.ft-track { position: relative; height: clamp(420px, 40vw, 520px); margin-top: 20px; overflow: hidden; touch-action: pan-y; }
+.ft-card {
+  position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--w); overflow: hidden; container-type: inline-size;
+  transform: translateX(var(--x)); border-radius: 14px;
+  background: rgb(var(--ft-bg)); border: 1px solid rgb(var(--ft-bd)); color: rgb(var(--ft-tx));
+  transition: transform var(--ft-slide) var(--ft-ease), width var(--ft-slide) var(--ft-ease), background-color 0.2s;
+}
+[dir='rtl'] .ft-card { transform: translateX(calc(var(--x) * -1)); }
+/* Parked cards are invisible. They disappear only after the slide, so a card that leaves is seen leaving. */
+.ft-card[data-hidden='true'] { opacity: 0; pointer-events: none; transition: transform var(--ft-slide) var(--ft-ease), width var(--ft-slide) var(--ft-ease), opacity 0s linear var(--ft-slide); }
 .ft-card[data-open='false'] { cursor: pointer; }
 .ft-card[data-open='false']:hover { background-color: rgb(var(--ft-bd)); }
-.ft-spine {
-  position: absolute; z-index: 2; inset-inline: 0; bottom: 18px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  transition: opacity 0.2s;
-}
-.ft-spine span { writing-mode: vertical-rl; rotate: 180deg; font-size: 0.9375rem; font-weight: 500; white-space: nowrap; color: rgb(var(--ft-tx)); }
-.ft-spine svg { flex: none; color: rgb(var(--ft-g)); }
-.ft-card[data-open='true'] .ft-spine { opacity: 0; }
+
+/* Artwork: soft circles, anchored to the start of the card and as wide as the open card, so a narrow card shows
+   a real slice of a picture (like a cropped photo) and no two cards show the same slice. */
+.ft-art { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--ft-aw); overflow: hidden; pointer-events: none; }
+.ft-art::before, .ft-art::after { content: ''; position: absolute; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; }
+.ft-art::before { width: 78%; left: var(--cx, 70%); top: var(--cy, 30%); background: rgb(var(--ft-g) / 0.1); }
+.ft-art::after { width: 46%; left: calc(var(--cx, 70%) - 8%); top: calc(var(--cy, 30%) + 6%); border: 1px solid rgb(var(--ft-g) / 0.32); }
+
+/* What a closed card shows: nothing when it is a thin slice, the icon from 36px, icon + name from 130px. */
+.ft-side { position: absolute; inset-inline: 0; bottom: 20px; z-index: 2; display: none; align-items: center; justify-content: center; gap: 10px; padding-inline: 14px; }
+.ft-side svg { flex: none; color: rgb(var(--ft-g)); }
+.ft-side span { display: none; overflow: hidden; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+@container (min-width: 36px) { .ft-side { display: flex; } }
+@container (min-width: 130px) { .ft-side { justify-content: flex-start; } .ft-side span { display: block; } }
+.ft-card[data-open='true'] .ft-side { display: none; }
+
 .ft-scene {
-  position: absolute; top: 0; inset-inline-start: 50%; width: var(--ft-aw); height: calc(100% - 100px);
-  translate: -50% 0; z-index: 2; animation: ft-fade 0.3s 0.25s both;
+  position: absolute; top: 0; inset-inline-start: 50%; width: var(--ft-aw); height: calc(100% - 120px);
+  translate: -50% 0; z-index: 2; animation: ft-fade 0.3s 0.3s both;
 }
 [dir='rtl'] .ft-scene { translate: 50% 0; }
 .ft-stage { position: absolute; left: 50%; top: 50%; width: 520px; height: 400px; margin: -200px 0 0 -260px; scale: var(--ft-s); direction: ltr; text-align: start; }
 .ft-cap {
-  position: absolute; z-index: 5; inset-inline-start: 28px; bottom: 24px; font-family: var(--font-display);
+  position: absolute; z-index: 5; inset-inline-start: 32px; bottom: 28px; font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.02; white-space: pre-line;
   opacity: 0; translate: 0 12px; transition: opacity 0.25s, translate 0.4s var(--ft-ease); pointer-events: none;
 }
 [dir='rtl'] .ft-cap { letter-spacing: 0; line-height: 1.25; }
 .ft-card[data-open='true'] .ft-cap { opacity: 1; translate: 0 0; transition-delay: 0.4s; }
+/* Small icon in the opposite corner of the title, like the mark on Stripe's cards. */
+.ft-ico {
+  position: absolute; z-index: 5; inset-inline-end: 24px; bottom: 28px; display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 14px; background: rgb(var(--ft-g) / 0.16); color: rgb(var(--ft-tx)); pointer-events: none;
+  opacity: 0; transition: opacity 0.25s 0.4s;
+}
+.ft-card[data-open='true'] .ft-ico { opacity: 1; }
 
 /* ---------- optional photo: public/tour/<key>.jpg covers the artwork of an open card ---------- */
 .ft-photo { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; user-select: none; -webkit-user-drag: none; }
 .ft-card[data-open='true'][data-photo='true'] .ft-photo { opacity: 1; }
 .ft-card[data-open='true'][data-photo='true']::after { content: ''; position: absolute; inset: 0; z-index: 4; background: rgb(var(--static-black) / 0.32); pointer-events: none; }
-.ft-card[data-open='true'][data-photo='true'] .ft-cap { color: rgb(var(--static-white)); }
+.ft-card[data-open='true'][data-photo='true'] :is(.ft-cap, .ft-ico) { color: rgb(var(--static-white)); }
+.ft-card[data-open='true'][data-photo='true'] .ft-ico { background: rgb(var(--static-white) / 0.2); }
 
 /* ---------- mini screens (always neutral surfaces, so they read in both themes) ---------- */
 .ft-ui, .ft-phone {
@@ -162,26 +215,42 @@
 /* looping decoration stops when the visitor pauses the tour or the tour is off screen (set by the component) */
 .ft[data-hold='true'] :is(.ft-wave i, .ft-rings i, .ft-stars i, .ft-wire) { animation-play-state: paused; }
 
-/* ---------- tabs with progress ---------- */
-.ft-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 12px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
-.ft-tabs::-webkit-scrollbar { display: none; }
-.ft-tab { position: relative; min-height: 44px; padding: 12px 0 8px; text-align: start; font-size: 13px; font-weight: 500; white-space: nowrap; color: rgb(var(--text-secondary)); }
-.ft-tab::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; border-radius: 3px; background: rgb(var(--border-default)); }
-.ft-tab:hover { color: rgb(var(--text-primary)); }
-.ft-tab[aria-selected='true'] { color: rgb(var(--text-primary)); }
-.ft-fill { position: absolute; inset-inline: 0; top: 0; height: 3px; border-radius: 3px; background: rgb(var(--text-primary)); transform-origin: left; transform: scaleX(1); }
+/* ---------- progress strip: one thin bar per card, the open one is long and fills while it plays ---------- */
+.ft-tabs { display: flex; gap: 6px; margin-top: 12px; }
+.ft-tab { position: relative; flex: 1 1 0; min-width: 0; min-height: 24px; padding: 0; transition: flex-grow 0.5s var(--ft-ease), width 0.5s var(--ft-ease); }
+.ft-tab[aria-selected='true'] { flex-grow: 4; }
+.ft-tab::before, .ft-fill { content: ''; position: absolute; inset-inline: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; }
+.ft-tab::before { background: rgb(var(--border-default)); transition: background-color 0.2s; }
+.ft-tab:hover::before { background: rgb(var(--border-strong)); }
+.ft-fill { background: rgb(var(--text-primary)); transform-origin: left; transform: scaleX(1); }
 [dir='rtl'] .ft-fill { transform-origin: right; }
 .ft-fill[data-run='true'] { animation: ft-fill var(--ft-dur) linear both; }
 .ft-fill[data-run='true'][data-hold='true'] { animation-play-state: paused; }
 
-@media (max-width: 1120px) {
-  .ft-tabs { display: flex; overflow-x: auto; scrollbar-width: none; gap: 14px; }
-  .ft-tab { flex: none; min-width: 76px; }
+/* ---------- text under the row: bold line and muted detail run on as one paragraph ---------- */
+.ft-desc { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-height: 84px; margin-top: 24px; }
+.ft-copy { max-width: 66ch; font-size: 1.0625rem; line-height: 1.5; }
+.ft-copy > * { display: inline; margin: 0; }
+.ft-line { font: inherit; font-weight: 600; color: rgb(var(--text-primary)); }
+.ft-text { color: rgb(var(--text-secondary)); }
+.ft-note { margin-top: 20px; font-size: 0.75rem; color: rgb(var(--text-secondary)); }
+
+@media (min-width: 640px) {
+  .ft-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .ft-desc { flex-direction: row; align-items: center; justify-content: space-between; gap: 48px; }
+  .ft-copy { font-size: 1.1875rem; }
 }
 @media (max-width: 640px) {
-  .ft-track { gap: 6px; height: 470px; }
-  .ft-card { border-radius: 0.875rem; }
-  .ft-spine { display: none; }
-  .ft-cap { inset-inline-start: 20px; bottom: 20px; }
+  .ft-track { height: 470px; }
+  .ft-card { border-radius: 12px; }
+  .ft-seg button { padding: 0 12px; }
+  .ft-cap { inset-inline-start: 20px; bottom: 22px; font-size: 1.75rem; }
+  .ft-ico { inset-inline-end: 16px; bottom: 22px; width: 40px; height: 40px; border-radius: 12px; }
+  .ft-scene { height: calc(100% - 96px); }
+  /* 17 bars do not fit a phone: the strip scrolls, every bar stays at least 24px wide */
+  .ft-tabs { overflow-x: auto; scrollbar-width: none; }
+  .ft-tabs::-webkit-scrollbar { display: none; }
+  .ft-tab { flex: none; width: 24px; }
+  .ft-tab[aria-selected='true'] { width: 64px; }
 }
 @media print { .ft-track, .ft-tabs { display: none; } }
