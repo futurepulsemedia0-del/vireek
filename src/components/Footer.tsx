@@ -346,9 +346,9 @@ function LinkFinder() {
 
   return (
     <div ref={rootRef} className={ROW}>
-      {/* Left: logo stays in view while the long list scrolls. tone="white": the wordmark is Ivory on the black panel in both themes */}
+      {/* Left: logo stays in view while the long list scrolls. tone="inverse": white letters + Clay dot on the black panel in both themes */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <Logo variant="wordmark" size={26} tone="white" />
+        <Logo variant="wordmark" size={26} tone="inverse" />
       </div>
 
       {/* Right: search, then results or accordion */}
