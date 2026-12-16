@@ -1,24 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_GLYPHS, NAV_GLYPH_NAMES, type GlyphLayerKind } from '@/lib/navGlyphs';
+import { GLYPH_KINDS, NAV_GLYPHS, NAV_GLYPH_NAMES } from '@/lib/navGlyphs';
 import { NAV_ITEMS, type MegaLink } from '@/lib/headerNav';
 
 const TONES = ['accent', 'cta', 'info', 'success', 'warning'];
-const KINDS: GlyphLayerKind[] = ['fl', 'f', 'l', 'd'];
 const PATH_CHARS = /^[MmLlHhVvCcSsQqTtAaZz0-9\s.,-]+$/;
+/** Layer kinds that are light-only decoration; a glyph made only of these would have no body. */
+const DECORATION = new Set(['h', 's', 'pf']);
 
 const allLinks = (): MegaLink[] =>
   NAV_ITEMS.flatMap((item) => (item.panel ? item.panel.groups.flatMap((g) => g.links) : []));
 
 describe('nav glyph set', () => {
-  it('every glyph has well-formed layers and at least one drawn stroke', () => {
+  it('every glyph has well-formed layers', () => {
     for (const name of NAV_GLYPH_NAMES) {
       const layers = NAV_GLYPHS[name];
       expect(layers.length, name).toBeGreaterThan(0);
       for (const [kind, d] of layers) {
-        expect(KINDS, `${name}: kind`).toContain(kind);
+        expect(GLYPH_KINDS, `${name}: kind`).toContain(kind);
         expect(d, `${name}: path`).toMatch(PATH_CHARS);
       }
-      expect(layers.some(([k]) => k !== 'f'), `${name}: has an outline or dot`).toBe(true);
+    }
+  });
+
+  it('every glyph is a lit object: a gradient body plus at least one light or shade layer', () => {
+    for (const name of NAV_GLYPH_NAMES) {
+      const kinds = NAV_GLYPHS[name].map(([k]) => k as string);
+      expect(kinds.some((k) => !DECORATION.has(k)), `${name}: has a body`).toBe(true);
+      expect(kinds.some((k) => k === 'b'), `${name}: has a gradient body`).toBe(true);
+      expect(kinds.some((k) => k === 'h' || k === 's'), `${name}: has highlight or shade`).toBe(true);
     }
   });
 
@@ -40,5 +49,14 @@ describe('nav glyph set', () => {
     const industries = NAV_ITEMS.find((i) => i.id === 'industries')!.panel!.groups.flatMap((g) => g.links);
     expect(industries.length).toBeGreaterThan(0);
     for (const l of industries) expect(l.glyph, l.label).not.toBe('spark');
+  });
+
+  it('every glyph drawing is unique (no two sub-menu links share the same artwork)', () => {
+    const seen = new Map<string, string>();
+    for (const name of NAV_GLYPH_NAMES) {
+      const key = JSON.stringify(NAV_GLYPHS[name]);
+      expect(seen.get(key), `${name} duplicates ${seen.get(key)}`).toBeUndefined();
+      seen.set(key, name);
+    }
   });
 });
