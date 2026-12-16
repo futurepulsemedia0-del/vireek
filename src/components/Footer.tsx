@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { subscribeToNewsletter } from '@/lib/newsletterApi';
 import { SARAH_PHONE } from '@/lib/site';
 import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
 import { CurrencySwitcher } from '@/components/CurrencySwitcher';
@@ -477,9 +477,8 @@ function FooterNewsletter() {
     setState('loading');
     setMessage('');
     try {
-      const { error } = await supabase.from('newsletter_subscribers').insert({ email: value });
-      // 23505 = already subscribed. Treated as success so we never reveal who is on the list.
-      if (error && error.code !== '23505') throw error;
+      const res = await subscribeToNewsletter(value, 'footer', trap);
+      if (!res.ok) throw new Error(res.message);
       succeed();
     } catch {
       fail(t('footer.genericError', { defaultValue: 'Something went wrong. Please try again.' }));
