@@ -173,6 +173,7 @@ export const NAV_GROUPS: readonly Group[] = [
       ['About', '/about'],
       ['Manifesto', '/manifesto'],
       ['Leadership', '/leadership'],
+      ['Founder', '/founder'],
       ['Careers', '/careers'],
       ['Talent Board', '/talent'],
       ['Culture & Values', '/culture'],
