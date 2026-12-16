@@ -11,16 +11,21 @@ import { useMotionLoop } from '@/hooks/useMotionLoop';
 import { useHomeT } from '@/i18n/homeNamespace';
 import { trackHomeCta } from '@/lib/homeAnalytics';
 import { isMotionReduced, scrollBehavior, subscribeMotion } from '@/lib/motionPolicy';
-import { container, eyebrow, h2, lead, sectionY } from './sectionStyles';
+import { container, eyebrow, sectionY } from './sectionStyles';
 import './featureTour.css';
 
 /* ------------------------------------------------------------------ */
-/*  Product tour: a row of cards, one open at a time, with autoplay.   */
-/*  Copy lives in locales/en/home.json under `tour`. Every screen in   */
+/*  Product tour: one wide card and a receding stack of narrower ones. */
+/*  Same pattern as Stripe's "What's happening": the open card sits at  */
+/*  the start of the row, the next cards shrink away to the end, the    */
+/*  previous card slides out at the start. The row loops forever.       */
+/*                                                                      */
+/*  Copy lives in locales/en/home.json under `tour`.                    */
 /*  Photos: drop public/tour/<key>.jpg (key = TOUR_KEYS) and it covers  */
 /*  that card's artwork. A missing file is skipped without any error.   */
-/*  the cards is an illustration with made-up data and says so.        */
-/*  Claims are limited to what the repo supports (see homeContent.ts). */
+/*  Every screen in the cards is an illustration with made-up data and  */
+/*  says so. Claims are limited to what the repo supports               */
+/*  (see homeContent.ts).                                               */
 /* ------------------------------------------------------------------ */
 
 export const TOUR_KEYS = ['call', 'night', 'intake', 'book', 'sms', 'urgent', 'wx', 'board', 'disp', 'photo', 'approve', 'int', 'dm', 'trades', 'proof', 'secure', 'plans'] as const;
@@ -56,40 +61,69 @@ export const TOUR_ITEMS: readonly TourItem[] = [
 
 /* ---------------------------- layout maths ---------------------------- */
 
-const ACTIVE_MIN = 520;
-const SIDE_MIN = 40;
-const SIDE_MAX = 64;
+const OPEN_RATIO = 0.64; //  share of the row the open card takes on desktop
+const OPEN_MIN = 520; //     the open card never gets narrower than this on desktop (the screens inside need it)
+const SHRINK = 0.5; //       every card in the stack is this much of the one before it
+const SIDE_MIN = 12; //      narrowest card that is still worth drawing
+const SIDE_MAX = 6; //       most cards drawn after the open one
 
-export interface TourLayout { widths: number[]; gap: number; scale: number; mobile: boolean }
+export interface TourLayout {
+  /** Width in px of every card, in TOUR_ITEMS order. */
+  widths: number[];
+  /** Distance in px from the start edge of the row to the start edge of every card. */
+  offsets: number[];
+  /** True for cards parked outside the row (they slide in and out, but are never seen standing still). */
+  hidden: boolean[];
+  gap: number;
+  scale: number;
+  mobile: boolean;
+}
 
 /**
- * Width of every card. The open card takes whatever the closed ones leave. Closed cards are narrow "spines";
- * when the row is too narrow for all of them, only the ones next to the open card are shown.
+ * Position of every card. The open card is at the start of the row; the cards that follow it (in a loop) shrink by
+ * `SHRINK` each and fill the rest of the row exactly. The card before the open one waits just outside the start edge,
+ * the others wait outside the end edge, so moving one step is always a slide of the whole stack.
  */
 export function computeTourLayout(width: number, height: number, count: number, active: number): TourLayout {
   const mobile = width < 640;
-  const gap = mobile ? 6 : 8;
-  const widths = new Array<number>(count).fill(0);
-  if (mobile) {
-    if (active > 0) widths[active - 1] = 14;
-    if (active < count - 1) widths[active + 1] = 28;
-  } else {
-    const all = count - 1;
-    const room = Math.max(0, width - ACTIVE_MIN);
-    let side = all > 0 ? room / all - gap : SIDE_MAX;
-    let slots: number;
-    if (side >= SIDE_MIN) { side = Math.min(SIDE_MAX, side); slots = all; }
-    else { side = 44; slots = Math.min(all, Math.max(2, Math.floor(room / (side + gap)))); }
-    let left = Math.min(active, Math.floor(slots / 2));
-    const right = Math.min(count - 1 - active, slots - left);
-    left = Math.min(active, slots - right);
-    for (let i = 1; i <= left; i++) widths[active - i] = side;
-    for (let i = 1; i <= right; i++) widths[active + i] = side;
+  const gap = mobile ? 8 : 16;
+  const maxSides = Math.min(SIDE_MAX, Math.max(0, count - 1));
+
+  const room = width - 72; // always leave at least this much for the stack
+  let open = mobile ? room : Math.min(room, Math.max(OPEN_MIN, width * OPEN_RATIO));
+  if (open < (mobile ? 200 : 360)) open = width; // too narrow for a stack: the open card takes the whole row
+  let sides: number[] = [];
+  for (let n = maxSides; n >= 1 && !sides.length; n--) {
+    const left = width - open - n * gap;
+    const base = (left * (1 - SHRINK)) / (1 - SHRINK ** n);
+    if (base * SHRINK ** (n - 1) >= SIDE_MIN) sides = Array.from({ length: n }, (_, i) => Math.round(base * SHRINK ** i));
   }
-  const shown = widths.filter(Boolean).length + 1;
-  widths[active] = Math.max(0, width - widths.reduce((a, b) => a + b, 0) - gap * (shown - 1));
-  const scale = Math.max(0.5, Math.min(1.2, (widths[active]! - 16) / (mobile ? 470 : 520), (height - 116) / 400));
-  return { widths, gap, scale, mobile };
+  open = sides.length ? width - sides.reduce((a, b) => a + b, 0) - gap * sides.length : width; // whole pixels, exact fit
+  const n = sides.length;
+
+  const widths = new Array<number>(count).fill(0);
+  const offsets = new Array<number>(count).fill(0);
+  const hidden = new Array<boolean>(count).fill(false);
+  const first = sides[0] ?? 0;
+  const parkEnd = n + Math.floor((count - 1 - n) / 2); // farthest card (in the loop) that waits at the end edge
+
+  for (let k = 0; k < count; k++) {
+    const d = (((k - active) % count) + count) % count;
+    if (d === 0) { widths[k] = open; offsets[k] = 0; continue; }
+    if (d <= n) {
+      let x = open + gap;
+      for (let j = 0; j < d - 1; j++) x += sides[j]! + gap;
+      widths[k] = sides[d - 1]!;
+      offsets[k] = x;
+      continue;
+    }
+    hidden[k] = true;
+    widths[k] = first;
+    offsets[k] = d <= parkEnd ? width + gap : -(first + gap);
+  }
+
+  const scale = Math.max(0.5, Math.min(1.2, (open - 16) / (mobile ? 470 : 520), (height - 130) / 400));
+  return { widths, offsets, hidden, gap, scale, mobile };
 }
 
 /* ------------------------------ scenes -------------------------------- */
@@ -309,6 +343,9 @@ function PhotoArt() {
 
 const isRtl = (el: Element | null): boolean => (el?.closest('[dir]') as HTMLElement | null)?.getAttribute('dir') === 'rtl';
 
+/** Where the soft circles of a card's artwork sit, so neighbouring cards never look the same. */
+const artAt = (k: number): CSSProperties => ({ '--cx': `${22 + ((k * 37) % 56)}%`, '--cy': `${18 + ((k * 53) % 60)}%` }) as CSSProperties;
+
 export function FeatureTour() {
   const { t } = useHomeT();
   const uid = useId();
@@ -349,7 +386,7 @@ export function FeatureTour() {
     return () => ro.disconnect();
   }, []);
 
-  /* Keep the active tab visible when the tab strip scrolls sideways. Moves only the strip, never the page. */
+  /* Keep the active tab visible when the tab strip scrolls sideways (phones). Moves only the strip, never the page. */
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
     const strip = tabsRef.current, tab = tabRefs.current[active];
@@ -402,6 +439,8 @@ export function FeatureTour() {
   };
   const itemText = (f: string) => t(`tour.items.${item.key}.${f}`);
   const panelId = `${uid}-panel`;
+  const eyebrowText = t('tour.eyebrow');
+  const ActiveIcon = item.icon;
 
   return (
     <section
@@ -422,75 +461,76 @@ export function FeatureTour() {
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHold(false); }}
     >
       <div className={container}>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="ft-head">
           <div>
-            <p className={eyebrow}>{t('tour.eyebrow')}</p>
-            <h2 id={`${uid}-h`} className={h2}>{t('tour.title')}</h2>
-            <p className={lead}>{t('tour.lead')}</p>
+            {eyebrowText ? <p className={eyebrow}>{eyebrowText}</p> : null}
+            <h2 id={`${uid}-h`} className="ft-h">{t('tour.title')}</h2>
+            <p className="ft-sub">{t('tour.lead')}</p>
           </div>
-          <div className="flex flex-none items-center gap-2">
-            <button type="button" onClick={() => move(-1)} aria-label={t('tour.controls.prev')}
-              className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-border text-text-primary transition-[background-color,color] hover:bg-bg-tertiary">
+          <div className="ft-nav">
+            <button type="button" onClick={() => move(-1)} aria-label={t('tour.controls.prev')} className="focus-ring ft-navbtn">
               <ArrowLeft size={20} aria-hidden="true" className="rtl:-scale-x-100" />
             </button>
             {!reduced && (
-              <button type="button" data-tour-pause="" onClick={loop.toggle} aria-label={t(loop.userPaused ? 'tour.controls.play' : 'tour.controls.pause')}
-                className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-border text-text-primary transition-[background-color,color] hover:bg-bg-tertiary">
+              <button type="button" data-tour-pause="" onClick={loop.toggle} aria-label={t(loop.userPaused ? 'tour.controls.play' : 'tour.controls.pause')} className="focus-ring ft-navbtn">
                 {loop.userPaused ? <Play size={18} aria-hidden="true" className="rtl:-scale-x-100" /> : <Pause size={18} aria-hidden="true" />}
               </button>
             )}
-            <button type="button" onClick={() => move(1)} aria-label={t('tour.controls.next')}
-              className="focus-ring grid h-11 w-11 place-items-center rounded-full border border-border text-text-primary transition-[background-color,color] hover:bg-bg-tertiary">
+            <button type="button" onClick={() => move(1)} aria-label={t('tour.controls.next')} className="focus-ring ft-navbtn">
               <ArrowRight size={20} aria-hidden="true" className="rtl:-scale-x-100" />
             </button>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div role="group" aria-label={t('tour.tradeGroup')} className="flex flex-wrap items-center gap-2">
-          <span className="me-1 text-sm text-text-secondary">{t('tour.tradeLabel')}</span>
-          {TOUR_TRADES.map((k) => (
-            <button key={k} type="button" aria-pressed={k === trade} onClick={() => setTrade(k)}
-              className={`focus-ring min-h-[44px] rounded-full border px-5 text-sm font-medium transition-[background-color,color,border-color] ${k === trade ? 'border-text-primary bg-text-primary text-text-inverse' : 'border-border text-text-primary hover:bg-bg-tertiary'}`}>
-              {t(`tour.trades.${k}.name`)}
-            </button>
-          ))}
-        </div>
-        {!reduced && (
-          <div role="group" aria-label={t('tour.controls.speed')} className="flex flex-wrap items-center gap-2">
-            <span className="me-1 text-sm text-text-secondary">{t('tour.controls.speed')}</span>
-            {TOUR_SECONDS.slice().sort((a, b) => a - b).map((n) => (
-              <button key={n} type="button" aria-pressed={n === sec} onClick={() => setSec(n)}
-                className={`focus-ring min-h-[44px] rounded-full border px-4 text-sm font-medium transition-[background-color,color,border-color] ${n === sec ? 'border-text-primary bg-text-primary text-text-inverse' : 'border-border text-text-primary hover:bg-bg-tertiary'}`}>
-                {n}s
-              </button>
-            ))}
+        <div className="ft-bar">
+          <div role="group" aria-label={t('tour.tradeGroup')} className="ft-cluster">
+            <span className="ft-label">{t('tour.tradeLabel')}</span>
+            <div className="ft-seg">
+              {TOUR_TRADES.map((k) => (
+                <button key={k} type="button" aria-pressed={k === trade} onClick={() => setTrade(k)} className="focus-ring">
+                  {t(`tour.trades.${k}.name`)}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
+          {!reduced && (
+            <div role="group" aria-label={t('tour.controls.speed')} className="ft-cluster">
+              <span className="ft-label">{t('tour.controls.speed')}</span>
+              <div className="ft-seg">
+                {TOUR_SECONDS.slice().sort((a, b) => a - b).map((n) => (
+                  <button key={n} type="button" aria-pressed={n === sec} onClick={() => setSec(n)} className="focus-ring">
+                    {n}s
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div
           ref={trackRef}
-          className="ft-track mt-4"
-          style={{ '--ft-aw': `${layout.widths[active]}px`, '--ft-s': layout.scale } as CSSProperties}
+          className="ft-track"
+          style={{ '--ft-aw': `${layout.widths[active]}px`, '--ft-s': layout.scale, '--ft-gap': `${layout.gap}px` } as CSSProperties}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onClickCapture={(e) => { if (swipe.current?.swiped) { e.stopPropagation(); swipe.current.swiped = false; } }}
         >
           {TOUR_ITEMS.map((it, k) => {
-            const open = k === active, w = layout.widths[k]!, Icon = it.icon;
+            const open = k === active, Icon = it.icon;
             return (
               <div
                 key={it.key}
                 role="presentation"
                 aria-hidden="true"
                 data-open={open}
+                data-hidden={String(layout.hidden[k])}
                 data-photo={String(photo[it.key] === 'ok')}
                 className={`ft-card ft-tone-${it.tone}`}
-                style={{ width: w, marginInlineEnd: w ? 0 : -layout.gap }}
+                style={{ '--x': `${layout.offsets[k]}px`, '--w': `${layout.widths[k]}px`, ...artAt(k) } as CSSProperties}
                 onClick={() => { if (!open) select(k); }}
               >
-                <div className="ft-spine"><span>{t(`tour.items.${it.key}.short`)}</span><Icon size={22} aria-hidden="true" /></div>
+                <div className="ft-art" />
+                <div className="ft-side"><Icon size={20} aria-hidden="true" /><span>{t(`tour.items.${it.key}.short`)}</span></div>
                 {open && (
                   <>
                     <div key={`${it.key}-${trade}`} className="ft-scene"><div className="ft-stage">{SCENES[it.key](ctx)}</div></div>
@@ -506,6 +546,7 @@ export function FeatureTour() {
                       />
                     )}
                     <p className="ft-cap">{t(`tour.items.${it.key}.title`)}</p>
+                    <span className="ft-ico"><ActiveIcon size={24} aria-hidden="true" /></span>
                   </>
                 )}
               </div>
@@ -524,7 +565,8 @@ export function FeatureTour() {
               aria-selected={k === active}
               aria-controls={panelId}
               tabIndex={k === active ? 0 : -1}
-              className="ft-tab"
+              title={t(`tour.items.${it.key}.short`)}
+              className="ft-tab focus-ring"
               onClick={() => select(k)}
             >
               {k === active && (
@@ -537,7 +579,7 @@ export function FeatureTour() {
                   onAnimationEnd={(e) => { if (playing && e.animationName === 'ft-fill') move(1); }}
                 />
               )}
-              {t(`tour.items.${it.key}.short`)}
+              <span className="sr-only">{t(`tour.items.${it.key}.short`)}</span>
             </button>
           ))}
         </div>
@@ -547,18 +589,18 @@ export function FeatureTour() {
           role="tabpanel"
           aria-labelledby={`${uid}-tab-${active}`}
           aria-live={autoplayOn ? 'off' : 'polite'}
-          className="mt-6 flex min-h-[80px] flex-col items-start justify-between gap-5 sm:flex-row sm:items-center sm:gap-8"
+          className="ft-desc"
         >
-          <div>
-            <h3 className="font-display text-xl font-semibold tracking-tight text-text-primary rtl:tracking-normal">{itemText('line')}</h3>
-            <p className="mt-1.5 max-w-[62ch] text-base leading-relaxed text-text-secondary sm:text-lg">{itemText('desc')}</p>
+          <div className="ft-copy">
+            <h3 className="ft-line">{itemText('line')}</h3>{' '}
+            <p className="ft-text">{itemText('desc')}</p>
           </div>
           <ButtonLink to={item.href} variant="secondary" size="sm" className="flex-none" onClick={() => trackHomeCta('tour_cta', { item: item.key })}>
             {itemText('cta')}
             <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
           </ButtonLink>
         </div>
-        <p className="mt-5 text-xs text-text-secondary">{t('tour.note')}</p>
+        <p className="ft-note">{t('tour.note')}</p>
       </div>
     </section>
   );
