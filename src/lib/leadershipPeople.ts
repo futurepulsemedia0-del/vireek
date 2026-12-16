@@ -12,7 +12,7 @@ export interface LeadershipPerson {
   name: string;
   title: string;
   group: 'founder' | 'team' | 'advisor';
-  /** Short, factual summary for the card (max ~220 chars). */
+  /** Short, factual summary for the card (2-4 sentences). */
   summary: string;
   /** 2-4 short tags shown on the card. */
   focus: string[];
@@ -34,7 +34,7 @@ export const LEADERSHIP_PEOPLE: readonly LeadershipPerson[] = [
     title: FOUNDER_TITLE,
     group: 'founder',
     summary:
-      'Founder and CEO of Vireek. Leads the vision, product direction and long-term strategy of an AI-powered operating platform for service businesses.',
+      'Ali Sina Moradi is the founder and Chief Executive Officer of Vireek, an AI-powered business operating platform for service businesses. He began building Vireek in 2026 and leads the company\u2019s vision, product direction and long-term strategy. Ali studied mathematics and physics and is self-taught in software development, search engine optimization, digital marketing, e-commerce and applied artificial intelligence.',
     focus: ['AI & automation', 'Product strategy', 'Business operating systems'],
     photo: FOUNDER_PHOTO_CARD,
     profileHref: '/founder',
