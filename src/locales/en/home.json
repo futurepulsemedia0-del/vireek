@@ -257,7 +257,8 @@
       "next": "Next feature",
       "pause": "Pause the feature tour",
       "play": "Play the feature tour",
-      "tabs": "Choose a feature"
+      "tabs": "Choose a feature",
+      "speed": "Seconds per card"
     },
     "items": {
       "call": {
@@ -279,7 +280,7 @@
         "title": "Call\nintake",
         "line": "The right questions, every time.",
         "desc": "Sarah asks what is wrong and records the caller’s name, address and job details while they are on the line.",
-        "cta": "See features"
+        "cta": "See lead qualification"
       },
       "book": {
         "short": "Booking",
@@ -343,6 +344,41 @@
         "line": "Connects to tools you already use.",
         "desc": "Link Google Calendar and HubSpot with one click, and import your price book from ServiceTitan, Housecall Pro or Jobber.",
         "cta": "View integrations"
+      },
+      "dm": {
+        "short": "Messages",
+        "title": "WhatsApp and\nInstagram",
+        "line": "Messages get answered too.",
+        "desc": "Sarah answers WhatsApp messages and Instagram DMs using the same qualification and booking logic she uses on the phone.",
+        "cta": "See messaging"
+      },
+      "trades": {
+        "short": "Trades",
+        "title": "Built for\nyour trade",
+        "line": "She speaks your trade.",
+        "desc": "Sarah is trained on the terminology and pain points of home service trades, so she knows a heat pump from a torsion spring.",
+        "cta": "See industries"
+      },
+      "proof": {
+        "short": "Stories",
+        "title": "Partner\nstories",
+        "line": "See how early partners use it.",
+        "desc": "Read early-access partner stories from home service businesses using Vireek.",
+        "cta": "Read case studies"
+      },
+      "secure": {
+        "short": "Security",
+        "title": "Data\nsecurity",
+        "line": "Your data is protected by design.",
+        "desc": "A plain-language look at how Vireek handles your calls and the customer data your business trusts it with.",
+        "cta": "See security"
+      },
+      "plans": {
+        "short": "Plans",
+        "title": "Plans and\npricing",
+        "line": "Pick the plan that fits.",
+        "desc": "Compare plans and see what each one includes.",
+        "cta": "See pricing"
       }
     },
     "trades": {
