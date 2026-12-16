@@ -118,18 +118,18 @@ export function LiveDemo() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={viewport}
             transition={{ duration: 0.5, ease: EASE }}
-            className="focus-ring group flex flex-col items-start justify-center rounded-2xl border border-border bg-bg-secondary p-6 shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-glow-accent dark:shadow-card-dark sm:p-8"
+            className="focus-ring group flex flex-col items-start justify-center rounded-2xl border border-transparent bg-aurora-4 p-6 text-on-accent shadow-card transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-glow-accent dark:shadow-card-dark sm:p-8"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent transition-colors group-hover:bg-accent group-hover:text-on-accent sm:h-14 sm:w-14">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface-inverse text-on-inverse transition-[filter] group-hover:brightness-125 sm:h-14 sm:w-14">
               <Phone size={20} className="sm:size-6" />
             </span>
-            <span className="mt-5 text-xs font-medium uppercase tracking-[0.15em] text-text-secondary sm:mt-6 sm:text-sm sm:tracking-[0.18em]">
+            <span className="mt-5 text-xs font-medium uppercase tracking-[0.15em] sm:mt-6 sm:text-sm sm:tracking-[0.18em]">
               Call Sarah
             </span>
-            <span className="mt-2 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl md:text-4xl">
+            <span className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
               {PHONE_DISPLAY}
             </span>
-            <span className="mt-3 text-sm text-text-secondary sm:text-base">
+            <span className="mt-3 text-sm sm:text-base">
               Tap to call from your phone. She answers in seconds.
             </span>
           </motion.a>
@@ -145,7 +145,7 @@ export function LiveDemo() {
             <div className="flex h-[440px] flex-col overflow-hidden rounded-[26px] bg-bg-tertiary sm:h-[520px]">
               <div className="relative flex items-center gap-2.5 overflow-hidden border-b border-border bg-bg-secondary px-4 py-3.5 sm:px-5 sm:py-4">
                 <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/60 to-transparent" />
-                <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent shadow-sm sm:h-8 sm:w-8">
+                <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cta text-on-cta shadow-sm sm:h-8 sm:w-8">
                   <Sparkles size={13} strokeWidth={2.25} className="sm:size-[15px]" />
                 </span>
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary sm:text-sm sm:tracking-[0.18em]">
@@ -210,7 +210,7 @@ export function LiveDemo() {
                   aria-label="Send message"
                   whileHover={!loading && input.trim() ? { scale: 1.06 } : undefined}
                   whileTap={!loading && input.trim() ? { scale: 0.94 } : undefined}
-                  className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent transition-opacity disabled:opacity-40"
+                  className="focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cta text-on-cta transition-opacity disabled:opacity-40"
                 >
                   <Send size={16} />
                 </motion.button>
