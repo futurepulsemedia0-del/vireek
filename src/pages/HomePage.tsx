@@ -13,6 +13,7 @@ import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
 // Everything below the fold is code-split so the hero paints without waiting on it.
 const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then((m) => ({ default: m.CostOfSilence })));
 const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) => ({ default: m.PlatformMap })));
+const FeatureTour = lazy(() => import('@/components/home/FeatureTour').then((m) => ({ default: m.FeatureTour })));
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
 const ProductProof = lazy(() => import('@/components/home/ProductProof').then((m) => ({ default: m.ProductProof })));
@@ -86,6 +87,7 @@ export function HomePage() {
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
         {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
         <Slot minHeight={640}><CostOfSilence /></Slot>
+        <Slot minHeight={960} anchorId="tour"><FeatureTour /></Slot>
         <Slot minHeight={640} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
