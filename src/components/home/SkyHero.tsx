@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { mountSkyScene } from './skyScene';
 import './skyHero.css';
 
-/** Example call booked onto a calendar, over a scroll-driven sky. Decorative illustration; it makes no network requests. */
+/**
+ * Example call booked onto a calendar, over a scroll-driven sky.
+ * Decorative illustration; it makes no network requests.
+ *
+ * The engine lives in skyScene.ts (outside React, it updates every frame). This component only renders the markup,
+ * owns the pause toggle (WCAG 2.2.2) and mounts / unmounts the engine.
+ */
 export function SkyHero() {
   const rootRef = useRef<HTMLElement>(null);
   const pausedRef = useRef(false);
@@ -10,10 +16,10 @@ export function SkyHero() {
 
   useEffect(() => (rootRef.current ? mountSkyScene(rootRef.current, () => pausedRef.current) : undefined), []);
 
-  const toggle = () => {
+  const toggle = useCallback(() => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
-  };
+  }, []);
 
   return (
     <section ref={rootRef} className="sky-hero" aria-label="Example: Sarah answers a call and books it on the calendar">
