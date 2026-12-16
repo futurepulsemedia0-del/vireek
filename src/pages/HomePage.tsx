@@ -18,6 +18,7 @@ const FeatureTour = lazy(() => import('@/components/home/FeatureTour').then((m) 
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
 const ProductProof = lazy(() => import('@/components/home/ProductProof').then((m) => ({ default: m.ProductProof })));
+const StackingShowcase = lazy(() => import('@/components/home/StackingShowcase').then((m) => ({ default: m.StackingShowcase })));
 const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').then((m) => ({ default: m.FoundingProgram })));
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
@@ -93,6 +94,7 @@ export function HomePage() {
         <Slot minHeight={640} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
+        <Slot minHeight={1200}><StackingShowcase /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
