@@ -4,7 +4,7 @@ import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { FOUNDER_BIO, FOUNDER_NAME, FOUNDER_TITLE } from '@/lib/founder';
 import { BLOCKS, container, sectionY } from './sectionStyles';
 
-/** Square black-and-white portrait (640×640 WebP), shown uncropped in a rounded square. */
+/** Square black-and-white portrait (640×640 WebP), shown in a circle with a slowly rotating dashed ring. */
 const PHOTO = { src: '/founder-avatar-bw.webp', width: 640, height: 640 } as const;
 
 /**
@@ -34,14 +34,19 @@ export function FounderNote() {
                 to="/founder"
                 className="focus-ring group inline-flex items-center gap-4 rounded-lg"
               >
-                <span className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl sm:h-28 sm:w-28" aria-hidden="true">
-                  <Img
-                    src={PHOTO.src}
-                    width={PHOTO.width}
-                    height={PHOTO.height}
-                    decorative
-                    className="h-full w-full object-cover transition-opacity group-hover:opacity-90"
-                  />
+                <span className="relative grid h-28 w-28 shrink-0 place-items-center sm:h-32 sm:w-32" aria-hidden="true">
+                  <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-[spin_16s_linear_infinite]" fill="none">
+                    <circle cx="50" cy="50" r="48.5" pathLength="40" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="1.1 0.9" />
+                  </svg>
+                  <span className="h-[84%] w-[84%] overflow-hidden rounded-full">
+                    <Img
+                      src={PHOTO.src}
+                      width={PHOTO.width}
+                      height={PHOTO.height}
+                      decorative
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </span>
                 </span>
                 <span className="min-w-0">
                   <span className="flex items-center gap-1.5 text-sm font-semibold underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">
