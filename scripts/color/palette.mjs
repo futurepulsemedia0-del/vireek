@@ -41,7 +41,7 @@ const AURORA_OKLCH = { 'aurora-1': [0.6724, 0.1308, 38.76], 'aurora-2': [0.7593,
 // ---------------------------------------------------------------- surfaces & neutrals (OKLCH)
 const SURFACE = {
   light: { bg1: [0.981775, 0.005392, 95.0986], bg2: [1, 0, 0], bg3: [0.948457, 0.010853, 95.1664], overlay: [1, 0, 0] }, // Ivory #FAF9F5 / white / #F0EEE6
-  dark: { bg1: [0.190839, 0.001983, 106.5859], bg2: [0.225, 0.0032, 106], bg3: [0.26, 0.004, 104], overlay: [0.295, 0.0045, 102] }, // Slate #141413 + warm steps
+  dark: { bg1: [0.190839, 0.001983, 106.5859], bg2: [0.262, 0.0038, 106], bg3: [0.325, 0.0048, 104], overlay: [0.375, 0.0052, 102] }, // Slate #141413 page (brand-exact) + clearly separated steps: card / tile / overlay
 };
 const INK = { light: [0.190839, 0.001983, 106.5859], dark: [0.981775, 0.005392, 95.0986] }; // text-primary: Slate / Ivory
 const rgbOf = ([L, C, h]) => oklchToRgb(L, C, h);
@@ -167,18 +167,18 @@ export function buildTheme(theme) {
   tok['text-inverse'] = mode === 'light' ? rgbOf(SURFACE.light.bg1) : rgbOf(SURFACE.dark.bg1);
 
   // borders: tier 1 decorative (exempt), tier 2 control borders >= 3:1 (WCAG 1.4.11)
-  tok['border-default'] = hc ? solveNeutral(mode === 'light' ? 0.6 : 0.5, 0.01, 4.5) : rgbOf(mode === 'light' ? [0.923736, 0.013538, 97.4518] : [0.3, 0.004, 100]);
+  tok['border-default'] = hc ? solveNeutral(mode === 'light' ? 0.6 : 0.5, 0.01, 4.5) : rgbOf(mode === 'light' ? [0.923736, 0.013538, 97.4518] : [0.44, 0.005, 100]);
   tok['border-strong'] = oklchToRgb(solveL(mode === 'light' ? 0.7 : 0.5, 0.01, 97, SF, hc ? 4.5 : 3.2, dir), 0.01, 97);
 
   // always-dark "inverse" panel (marketing dark sections / code blocks) — identical meaning in both themes
-  const inv = rgbOf(mode === 'light' ? INK.light : [0.27, 0.004, 104]);
+  const inv = rgbOf(mode === 'light' ? INK.light : [0.33, 0.005, 104]);
   tok['surface-inverse'] = inv;
   tok['on-inverse'] = rgbOf([0.981775, 0.005392, 95.0986]);
   tok['on-inverse-muted'] = oklchToRgb(solveL(0.749863, 0.012863, 96.4777, [inv], hc ? 7 : 5.2, +1), 0.012863, 96.4777);
   tok['border-inverse'] = oklchToRgb(solveL(0.45, 0.01, 98, [inv], 3.2, +1), 0.01, 98);
 
   // families
-  const subtleOf = (f) => oklchToRgb(mode === 'light' ? 0.965 : 0.265, mode === 'light' ? 0.03 : 0.045, f.seed[mode][2]);
+  const subtleOf = (f) => oklchToRgb(mode === 'light' ? 0.965 : 0.3, mode === 'light' ? 0.03 : 0.055, f.seed[mode][2]);
   for (const [name, f] of Object.entries(FAMILIES)) {
     const [sL, sC, sh] = f.seed[mode];
     const [fL, fC, fh] = f.fillSeed[mode];
@@ -194,7 +194,10 @@ export function buildTheme(theme) {
     const textOpaque = solveL(sL, sC, sh, surfPlusSubtle, tgt.text, dir);
     const textTint = solveL(sL, sC, sh, tints, tintTarget, dir);
     const text = oklchToRgb(dir < 0 ? Math.min(textOpaque, textTint) : Math.max(textOpaque, textTint), sC, sh);
-    const strong = oklchToRgb(solveL(sL, sC, sh, [subtle], hc ? 10 : T.strong, dir), sC, sh);
+    // `-strong` must also stay AA on the translucent tints (bg-<family>/20 over the lighter dark surfaces), not only on the opaque `subtle`.
+    const strongOpaque = solveL(sL, sC, sh, [subtle], hc ? 10 : T.strong, dir);
+    const strongTint = solveL(sL, sC, sh, tints, tintTarget, dir);
+    const strong = oklchToRgb(dir < 0 ? Math.min(strongOpaque, strongTint) : Math.max(strongOpaque, strongTint), sC, sh);
     const graphic = oklchToRgb(solveL(fL, fC, fh, SF, tgt.ui, dir), fC, fh);
     const onIsWhite = f.on[mode] === 'white';
     const on = onIsWhite ? WHITE : GRAPHITE;
@@ -206,7 +209,7 @@ export function buildTheme(theme) {
     tok[`${name}-text`] = text;
     tok[`${name}-graphic`] = graphic;
     tok[`${name}-subtle`] = subtle;
-    tok[`${name}-subtle-border`] = oklchToRgb(mode === 'light' ? 0.88 : 0.36, mode === 'light' ? 0.06 : 0.08, sh);
+    tok[`${name}-subtle-border`] = oklchToRgb(mode === 'light' ? 0.88 : 0.45, mode === 'light' ? 0.06 : 0.09, sh);
     tok[`${name}-strong`] = strong;
     tok[`${name}-hover`] = oklchToRgb(fillL + 0.04 * shift, fC, fh);
     tok[`${name}-active`] = oklchToRgb(fillL + 0.08 * shift, fC, fh);
