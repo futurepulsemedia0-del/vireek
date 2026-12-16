@@ -7,7 +7,7 @@ import { BLOCKS, container, sectionY } from './sectionStyles';
 /** Compressed portrait (320×430 WebP, ~6 KB), shown as a small round avatar. */
 const PHOTO = { src: '/founder-studio-320.webp', width: 320, height: 400 } as const;
 /** Flat backdrop of the portrait photo itself (image pixels, not a theme colour): the avatar circle must match it in both themes. */
-const PHOTO_BACKDROP = 'bg-[#d7d7d7]'; // color-ok: matches the baked-in backdrop of /founder-home-320.webp
+const PHOTO_BACKDROP = 'bg-[#957f6c]'; // color-ok: matches the baked-in backdrop of /founder-home-320.webp
 
 /**
  * Short "who is behind this" block. Renders nothing while FOUNDER_NAME in src/lib/founder.ts is still the
@@ -61,7 +61,7 @@ export function FounderNote() {
                       width={PHOTO.width}
                       height={PHOTO.height}
                       decorative
-                      className="absolute left-1/2 top-0 h-auto w-[85%] -translate-x-1/2 transition-opacity group-hover:opacity-90"
+                      className="absolute left-0 top-0 h-auto w-full transition-opacity group-hover:opacity-90"
                     />
                   </span>
                 </span>
