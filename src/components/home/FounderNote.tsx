@@ -1,16 +1,14 @@
-import { Link } from 'react-router-dom';
 import { Img } from '@/components/ui/Img';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
-import { FOUNDER_BIO, FOUNDER_LINKEDIN_URL, FOUNDER_NAME, FOUNDER_TITLE } from '@/lib/founder';
-import { container, eyebrow, h2, panel, sectionY, textLink } from './sectionStyles';
+import { FOUNDER_BIO, FOUNDER_NAME, FOUNDER_TITLE } from '@/lib/founder';
+import { container, eyebrow, sectionY } from './sectionStyles';
 
-/** Compressed portrait (320×430 WebP, ~6 KB). The full-size original stays at /founder.jpg for the media kit. */
+/** Compressed portrait (320×430 WebP, ~6 KB), shown as a small round avatar. */
 const PHOTO = { src: '/founder-home-320.webp', width: 320, height: 430 } as const;
 
 /**
  * Short "who is behind this" block. Renders nothing while FOUNDER_NAME in src/lib/founder.ts is still the
  * placeholder (equal to the title), so a card reading "Founder & CEO / Founder & CEO" can never ship.
- * The portrait and the name both link to the full founder page at /founder.
  */
 export function FounderNote() {
   const name = FOUNDER_NAME.trim();
@@ -19,37 +17,30 @@ export function FounderNote() {
   return (
     <section id="founder" aria-labelledby="founder-heading" className={`${sectionY} border-t border-border`}>
       <div className={container}>
-        <div className={`${panel} grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-10`}>
-          <Link
-            to="/founder"
-            aria-label={`${name}: read the founder story`}
-            className="focus-ring block w-fit self-start rounded-xl"
-          >
+        <p id="founder-heading" className={eyebrow}>Who is behind Vireek</p>
+
+        <figure className="mt-8 border-l border-border pl-6 sm:mt-10 sm:pl-10">
+          <blockquote className="max-w-3xl font-display text-xl font-medium leading-snug tracking-tight text-text-primary sm:text-2xl lg:text-[1.75rem] lg:leading-[1.35]">
+            <p>{FOUNDER_BIO}</p>
+          </blockquote>
+
+          <figcaption className="mt-8 flex items-center gap-3">
             <Img
               src={PHOTO.src}
               width={PHOTO.width}
               height={PHOTO.height}
               alt={`${name}, ${FOUNDER_TITLE} of Vireek`}
-              className="h-auto w-28 rounded-xl border border-border object-cover transition-opacity hover:opacity-90 sm:w-36"
+              className="h-11 w-11 shrink-0 rounded-full border border-border object-cover object-top"
             />
-          </Link>
-          <div>
-            <p className={eyebrow}>Who is behind Vireek</p>
-            <h2 id="founder-heading" className={h2}>
-              <Link to="/founder" className="focus-ring rounded hover:underline">{name}</Link>
-              <VerifiedBadge className="ml-2 text-[0.7em]" />
-            </h2>
-            <p className="mt-1 text-sm font-medium text-text-secondary">{FOUNDER_TITLE}</p>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary">{FOUNDER_BIO}</p>
-            <div className="mt-4 flex flex-wrap gap-x-6">
-              <Link to="/founder" className={textLink}>Learn more</Link>
-              <Link to="/leadership" className={textLink}>About the team</Link>
-              <a href={FOUNDER_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={textLink}>
-                LinkedIn
-              </a>
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-text-primary">
+                <span>{name}</span>
+                <VerifiedBadge size={15} />
+              </p>
+              <p className="text-sm text-text-secondary">{FOUNDER_TITLE}</p>
             </div>
-          </div>
-        </div>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
