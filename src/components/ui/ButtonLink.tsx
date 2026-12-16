@@ -3,7 +3,10 @@ import { AnchorHTMLAttributes, forwardRef } from 'react';
 import { Link, LinkProps } from 'react-router-dom';
 import { disabledLook, motionClass, pressable, surfaceClass, type SurfaceKind } from '@/lib/ui/interaction';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type BaseVariant = 'primary' | 'secondary' | 'ghost';
+/** Brand-colour buttons: ink = black pill (Anthropic / Vercel), cta = Blurple (Stripe), info = Apple blue, success = green. */
+type ToneVariant = 'ink' | 'cta' | 'info' | 'success';
+type Variant = BaseVariant | ToneVariant;
 type Size = 'sm' | 'md' | 'lg';
 
 // TODO(vireek): the original patch exported `buttonClassName` from ui/Button.tsx. That file has since been
@@ -15,10 +18,17 @@ const sizeStyles: Record<Size, string> = {
   md: 'px-5 py-3 text-base min-h-[48px]',
   lg: 'px-7 py-4 text-base min-h-[52px]',
 };
-const surfaceFor: Record<Variant, SurfaceKind> = { primary: 'solid', secondary: 'outline', ghost: 'ghost' };
+const surfaceFor: Record<BaseVariant, SurfaceKind> = { primary: 'solid', secondary: 'outline', ghost: 'ghost' };
+const toneSurface: Record<ToneVariant, string> = {
+  ink: 'bg-surface-inverse text-on-inverse shadow-sm hover:brightness-125 active:brightness-90 active:shadow-none',
+  cta: 'bg-cta text-on-cta shadow-sm hover:brightness-110 active:brightness-90 active:shadow-none',
+  info: 'bg-info text-on-info shadow-sm hover:brightness-110 active:brightness-90 active:shadow-none',
+  success: 'bg-success text-on-success shadow-sm hover:brightness-110 active:brightness-90 active:shadow-none',
+};
+const isTone = (v: Variant): v is ToneVariant => v in toneSurface;
 
 function buttonClassName({ variant = 'primary', size = 'md', className = '' }: { variant?: Variant; size?: Size; className?: string }): string {
-  return `${baseStyles} ${sizeStyles[size]} ${surfaceClass(surfaceFor[variant])} ${className}`.trim();
+  return `${baseStyles} ${sizeStyles[size]} ${isTone(variant) ? toneSurface[variant] : surfaceClass(surfaceFor[variant])} ${className}`.trim();
 }
 
 interface CommonProps {
