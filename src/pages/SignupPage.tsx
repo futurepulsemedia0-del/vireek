@@ -5,7 +5,6 @@ import { Mail, Lock, User, Check, X, MailCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { useToast } from '@/contexts/ToastContext';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { supabase } from '@/lib/supabase';
 import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
@@ -292,11 +291,6 @@ useEffect(() => {
 
   return (
       <AuthShell formMark={false} side={<AuthSidePanel motion="animated" />}>
-      {/* Theme toggle */}
-      <div className="absolute right-6 top-5 sm:right-8">
-        <ThemeToggle />
-      </div>
-
       <AuthStepTransition stepKey={step}>
       {step === 'verify' ? (
         <div className="flex flex-col items-center text-center">
