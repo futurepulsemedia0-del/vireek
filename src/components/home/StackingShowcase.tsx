@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, CalendarCheck, MessageSquareReply, PhoneCall, Plug, Siren, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarCheck, ChevronRight, MessageSquareReply, PhoneCall, Plug, Siren, type LucideIcon } from 'lucide-react';
 import { asRecords, useHomeT } from '@/i18n/homeNamespace';
-import { BLOCKS, container, eyebrow, h2, lead, sectionY, textLinkOnBlock, type Block } from './sectionStyles';
+import { BLOCKS, container, eyebrow, h2, lead, sectionY, type Block } from './sectionStyles';
 
 /** Visual slice of each card that stays visible under the next one, in px. */
-const PEEK = 14;
+const PEEK = 28;
 
 interface CardMeta {
   id: string;
@@ -31,17 +31,17 @@ function CardImage({ meta, alt }: { meta: CardMeta; alt: string }) {
   const [failed, setFailed] = useState(false);
   const Icon = meta.icon;
   return (
-    <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-xl lg:aspect-[4/3] ${BLOCKS[meta.block].tile}`}>
+    <div className={`relative aspect-[7/3] w-full overflow-hidden rounded-md lg:aspect-[16/9] ${BLOCKS[meta.block].tile}`}>
       {failed ? (
         <div aria-hidden="true" data-testid="stack-placeholder" className="grid h-full place-items-center">
-          <Icon className="h-14 w-14" strokeWidth={1.5} />
+          <Icon className="h-10 w-10" strokeWidth={1.5} />
         </div>
       ) : (
         <img
           src={stackImage(meta.id)}
           alt={alt}
           width={1600}
-          height={1200}
+          height={900}
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
@@ -83,7 +83,7 @@ function useEqualCardHeight(count: number) {
 export function StackingShowcase() {
   const { t } = useHomeT();
   const items = asRecords(t('stack.items', { returnObjects: true }), [
-    'label', 'title', 'body', 'point1', 'point2', 'point3', 'plan', 'link', 'alt',
+    'title', 'stat1', 'label1', 'stat2', 'label2', 'features', 'link', 'alt',
   ] as const);
   const cards = STACK_CARDS.slice(0, items.length);
   const { list, size } = useEqualCardHeight(cards.length);
@@ -100,7 +100,7 @@ export function StackingShowcase() {
         {/* Flex, not grid: a sticky grid item is confined to its own cell and would never stick. */}
         <ol
           ref={list}
-          className="mt-10 flex flex-col gap-6 [--stack-bottom:6rem] [--stack-top:5rem] md:[--stack-bottom:1rem] md:[--stack-top:5.5rem]"
+          className="mt-10 flex flex-col [--stack-bottom:6rem] [--stack-top:5rem] md:[--stack-bottom:1rem] md:[--stack-top:5.5rem]"
         >
           {cards.map((meta, i) => {
             const item = items[i];
@@ -115,25 +115,36 @@ export function StackingShowcase() {
               <li key={meta.id} className="sticky focus-within:z-10" style={style}>
                 <article
                   aria-labelledby={`stack-${meta.id}`}
-                  className={`rounded-2xl border border-border p-5 shadow-elevation-4 sm:p-8 ${BLOCKS[meta.block].box}`}
+                  className="border-t border-border bg-bg-primary py-5 sm:py-8"
                 >
                   <div style={{ minHeight: size.content || undefined }}>
-                    <div data-stack-content className="grid items-center gap-5 lg:grid-cols-2 lg:gap-10">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em]">{item.label}</p>
-                        <h3 id={`stack-${meta.id}`} className="mt-2 font-display text-2xl font-semibold leading-tight sm:text-3xl">
+                    {/* Mobile reads title, photo, figures, button. Desktop puts the photo in its own column. */}
+                    <div data-stack-content className="grid gap-y-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-12">
+                      <div className="flex items-start gap-3">
+                        <span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-md ${BLOCKS[meta.block].box}`}>
+                          <meta.icon className="h-5 w-5" />
+                        </span>
+                        <h3 id={`stack-${meta.id}`} className="text-base leading-snug text-text-primary sm:text-xl lg:text-2xl">
                           {item.title}
                         </h3>
-                        <p className="mt-3 text-sm leading-relaxed sm:text-base">{item.body}</p>
-                        <ul className="mt-4 list-disc space-y-1 ps-5 text-sm">
-                          <li>{item.point1}</li>
-                          <li>{item.point2}</li>
-                          <li>{item.point3}</li>
-                        </ul>
-                        <p className="mt-4 text-xs font-semibold">{item.plan}</p>
-                        <Link to={meta.to} className={`mt-1 ${textLinkOnBlock}`}>{item.link}</Link>
                       </div>
-                      <CardImage meta={meta} alt={item.alt} />
+                      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+                        <CardImage meta={meta} alt={item.alt} />
+                      </div>
+                      <div className="text-sm text-text-secondary">
+                        <p><strong className="font-semibold text-text-primary">{item.stat1}</strong> {item.label1}</p>
+                        <p className="mt-2"><strong className="font-semibold text-text-primary">{item.stat2}</strong> {item.label2}</p>
+                        <p className="mt-3">
+                          <strong className="font-semibold text-text-primary">{t('stack.featuresUsed')}</strong> {item.features}
+                        </p>
+                        <Link
+                          to={meta.to}
+                          className="focus-ring mt-4 inline-flex min-h-[44px] items-center gap-1 rounded-md border border-border px-4 text-sm font-semibold text-text-primary hover:border-text-primary"
+                        >
+                          {item.link}
+                          <ChevronRight aria-hidden="true" className="h-4 w-4 rtl:rotate-180" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </article>
