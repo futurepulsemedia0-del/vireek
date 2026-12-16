@@ -3,6 +3,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Hero } from '@/components/home/Hero';
+import { SkyHero } from '@/components/home/SkyHero';
 import { IntegrationsMarquee } from '@/components/sections/IntegrationsMarquee';
 import { StickyMobileCta } from '@/components/home/StickyMobileCta';
 import { useSEO } from '@/lib/seo';
@@ -82,6 +83,7 @@ export function HomePage() {
     <>
       <Header />
       <main id="main" tabIndex={-1}>
+        <SkyHero />
         <Hero />
         <IntegrationsMarquee />
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
