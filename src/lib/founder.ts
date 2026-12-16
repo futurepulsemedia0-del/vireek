@@ -2,7 +2,7 @@
 // (Media Kit) and LeadershipPage.tsx so the two never drift apart.
 // REPLACE FOUNDER_NAME BELOW WITH THE REAL NAME BEFORE PUBLISHING.
 
-export const FOUNDER_NAME = 'Founder & CEO'; // TODO: real name
+export const FOUNDER_NAME = 'Ali Sina Moradi';
 export const FOUNDER_TITLE = 'Founder & CEO';
 export const FOUNDER_PHOTO_URL = '/founder.jpg';
 export const FOUNDER_LINKEDIN_URL = 'https://www.linkedin.com/in/ali-moradi-741346339';
