@@ -398,19 +398,25 @@ export function FounderPage() {
 
         {/* 14. Connect */}
         <Section id="connect" eyebrowText="Connect & explore Vireek" title={FOUNDER_CONTACT.title} intro={FOUNDER_CONTACT.intro} alt>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <p className="text-base text-text-secondary">
+            Choose a topic to start an email to{' '}
+            <a href={`mailto:${FOUNDER_EMAIL}`} className="focus-ring font-semibold text-text-primary underline decoration-border underline-offset-4 hover:decoration-text-primary">
+              {FOUNDER_EMAIL}
+            </a>
+            .
+          </p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {FOUNDER_CONTACT.topics.map((t) => (
-              <li key={t} className={`${panel} flex items-center justify-between gap-4 p-5`}>
-                <div>
-                  <p className="text-sm font-semibold text-text-primary">{t}</p>
-                  <p className="mt-0.5 text-sm text-text-secondary">{FOUNDER_EMAIL}</p>
-                </div>
+              <li key={t}>
                 <a
                   href={mailto(t)}
                   aria-label={`Email Ali: ${t}`}
-                  className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border text-text-primary hover:bg-bg-tertiary"
+                  className={`${panel} focus-ring group flex min-h-[64px] items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-bg-tertiary`}
                 >
-                  <Mail size={18} aria-hidden="true" />
+                  <span className="text-sm font-semibold text-text-primary sm:text-base">{t}</span>
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-text-primary transition-colors group-hover:bg-bg-secondary">
+                    <Mail size={16} aria-hidden="true" />
+                  </span>
                 </a>
               </li>
             ))}
