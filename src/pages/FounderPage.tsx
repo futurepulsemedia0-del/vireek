@@ -132,8 +132,8 @@ export function FounderPage() {
     <>
       <Header />
       <main className="min-h-screen bg-bg-primary pt-24">
-        {/* 1. Hero: name + title row, portrait left, biography right (editorial leadership-page layout) */}
-        <section aria-labelledby="founder-hero-heading" className="pb-12 pt-6 sm:pb-16">
+        {/* 1. Hero: name + title row, compact portrait left, biography right (corporate leadership-page layout) */}
+        <section aria-labelledby="founder-hero-heading" className="pb-12 pt-6 sm:pb-20">
           <div className={container}>
             <nav aria-label="Breadcrumb" className="text-sm text-text-secondary">
               <ol className="flex flex-wrap items-center gap-2">
@@ -143,45 +143,52 @@ export function FounderPage() {
               </ol>
             </nav>
 
-            <header className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border pb-4">
-              <h1 id="founder-hero-heading" className="font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
+            <header className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border pb-5">
+              <h1 id="founder-hero-heading" className="flex items-center gap-2 font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
                 {FOUNDER_NAME}
-                <VerifiedBadge className="ml-2 text-[0.7em]" />
+                <VerifiedBadge className="text-[0.6em]" />
               </h1>
-              <p className="text-base text-text-secondary">Founder and Chief Executive Officer, Vireek</p>
+              <p className="text-sm text-text-secondary sm:text-base">Founder and Chief Executive Officer, Vireek</p>
             </header>
 
-            <div className="mt-8 grid gap-8 md:grid-cols-[18rem_1fr] md:gap-12 lg:grid-cols-[22rem_1fr]">
-              <Img
-                src={FOUNDER_PHOTO_HERO.src}
-                width={FOUNDER_PHOTO_HERO.width}
-                height={FOUNDER_PHOTO_HERO.height}
-                alt={`${FOUNDER_NAME}, ${FOUNDER_TITLE} of Vireek`}
-                priority
-                className="h-auto w-full max-w-xs rounded-xl object-cover md:max-w-none"
-              />
+            <div className="mt-8 grid gap-8 md:grid-cols-[15rem_1fr] md:gap-12 lg:grid-cols-[17rem_1fr] lg:gap-16">
+              <div className="md:sticky md:top-28 md:self-start">
+                <div className="aspect-[4/5] w-full max-w-[15rem] overflow-hidden rounded-lg border border-border bg-bg-tertiary md:max-w-none">
+                  <Img
+                    src={FOUNDER_PHOTO_HERO.src}
+                    width={FOUNDER_PHOTO_HERO.width}
+                    height={FOUNDER_PHOTO_HERO.height}
+                    alt={`${FOUNDER_NAME}, ${FOUNDER_TITLE} of Vireek`}
+                    priority
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+
               <div className="max-w-3xl">
-                <p className="text-xl font-medium leading-snug text-text-primary sm:text-2xl">{FOUNDER_HERO.headline}</p>
-                <div className="mt-6 space-y-4 text-base leading-relaxed text-text-secondary sm:text-lg">
+                <p className="font-display text-2xl font-medium leading-snug tracking-tight text-text-primary sm:text-[1.75rem] sm:leading-[1.3]">
+                  {FOUNDER_HERO.headline}
+                </p>
+                <div className="mt-6 space-y-5 text-base leading-[1.75] text-text-primary/85 sm:text-[1.0625rem]">
                   {FOUNDER_PROFILE.paragraphs.map((p) => <p key={p}>{p}</p>)}
                 </div>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonAnchor href="#connect" variant="primary" size="lg">
+                  <ButtonAnchor href="#connect" variant="primary" size="md">
                     Connect with Ali
                     <ArrowRight size={16} aria-hidden="true" />
                   </ButtonAnchor>
-                  <ButtonAnchor href="#story" variant="secondary" size="lg">Read the Story</ButtonAnchor>
+                  <ButtonAnchor href="#story" variant="secondary" size="md">Read the Story</ButtonAnchor>
                 </div>
               </div>
             </div>
 
-            <nav aria-label="On this page" className="mt-12 border-y border-border py-3">
+            <nav aria-label="On this page" className="mt-14 border-y border-border">
               <ul className="-mx-1 flex gap-1 overflow-x-auto px-1">
                 {FOUNDER_SECTIONS.map((s) => (
                   <li key={s.id} className="shrink-0">
                     <a
                       href={`#${s.id}`}
-                      className="focus-ring inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
+                      className="focus-ring inline-flex min-h-[48px] items-center border-b-2 border-transparent px-3 text-sm font-medium text-text-secondary transition-colors hover:border-text-primary hover:text-text-primary"
                     >
                       {s.label}
                     </a>
