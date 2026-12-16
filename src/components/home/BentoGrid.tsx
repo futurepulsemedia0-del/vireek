@@ -1,6 +1,6 @@
 import { Mail, Megaphone, MessageSquareText, Repeat, ScanLine, ScrollText, Star } from 'lucide-react';
 import { asRecords, useHomeT } from '@/i18n/homeNamespace';
-import { container, eyebrow, h2, sectionY } from './sectionStyles';
+import { container, eyebrow, h2, sectionY, BLOCKS, TONES, toneAt, type Block } from './sectionStyles';
 
 const ICONS = [MessageSquareText, Mail, Star, Repeat, Megaphone, ScanLine, ScrollText] as const;
 
@@ -15,6 +15,9 @@ const SPANS = [
   'md:col-span-2 lg:col-span-3',
 ] as const;
 
+/** Solid colour blocks (Anthropic art-tile look) between the white cards. */
+const FILLS: readonly (Block | null)[] = ['ink', null, null, 'sky', null, null, 'sage'];
+
 export function BentoGrid() {
   const { t } = useHomeT();
   const items = asRecords(t('bento.items', { returnObjects: true }), ['title', 'body'] as const);
@@ -28,16 +31,19 @@ export function BentoGrid() {
         <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-6">
           {items.map((item, i) => {
             const Icon = ICONS[i] ?? ICONS[0];
+            const fill = FILLS[i] ? BLOCKS[FILLS[i] as Block] : null;
+            const tone = TONES[toneAt(i)];
             return (
               <li
                 key={item.title}
-                className={`${SPANS[i] ?? ''} rounded-2xl border border-border bg-bg-secondary p-6 motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-card-hover dark:hover:shadow-card-hover-dark`}
+                className={`${SPANS[i] ?? ''} rounded-2xl border p-6 ${fill ? `border-transparent ${fill.box}` : 'border-border bg-bg-secondary'} motion-safe:transition-[transform,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-card-hover dark:hover:shadow-card-hover-dark`}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-bg-tertiary text-text-secondary">
+                {!fill && <span aria-hidden="true" className={`mb-5 block h-1 w-10 rounded-full ${tone.bar}`} />}
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${fill ? fill.tile : tone.tile}`}>
                   <Icon size={18} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-lg font-semibold text-text-primary">{item.title}</h3>
-                <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-text-secondary">{item.body}</p>
+                <h3 className={`mt-4 text-lg font-semibold ${fill ? '' : 'text-text-primary'}`}>{item.title}</h3>
+                <p className={`mt-1.5 max-w-prose text-sm leading-relaxed ${fill ? '' : 'text-text-secondary'}`}>{item.body}</p>
               </li>
             );
           })}
