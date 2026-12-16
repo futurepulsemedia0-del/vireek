@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
 import { Breadcrumbs } from '@/components/nav/Breadcrumbs';
 import { useFeatureFlags } from '@/hooks/useFeatureFlag';
-import { Bug } from 'lucide-react';
+import {
+  CircleDollarSign, Sparkles, UserCog, Bug } from 'lucide-react';
 import { usePestOpsAccess } from '@/hooks/usePestOpsAccess';
 import { Leaf } from 'lucide-react';
 import { useLandscapingAccess } from '@/lib/landscapingApi';
@@ -13,7 +14,7 @@ import {
   ScrollText, Home, Phone, PhoneForwarded, LogOut, Menu, X, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
   PhoneMissed, Inbox, Target, Users, Wrench, Medal, BookUser, Settings, Lightbulb, GraduationCap,
   BookOpenCheck, Gauge, Compass, Hourglass, Waves, ShieldCheck, Scale, BadgePercent, Tags, TicketPercent,
-  FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronDown, ChevronRight, ChevronLeft, ChevronsUpDown, Search, Keyboard,
+  FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronsUpDown, Search, Keyboard,
   Headset, BadgeCheck, Rocket, Timer, Star, Smile, Voicemail, PhoneOutgoing, Gift, AudioLines,
   Volume2, Megaphone, MailPlus, Mail, Filter, Award, RotateCcw, DollarSign, Calculator, Route, AlertOctagon,
   GitBranch, FileText, FileBarChart, CalendarClock, ShieldAlert, HeartHandshake, SearchCheck, FileClock,
@@ -74,25 +75,24 @@ import { useDirection } from '@/hooks/useDirection';
 import { useEntitlements } from '@/hooks/useEntitlement';
 import { passesModuleGate } from '@/lib/entitlements';
 import { navLabelKey } from '@/lib/navLabel';
-import { PILLARS, audienceFor, groupByPillar, isLab, pillarFor, plainLabel, searchTerms, visibleToAudience } from '@/lib/surface/surface';
-import type { PillarId } from '@/lib/surface/surface';
+import { audienceFor, plainLabel, searchTerms, visibleToAudience } from '@/lib/surface/surface';
+import { activeArea, buildAreas, sectionFor, type AreaId } from '@/lib/surface/navAreas';
+import { AreaTabs } from '@/components/nav/AreaTabs';
 import { Accessibility as AccessibilityIcon, MessageCircle as AskDataIcon } from 'lucide-react';
 import { openAccessibilityCenter, openAskData } from '@/lib/uiEvents';
-import { groupByHub } from '@/lib/surface/navHubs';
 import { useSimpleMode } from '@/hooks/useSimpleMode';
 import { filterToSimpleNav } from '@/lib/simpleMode';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
-import { FrequentPages } from '@/components/nav/FrequentPages';
 import { PinnedShortcuts } from '@/components/nav/PinnedShortcuts';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
 import { isPinned, visiblePinned } from '@/lib/navPrefs';
-import { loadStore, normalizeHref, topFrequent } from '@/lib/navFrequent';
+import { loadStore, normalizeHref, recordVisit, saveStore, topFrequent } from '@/lib/navFrequent';
 import { LayoutGrid, Pin, PinOff } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { isNavItemActive } from '@/lib/navActive';
 import { navIcon } from '@/lib/surface/navIcons';
-import { AllFeaturesDialog, type FeatureCategory } from '@/components/nav/AllFeaturesDialog';
+import { AllFeaturesDialog, type FeatureCategory, type FeatureEntry } from '@/components/nav/AllFeaturesDialog';
 import { RouteAccessGuard } from '@/components/nav/RouteAccessGuard';
 import { PwaInstallBanner } from '@/components/mobile/PwaInstallBanner';
 
@@ -595,12 +595,16 @@ export const ACCOUNT_ITEMS: NavItem[] = [
 
 type NavGates = Partial<Record<'landscaping', boolean>>;
 const NO_MODULES: ReadonlySet<string> = new Set();
-/** Rows a sidebar group shows before "N more". Nothing is removed: the rest is one click away. */
-const HUB_PREVIEW = 7;
-const PILLAR_ICONS: Record<PillarId, typeof LayoutDashboard> = {
-  answer: PhoneCall,
-  dispatch: Calendar,
-  grow: TrendingUp,
+const AREA_ICONS: Record<AreaId, typeof LayoutDashboard> = {
+  calls: PhoneCall,
+  schedule: Calendar,
+  customers: Users,
+  money: CircleDollarSign,
+  reports: BarChart3,
+  marketing: Megaphone,
+  equipment: Wrench,
+  team: UserCog,
+  ai: Sparkles,
   settings: Settings,
   labs: FlaskConical,
 };
@@ -802,14 +806,10 @@ export function filterItems(
 }
 export const ALL_NAV_ITEMS = [...PRIMARY_ITEMS, ...ACCOUNT_ITEMS];
 const ALL_NAV_HREFS: readonly string[] = [...PRIMARY_ITEMS, ...ACCOUNT_ITEMS].map((item) => item.href);
-export function DashboardNav({ activeLabel }: { activeLabel: string }) {
+/** Everything the signed-in person may open, plus the helpers to draw it. Shared by the sidebar and the tabs. */
+function useNavModel() {
   const { has: hasModule } = useEntitlements();
-  const navigate = useNavigate();
-  const location = useLocation();
-  useEffect(() => {
-    rememberDashboardPath(location.pathname);
-  }, [location.pathname]);
-  const { user, isOwner, permissions, signOut } = useAuth();
+  const { isOwner, permissions } = useAuth();
   const { enabled: partsSourcingOn } = usePartsSourcingEnabled();
   const pestOps = usePestOpsAccess();
   const landscaping = useLandscapingAccess();
@@ -818,10 +818,69 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     ...(pestOps.enabled ? ['pest_ops'] : []),
   ]);
   const { isEnabled: isFlagOn } = useFeatureFlags();
+  const { t } = useTranslation('dashboard');
+  const simpleMode = useSimpleMode();
+  const audience = audienceFor(isOwner, permissions.can_view_all_jobs);
+  const gates = { landscaping: landscaping.allowed };
+  const all = [...PRIMARY_ITEMS, ...ACCOUNT_ITEMS];
+  const visible = filterItems(all, isOwner, permissions, gates, isFlagOn, enabledModules, hasModule).filter((i) =>
+    visibleToAudience(i.href, audience),
+  );
+  const shown = simpleMode.active ? filterToSimpleNav(visible) : visible;
+  const label = (text: string) => t(navLabelKey(text), { defaultValue: text });
+  const toEntry = (item: NavItem, pinned = false): FeatureEntry => {
+    const name = label(plainLabel(item.href, item.label));
+    return {
+      href: item.href,
+      name,
+      search: `${name} ${item.label} ${searchTerms(item.href)}`.toLowerCase(),
+      icon: navIcon(item.href, item.icon),
+      pinned,
+    };
+  };
+  const toSections = (items: readonly NavItem[], pinned: (href: string) => boolean = () => false) => {
+    const sections = new Map<string, { id: string; title: string; entries: FeatureEntry[] }>();
+    for (const item of items) {
+      const hub = sectionFor(item.href, item.label);
+      const section = sections.get(hub.id) ?? { id: hub.id, title: t(`nav.hubs.${hub.id}`, { defaultValue: hub.label }), entries: [] };
+      section.entries.push(toEntry(item, pinned(item.href)));
+      sections.set(hub.id, section);
+    }
+    return [...sections.values()];
+  };
+  return { visible, groups: buildAreas<NavItem>(shown), label, toEntry, toSections, simpleMode, isOwner };
+}
+
+/** The horizontal second level above the page. Renders nothing on Overview or on pages outside the menu. */
+function AreaTabsHost() {
+  const { pathname } = useLocation();
+  const { t } = useTranslation('dashboard');
+  const { groups, toEntry, toSections } = useNavModel();
+  const active = activeArea(groups, pathname);
+  if (!active) return null;
+  const { area, tabs, rest } = active.group;
+  return (
+    <AreaTabs
+      title={t(`nav.areas.${area.id}`, { defaultValue: area.label })}
+      tabs={tabs.map((i) => toEntry(i))}
+      more={toSections(rest)}
+      currentHref={active.item.href}
+      renderBadge={(href) => (href === '/dashboard/team-chat' ? <ChatNavBadge /> : null)}
+    />
+  );
+}
+
+export function DashboardNav({ activeLabel }: { activeLabel: string }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    rememberDashboardPath(location.pathname);
+  }, [location.pathname]);
+  const { user, signOut } = useAuth();
+  const { visible: allVisible, groups, label, toEntry, toSections, simpleMode, isOwner } = useNavModel();
   const { toast } = useToast();
   const { t } = useTranslation('dashboard');
   const { isRtl } = useDirection();
-  const label = (text: string) => t(navLabelKey(text), { defaultValue: text });
   const navPrefs = useNavPrefs(user?.id);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
@@ -843,66 +902,22 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
 
   const isActive = (href: string) => isNavItemActive(location.pathname, href, ALL_NAV_HREFS);
 
-  const audience = audienceFor(isOwner, permissions.can_view_all_jobs);
-  const gates = { landscaping: landscaping.allowed };
-  const visiblePrimary = filterItems(PRIMARY_ITEMS, isOwner, permissions, gates, isFlagOn, enabledModules, hasModule);
-  const visibleAccount = filterItems(ACCOUNT_ITEMS, isOwner, permissions, gates, isFlagOn, enabledModules, hasModule);
-  const [showLabs, setShowLabs] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('vireek.labs') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const toggleLabs = () =>
-    setShowLabs((v) => {
-      const next = !v;
-      try {
-        localStorage.setItem('vireek.labs', next ? '1' : '0');
-      } catch {
-        /* storage blocked */
-      }
-      return next;
-    });
-  const labsVisible = showLabs || isLab(location.pathname);
-  // Two-level menu: level 1 lists the pillars, level 2 (`panel`) drills into one pillar's hubs.
-  const [panel, setPanel] = useState<PillarId | null>(() => {
-    return pillarFor(location.pathname);
-  });
-  const [openHubs, setOpenHubs] = useState<Record<string, boolean>>({});
-  const [query, setQuery] = useState('');
-  const [fullHubs, setFullHubs] = useState<Record<string, boolean>>({});
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const allowedKey = allVisible.map((i) => normalizeHref(i.href)).join('|');
+  useEffect(() => {
+    const store = loadStore(user?.id);
+    const next = recordVisit(store, location.pathname, new Set(allowedKey.split('|')), Date.now());
+    if (next !== store) saveStore(user?.id, next);
+  }, [location.pathname, allowedKey, user?.id]);
   const closeDirectory = useCallback(() => setDirectoryOpen(false), []);
-  const backRef = useRef<HTMLButtonElement>(null);
-  const rowRefs = useRef<Partial<Record<PillarId, HTMLButtonElement | null>>>({});
-  const focusIntent = useRef<'back' | PillarId | null>(null);
-  useEffect(() => {
-    if (location.pathname === '/dashboard') setPanel(null);
-    else {
-      const p = pillarFor(location.pathname);
-      if (p) setPanel(p);
-    }
-  }, [location.pathname]);
-  useEffect(() => {
-    const intent = focusIntent.current;
-    if (!intent) return;
-    focusIntent.current = null;
-    if (intent === 'back') backRef.current?.focus();
-    else rowRefs.current[intent]?.focus();
-  }, [panel]);
-  const simpleMode = useSimpleMode();
-  const allVisible = [...visiblePrimary, ...visibleAccount];
-  const pillarGroups = groupByPillar(simpleMode.active ? filterToSimpleNav(allVisible) : allVisible, { audience, showLabs: labsVisible && !simpleMode.active });
-  const overview = visiblePrimary.find((i) => i.href === '/dashboard');
+  const overview = allVisible.find((i) => i.href === '/dashboard');
   // Shortcuts (pins): only pages this person can already open (permissions + audience applied).
-  const pinAllowed: ReadonlySet<string> = new Set(allVisible.filter((i) => visibleToAudience(i.href, audience)).map((i) => normalizeHref(i.href)));
+  const pinAllowed: ReadonlySet<string> = new Set(allVisible.map((i) => normalizeHref(i.href)));
   const itemByHref = new Map(allVisible.map((i) => [normalizeHref(i.href), i] as const));
   const pinnedItems = visiblePinned(navPrefs.prefs, pinAllowed).flatMap((h) => {
     const found = itemByHref.get(h);
     return found ? [found] : [];
   });
-  const pinnedSet = new Set(pinnedItems.map((i) => normalizeHref(i.href)));
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
   const handleSignOut = async () => {
     await signOut();
@@ -964,26 +979,16 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       toast(t('nav.pin.limit', { count: 12, defaultValue: 'You can keep up to {{count}} shortcuts. Remove one to add another.' }), 'warning');
     }
   };
-  // Built only while the directory is open. Includes Labs, so every page the person can open is listed.
-  const toEntry = (item: NavItem) => {
-    const name = label(plainLabel(item.href, item.label));
-    return {
-      href: item.href,
-      name,
-      search: `${name} ${item.label} ${searchTerms(item.href)}`.toLowerCase(),
-      icon: navIcon(item.href, item.icon),
-      pinned: isPinned(navPrefs.prefs, item.href),
-    };
-  };
+  const areaTitle = (id: string, fallback: string) => t(`nav.areas.${id}`, { defaultValue: fallback });
+  const current = activeArea(groups, location.pathname);
+  const isPinnedHref = (href: string) => isPinned(navPrefs.prefs, href);
+
+  // Built only while the directory is open. Lists every page the person can open, Labs included.
   const directory: FeatureCategory[] = directoryOpen
-    ? groupByPillar(allVisible, { audience, showLabs: true }).map(({ pillar, items }) => ({
-        id: pillar,
-        title: t(`nav.pillars.${pillar}`, { defaultValue: PILLARS.find((p) => p.id === pillar)!.label }),
-        sections: groupByHub(pillar, items).map(({ hub, items: hubItems }) => ({
-          id: hub.id,
-          title: t(`nav.hubs.${hub.id}`, { defaultValue: hub.label }),
-          entries: hubItems.map(toEntry),
-        })),
+    ? buildAreas<NavItem>(allVisible).map(({ area, tabs, rest }) => ({
+        id: area.id,
+        title: areaTitle(area.id, area.label),
+        sections: toSections([...tabs, ...rest], isPinnedHref),
       }))
     : [];
   const frequentEntries = directoryOpen
@@ -993,57 +998,31 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       })
     : [];
 
-  const q = query.trim().toLowerCase();
-  const panelGroup = panel ? pillarGroups.find((g) => g.pillar === panel) : undefined;
-  const panelMeta = panel ? PILLARS.find((p) => p.id === panel) : undefined;
-  const pillarTitle = (id: PillarId, fallback: string) => t(`nav.pillars.${id}`, { defaultValue: fallback });
-
-  const openPanel = (id: PillarId) => {
-    focusIntent.current = 'back';
-    setQuery('');
-    setPanel(id);
-  };
-  const closePanel = () => {
-    focusIntent.current = panel;
-    setQuery('');
-    setPanel(null);
-  };
-
-  const levelOne = (
+  const navContent = (
     <nav aria-label={t('nav.mainNavigation')} className="flex flex-col gap-0.5">
       {overview && <NavLink item={overview} pinnable={false} />}
-      <PinnedShortcuts items={pinnedItems} renderItem={(item) => <NavLink item={item} />} />
-      <FrequentPages
-        candidates={pillarGroups.flatMap((g) => g.items).filter((i) => !pinnedSet.has(normalizeHref(i.href)))}
-        userId={user?.id}
-        pathname={location.pathname}
-        renderItem={(item) => <NavLink item={item} />}
-      />
-      <div className="mt-3 flex flex-col gap-0.5">
-        {pillarGroups.map(({ pillar, items }) => {
-          const meta = PILLARS.find((p) => p.id === pillar)!;
-          const hasActive = items.some((i) => isActive(i.href));
+      {groups
+        // Labs stays out of the way until the person is actually on a Labs page; it is listed in "All features".
+        .filter(({ area }) => area.id !== 'labs' || current?.group.area.id === 'labs')
+        .map(({ area, home }) => {
+          const active = current?.group.area.id === area.id;
           return (
-            <button
-              key={pillar}
-              ref={(el) => {
-                rowRefs.current[pillar] = el;
-              }}
-              type="button"
-              onClick={() => openPanel(pillar)}
-              className={`focus-ring group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] leading-5 transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary ${
-                hasActive ? 'font-medium text-text-primary' : 'text-text-secondary'
+            <Link
+              key={area.id}
+              to={home}
+              onClick={() => setDrawerOpen(false)}
+              aria-current={active ? 'true' : undefined}
+              className={`focus-ring relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] leading-5 transition-colors ${
+                active ? 'bg-bg-tertiary font-medium text-text-primary' : 'text-text-secondary hover:bg-bg-tertiary/70 hover:text-text-primary'
               }`}
             >
-              <Icon icon={PILLAR_ICONS[pillar]} size="sm" className={hasActive ? 'text-accent' : 'text-text-muted group-hover:text-text-secondary'} />
-              <span className="min-w-0 flex-1 truncate">{pillarTitle(pillar, meta.label)}</span>
-              {pillar === 'labs' && <span className="rounded bg-bg-tertiary px-1.5 text-[11px] font-medium text-text-secondary">Beta</span>}
-              <span className="text-xs tabular-nums text-text-muted">{items.length}</span>
-              <Icon icon={ChevronRight} size="micro" className="text-text-muted rtl:rotate-180" />
-            </button>
+              {active && <span aria-hidden="true" className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-accent" />}
+              <Icon icon={AREA_ICONS[area.id]} size="sm" className={active ? 'text-accent' : 'text-text-muted'} />
+              <span className="min-w-0 flex-1 truncate">{areaTitle(area.id, area.label)}</span>
+            </Link>
           );
         })}
-      </div>
+      <PinnedShortcuts items={pinnedItems} renderItem={(item) => <NavLink item={item} />} />
       {!simpleMode.active && (
         <button
           type="button"
@@ -1052,7 +1031,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
             setDrawerOpen(false);
             setDirectoryOpen(true);
           }}
-          className="focus-ring mt-2 flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] leading-5 text-text-secondary transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary"
+          className="focus-ring mt-3 flex items-center gap-2.5 rounded-lg border-t border-border px-2.5 py-2 text-start text-[13px] leading-5 text-text-secondary transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary"
         >
           <Icon icon={LayoutGrid} size="sm" className="text-text-muted" />
           <span className="min-w-0 flex-1 truncate">{t('nav.all.title', { defaultValue: 'All features' })}</span>
@@ -1062,111 +1041,13 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
         <button
           type="button"
           onClick={() => simpleMode.setShowEverything(!simpleMode.showEverything)}
-          className="focus-ring mt-3 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-accent hover:underline"
+          className="focus-ring mt-1 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-accent hover:underline"
         >
           {simpleMode.showEverything ? t('nav.simple.hide', { defaultValue: 'Show simple menu' }) : t('nav.simple.show', { defaultValue: 'Show all features' })}
         </button>
       )}
-      <button
-        type="button"
-        onClick={toggleLabs}
-        hidden={simpleMode.active}
-        className="focus-ring mt-1 rounded-lg px-2.5 py-1.5 text-start text-xs text-text-muted transition-colors hover:text-text-primary"
-      >
-        {showLabs ? t('nav.labs.hide', { defaultValue: 'Hide Labs (Beta)' }) : t('nav.labs.show', { defaultValue: 'Show Labs (Beta)' })}
-      </button>
     </nav>
   );
-
-  const levelTwo =
-    panel && panelGroup && panelMeta ? (
-      <nav aria-label={pillarTitle(panel, panelMeta.label)} className="flex flex-col gap-0.5">
-        <button
-          ref={backRef}
-          type="button"
-          onClick={closePanel}
-          className="focus-ring flex items-center gap-2 rounded-lg px-2 py-1.5 text-start text-[13px] font-medium text-text-primary transition-colors hover:bg-bg-tertiary/70"
-        >
-          <Icon icon={ChevronLeft} size="sm" className="text-text-muted rtl:rotate-180" />
-          <span className="min-w-0 flex-1 truncate">{pillarTitle(panel, panelMeta.label)}</span>
-          <span className="sr-only">{t('nav.backToMenu', { defaultValue: 'Back to main menu' })}</span>
-        </button>
-        <p className="px-2.5 pb-2 pt-0.5 text-xs leading-4 text-text-muted">{panelMeta.blurb}</p>
-        <div className="relative pb-2">
-          <Icon icon={Search} size="sm" className="pointer-events-none absolute start-2.5 top-2 text-text-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label={t('nav.filter', { defaultValue: 'Filter pages' })}
-            placeholder={t('nav.filter', { defaultValue: 'Filter pages' })}
-            className="focus-ring w-full rounded-lg border border-border bg-bg-primary py-1.5 pe-2.5 ps-8 text-[13px] text-text-primary placeholder:text-text-muted"
-          />
-        </div>
-        {(() => {
-          const hubs = groupByHub(panel, panelGroup.items)
-            .map(({ hub, items }) => ({
-              hub,
-              all: items,
-              items: q
-                ? items.filter((i) => `${label(plainLabel(i.href, i.label))} ${i.label} ${searchTerms(i.href)}`.toLowerCase().includes(q))
-                : items,
-            }))
-            .filter((h) => h.items.length > 0);
-          if (hubs.length === 0) {
-            return (
-              <p role="status" className="px-2.5 py-2 text-xs text-text-muted">
-                {t('nav.noMatches', { defaultValue: 'No pages match your filter.' })}
-              </p>
-            );
-          }
-          return hubs.map(({ hub, all, items }) => {
-            const hasActive = all.some((i) => isActive(i.href));
-            const open = q ? true : (openHubs[hub.id] ?? (hasActive || hubs.length === 1));
-            return (
-              <div key={hub.id} className="mt-1">
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => setOpenHubs((v) => ({ ...v, [hub.id]: !open }))}
-                  className={`focus-ring flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start text-[13px] font-medium transition-colors hover:bg-bg-tertiary/70 ${
-                    hasActive ? 'text-text-primary' : 'text-text-secondary'
-                  }`}
-                >
-                  <span className="min-w-0 flex-1 truncate">{t(`nav.hubs.${hub.id}`, { defaultValue: hub.label })}</span>
-                  <span className="text-xs font-normal tabular-nums text-text-muted">{items.length}</span>
-                  <Icon icon={ChevronDown} size="micro" className={`text-text-muted transition-transform duration-fast motion-reduce:transition-none ${open ? '' : '-rotate-90 rtl:rotate-90'}`} />
-                </button>
-                {open && (
-                  <div className="ms-4 mt-0.5 flex flex-col gap-0.5 border-s border-border ps-1.5">
-                    {(q || fullHubs[hub.id] || items.length <= HUB_PREVIEW + 2
-                      ? items
-                      : items.filter((item, i) => i < HUB_PREVIEW || isActive(item.href) || pinnedSet.has(normalizeHref(item.href)))
-                    ).map((item) => (
-                      <NavLink key={item.href} item={item} />
-                    ))}
-                    {!q && items.length > HUB_PREVIEW + 2 && (
-                      <button
-                        type="button"
-                        aria-expanded={Boolean(fullHubs[hub.id])}
-                        onClick={() => setFullHubs((v) => ({ ...v, [hub.id]: !v[hub.id] }))}
-                        className="focus-ring rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-text-muted hover:text-text-primary"
-                      >
-                        {fullHubs[hub.id]
-                          ? t('nav.less', { defaultValue: 'Show less' })
-                          : t('nav.more', { count: items.length - items.filter((item, i) => i < HUB_PREVIEW || isActive(item.href) || pinnedSet.has(normalizeHref(item.href))).length, defaultValue: '{{count}} more' })}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          });
-        })()}
-      </nav>
-    ) : null;
-
-  const navContent = levelTwo ?? levelOne;
 
   const askDataButton = (
     <button
@@ -1327,6 +1208,7 @@ function DashboardChrome({
             <div className="lg:pl-60 print:pl-0">
               <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 pb-[calc(var(--vk-bottom-nav-h,0px)+var(--vk-bottom-bar-h,0px)+2rem)] lg:px-8 lg:py-8 print:max-w-none print:p-0">
                 <Breadcrumbs className="no-print mb-4" />
+                <AreaTabsHost />
                 {/* Banner queue: order = priority, and only the first banner that renders is shown. Each banner
                   renders one root element or nothing, so hiding later siblings is safe (they stay mounted). */}
                 <div className="no-print [&>*:not(:first-child)]:!hidden">
