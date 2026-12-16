@@ -8,7 +8,7 @@
      itself is switched off in JS in the same cases.
    - Everything is direction-agnostic (logical properties), so the row mirrors in RTL. */
 
-.ft { --ft-dur: 6s; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); }
+.ft { --ft-dur: 3s; --ft-k: 0.5; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); }
 
 /* ---------- tones: one family per card, flat tint + matching border ---------- */
 .ft-tone-cta { --ft-bg: var(--cta-subtle); --ft-bd: var(--cta-subtle-border); --ft-g: var(--cta-graphic); --ft-tx: var(--text-primary); --ft-mu: var(--text-secondary); }
@@ -42,12 +42,18 @@
 [dir='rtl'] .ft-scene { translate: 50% 0; }
 .ft-stage { position: absolute; left: 50%; top: 50%; width: 520px; height: 400px; margin: -200px 0 0 -260px; scale: var(--ft-s); direction: ltr; text-align: start; }
 .ft-cap {
-  position: absolute; z-index: 2; inset-inline-start: 28px; bottom: 24px; font-family: var(--font-display);
+  position: absolute; z-index: 5; inset-inline-start: 28px; bottom: 24px; font-family: var(--font-display);
   font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.02; white-space: pre-line;
   opacity: 0; translate: 0 12px; transition: opacity 0.25s, translate 0.4s var(--ft-ease); pointer-events: none;
 }
 [dir='rtl'] .ft-cap { letter-spacing: 0; line-height: 1.25; }
 .ft-card[data-open='true'] .ft-cap { opacity: 1; translate: 0 0; transition-delay: 0.4s; }
+
+/* ---------- optional photo: public/tour/<key>.jpg covers the artwork of an open card ---------- */
+.ft-photo { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; user-select: none; -webkit-user-drag: none; }
+.ft-card[data-open='true'][data-photo='true'] .ft-photo { opacity: 1; }
+.ft-card[data-open='true'][data-photo='true']::after { content: ''; position: absolute; inset: 0; z-index: 4; background: rgb(var(--static-black) / 0.32); pointer-events: none; }
+.ft-card[data-open='true'][data-photo='true'] .ft-cap { color: rgb(var(--static-white)); }
 
 /* ---------- mini screens (always neutral surfaces, so they read in both themes) ---------- */
 .ft-ui, .ft-phone {
@@ -145,19 +151,20 @@
 @keyframes ft-flow { to { stroke-dashoffset: -24; } }
 @keyframes ft-pick { from { opacity: 0.4; } 60% { transform: scale(1.1); } }
 @keyframes ft-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ft-in { animation: ft-rise 0.65s var(--ft-ease) var(--d, 0s) both; }
+.ft-in { animation: ft-rise calc(0.65s * var(--ft-k, 1)) var(--ft-ease) calc(var(--d, 0s) * var(--ft-k, 1)) both; }
 .ft-wave i { animation: ft-eq 1.2s ease-in-out infinite; }
 .ft-rings i { animation: ft-ring 2.4s ease-out infinite; } .ft-rings i:nth-child(2) { animation-delay: 0.8s; } .ft-rings i:nth-child(3) { animation-delay: 1.6s; }
 .ft-stars i { animation: ft-twinkle 2.4s ease-in-out infinite; }
-.ft-route { animation: ft-draw 1.3s ease 0.35s both; }
+.ft-route { animation: ft-draw calc(1.3s * var(--ft-k, 1)) ease calc(0.35s * var(--ft-k, 1)) both; }
 .ft-wire { animation: ft-flow 1.2s linear infinite; }
-.ft-mark { animation: ft-rise 0.6s 0.9s both; }
-.ft-slots .ft-sel { animation: ft-pick 0.5s 0.8s both; }
+.ft-mark { animation: ft-rise calc(0.6s * var(--ft-k, 1)) calc(0.9s * var(--ft-k, 1)) both; }
+.ft-slots .ft-sel { animation: ft-pick calc(0.5s * var(--ft-k, 1)) calc(0.8s * var(--ft-k, 1)) both; }
 /* looping decoration stops when the visitor pauses the tour or the tour is off screen (set by the component) */
 .ft[data-hold='true'] :is(.ft-wave i, .ft-rings i, .ft-stars i, .ft-wire) { animation-play-state: paused; }
 
 /* ---------- tabs with progress ---------- */
-.ft-tabs { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 14px; }
+.ft-tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84px, 1fr); gap: 12px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+.ft-tabs::-webkit-scrollbar { display: none; }
 .ft-tab { position: relative; min-height: 44px; padding: 12px 0 8px; text-align: start; font-size: 13px; font-weight: 500; white-space: nowrap; color: rgb(var(--text-secondary)); }
 .ft-tab::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; border-radius: 3px; background: rgb(var(--border-default)); }
 .ft-tab:hover { color: rgb(var(--text-primary)); }
