@@ -5,7 +5,7 @@ import { FOUNDER_BIO, FOUNDER_LINKEDIN_URL, FOUNDER_NAME, FOUNDER_TITLE } from '
 import { container, eyebrow, h2, panel, sectionY, textLink } from './sectionStyles';
 
 /** Compressed portrait (320×430 WebP, ~6 KB). The full-size original stays at /founder.jpg for the media kit. */
-const PHOTO = { src: '/founder-320.webp', width: 320, height: 430 } as const;
+const PHOTO = { src: '/founder-home-320.webp', width: 320, height: 430 } as const;
 
 /**
  * Short "who is behind this" block. Renders nothing while FOUNDER_NAME in src/lib/founder.ts is still the
