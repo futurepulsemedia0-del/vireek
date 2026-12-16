@@ -48,31 +48,58 @@ beforeEach(() => { stubMotion(false); vi.mocked(trackHomeCta).mockClear(); });
 afterEach(() => { document.documentElement.removeAttribute('dir'); document.documentElement.className = ''; });
 
 describe('computeTourLayout', () => {
-  it('fills the row exactly on desktop and shows a spine for every other card', () => {
+  const visible = (l: ReturnType<typeof computeTourLayout>) => l.widths.map((w, i) => ({ w, x: l.offsets[i]!, i })).filter((c) => !l.hidden[c.i]);
+
+  it('puts the open card at the start of the row and fills the row exactly', () => {
     const l = computeTourLayout(1104, 520, 12, 4);
-    const shown = l.widths.filter(Boolean).length;
-    expect(shown).toBe(12);
-    expect(l.widths.reduce((a, b) => a + b, 0) + l.gap * (shown - 1)).toBeCloseTo(1104, 5);
-    expect(l.widths[4]).toBeGreaterThan(l.widths[3]!);
+    const shown = visible(l);
+    expect(l.offsets[4]).toBe(0);
+    expect(shown.length).toBeGreaterThan(3);
+    expect(shown.reduce((a, c) => a + c.w, 0) + l.gap * (shown.length - 1)).toBe(1104);
+    expect(l.widths[4]).toBeGreaterThan(520);
   });
 
-  it('shows only the neighbours of the open card when the row is narrow', () => {
+  it('shrinks the cards after the open one, in order, and loops past the last card', () => {
+    const l = computeTourLayout(1104, 520, 12, 10); // 11, 0, 1, 2 ... follow card 10
+    const after = [11, 0, 1, 2].map((i) => l.widths[i]!);
+    expect(l.hidden[11]).toBe(false);
+    expect(l.hidden[0]).toBe(false);
+    for (let i = 1; i < after.length; i++) expect(after[i]!).toBeLessThanOrEqual(after[i - 1]!);
+    expect(l.offsets[11]!).toBeGreaterThan(l.widths[10]!);
+    expect(l.offsets[0]!).toBeGreaterThan(l.offsets[11]!);
+  });
+
+  it('parks the previous card before the start edge and the far cards after the end edge', () => {
+    const l = computeTourLayout(1104, 520, 12, 5);
+    expect(l.hidden[4]).toBe(true);
+    expect(l.offsets[4]! + l.widths[4]!).toBeLessThanOrEqual(0);
+    l.hidden.forEach((h, i) => { if (h) expect(l.offsets[i]! + l.widths[i]! <= 0 || l.offsets[i]! >= 1104, `card ${i}`).toBe(true); });
+    expect(l.hidden.filter(Boolean).length).toBe(12 - visible(l).length);
+  });
+
+  it('keeps a wide open card on a narrow row and still fits exactly', () => {
     const l = computeTourLayout(760, 500, 12, 5);
-    const shown = l.widths.filter(Boolean).length;
-    expect(shown).toBeLessThan(12);
-    expect(l.widths[5]).toBeGreaterThan(500);
-    expect(l.widths[4]).toBeGreaterThan(0);
-    expect(l.widths[6]).toBeGreaterThan(0);
-    expect(l.widths.reduce((a, b) => a + b, 0) + l.gap * (shown - 1)).toBeCloseTo(760, 5);
+    const shown = visible(l);
+    expect(shown.length).toBeGreaterThanOrEqual(2);
+    expect(l.widths[5]).toBeGreaterThanOrEqual(520);
+    expect(shown.reduce((a, c) => a + c.w, 0) + l.gap * (shown.length - 1)).toBe(760);
   });
 
-  it('uses slivers on phones and never returns a negative width, at either end of the row', () => {
+  it('shows the open card plus slivers on phones and never returns a negative width, at either end of the row', () => {
     for (const a of [0, 11]) {
       const l = computeTourLayout(360, 470, 12, a);
       expect(l.mobile).toBe(true);
       expect(l.widths.every((w) => w >= 0)).toBe(true);
-      expect(l.widths.filter(Boolean).length).toBe(2);
+      expect(visible(l).length).toBeGreaterThanOrEqual(2);
+      expect(l.widths[a]).toBeGreaterThan(250);
     }
+  });
+
+  it('gives the whole row to the open card when nothing else fits, and survives a single card', () => {
+    expect(computeTourLayout(90, 400, 12, 3).widths[3]).toBe(90);
+    const one = computeTourLayout(800, 400, 1, 0);
+    expect(one.widths[0]).toBe(800);
+    expect(one.hidden[0]).toBe(false);
   });
 
   it('keeps the scene scale inside its limits for extreme sizes', () => {
@@ -194,7 +221,7 @@ describe('<FeatureTour />', () => {
     expect(container.querySelectorAll('.ft-card button, .ft-card a, .ft-card [tabindex]')).toHaveLength(0);
   });
 
-  it('opens a card by clicking its spine, and ignores a click on the open card', () => {
+  it('opens a card by clicking it, and ignores a click on the open card', () => {
     const { container } = ui();
     fireEvent.click(container.querySelectorAll('.ft-card')[6]!);
     expect(selected()).toBe(6);
