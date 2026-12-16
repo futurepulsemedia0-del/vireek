@@ -28,7 +28,7 @@ const TONE: Record<'success' | 'accent' | 'warning' | 'muted' | 'danger', string
   success: 'bg-success-subtle text-success ring-success/30',
   accent: 'bg-info-subtle text-info ring-info/30',
   warning: 'bg-warning-subtle text-warning ring-warning/30',
-  muted: 'bg-text-muted/15 text-text-secondary ring-border-strong/30',
+  muted: 'bg-text-muted/10 text-text-secondary ring-border-strong/30',
   danger: 'bg-danger-subtle text-danger ring-danger/40',
 };
 
@@ -207,7 +207,7 @@ export function TechniciansPanel({ snapshot, nowMs }: PanelProps) {
           <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Live positions of ${points.length} technicians`}>
             <defs>
               <pattern id="wb-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgb(var(--text-primary))" strokeWidth="1" />
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgb(var(--text-primary))" strokeOpacity="0.1" strokeWidth="1" />
               </pattern>
             </defs>
             <rect width={W} height={H} fill="url(#wb-grid)" />
@@ -218,7 +218,7 @@ export function TechniciansPanel({ snapshot, nowMs }: PanelProps) {
                 <g key={t.id} transform={`translate(${p.x} ${p.y})`}>
                   <circle r="16" fill={DOT[t.status]} opacity="0.25" />
                   <circle r="8" fill={DOT[t.status]} />
-                  <text y="-18" textAnchor="middle" fontSize="18" fontWeight="600" fill="rgb(var(--border-default))">
+                  <text y="-18" textAnchor="middle" fontSize="18" fontWeight="600" fill="rgb(var(--text-secondary))">
                     {t.name.split(' ')[0]}
                   </text>
                 </g>
