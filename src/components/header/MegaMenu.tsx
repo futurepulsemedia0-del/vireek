@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '@/hooks/useDirection';
+import { NavGlyph } from '@/components/header/NavGlyph';
 import {
   NAV_ITEMS,
   isInternalHref,
@@ -40,15 +41,18 @@ function NavAnchor({
 }
 
 function MegaItemLink({ link, compact, onNavigate }: { link: MegaLink; compact?: boolean; onNavigate: () => void }) {
-  const cls = `focus-ring block rounded-lg px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
-    compact ? 'py-1' : 'py-1.5'
+  const cls = `focus-ring group flex gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
+    compact ? 'items-center py-1.5' : 'items-start py-2'
   }`;
   return (
     <NavAnchor href={link.href} className={cls} onClick={onNavigate}>
-      <span className="block text-[0.8125rem] font-medium text-text-primary">{link.label}</span>
-      {!compact && link.description && (
-        <span className="mt-0.5 block text-xs leading-snug text-text-secondary">{link.description}</span>
-      )}
+      <NavGlyph glyph={link.glyph} tone={link.tone} size={compact ? 'sm' : 'md'} />
+      <span className="min-w-0">
+        <span className="block text-[0.8125rem] font-medium text-text-primary">{link.label}</span>
+        {!compact && link.description && (
+          <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-text-secondary">{link.description}</span>
+        )}
+      </span>
     </NavAnchor>
   );
 }
@@ -59,7 +63,7 @@ function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () 
     <>
       <div className="flex items-stretch gap-2 p-2">
         {panel.groups.map((g) => (
-          <div key={g.title} className={g.compact ? 'w-40' : 'w-52'}>
+          <div key={g.title} className={g.compact ? 'w-52' : 'w-64'}>
             <p className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">{g.title}</p>
             <ul>
               {g.links.map((l) => (
@@ -72,6 +76,7 @@ function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () 
         ))}
         {f && (
           <div className="ms-1 hidden w-56 flex-col rounded-xl bg-bg-tertiary p-4 xl:flex">
+            <NavGlyph glyph={f.glyph} tone={f.tone} size="md" className="mb-3" />
             <p className="text-xs font-medium text-text-secondary">{f.eyebrow}</p>
             <p className="mt-1 text-sm font-semibold leading-snug text-text-primary">{f.title}</p>
             <p className="mt-2 text-[0.8125rem] leading-relaxed text-text-secondary">{f.description}</p>
