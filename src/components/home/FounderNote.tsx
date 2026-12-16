@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Img } from '@/components/ui/Img';
 import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { FOUNDER_BIO, FOUNDER_NAME, FOUNDER_TITLE } from '@/lib/founder';
@@ -9,6 +10,7 @@ const PHOTO = { src: '/founder-home-320.webp', width: 320, height: 430 } as cons
 /**
  * Short "who is behind this" block. Renders nothing while FOUNDER_NAME in src/lib/founder.ts is still the
  * placeholder (equal to the title), so a card reading "Founder & CEO / Founder & CEO" can never ship.
+ * The avatar and the name are one link to the full founder page at /founder.
  */
 export function FounderNote() {
   const name = FOUNDER_NAME.trim();
@@ -24,21 +26,26 @@ export function FounderNote() {
             <p>{FOUNDER_BIO}</p>
           </blockquote>
 
-          <figcaption className="mt-8 flex items-center gap-3">
-            <Img
-              src={PHOTO.src}
-              width={PHOTO.width}
-              height={PHOTO.height}
-              alt={`${name}, ${FOUNDER_TITLE} of Vireek`}
-              className="h-11 w-11 shrink-0 rounded-full border border-border object-cover object-top"
-            />
-            <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-text-primary">
-                <span>{name}</span>
-                <VerifiedBadge size={15} />
-              </p>
-              <p className="text-sm text-text-secondary">{FOUNDER_TITLE}</p>
-            </div>
+          <figcaption className="mt-8">
+            <Link
+              to="/founder"
+              className="focus-ring group inline-flex items-center gap-3 rounded-lg"
+            >
+              <Img
+                src={PHOTO.src}
+                width={PHOTO.width}
+                height={PHOTO.height}
+                decorative
+                className="h-11 w-11 shrink-0 rounded-full border border-border object-cover object-top transition-opacity group-hover:opacity-90"
+              />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-text-primary underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-text-primary">
+                  {name}
+                  <VerifiedBadge size={15} />
+                </span>
+                <span className="block text-sm text-text-secondary">{FOUNDER_TITLE}</span>
+              </span>
+            </Link>
           </figcaption>
         </figure>
       </div>
