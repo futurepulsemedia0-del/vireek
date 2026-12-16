@@ -329,16 +329,17 @@ describe('photos, speed and links', () => {
     expect(container.querySelector('.ft-card[data-open="true"]')).toHaveAttribute('data-photo', 'true');
   });
 
-  it('runs at 3 seconds per card and lets the visitor choose 2 or 5', () => {
+  it('runs at 2 seconds per card and lets the visitor choose 3 or 5', () => {
     const { container } = ui();
     const section = container.querySelector('section')!;
-    expect(section.style.getPropertyValue('--ft-dur')).toBe('3s');
-    fireEvent.click(screen.getByRole('button', { name: '2s' }));
     expect(section.style.getPropertyValue('--ft-dur')).toBe('2s');
     expect(screen.getByRole('button', { name: '2s' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: '3s' })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: '3s' }));
+    expect(section.style.getPropertyValue('--ft-dur')).toBe('3s');
+    expect(screen.getByRole('button', { name: '3s' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '2s' })).toHaveAttribute('aria-pressed', 'false');
   });
-
+  
   it('links each card to the page it describes', () => {
     const href = Object.fromEntries(TOUR_ITEMS.map((i) => [i.key, i.href]));
     expect(href).toMatchObject({
