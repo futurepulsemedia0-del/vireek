@@ -1,108 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
-import { ArrowRight, BellRing, CalendarCheck, Mic, Pause, Phone, PhoneIncoming, Play, Siren } from 'lucide-react';
+import { ArrowRight, Mic, Phone } from 'lucide-react';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { useExperiment } from '@/contexts/ExperimentContext';
 import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
 import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRADES, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { container, exampleChip, TONES } from './sectionStyles';
-
-// Example lines only — this is an illustration of a typical call, not a recording of a real customer.
-const EXAMPLE_LINES = [
-  '“Thanks for calling Example Plumbing, this is Sarah. How can I help?”',
-  '“Is water actively running right now, or has it stopped?”',
-  '“I can have someone out today at 2:30. Does that work?”',
-  '“You’re booked. A text confirmation is on its way.”',
-] as const;
-
-const EXAMPLE_STEPS = [
-  { icon: PhoneIncoming, label: 'Call answered', tone: 'info' },
-  { icon: Siren, label: 'Emergency flagged', tone: 'danger' },
-  { icon: CalendarCheck, label: 'Job booked on your calendar', tone: 'success' },
-  { icon: BellRing, label: 'Customer texted a confirmation', tone: 'cta' },
-] as const;
+import { HeroCallVisual } from './HeroCallVisual';
+import { container } from './sectionStyles';
 
 const PROOF_BORDER = ['border-accent-graphic', 'border-info-graphic', 'border-success-graphic'] as const;
-
-/**
- * Line N of the transcript belongs to step N, so the highlighted row follows the conversation.
- * Screen readers get the whole exchange once; the rotating line is visual only and can be paused (WCAG 2.2.2).
- */
-function ProductVisual() {
-  const reduceMotion = useReducedMotion();
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const animated = !reduceMotion;
-
-  useEffect(() => {
-    if (!animated || paused) return undefined;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % EXAMPLE_LINES.length), 3600);
-    return () => window.clearInterval(id);
-  }, [animated, paused]);
-
-  return (
-    <figure className="w-full max-w-md rounded-3xl bg-aurora-3 p-4 sm:p-6" aria-label="Example call handled by Sarah">
-      <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-card dark:shadow-card-dark">
-        <div className="h-1 bg-spectrum" aria-hidden="true" />
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-            <span className="h-2 w-2 rounded-full bg-success-graphic" aria-hidden="true" />
-            Sarah · incoming call
-          </span>
-          <span className="flex items-center gap-2">
-            <span className={exampleChip}>Example</span>
-            {animated && (
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? 'Play example call' : 'Pause example call'}
-                className="focus-ring flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
-              >
-                {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-              </button>
-            )}
-          </span>
-        </div>
-        <div className="border-b border-border bg-cta-subtle/70">
-          {animated ? (
-            <>
-              <div className="flex min-h-[4.5rem] items-center px-4 py-2" aria-hidden="true">
-                <p key={index} className="motion-safe:animate-fade-in text-[0.8125rem] italic leading-snug text-text-secondary">
-                  {EXAMPLE_LINES[index]}
-                </p>
-              </div>
-              <ul className="sr-only">
-                {EXAMPLE_LINES.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <ul className="space-y-1.5 px-4 py-4 text-[0.8125rem] italic leading-snug text-text-secondary">
-              {EXAMPLE_LINES.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <ol className="divide-y divide-border/60">
-          {EXAMPLE_STEPS.map(({ icon: Icon, label, tone }, i) => (
-            <li key={label} className={`flex items-center gap-3 px-4 py-3 transition-colors motion-reduce:transition-none ${animated && i === index ? 'bg-accent-subtle' : ''}`}>
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TONES[tone].tile}`}>
-                <Icon size={15} aria-hidden="true" />
-              </span>
-              <span className="text-[0.8125rem] font-medium text-text-primary">{label}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <figcaption className="mt-4 text-xs text-on-accent">
-        Illustration of a typical call. Business name and times are made up.
-      </figcaption>
-    </figure>
-  );
-}
 
 export function Hero() {
   const variant = useExperiment('hero_headline');
