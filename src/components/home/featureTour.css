@@ -11,7 +11,7 @@
      itself is switched off in JS in the same cases.
    - Everything is direction-agnostic (logical properties), so the row mirrors in RTL. */
 
-.ft { --ft-dur: 3s; --ft-k: 0.5; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); --ft-slide: 0.8s; }
+.ft { --ft-dur: 2s; --ft-k: 0.33; --ft-ease: var(--vrk-ease, cubic-bezier(0.16, 1, 0.3, 1)); --ft-slide: 0.65s; }
 
 /* ---------- tones: one family per card, flat tint + matching border ---------- */
 .ft-tone-cta { --ft-bg: var(--cta-subtle); --ft-bd: var(--cta-subtle-border); --ft-g: var(--cta-graphic); --ft-tx: var(--text-primary); --ft-mu: var(--text-secondary); }
