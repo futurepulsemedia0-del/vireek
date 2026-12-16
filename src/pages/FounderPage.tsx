@@ -6,6 +6,7 @@ import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Img } from '@/components/ui/Img';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
+import { VerifiedBadge } from '@/components/ui/VerifiedBadge';
 import { container, eyebrow, h2, lead, panel, sectionY } from '@/components/home/sectionStyles';
 import { useSEO } from '@/lib/seo';
 import { FOUNDER_EMAIL, FOUNDER_LINKEDIN_URL, FOUNDER_NAME, FOUNDER_TITLE } from '@/lib/founder';
@@ -145,6 +146,7 @@ export function FounderPage() {
             <header className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border pb-4">
               <h1 id="founder-hero-heading" className="font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
                 {FOUNDER_NAME}
+                <VerifiedBadge className="ml-2 text-[0.7em]" />
               </h1>
               <p className="text-base text-text-secondary">Founder and Chief Executive Officer, Vireek</p>
             </header>
