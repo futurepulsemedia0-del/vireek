@@ -10,7 +10,8 @@ const PHOTO = { src: '/founder-home-320.webp', width: 320, height: 430 } as cons
 /**
  * Short "who is behind this" block. Renders nothing while FOUNDER_NAME in src/lib/founder.ts is still the
  * placeholder (equal to the title), so a card reading "Founder & CEO / Founder & CEO" can never ship.
- * The avatar and the name are one link to the full founder page at /founder.
+ * The avatar (with a slowly rotating dashed ring) and the name are one link to the full founder page at /founder.
+ * The ring stops for visitors who prefer reduced motion.
  */
 export function FounderNote() {
   const name = FOUNDER_NAME.trim();
@@ -31,13 +32,32 @@ export function FounderNote() {
               to="/founder"
               className="focus-ring group inline-flex items-center gap-3 rounded-lg"
             >
-              <Img
-                src={PHOTO.src}
-                width={PHOTO.width}
-                height={PHOTO.height}
-                decorative
-                className="h-11 w-11 shrink-0 rounded-full border border-border object-cover object-top transition-opacity group-hover:opacity-90"
-              />
+              <span className="relative h-14 w-14 shrink-0" aria-hidden="true">
+                <svg
+                  viewBox="0 0 56 56"
+                  className="absolute inset-0 h-full w-full animate-spin text-[#0A84FF] motion-reduce:animate-none"
+                  style={{ animationDuration: '16s' }}
+                  focusable="false"
+                >
+                  <circle
+                    cx="28"
+                    cy="28"
+                    r="26"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeDasharray="7 4.669"
+                  />
+                </svg>
+                <Img
+                  src={PHOTO.src}
+                  width={PHOTO.width}
+                  height={PHOTO.height}
+                  decorative
+                  className="absolute inset-[6px] h-11 w-11 rounded-full object-cover object-top transition-opacity group-hover:opacity-90"
+                />
+              </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-text-primary underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-text-primary">
                   {name}
