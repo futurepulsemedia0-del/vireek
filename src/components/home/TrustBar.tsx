@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { asStrings, useHomeT } from '@/i18n/homeNamespace';
-import { container, eyebrow, textLink } from './sectionStyles';
+import { container, eyebrow, textLink, TONES, toneAt } from './sectionStyles';
 
 /**
  * Brand names are not translated. Each has a backend in this repo:
@@ -9,7 +9,7 @@ import { container, eyebrow, textLink } from './sectionStyles';
  */
 const INTEGRATIONS = ['Google Calendar', 'QuickBooks', 'Xero', 'Stripe', 'HubSpot', 'ServiceTitan', 'Jobber', 'Housecall Pro'] as const;
 
-const chip = 'rounded-lg border border-border bg-bg-primary px-3 py-1.5 text-sm font-semibold text-text-primary';
+const chip = 'rounded-lg border px-3 py-1.5 text-sm font-semibold text-text-primary';
 
 export function TrustBar() {
   const { t } = useHomeT();
@@ -21,8 +21,8 @@ export function TrustBar() {
         <div>
           <h2 id="trust-heading" className={eyebrow}>{t('trust.heading')}</h2>
           <ul className="mt-5 flex flex-wrap gap-2">
-            {INTEGRATIONS.map((name) => (
-              <li key={name} className={chip} translate="no">{name}</li>
+            {INTEGRATIONS.map((name, i) => (
+              <li key={name} className={`${chip} ${TONES[toneAt(i)].chip}`} translate="no">{name}</li>
             ))}
           </ul>
           <p className="mt-4 max-w-xl text-xs leading-relaxed text-text-secondary">{t('trust.note')}</p>
@@ -30,8 +30,8 @@ export function TrustBar() {
         <div>
           <h3 className={eyebrow}>{t('trust.tradesHeading')}</h3>
           <ul className="mt-5 flex flex-wrap gap-2">
-            {trades.map((name) => (
-              <li key={name} className={chip}>{name}</li>
+            {trades.map((name, i) => (
+              <li key={name} className={`${chip} ${TONES[toneAt(i + 2)].chip}`}>{name}</li>
             ))}
           </ul>
           <div className="mt-3 flex flex-wrap gap-x-6">
