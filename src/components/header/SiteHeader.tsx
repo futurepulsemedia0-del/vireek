@@ -335,7 +335,7 @@ export function SiteHeader() {
             : { y: 0, opacity: 1, visibility: 'visible' }
         }
         transition={{ duration: reduce ? 0 : overFooter ? 0.25 : 0.4, ease: EASE }}
-        className={`fixed inset-x-0 top-0 z-sticky transition-colors duration-300 ${
+        className={`font-nav fixed inset-x-0 top-0 z-sticky transition-colors duration-300 ${
           scrolled ? 'bg-bg-primary/85 backdrop-blur-md' : 'bg-transparent'
         }`}
       >
@@ -410,7 +410,7 @@ export function SiteHeader() {
               animate={{ x: 0 }}
               exit={{ x: isRtl ? '-100%' : '100%' }}
               transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
-              className="fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
+              className="font-nav fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
             >
               <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
