@@ -4,7 +4,6 @@ import { AnimatePresence } from 'framer-motion';
 import { Mail, Lock, MailCheck, KeyRound, Sparkles, Smartphone } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { supabase } from '@/lib/supabase';
 import {
   AuthShell,
@@ -422,11 +421,6 @@ export function LoginPage() {
 
   return (
     <AuthShell formMark={false} side={<AuthSidePanel motion="animated" />}>
-      {/* Theme toggle in top-right of form side */}
-      <div className="absolute right-6 top-5 sm:right-8">
-        <ThemeToggle />
-      </div>
-
       <AuthStepTransition stepKey={step}>
         {step === 'confirm-email' ? (
           <div className="flex flex-col items-center text-center">
