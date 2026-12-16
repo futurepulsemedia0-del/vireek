@@ -1,11 +1,50 @@
 /* Sky hero: call card on a WebGL sky + calendar grid. Colours are fixed on purpose: it is one artwork in light and dark mode.
    Every selector is prefixed with .sky- so nothing leaks into the rest of the site. */
-.sky-hero { --sky-top: 4.25rem; --sky-ink: #141b21; --sky-muted: #56616a; --sky-brand: #b1452e; --sky-blue: #5e9fc0; padding-top: var(--sky-top); }
-.sky-stage { position: relative; height: 230vh; }
-.sky-pin { position: sticky; top: var(--sky-top); height: calc(100vh - var(--sky-top)); height: calc(100svh - var(--sky-top)); min-height: 560px; }
-.sky-frame { position: absolute; inset: 0; overflow: hidden; background: #e6dfd1; clip-path: inset(2% 7% round 22px); will-change: clip-path; }
-.sky-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.sky-card { position: absolute; left: 50%; top: 50%; width: min(384px, 76vw); padding: 22px 24px 16px; color: var(--sky-ink); background: #f7f4ec; border: 1.5px solid var(--sky-ink); transform: translate(-50%, -50%); }
+
+/* `scroll-behavior: smooth` on <html> (src/index.css) fights a scroll-linked, pinned section: every wheel tick becomes
+   an animated scroll that restarts the sky animation. On the home page the browser's native scrolling is used instead. */
+html:has(.sky-hero) { scroll-behavior: auto; }
+
+.sky-hero {
+  --sky-top: 4.25rem; /* overwritten with the real header height by skyScene.ts */
+  --sky-ink: #141b21;
+  --sky-muted: #56616a;
+  --sky-brand: #b1452e;
+  --sky-blue: #5e9fc0;
+  --vh: 1vh;
+  --sky-pin-h: max(calc(var(--vh) * 100 - var(--sky-top)), 420px); /* never taller than the screen, never shorter than the card */
+  --sky-travel: calc(var(--vh) * 85); /* how long the section stays pinned: short enough to never feel "stuck" */
+  padding-top: var(--sky-top);
+}
+@supports (height: 100svh) { .sky-hero { --vh: 1svh; } } /* phones: the URL bar must not resize the pin while scrolling */
+
+.sky-stage { position: relative; height: calc(var(--sky-pin-h) + var(--sky-travel)); }
+.sky-pin { position: sticky; top: var(--sky-top); height: var(--sky-pin-h); }
+.sky-frame {
+  position: absolute; inset: 0; overflow: hidden; background: #e6dfd1;
+  clip-path: inset(2% 7% round 22px);
+  contain: layout paint style; /* repaints stay inside the frame */
+  transform: translateZ(0); /* own compositor layer: the blurred header above it stays cheap */
+  touch-action: pan-y; /* vertical scrolling is never captured by the artwork */
+}
+.sky-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+
+/* No WebGL: flat paper + the same grid, the card and the call story still work. */
+.sky-static .sky-frame {
+  background-color: #a9c7d6;
+  background-image:
+    linear-gradient(rgb(20 27 33 / 0.55) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(20 27 33 / 0.55) 1px, transparent 1px),
+    radial-gradient(120% 90% at 20% 10%, #e6dfd1 0%, transparent 60%);
+  background-size: 96px 96px, 96px 96px, 100% 100%;
+  background-position: center;
+}
+
+.sky-card {
+  position: absolute; left: 50%; top: 50%; width: min(384px, 76vw); padding: 22px 24px 16px;
+  color: var(--sky-ink); background: #f7f4ec; border: 1.5px solid var(--sky-ink);
+  transform: translate(-50%, -50%); will-change: transform;
+}
 .sky-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
 .sky-head > span { display: flex; align-items: center; gap: 9px; }
 .sky-head em { font-size: 11px; font-weight: 500; font-style: normal; color: var(--sky-muted); }
@@ -16,21 +55,41 @@
 .sky-card.talk .sky-wave b:nth-child(3) { animation-delay: -0.2s; }
 .sky-card.talk .sky-wave b:nth-child(4) { animation-delay: -0.6s; }
 @keyframes sky-wave { to { height: 16px; } }
-.sky-quote { min-height: 92px; margin: 16px 0 12px; font-family: var(--font-display); font-size: clamp(21px, 2.4vw, 25px); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; }
+.sky-quote {
+  min-height: 92px; margin: 16px 0 12px; font-family: var(--font-display);
+  font-size: clamp(21px, 2.4vw, 25px); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em;
+}
 .sky-steps { list-style: none; margin: 0; padding: 0; }
 .sky-steps li { display: flex; align-items: center; gap: 11px; padding: 9px 0; border-top: 1px solid rgb(20 27 33 / 0.13); font-size: 13.5px; color: #6f767c; transition: color 0.4s; }
 .sky-steps i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; transition: background-color 0.35s, box-shadow 0.35s; }
 .sky-steps li.on { color: var(--sky-ink); }
 .sky-steps li.on i { background: var(--sky-blue); box-shadow: 0 0 0 4px rgb(94 159 192 / 0.22); }
 .sky-steps li.on.hot i { background: var(--sky-brand); box-shadow: 0 0 0 4px rgb(177 69 46 / 0.18); }
-.sky-job { position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 9px; overflow: hidden; white-space: nowrap; background: var(--sky-ink); color: #f7f4ec; font-size: 11px; font-weight: 500; line-height: 1.25; animation: sky-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; transition: opacity 0.6s; }
+
+.sky-job {
+  position: absolute; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 9px;
+  overflow: hidden; white-space: nowrap; background: var(--sky-ink); color: #f7f4ec;
+  font-size: 11px; font-weight: 500; line-height: 1.25;
+  animation: sky-pop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; transition: opacity 0.6s;
+}
 .sky-job b { font-size: 12.5px; font-weight: 600; }
 .sky-job span { opacity: 0.72; }
 .sky-job.out { opacity: 0; }
 @keyframes sky-pop { from { transform: scale(0.3); opacity: 0; } }
-.sky-pause { position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--sky-ink); border-radius: 8px; background: #f7f4ec; color: var(--sky-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+/* Positioned once by CSS; skyScene.ts only moves it with `transform` (no layout work per frame). */
+.sky-pause {
+  position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 8px 16px;
+  border: 1px solid var(--sky-ink); border-radius: 8px; background: #f7f4ec; color: var(--sky-ink);
+  font-size: 12px; font-weight: 600; cursor: pointer; will-change: transform;
+}
 .sky-pause:focus-visible { outline: 2px solid var(--sky-ink); outline-offset: 3px; }
+
 @media (max-width: 820px) { .sky-card { padding: 18px 18px 10px; } }
+/* On phones the sticky "Start free trial" bar covers the bottom edge, so the button sits above it. */
+@media (max-width: 699px) { .sky-pause { bottom: 90px; } }
+
+/* Reduced motion: no pinning, no scroll-linked growth, one still frame. */
 @media (prefers-reduced-motion: reduce) {
   .sky-stage { height: auto; }
   .sky-pin { position: relative; top: 0; }
