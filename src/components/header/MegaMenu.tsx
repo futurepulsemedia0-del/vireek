@@ -253,7 +253,7 @@ export function DesktopMegaNav() {
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-[30px] items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-normal leading-none transition-colors duration-150 ${
+            const cls = `focus-ring group relative inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[0.8125rem] font-normal leading-none transition-colors duration-150 ${
               open
                 ? 'border-text-primary bg-text-primary text-bg-primary'
                 : active
