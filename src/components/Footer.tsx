@@ -158,7 +158,7 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
   const contentRef = useUntilFound(open, onToggle);
 
   return (
-    <li data-accordion-row className="border-b border-on-inverse/15 md:min-h-[58px]">
+    <li data-accordion-row className="border-b border-on-inverse/15 md:min-h-10">
       <h3>
         <button
           type="button"
@@ -166,13 +166,13 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className={`focus-ring flex h-14 w-full items-center justify-between gap-4 rounded text-start text-[0.9375rem] font-normal transition-[color,opacity] duration-base hover:text-on-inverse focus-visible:text-on-inverse md:h-[58px] ${
+          className={`focus-ring flex h-12 w-full items-center justify-between gap-4 rounded text-start text-sm font-normal transition-[color,opacity] duration-base hover:text-on-inverse focus-visible:text-on-inverse md:h-10 ${
             open ? 'text-on-inverse' : 'text-on-inverse-muted'
           }`}
         >
           {t(row.key, { defaultValue: row.title })}
           <ChevronDown
-            className={`h-4 w-4 shrink-0 transition-transform duration-slow ease-out-expo motion-reduce:transition-none ${open ? 'rotate-180 text-accent-graphic' : ''}`}
+            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-slow ease-out-expo motion-reduce:transition-none ${open ? 'rotate-180 text-accent-graphic' : ''}`}
             strokeWidth={1.5}
             aria-hidden="true"
           />
@@ -181,12 +181,12 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
 
       <div
         id={panelId}
-        className={`pointer-events-none grid transition-[grid-template-rows,opacity] duration-slow ease-out-expo motion-reduce:transition-none md:-mt-[58px] md:ms-[50%] ${
+        className={`pointer-events-none grid transition-[grid-template-rows,opacity] duration-slow ease-out-expo motion-reduce:transition-none md:-mt-10 md:ms-[50%] ${
           open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          {/* From md up, links and titles share the same 58px row height, so no offset is needed */}
+          {/* From md up, links and titles share the same 40px row height, so no offset is needed */}
           <div ref={contentRef} className="md:pe-12 [&[hidden=until-found]]:!block [&[hidden=until-found]]:[content-visibility:hidden]">
             {row.sections.map((section: Group) => (
               <div key={section.key} className="overflow-hidden">
@@ -202,7 +202,7 @@ function AccordionRow({ row, open, onToggle }: { row: AccordionRowData; open: bo
                         <Link
                           to={href}
                           aria-current={current ? 'page' : undefined}
-                          className={`focus-ring group/link pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded py-2 text-[0.9375rem] md:min-h-[58px] transition-[color,opacity] duration-200 hover:text-on-inverse focus-visible:text-on-inverse ${
+                          className={`focus-ring group/link pointer-events-auto flex min-h-12 items-center justify-between gap-3 rounded py-2 text-sm md:min-h-10 transition-[color,opacity] duration-200 hover:text-on-inverse focus-visible:text-on-inverse ${
                             current ? 'font-normal text-on-inverse' : 'text-on-inverse-muted'
                           }`}
                         >
@@ -348,7 +348,7 @@ function LinkFinder() {
     <div ref={rootRef} className={ROW}>
       {/* Left: logo stays in view while the long list scrolls. tone="white": the wordmark is Ivory on the black panel in both themes */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <Logo variant="wordmark" size={34} tone="white" />
+        <Logo variant="wordmark" size={26} tone="white" />
       </div>
 
       {/* Right: search, then results or accordion */}
@@ -367,7 +367,7 @@ function LinkFinder() {
             aria-label={t('footer.searchLabel', { defaultValue: 'Search all pages' })}
             aria-controls={`${id}-results`}
             placeholder={t('footer.searchPlaceholder', { defaultValue: 'Search all pages…' })}
-            className="h-14 w-full bg-transparent pe-14 ps-9 text-base font-normal text-on-inverse outline-none placeholder:text-on-inverse-muted md:h-[58px] md:text-[0.9375rem]"
+            className="h-12 w-full bg-transparent pe-14 ps-9 text-base font-normal text-on-inverse outline-none placeholder:text-on-inverse-muted md:h-10 md:text-sm"
           />
           {query ? (
             <button
@@ -403,9 +403,9 @@ function LinkFinder() {
                 <li key={item.href} className="border-b border-on-inverse/15">
                   <Link
                     to={item.href}
-                    className="focus-ring group/result flex min-h-14 items-center justify-between gap-4 rounded py-3 text-on-inverse transition-colors md:min-h-[58px]"
+                    className="focus-ring group/result flex min-h-12 items-center justify-between gap-4 rounded py-2 text-on-inverse transition-colors md:min-h-10"
                   >
-                    <span className="text-[0.9375rem] font-normal">{item.name}</span>
+                    <span className="text-sm font-normal">{item.name}</span>
                     <span className="flex shrink-0 items-center gap-3 text-sm text-on-inverse-muted">
                       {item.groupTitle}
                       <ArrowUpRight
@@ -418,7 +418,7 @@ function LinkFinder() {
               ))}
             </ul>
           ) : (
-            <p className="py-12 text-[0.9375rem] font-normal text-on-inverse-muted">
+            <p className="py-12 text-sm font-normal text-on-inverse-muted">
               {t('footer.searchEmpty', { defaultValue: 'No page matches that. Try another word.' })}
             </p>
           )}
@@ -487,12 +487,12 @@ function FooterNewsletter() {
   };
 
   return (
-    <div className={`${ROW} py-14`}>
+    <div className={`${ROW} py-10`}>
       <h3 className="text-sm font-medium text-on-inverse">{t('footer.newsletterTitle')}</h3>
 
       <div className={HALVES}>
         <div>
-          <p className="text-[0.9375rem] leading-relaxed text-on-inverse-muted">{t('footer.newsletterSubtitle')}</p>
+          <p className="text-sm leading-relaxed text-on-inverse-muted">{t('footer.newsletterSubtitle')}</p>
           <p className="mt-3 text-xs text-on-inverse-muted">
             {t('footer.newsletterConsent', { defaultValue: 'By subscribing you agree to receive our emails. Unsubscribe anytime' })} ·{' '}
             <Link to="/privacy" className="focus-ring rounded underline underline-offset-2">
@@ -526,7 +526,7 @@ function FooterNewsletter() {
                   setMessage('');
                 }
               }}
-              className="h-12 min-w-0 flex-1 bg-transparent text-base text-on-inverse outline-none placeholder:text-on-inverse-muted disabled:opacity-60 md:text-[0.9375rem]"
+              className="h-12 min-w-0 flex-1 bg-transparent text-base text-on-inverse outline-none placeholder:text-on-inverse-muted disabled:opacity-60 md:text-sm"
             />
             <button
               type="submit"
@@ -632,16 +632,16 @@ export function Footer() {
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
 
   return (
-<footer data-site-footer className="dark relative isolate overflow-clip border-t border-border bg-bg-tertiary font-sans text-text-primary">
+    <footer data-site-footer className="relative isolate overflow-clip bg-surface-inverse font-sans text-on-inverse">
       {/* Call to action */}
       {showCta && (
         <div className="relative border-b border-on-inverse/15 bg-ink-glow">
-          <div className={`${CONTAINER} flex flex-col gap-8 py-14 md:flex-row md:items-center md:justify-between md:py-20`}>
+          <div className={`${CONTAINER} flex flex-col gap-8 py-10 md:flex-row md:items-center md:justify-between md:py-12`}>
             <div className="max-w-2xl">
-              <h2 className="font-display text-display-lg text-on-inverse">
+              <h2 className="font-display text-2xl md:text-3xl text-on-inverse">
                 {t('footer.ctaTitle', { defaultValue: 'Ready to answer every call?' })}
               </h2>
-              <p className="mt-3 text-[0.9375rem] text-on-inverse-muted">
+              <p className="mt-3 text-sm text-on-inverse-muted">
                 {t('footer.ctaSubtitle', { defaultValue: 'Sarah works 24/7, so you never lose a job to voicemail.' })}
               </p>
             </div>
@@ -664,7 +664,7 @@ export function Footer() {
 
       {/* Logo | search + accordion */}
       <Reveal>
-        <nav aria-label="Footer" className={`${CONTAINER} pb-2 pt-16 md:pt-24`}>
+        <nav aria-label="Footer" className={`${CONTAINER} pb-2 pt-12 md:pt-16`}>
           <LinkFinder />
         </nav>
       </Reveal>
@@ -675,13 +675,13 @@ export function Footer() {
         </Reveal>
 
         {/* Social and email | mission | log in */}
-        <div className={`${ROW} pb-16 pt-2`}>
+        <div className={`${ROW} pb-10 pt-2`}>
           <div className="flex flex-col items-start gap-4">
             <ul className="-ms-3 flex flex-wrap items-center">
               {SOCIAL_LINKS.map(({ label, href, icon }) => (
                 <li key={href}>
                   <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} title={label} className={ICON_LINK}>
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
                       <path d={icon} />
                     </svg>
                   </a>
@@ -694,7 +694,7 @@ export function Footer() {
           <div className={HALVES}>
             <div className="max-w-md">
               <h2 className="font-sans text-sm font-medium tracking-normal text-on-inverse">{t('footer.missionTitle', { defaultValue: 'Every call, answered.' })}</h2>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-on-inverse-muted">
+              <p className="mt-2 text-sm leading-relaxed text-on-inverse-muted">
                 {t('footer.mission', {
                   defaultValue:
                     'Vireek is an AI voice receptionist for home-service businesses. It answers, qualifies leads and escalates urgent jobs, day or night.',
@@ -711,7 +711,7 @@ export function Footer() {
                   ] as const
                 ).map(([key, label, href]) => (
                   <li key={href}>
-                    <Link to={href} className={`${UTILITY} gap-1.5 text-[0.9375rem]`}>
+                    <Link to={href} className={`${UTILITY} gap-1.5 text-sm`}>
                       {t(key, { defaultValue: label })}
                       <ArrowUpRight className="h-3.5 w-3.5 opacity-60 rtl:-scale-x-100" aria-hidden="true" />
                     </Link>
@@ -723,7 +723,7 @@ export function Footer() {
         </div>
 
         {/* Preferences and legal line */}
-        <div className="flex flex-col gap-3 border-t border-on-inverse/15 py-6 text-xs text-on-inverse-muted">
+        <div className="flex flex-col gap-3 border-t border-on-inverse/15 py-4 text-xs text-on-inverse-muted">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6">
               <Link to="/sitemap" className={UTILITY}>
