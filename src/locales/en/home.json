@@ -1,4 +1,77 @@
 {
+"stack": {
+    "eyebrow": "From first ring to repeat customer",
+    "title": "Six moments where a job is won or lost",
+    "lead": "You are on a roof, under a sink or asleep. Here is what Vireek does with the call in each case.",
+    "items": [
+      {
+        "label": "Call answering",
+        "title": "The phone rings while your hands are full",
+        "body": "Sarah picks up day or night, handles the common questions and writes down what the caller needs.",
+        "point1": "Answers 24/7",
+        "point2": "Emails you a summary of the call",
+        "point3": "Turns voicemail into text",
+        "plan": "Included from the Trial plan",
+        "link": "See how answering works",
+        "alt": "A tradesperson working while a phone rings nearby"
+      },
+      {
+        "label": "Emergencies",
+        "title": "A burst pipe cannot wait until morning",
+        "body": "Urgent calls are spotted and you hear about them right away, so a real emergency does not sit in a queue.",
+        "point1": "SMS alert to the owner",
+        "point2": "Warm transfer to on-call staff",
+        "point3": "Your own after-hours routing",
+        "plan": "Alerts from Trial; transfer and routing from Professional",
+        "link": "Compare emergency coverage",
+        "alt": "A technician arriving at a home at night"
+      },
+      {
+        "label": "Booking",
+        "title": "The caller leaves with a time, not a promise",
+        "body": "Jobs go onto your calendar during the call, and the customer receives a confirmation message.",
+        "point1": "Smart calendar booking",
+        "point2": "Online booking page",
+        "point3": "Appointment confirmations",
+        "plan": "From the Starter plan",
+        "link": "See scheduling",
+        "alt": "A calendar with service appointments on a tablet"
+      },
+      {
+        "label": "Follow-up",
+        "title": "A missed call still gets a reply",
+        "body": "A text goes back to the caller, and finished work can be followed by a request for a review.",
+        "point1": "Missed-call text-back",
+        "point2": "Automated review requests",
+        "point3": "Service agreements and memberships",
+        "plan": "Text-back from Trial; reviews and agreements from Professional",
+        "link": "See follow-up tools",
+        "alt": "A customer reading a text message at home"
+      },
+      {
+        "label": "Integrations",
+        "title": "Keep the software your office already knows",
+        "body": "Vireek syncs with field service and accounting tools, so the same job is not typed in twice.",
+        "point1": "ServiceTitan, Housecall Pro and Jobber",
+        "point2": "QuickBooks and Xero",
+        "point3": "Basic webhooks",
+        "plan": "Field service sync from Professional; accounting and webhooks from Business",
+        "link": "Compare plans",
+        "alt": "An office desk with scheduling and accounting screens"
+      },
+      {
+        "label": "Insights",
+        "title": "See what your calls turn into",
+        "body": "Compare call outcomes and locations in one place, then decide where the next hour or dollar should go.",
+        "point1": "Advanced call-outcome analytics",
+        "point2": "Multi-location overview",
+        "point3": "BI export",
+        "plan": "From the Business plan",
+        "link": "View Business features",
+        "alt": "An owner reviewing charts on a laptop"
+      }
+    ]
+  },
   "common": {
     "example": "Example",
     "exampleNote": "Illustration with made-up data. Your own calls and customers will look different.",
