@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { useDirection } from '@/hooks/useDirection';
+import { NavGlyph } from '@/components/header/NavGlyph';
 import { NAV_ITEMS, isInternalHref, isNavItemActive, type MegaFeatured, type MegaLink } from '@/lib/headerNav';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -36,26 +37,17 @@ interface MobileLinkProps {
 }
 
 function MobileLink({ link, pathname, onNavigate, compact }: MobileLinkProps) {
-  const glyph = link.icon;
   const uid = useId();
   const labelId = `${uid}-label`;
   const descId = `${uid}-desc`;
   const current = isLinkCurrent(link.href, pathname);
   const showDescription = !compact && Boolean(link.description);
-  const cls = `focus-ring flex items-center gap-3 rounded-xl px-3 transition-colors active:bg-bg-tertiary motion-reduce:transition-none ${
+  const cls = `focus-ring group flex items-center gap-3 rounded-xl px-3 transition-colors active:bg-bg-tertiary motion-reduce:transition-none ${
     compact ? 'min-h-touch py-1.5' : 'min-h-14 py-2'
   } ${current ? 'bg-accent/10' : 'hover:bg-bg-tertiary'}`;
   const inner = (
     <>
-      {glyph && (
-        <span
-          className={`flex shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10 text-accent ${
-            compact ? 'h-8 w-8' : 'h-10 w-10'
-          }`}
-        >
-          <Icon icon={glyph} size={compact ? 'sm' : 'md'} />
-        </span>
-      )}
+      <NavGlyph glyph={link.glyph} tone={link.tone} size={compact ? 'sm' : 'lg'} />
       <span className="min-w-0 flex-1">
         <span id={labelId} className={`block text-sm ${current ? 'font-semibold text-accent' : 'font-medium text-text-primary'}`}>
           {link.label}
@@ -87,7 +79,7 @@ function MobileLink({ link, pathname, onNavigate, compact }: MobileLinkProps) {
   );
 }
 
-function MobileOverviewLink({ link, onNavigate }: { link: MegaLink; onNavigate: () => void }) {
+function MobileOverviewLink({ link, onNavigate }: { link: { label: string; href: string }; onNavigate: () => void }) {
   return (
     <Link
       to={link.href}
@@ -105,9 +97,7 @@ function MobileFeatured({ featured, onNavigate }: { featured: MegaFeatured; onNa
     'focus-ring group flex items-start gap-3 rounded-xl border border-border bg-bg-tertiary p-3.5 transition-colors hover:border-accent motion-reduce:transition-none';
   const inner = (
     <>
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent ring-1 ring-accent/20">
-        <Icon icon={featured.icon} size="md" />
-      </span>
+      <NavGlyph glyph={featured.glyph} tone={featured.tone} size="lg" />
       <span className="min-w-0 flex-1">
         <span className="block text-[0.8125rem] font-medium text-text-secondary">{featured.eyebrow}</span>
         <span className="mt-0.5 block text-sm font-semibold leading-snug text-text-primary">{featured.title}</span>
