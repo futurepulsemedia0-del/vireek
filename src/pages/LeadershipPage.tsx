@@ -1,106 +1,17 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Linkedin, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/Button';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
-import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
-import { PersonCard as LeadershipPersonCard } from '@/components/leadership/PersonCard';
+import { LeaderFeature } from '@/components/leadership/LeaderFeature';
 import { LEADERSHIP_PEOPLE } from '@/lib/leadershipPeople';
+import { FOUNDER_PROFILE } from '@/lib/founderProfile';
 
-// ============================================================
-// REPLACE THESE WITH REAL INFORMATION BEFORE PUBLISHING
-// ============================================================
-// Nothing here is invented. Fill in the founder's real name, a real
-// photo, and a real LinkedIn URL. If you leave FOUNDER_LINKEDIN_URL
-// empty, the LinkedIn button is hidden automatically rather than
-// linking nowhere. If you leave FOUNDER_PHOTO_URL empty, a monogram
-// avatar is shown instead of a broken image.
-
-// Real advisors only. Leave this array empty until you actually have
-// one — the section below renders an honest "not yet" state instead of
-// a placeholder grid when it's empty, so the page never implies advisors
-// exist that don't.
-interface Advisor {
-  name: string;
-  title: string;
-  photoUrl?: string;
-  linkedinUrl?: string;
-}
-const ADVISORS: Advisor[] = [];
-
-function Initials({ name }: { name: string }) {
-  const initials = name
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-accent text-2xl font-bold text-on-accent">
-      {initials || '?'}
-    </div>
-  );
-}
-
-function PersonCard({ person, size = 'lg' }: { person: Advisor; size?: 'lg' | 'md' }) {
-  const dim = size === 'lg' ? 'h-28 w-28' : 'h-20 w-20';
-  return (
-    <div className="flex flex-col items-center rounded-2xl border border-border bg-bg-secondary p-6 text-center shadow-card dark:shadow-card-dark">
-      <div className={`${dim} overflow-hidden rounded-full ring-4 ring-accent/10`}>
-        {person.photoUrl ? (
-          <img src={person.photoUrl} alt={person.name} className="h-full w-full object-cover" />
-        ) : (
-          <Initials name={person.name} />
-        )}
-      </div>
-      <h3 className="mt-4 text-base font-bold text-text-primary">{person.name}</h3>
-      <p className="text-sm text-text-secondary">{person.title}</p>
-      {person.linkedinUrl && (
-        <a
-          href={person.linkedinUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="focus-ring mt-3 flex items-center gap-1.5 text-xs font-semibold text-accent hover:underline"
-        >
-          <Linkedin size={13} />
-          LinkedIn
-        </a>
-      )}
-    </div>
-  );
-}
-
-function NotYetPanel({
-  icon: Icon,
-  title,
-  body,
-  ctaLabel,
-  ctaHref,
-}: {
-  icon: typeof Users;
-  title: string;
-  body: string;
-  ctaLabel: string;
-  ctaHref: string;
-}) {
-  return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-bg-secondary/50 px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-bg-tertiary text-text-secondary">
-        <Icon size={22} />
-      </span>
-      <h3 className="mt-4 text-base font-semibold text-text-primary">{title}</h3>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">{body}</p>
-      <a href={ctaHref} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
-        {ctaLabel}
-        <ArrowRight size={14} />
-      </a>
-    </div>
-  );
-}
+const rowClass = 'grid gap-3 border-t border-border py-8 md:grid-cols-[14rem_1fr] md:gap-10';
+const rowLink =
+  'focus-ring mt-3 inline-flex min-h-[44px] items-center text-base font-medium text-text-primary underline decoration-border underline-offset-4 hover:decoration-text-primary';
 
 export function LeadershipPage() {
   useSEO({
@@ -114,128 +25,55 @@ export function LeadershipPage() {
       <Header />
       <main className="min-h-screen overflow-hidden bg-bg-primary pt-24">
         {/* Hero */}
-        <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24 lg:py-28">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-8">
-              <BackButton fallback="/about" />
-            </div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="text-center"
-            >
-              <p className={eyebrowClass()}>Who's Behind This</p>
-              <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-                Leadership &amp; Advisors
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
-                A real name and face behind the product, not a logo. Here's who's building
-                Vireek and who's helping shape where it goes.
+        <div className="mx-auto max-w-6xl px-6 pb-10 pt-6">
+          <BackButton fallback="/about" />
+          <h1 className="mt-8 font-display text-4xl font-semibold tracking-tight text-text-primary sm:text-5xl">
+            Leadership
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-secondary">
+            The people building Vireek and shaping where it goes.
+          </p>
+        </div>
+
+        <section aria-label="Founder and leadership team" className="mx-auto max-w-6xl space-y-16 px-6 pb-20">
+          {LEADERSHIP_PEOPLE.map((person) => (
+            <LeaderFeature
+              key={person.slug}
+              person={person}
+              bio={person.group === 'founder' ? FOUNDER_PROFILE.paragraphs.slice(1) : []}
+            />
+          ))}
+        </section>
+
+        <div className="mx-auto max-w-6xl px-6 pb-10">
+          <section aria-labelledby="advisors-heading" className={rowClass}>
+            <h2 id="advisors-heading" className="font-display text-xl font-semibold text-text-primary">Advisors</h2>
+            <div className="max-w-2xl">
+              <p className="text-base leading-relaxed text-text-secondary">
+                We haven&rsquo;t added formal advisors yet. If you know home-service operations, the trades or
+                field-service software well and want to help shape Vireek, we&rsquo;d like to talk.
               </p>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Founder & team: every card links to the person's full profile ("Learn more") */}
-        <section aria-labelledby="leaders-heading" className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-5xl">
-            <h2 id="leaders-heading" className="sr-only">Founder and leadership team</h2>
-            <div className="space-y-8">
-              {LEADERSHIP_PEOPLE.map((person) => (
-                <LeadershipPersonCard key={person.slug} person={person} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Radical transparency note — matches /careers wording on purpose */}
-        <section className="px-6 py-6">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={viewport}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="mx-auto flex max-w-3xl items-start gap-4 rounded-2xl border border-accent/20 bg-accent/5 p-6"
-          >
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-            <p className="text-sm leading-relaxed text-text-secondary sm:text-base">
-              <strong className="text-text-primary">Where we are today:</strong> Vireek is built
-              by a small, focused team. We'd rather show you exactly who's here than pad this
-              page with inflated titles. As the team, advisors, and customer board below grow,
-              we'll add real people here — not before.
-            </p>
-          </motion.div>
-        </section>
-
-        {/* Advisors */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-5xl">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={viewport}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mx-auto max-w-2xl text-center"
-            >
-              <p className={`${eyebrowClass()} text-center`}>Advisors</p>
-              <h2 className={`${sectionHeadingClass()} mt-3 text-center`}>
-                Industry advisors
-              </h2>
-            </motion.div>
-
-            {ADVISORS.length > 0 ? (
-              <div className="mt-12 grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-                {ADVISORS.map((a) => (
-                  <PersonCard key={a.name} person={a} />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-12">
-                <NotYetPanel
-                  icon={Users}
-                  title="Building this out"
-                  body="We haven't added formal advisors yet — we'd rather leave this empty than fill it with names that aren't real. If you're deep in home-service operations, trades, or field-service software and want to help shape Vireek, we'd love to talk."
-                  ctaLabel="Reach out about advising"
-                  ctaHref="mailto:ali@vireek.com?subject=Advisor%20Interest"
-                />
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Customer Advisory Board */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={viewport}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="rounded-2xl border border-border bg-bg-secondary p-8 shadow-card dark:shadow-card-dark"
-            >
-              <div className="flex items-center gap-3">
-                <Sparkles className="h-5 w-5 text-accent" />
-                <h2 className="text-lg font-bold text-text-primary sm:text-xl">
-                  Customer Advisory Board
-                </h2>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-text-secondary sm:text-base">
-                We're forming a small group of active customers to give direct input on what we
-                build next — before it ships, not after. It doesn't exist yet, and we're not
-                going to claim it does. If you run a home-service business on Vireek and want a
-                real say in the roadmap, apply below.
-              </p>
-              <a href="mailto:ali@vireek.com?subject=Customer%20Advisory%20Board" className="mt-5 inline-block">
-                <Button variant="secondary" size="lg">
-                  Apply to Join
-                </Button>
+              <a href="mailto:ali@vireek.com?subject=Advisor%20Interest" className={rowLink}>
+                Ask about advising
               </a>
-            </motion.div>
-          </div>
-        </section>
+            </div>
+          </section>
 
+          <section aria-labelledby="board-heading" className={`${rowClass} border-b`}>
+            <h2 id="board-heading" className="font-display text-xl font-semibold text-text-primary">
+              Customer Advisory Board
+            </h2>
+            <div className="max-w-2xl">
+              <p className="text-base leading-relaxed text-text-secondary">
+                The board doesn&rsquo;t exist yet. We&rsquo;re forming a small group of active customers who will
+                give input on what we build before it ships.
+              </p>
+              <a href="mailto:ali@vireek.com?subject=Customer%20Advisory%20Board" className={rowLink}>
+                Apply to join
+              </a>
+            </div>
+          </section>
+        </div>
         {/* Link back to the full story */}
         <section className="px-6 pb-20 pt-4 text-center">
           <Link
