@@ -116,7 +116,7 @@ describe('<FeatureTour />', () => {
   it('renders a labelled carousel with one tab per feature and the first one open', () => {
     ui();
     expect(screen.getByRole('region', { name: en.tour.title })).toHaveAttribute('aria-roledescription', 'carousel');
-    expect(tabs()).toHaveLength(12);
+    expect(tabs()).toHaveLength(TOUR_KEYS.length);
     expect(selected()).toBe(0);
     expect(screen.getByRole('heading', { level: 3, name: en.tour.items.call.line })).toBeInTheDocument();
     expect(screen.getByText(en.tour.note)).toBeInTheDocument();
@@ -134,7 +134,7 @@ describe('<FeatureTour />', () => {
   it('wraps around with the previous and next buttons', () => {
     ui();
     fireEvent.click(screen.getByRole('button', { name: en.tour.controls.prev }));
-    expect(selected()).toBe(11);
+    expect(selected()).toBe(TOUR_KEYS.length - 1);
     fireEvent.click(screen.getByRole('button', { name: en.tour.controls.next }));
     expect(selected()).toBe(0);
   });
@@ -148,11 +148,11 @@ describe('<FeatureTour />', () => {
     expect(document.activeElement).toBe(tabs()[1]);
     expect(tabs().filter((t) => t.tabIndex === 0)).toHaveLength(1);
     fireEvent.keyDown(list, { key: 'End' });
-    expect(selected()).toBe(11);
+    expect(selected()).toBe(TOUR_KEYS.length - 1);
     fireEvent.keyDown(list, { key: 'ArrowRight' });
     expect(selected()).toBe(0);
     fireEvent.keyDown(list, { key: 'ArrowLeft' });
-    expect(selected()).toBe(11);
+    expect(selected()).toBe(TOUR_KEYS.length - 1);
     fireEvent.keyDown(list, { key: 'Home' });
     expect(selected()).toBe(0);
   });
@@ -177,7 +177,7 @@ describe('<FeatureTour />', () => {
 
   it('renders a scene for every feature without leaving raw translation keys on screen', () => {
     const { container } = ui();
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < TOUR_KEYS.length; i++) {
       fireEvent.click(tabs()[i]!);
       const scene = container.querySelector('.ft-scene')!;
       expect(scene, TOUR_KEYS[i]).not.toBeNull();
@@ -189,7 +189,7 @@ describe('<FeatureTour />', () => {
   it('keeps every illustration out of the accessibility tree', () => {
     const { container } = ui();
     const cards = container.querySelectorAll('.ft-card');
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(TOUR_KEYS.length);
     cards.forEach((c) => expect(c).toHaveAttribute('aria-hidden', 'true'));
     expect(container.querySelectorAll('.ft-card button, .ft-card a, .ft-card [tabindex]')).toHaveLength(0);
   });
@@ -233,7 +233,7 @@ describe('autoplay', () => {
     act(() => endFill());
     expect(selected()).toBe(1);
     expect(tabs()[1]!.contains(fill())).toBe(true);
-    for (let i = 0; i < 11; i++) act(() => endFill());
+    for (let i = 0; i < TOUR_KEYS.length - 1; i++) act(() => endFill());
     expect(selected()).toBe(0);
   });
 
@@ -283,5 +283,40 @@ describe('autoplay', () => {
     ui();
     expect(screen.queryByRole('button', { name: en.tour.controls.pause })).toBeNull();
     expect(fill()).toHaveAttribute('data-run', 'false');
+  });
+});
+
+describe('photos, speed and links', () => {
+  it('shows /tour/<key>.jpg on the open card and drops it when the file is missing', () => {
+    const { container } = ui();
+    const img = container.querySelector<HTMLImageElement>('img.ft-photo')!;
+    expect(img.getAttribute('src')).toBe('/tour/call.jpg');
+    fireEvent.error(img);
+    expect(container.querySelector('img.ft-photo')).toBeNull();
+    expect(container.querySelector('.ft-card[data-open="true"]')).toHaveAttribute('data-photo', 'false');
+  });
+
+  it('marks the card as having a photo once the photo has loaded', () => {
+    const { container } = ui();
+    fireEvent.load(container.querySelector('img.ft-photo')!);
+    expect(container.querySelector('.ft-card[data-open="true"]')).toHaveAttribute('data-photo', 'true');
+  });
+
+  it('runs at 3 seconds per card and lets the visitor choose 2 or 5', () => {
+    const { container } = ui();
+    const section = container.querySelector('section')!;
+    expect(section.style.getPropertyValue('--ft-dur')).toBe('3s');
+    fireEvent.click(screen.getByRole('button', { name: '2s' }));
+    expect(section.style.getPropertyValue('--ft-dur')).toBe('2s');
+    expect(screen.getByRole('button', { name: '2s' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: '3s' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('links each card to the page it describes', () => {
+    const href = Object.fromEntries(TOUR_ITEMS.map((i) => [i.key, i.href]));
+    expect(href).toMatchObject({
+      intake: '/features/lead-qualification', dm: '/features/whatsapp-instagram-dm', trades: '/industries',
+      proof: '/case-studies', secure: '/security', plans: '/pricing',
+    });
   });
 });
