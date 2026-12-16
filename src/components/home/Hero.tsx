@@ -6,7 +6,7 @@ import { useExperiment } from '@/contexts/ExperimentContext';
 import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
 import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRADES, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { container, exampleChip } from './sectionStyles';
+import { container, exampleChip, TONES } from './sectionStyles';
 
 // Example lines only — this is an illustration of a typical call, not a recording of a real customer.
 const EXAMPLE_LINES = [
@@ -17,11 +17,13 @@ const EXAMPLE_LINES = [
 ] as const;
 
 const EXAMPLE_STEPS = [
-  { icon: PhoneIncoming, label: 'Call answered' },
-  { icon: Siren, label: 'Emergency flagged' },
-  { icon: CalendarCheck, label: 'Job booked on your calendar' },
-  { icon: BellRing, label: 'Customer texted a confirmation' },
+  { icon: PhoneIncoming, label: 'Call answered', tone: 'info' },
+  { icon: Siren, label: 'Emergency flagged', tone: 'danger' },
+  { icon: CalendarCheck, label: 'Job booked on your calendar', tone: 'success' },
+  { icon: BellRing, label: 'Customer texted a confirmation', tone: 'cta' },
 ] as const;
+
+const PROOF_BORDER = ['border-accent-graphic', 'border-info-graphic', 'border-success-graphic'] as const;
 
 /**
  * Line N of the transcript belongs to step N, so the highlighted row follows the conversation.
@@ -40,10 +42,14 @@ function ProductVisual() {
   }, [animated, paused]);
 
   return (
-    <figure className="w-full max-w-md" aria-label="Example call handled by Sarah">
+    <figure className="w-full max-w-md rounded-3xl bg-aurora-3 p-4 sm:p-6" aria-label="Example call handled by Sarah">
       <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-card dark:shadow-card-dark">
+        <div className="h-1 bg-spectrum" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-          <span className="text-sm font-semibold text-text-primary">Sarah · incoming call</span>
+          <span className="flex items-center gap-2 text-sm font-semibold text-text-primary">
+            <span className="h-2 w-2 rounded-full bg-success-graphic" aria-hidden="true" />
+            Sarah · incoming call
+          </span>
           <span className="flex items-center gap-2">
             <span className={exampleChip}>Example</span>
             {animated && (
@@ -58,7 +64,7 @@ function ProductVisual() {
             )}
           </span>
         </div>
-        <div className="border-b border-border bg-bg-tertiary/60">
+        <div className="border-b border-border bg-cta-subtle/70">
           {animated ? (
             <>
               <div className="flex min-h-[4.5rem] items-center px-4 py-2" aria-hidden="true">
@@ -81,9 +87,9 @@ function ProductVisual() {
           )}
         </div>
         <ol className="divide-y divide-border/60">
-          {EXAMPLE_STEPS.map(({ icon: Icon, label }, i) => (
-            <li key={label} className={`flex items-center gap-3 px-4 py-3 transition-colors motion-reduce:transition-none ${animated && i === index ? 'bg-bg-tertiary' : ''}`}>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-bg-tertiary text-text-secondary">
+          {EXAMPLE_STEPS.map(({ icon: Icon, label, tone }, i) => (
+            <li key={label} className={`flex items-center gap-3 px-4 py-3 transition-colors motion-reduce:transition-none ${animated && i === index ? 'bg-accent-subtle' : ''}`}>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${TONES[tone].tile}`}>
                 <Icon size={15} aria-hidden="true" />
               </span>
               <span className="text-[0.8125rem] font-medium text-text-primary">{label}</span>
@@ -91,7 +97,7 @@ function ProductVisual() {
           ))}
         </ol>
       </div>
-      <figcaption className="mt-3 text-xs text-text-secondary">
+      <figcaption className="mt-4 text-xs text-on-accent">
         Illustration of a typical call. Business name and times are made up.
       </figcaption>
     </figure>
@@ -106,7 +112,7 @@ export function Hero() {
     <section id="top" aria-labelledby="hero-heading" className="pt-28 pb-14 sm:pt-32 sm:pb-20 lg:pt-36">
       <div className={`${container} grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16`}>
         <div className="text-start">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-secondary">
+          <p className="inline-block rounded-lg border border-accent-subtle-border bg-accent-subtle px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
             AI receptionist for {TRADES.map((t) => t.toLowerCase()).slice(0, 3).join(', ')} &amp; roofing contractors
           </p>
 
@@ -135,7 +141,7 @@ export function Hero() {
             </ButtonLink>
             <ButtonAnchor
               href={`#${LIVE_DEMO_SECTION_ID}`}
-              variant="secondary"
+              variant="ink"
               size="lg"
               className="w-full sm:w-auto"
               onClick={() => trackHomeCta('hero_demo')}
@@ -148,15 +154,15 @@ export function Hero() {
           <a
             href={SARAH_PHONE}
             onClick={() => trackHomeCta('hero_demo')}
-            className="focus-ring mt-1 inline-flex min-h-[44px] items-center gap-2 rounded text-sm font-semibold text-text-primary underline-offset-4 hover:underline"
+            className="focus-ring mt-1 inline-flex min-h-[44px] items-center gap-2 rounded text-sm font-semibold text-info-text underline underline-offset-4 hover:text-info-strong"
           >
             <Phone size={15} aria-hidden="true" />
             Or call Sarah: <span dir="ltr">{SARAH_PHONE_DISPLAY}</span>
           </a>
 
           <dl className="mt-10 grid gap-5 border-t border-border pt-6 sm:grid-cols-3">
-            {HERO_PROOF.map((item) => (
-              <div key={item.label}>
+            {HERO_PROOF.map((item, i) => (
+              <div key={item.label} className={`border-s-2 ps-4 ${PROOF_BORDER[i % PROOF_BORDER.length]}`}>
                 <dt className="text-xs font-semibold uppercase tracking-wide text-text-secondary">{item.label}</dt>
                 <dd className="mt-1 font-display text-xl font-semibold text-text-primary">{item.value}</dd>
                 <dd className="mt-0.5 text-xs leading-snug text-text-secondary">{item.detail}</dd>
