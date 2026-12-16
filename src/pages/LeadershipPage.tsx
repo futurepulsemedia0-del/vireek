@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Linkedin, Mail, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Linkedin, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -8,7 +8,8 @@ import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
-import { FOUNDER_NAME, FOUNDER_TITLE, FOUNDER_PHOTO_URL, FOUNDER_LINKEDIN_URL, FOUNDER_EMAIL, FOUNDER_BIO } from '@/lib/founder';
+import { PersonCard as LeadershipPersonCard } from '@/components/leadership/PersonCard';
+import { LEADERSHIP_PEOPLE } from '@/lib/leadershipPeople';
 
 // ============================================================
 // REPLACE THESE WITH REAL INFORMATION BEFORE PUBLISHING
@@ -137,49 +138,15 @@ export function LeadershipPage() {
           </div>
         </section>
 
-        {/* Founder */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-3xl">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={viewport}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-bg-secondary p-8 text-center shadow-card dark:shadow-card-dark sm:flex-row sm:text-left"
-            >
-              <div className="h-28 w-28 shrink-0 overflow-hidden rounded-full ring-4 ring-accent/10">
-                {FOUNDER_PHOTO_URL ? (
-                  <img src={FOUNDER_PHOTO_URL} alt={FOUNDER_NAME} className="h-full w-full object-cover" />
-                ) : (
-                  <Initials name={FOUNDER_NAME} />
-                )}
-              </div>
-              <div>
-                <h2 className="text-xl font-bold text-text-primary">{FOUNDER_NAME}</h2>
-                <p className="text-sm font-medium text-accent">{FOUNDER_TITLE}</p>
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary sm:text-base">{FOUNDER_BIO}</p>
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 sm:justify-start">
-                  {FOUNDER_LINKEDIN_URL && (
-                    <a
-                      href={FOUNDER_LINKEDIN_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="focus-ring flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-                    >
-                      <Linkedin size={15} />
-                      LinkedIn
-                    </a>
-                  )}
-                  <a
-                    href={`mailto:${FOUNDER_EMAIL}`}
-                    className="focus-ring flex items-center gap-1.5 text-sm font-semibold text-text-secondary hover:text-accent"
-                  >
-                    <Mail size={15} />
-                    {FOUNDER_EMAIL}
-                  </a>
-                </div>
-              </div>
-            </motion.div>
+        {/* Founder & team: every card links to the person's full profile ("Learn more") */}
+        <section aria-labelledby="leaders-heading" className="px-6 py-16 sm:py-20">
+          <div className="mx-auto max-w-5xl">
+            <h2 id="leaders-heading" className="sr-only">Founder and leadership team</h2>
+            <div className="space-y-8">
+              {LEADERSHIP_PEOPLE.map((person) => (
+                <LeadershipPersonCard key={person.slug} person={person} />
+              ))}
+            </div>
           </div>
         </section>
 
