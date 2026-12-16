@@ -58,7 +58,7 @@ describe('optional real assets, once provided, are shippable', () => {
   });
 
   it('the compressed founder portrait exists and stays small', () => {
-    expect(existsSync(publicFile('/founder-320.webp'))).toBe(true);
-    expect(statSync(publicFile('/founder-320.webp')).size).toBeLessThan(60 * 1024);
+       expect(existsSync(publicFile('/founder-studio-320.webp'))).toBe(true);
+    expect(statSync(publicFile('/founder-studio-320.webp')).size).toBeLessThan(60 * 1024);
   });
 });
