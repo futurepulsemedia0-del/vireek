@@ -27,8 +27,8 @@ describe('StackingShowcase', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(en.stack.items.map((i) => i.title));
     const cards = screen.getAllByRole('listitem').filter((li) => li.classList.contains('sticky'));
     expect(cards[0].style.top).toContain('0px');
-    expect(cards[1].style.top).toContain('14px');
-    expect(cards[0].style.marginBottom).toBe(`${(STACK_CARDS.length - 1) * 14}px`);
+    expect(cards[1].style.top).toContain('28px');
+    expect(cards[0].style.marginBottom).toBe(`${(STACK_CARDS.length - 1) * 28}px`);
   });
 
   it('swaps a missing photo for a placeholder', () => {
