@@ -651,7 +651,6 @@ const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default:
 const ManifestoPage = lazy(() => import('@/pages/ManifestoPage').then((m) => ({ default: m.ManifestoPage })));
 const LeadershipPage = lazy(() => import('@/pages/LeadershipPage').then((m) => ({ default: m.LeadershipPage })));
 const FounderPage = lazy(() => import('@/pages/FounderPage').then((m) => ({ default: m.FounderPage })));
-const FounderPage = lazy(() => import('@/pages/FounderPage').then((m) => ({ default: m.FounderPage })));
 const DeveloperDocsPage = lazy(() => import('@/pages/DeveloperDocsPage').then((m) => ({ default: m.DeveloperDocsPage })));
 const BlogIndexPage = lazy(() => import('@/pages/BlogIndexPage').then((m) => ({ default: m.BlogIndexPage })));
 const BlogArticlePage = lazy(() => import('@/pages/BlogArticlePage').then((m) => ({ default: m.BlogArticlePage })));
@@ -1188,7 +1187,6 @@ function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/manifesto" element={<ManifestoPage />} />
         <Route path="/leadership" element={<LeadershipPage />} />
-        <Route path="/founder" element={<FounderPage />} />
         <Route path="/founder" element={<FounderPage />} />
         <Route path="/docs" element={<DeveloperDocsPage />} />
         <Route path="/blog" element={<BlogIndexPage />} />
