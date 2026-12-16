@@ -77,7 +77,7 @@ export function Hero() {
         </div>
 
         <div className="flex justify-center lg:justify-end">
-          <ProductVisual />
+          <HeroCallVisual />
         </div>
       </div>
     </section>
