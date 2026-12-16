@@ -31,6 +31,7 @@ export function FounderNote() {
             <p className="mt-1 text-sm font-medium text-text-secondary">{FOUNDER_TITLE}</p>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary">{FOUNDER_BIO}</p>
             <div className="mt-4 flex flex-wrap gap-x-6">
+              <Link to="/founder" className={textLink}>Learn more</Link>
               <Link to="/leadership" className={textLink}>About the team</Link>
               <a href={FOUNDER_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className={textLink}>
                 LinkedIn
