@@ -24,8 +24,8 @@ export interface LeadershipPerson {
   email?: string;
 }
 
-export const FOUNDER_PHOTO_CARD = { src: '/founder-320.webp', width: 320, height: 430 } as const;
-export const FOUNDER_PHOTO_HERO = { src: '/founder-800.webp', width: 800, height: 1074 } as const;
+export const FOUNDER_PHOTO_CARD = { src: '/founder-studio-320.webp', width: 320, height: 400 } as const;
+export const FOUNDER_PHOTO_HERO = { src: '/founder-studio-800.webp', width: 800, height: 1000 } as const;
 
 export const LEADERSHIP_PEOPLE: readonly LeadershipPerson[] = [
   {
