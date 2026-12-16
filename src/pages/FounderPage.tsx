@@ -131,7 +131,7 @@ export function FounderPage() {
     <>
       <Header />
       <main className="min-h-screen bg-bg-primary pt-24">
-        {/* 1. Hero */}
+        {/* 1. Hero: name + title row, portrait left, biography right (editorial leadership-page layout) */}
         <section aria-labelledby="founder-hero-heading" className="pb-12 pt-6 sm:pb-16">
           <div className={container}>
             <nav aria-label="Breadcrumb" className="text-sm text-text-secondary">
@@ -142,14 +142,27 @@ export function FounderPage() {
               </ol>
             </nav>
 
-            <div className="mt-8 grid items-center gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-              <div>
-                <p className={eyebrow}>{FOUNDER_HERO.eyebrow}</p>
-                <h1 id="founder-hero-heading" className="mt-3 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-                  {FOUNDER_NAME}
-                </h1>
-                <p className="mt-2 text-base font-medium text-text-secondary">{FOUNDER_TITLE}, Vireek</p>
-                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-primary sm:text-xl">{FOUNDER_HERO.headline}</p>
+            <header className="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-border pb-4">
+              <h1 id="founder-hero-heading" className="font-display text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
+                {FOUNDER_NAME}
+              </h1>
+              <p className="text-base text-text-secondary">Founder and Chief Executive Officer, Vireek</p>
+            </header>
+
+            <div className="mt-8 grid gap-8 md:grid-cols-[18rem_1fr] md:gap-12 lg:grid-cols-[22rem_1fr]">
+              <Img
+                src={FOUNDER_PHOTO_HERO.src}
+                width={FOUNDER_PHOTO_HERO.width}
+                height={FOUNDER_PHOTO_HERO.height}
+                alt={`${FOUNDER_NAME}, ${FOUNDER_TITLE} of Vireek`}
+                priority
+                className="h-auto w-full max-w-xs rounded-xl object-cover md:max-w-none"
+              />
+              <div className="max-w-3xl">
+                <p className="text-xl font-medium leading-snug text-text-primary sm:text-2xl">{FOUNDER_HERO.headline}</p>
+                <div className="mt-6 space-y-4 text-base leading-relaxed text-text-secondary sm:text-lg">
+                  {FOUNDER_PROFILE.paragraphs.map((p) => <p key={p}>{p}</p>)}
+                </div>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <ButtonAnchor href="#connect" variant="primary" size="lg">
                     Connect with Ali
@@ -157,17 +170,6 @@ export function FounderPage() {
                   </ButtonAnchor>
                   <ButtonAnchor href="#story" variant="secondary" size="lg">Read the Story</ButtonAnchor>
                 </div>
-              </div>
-
-              <div className="mx-auto w-full max-w-sm lg:max-w-none">
-                <Img
-                  src={FOUNDER_PHOTO_HERO.src}
-                  width={FOUNDER_PHOTO_HERO.width}
-                  height={FOUNDER_PHOTO_HERO.height}
-                  alt={`${FOUNDER_NAME}, ${FOUNDER_TITLE} of Vireek`}
-                  priority
-                  className="h-auto w-full rounded-2xl border border-border object-cover"
-                />
               </div>
             </div>
 
@@ -188,30 +190,22 @@ export function FounderPage() {
           </div>
         </section>
 
-        {/* 2. Profile */}
+        {/* 2. Quick facts (the biography itself is in the hero) */}
         <Section id="profile" eyebrowText="Founder profile" title={FOUNDER_PROFILE.title}>
-          <div className="grid gap-10 lg:grid-cols-[1.6fr_1fr]">
-            <div className="space-y-5 text-base leading-relaxed text-text-secondary sm:text-lg">
-              {FOUNDER_PROFILE.paragraphs.map((p) => <p key={p}>{p}</p>)}
-            </div>
-            <aside aria-label="Quick facts" className={`${panel} h-fit p-6`}>
-              <h3 className="text-sm font-semibold text-text-primary">Quick facts</h3>
-              <dl className="mt-4 divide-y divide-border">
-                {FOUNDER_PROFILE.facts.map((f) => (
-                  <div key={f.label} className="py-3">
-                    <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">{f.label}</dt>
-                    <dd className="mt-1 text-sm text-text-primary">{f.value}</dd>
-                  </div>
-                ))}
-                <div className="py-3">
-                  <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">Contact</dt>
-                  <dd className="mt-1 text-sm">
-                    <a href={`mailto:${FOUNDER_EMAIL}`} className="focus-ring underline decoration-border underline-offset-4 hover:decoration-text-primary">{FOUNDER_EMAIL}</a>
-                  </dd>
-                </div>
-              </dl>
-            </aside>
-          </div>
+          <dl className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+            {[...FOUNDER_PROFILE.facts, { label: 'Contact', value: FOUNDER_EMAIL }].map((f) => (
+              <div key={f.label} className="bg-bg-secondary p-6">
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary">{f.label}</dt>
+                <dd className="mt-2 text-base text-text-primary">
+                  {f.label === 'Contact' ? (
+                    <a href={`mailto:${FOUNDER_EMAIL}`} className="focus-ring underline decoration-border underline-offset-4 hover:decoration-text-primary">{f.value}</a>
+                  ) : (
+                    f.value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Section>
 
         {/* 3. Founding story */}
