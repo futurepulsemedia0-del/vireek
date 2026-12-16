@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, LogIn, Phone } from 'lucide-react';
@@ -22,6 +22,14 @@ const WORDMARK_H = 28;
 const COMPACT_ON = 36;
 const COMPACT_OFF = 10;
 const readCompact = (): boolean => typeof window !== 'undefined' && window.scrollY > COMPACT_ON;
+
+/* The full desktop header (logo, mega menu, actions) needs room. Below this width it is never tried. */
+const DESKTOP_QUERY = '(min-width: 1024px)';
+const ROW_GAP = 16; // gap-4 between logo, nav and actions
+const PHONE_SLOT = 44; // 32px phone button + 12px gap
+const FIT_MARGIN = 24; // hysteresis: switch back to desktop only with this much spare room
+const readWide = (): boolean =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_QUERY).matches : true;
 
 /* ------------------------------------------------------------------ */
 /*  Auth-aware actions                                                 */
@@ -67,7 +75,7 @@ function TabletCta() {
   const { t } = useTranslation();
   if (useIsSignedIn()) return null;
   return (
-    <Link to="/signup" className="focus-ring hidden h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent sm:flex lg:hidden">
+    <Link to="/signup" className="focus-ring hidden h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent sm:flex">
       {t('cta.startFreeTrial')}
     </Link>
   );
@@ -121,7 +129,7 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary lg:hidden"
+      className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary"
     >
       <div className="relative flex h-4 w-5 flex-col justify-between">
         <motion.span
@@ -165,6 +173,20 @@ export function SiteHeader() {
   const restoreFocus = useRef(false);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 280, damping: 40, mass: 0.3 });
+  const signedIn = useIsSignedIn();
+
+  // Desktop vs. menu-button layout. The full desktop header is used whenever it really fits; when the page is
+  // zoomed in (or the window is narrow) and it would not fit, the header switches to the same menu-button
+  // layout that small screens use, instead of letting the pills wrap or overflow.
+  const rowRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const navWrapRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const neededRef = useRef(0);
+  const [wide, setWide] = useState(readWide);
+  const [fits, setFits] = useState(true);
+  const [showPhone, setShowPhone] = useState(false);
+  const desktop = wide && fits;
 
   const closeDrawer = useCallback((restore = false) => {
     restoreFocus.current = restore;
@@ -216,16 +238,52 @@ export function SiteHeader() {
     setDrawerOpen(false);
   }, [pathname]);
 
-  // Close if the viewport grows into the desktop layout (the drawer is hidden there).
+  // Track the lg breakpoint (browser zoom changes the CSS width, so zooming fires this too).
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setDrawerOpen(false);
-    };
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setWide(mq.matches);
+    onChange();
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // Decide whether the full desktop header fits. Measured before paint, so there is no flash of a broken header.
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    if (!row || !wide) return;
+    const measure = () => {
+      const available = row.clientWidth;
+      if (!fits) {
+        if (neededRef.current > 0 && available >= neededRef.current + FIT_MARGIN) setFits(true);
+        return;
+      }
+      const logoW = logoRef.current?.offsetWidth ?? 0;
+      const navW = navWrapRef.current?.offsetWidth ?? 0;
+      const actionsW = actionsRef.current?.offsetWidth ?? 0;
+      const base = logoW + navW + (actionsW - (showPhone ? PHONE_SLOT : 0)) + ROW_GAP * 2;
+      neededRef.current = base;
+      if (base > available) {
+        setFits(false);
+        return;
+      }
+      setShowPhone((prev) => (prev ? base + PHONE_SLOT <= available : base + PHONE_SLOT + FIT_MARGIN <= available));
+    };
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    [row, navWrapRef.current, actionsRef.current].forEach((el) => el && ro?.observe(el));
+    window.addEventListener('resize', measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [wide, fits, showPhone, signedIn, t]);
+
+  // The drawer only exists in the menu-button layout; close it if the desktop layout takes over.
+  useEffect(() => {
+    if (desktop) setDrawerOpen(false);
+  }, [desktop]);
 
   // Escape closes; Tab is trapped inside the drawer (list re-read on every keypress,
   // because the accordion adds and removes links while it is open).
@@ -289,11 +347,9 @@ export function SiteHeader() {
         />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div
-            className="relative flex items-center justify-between gap-4 py-3 xl:grid xl:grid-cols-[1fr_auto_1fr]"
-          >
+          <div ref={rowRef} className="relative flex items-center justify-between gap-4 py-3">
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
-            <div className="shrink-0 xl:col-start-2 xl:row-start-1" style={{ width: wordmarkWidth(WORDMARK_H) }}>
+            <div ref={logoRef} className="shrink-0" style={{ width: wordmarkWidth(WORDMARK_H) }}>
               <Link
                 to="/"
                 className="focus-ring inline-flex rounded-lg transition-opacity duration-200 hover:opacity-90"
@@ -303,29 +359,38 @@ export function SiteHeader() {
               </Link>
             </div>
 
-            <div className="flex items-center xl:col-start-1 xl:row-start-1 xl:justify-self-start">
-              <DesktopMegaNav />
-            </div>
+            {desktop && (
+              <div ref={navWrapRef} className="flex shrink-0 items-center">
+                <DesktopMegaNav />
+              </div>
+            )}
 
-            <div className="flex items-center gap-2 sm:gap-3 xl:col-start-3 xl:row-start-1 xl:justify-self-end">
-              <a
-                href={SARAH_PHONE}
-                aria-label={t('cta.talkToSarah')}
-                title={t('cta.talkToSarah')}
-                className="focus-ring hidden h-8 w-8 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary xl:flex"
-              >
-                <Phone size={14} aria-hidden="true" />
-              </a>
-              <DesktopActions />
-              <TabletCta />
-              <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
+            <div ref={actionsRef} className="flex shrink-0 items-center gap-2 sm:gap-3">
+              {desktop && showPhone && (
+                <a
+                  href={SARAH_PHONE}
+                  aria-label={t('cta.talkToSarah')}
+                  title={t('cta.talkToSarah')}
+                  className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary"
+                >
+                  <Phone size={14} aria-hidden="true" />
+                </a>
+              )}
+              {desktop ? (
+                <DesktopActions />
+              ) : (
+                <>
+                  <TabletCta />
+                  <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
+                </>
+              )}
             </div>
           </div>
         </div>
       </motion.header>
 
       <AnimatePresence>
-        {drawerOpen && (
+        {drawerOpen && !desktop && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
@@ -334,7 +399,7 @@ export function SiteHeader() {
               transition={{ duration: 0.2 }}
               onClick={() => closeDrawer(true)}
               aria-hidden="true"
-              className="fixed inset-0 z-overlay bg-overlay/60 backdrop-blur-md lg:hidden"
+              className="fixed inset-0 z-overlay bg-overlay/60 backdrop-blur-md"
             />
             <motion.aside
               ref={drawerRef}
@@ -345,7 +410,7 @@ export function SiteHeader() {
               animate={{ x: 0 }}
               exit={{ x: isRtl ? '-100%' : '100%' }}
               transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
-              className="fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border lg:hidden"
+              className="fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
             >
               <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
