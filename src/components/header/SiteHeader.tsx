@@ -10,6 +10,8 @@ import { DesktopMegaNav } from '@/components/header/MegaMenu';
 import { MobileNav } from '@/components/header/MobileNav';
 import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
 import { ScrollWordmark, wordmarkWidth } from '@/components/brand/ScrollWordmark';
+import { HeaderAccount } from '@/components/header/HeaderAccount';
+import { Tooltip } from '@/components/ui/Tooltip';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -53,10 +55,13 @@ function DesktopActions() {
 
   if (signedIn) {
     return (
-      <Link to="/dashboard" className={primary}>
-        <LayoutDashboard size={13} className="relative" aria-hidden="true" />
-        <span className="relative">Dashboard</span>
-      </Link>
+      <>
+        <Link to="/dashboard" className={primary}>
+          <LayoutDashboard size={13} className="relative" aria-hidden="true" />
+          <span className="relative">Dashboard</span>
+        </Link>
+        <HeaderAccount />
+      </>
     );
   }
   return (
@@ -367,14 +372,15 @@ export function SiteHeader() {
 
             <div ref={actionsRef} className="flex shrink-0 items-center gap-2 sm:gap-3">
               {desktop && showPhone && (
-                <a
-                  href={SARAH_PHONE}
-                  aria-label={t('cta.talkToSarah')}
-                  title={t('cta.talkToSarah')}
-                  className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary"
-                >
-                  <Phone size={14} aria-hidden="true" />
-                </a>
+                <Tooltip content={t('cta.talkToSarah')} side="bottom" delayMs={150}>
+                  <a
+                    href={SARAH_PHONE}
+                    aria-label={t('cta.talkToSarah')}
+                    className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary"
+                  >
+                    <Phone size={14} aria-hidden="true" />
+                  </a>
+                </Tooltip>
               )}
               {desktop ? (
                 <DesktopActions />
