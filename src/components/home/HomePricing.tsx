@@ -45,7 +45,7 @@ export function HomePricing() {
               }`}
             >
               {c === 'monthly' ? 'Monthly' : 'Annual'}
-              {c === 'annual' && MAX_SAVING > 0 && <span className="ms-1.5 text-xs font-normal">Save up to {MAX_SAVING}%</span>}
+              {c === 'annual' && MAX_SAVING > 0 && <span className="ms-1.5 text-xs font-normal text-success-text">Save up to {MAX_SAVING}%</span>}
             </button>
           ))}
         </div>
@@ -57,11 +57,11 @@ export function HomePricing() {
             const { href, external } = resolvePlanTarget(plan.id, billing, user?.id);
             const label = plan.ctaLabel;
             return (
-              <li key={plan.id} className={`${panel} flex min-w-0 flex-col p-6 ${plan.recommended ? 'border-text-primary' : ''}`}>
+              <li key={plan.id} className={`${panel} flex min-w-0 flex-col p-6 ${plan.recommended ? 'border-accent-graphic' : ''}`}>
                 <h3 className="flex items-center gap-2 text-lg font-semibold text-text-primary">
                   {plan.name}
                   {plan.recommended && (
-                    <span className="rounded-full bg-bg-tertiary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-text-secondary">Recommended</span>
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-on-accent">Recommended</span>
                   )}
                 </h3>
                 <p className="mt-1 min-h-[2.5rem] text-sm text-text-secondary">{plan.tagline}</p>
@@ -77,15 +77,15 @@ export function HomePricing() {
                 </p>
                 <ul className="mt-4 flex-1 space-y-2 text-sm text-text-primary">
                   {plan.features.slice(0, 4).map((f) => (
-                    <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-text-secondary" aria-hidden="true" />{f}</li>
+                    <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-success-graphic" aria-hidden="true" />{f}</li>
                   ))}
                 </ul>
                 {external ? (
-                  <ButtonAnchor href={href} variant={plan.recommended ? 'primary' : 'secondary'} className="mt-6 w-full" onClick={() => trackHomeCta('pricing_plan', { plan: plan.id, billing })}>
+                  <ButtonAnchor href={href} variant={plan.recommended ? 'primary' : 'ink'} className="mt-6 w-full" onClick={() => trackHomeCta('pricing_plan', { plan: plan.id, billing })}>
                     {label}<span className="sr-only"> — {plan.name}</span>
                   </ButtonAnchor>
                 ) : (
-                  <ButtonLink to={href} variant={plan.recommended ? 'primary' : 'secondary'} className="mt-6 w-full" onClick={() => trackHomeCta('pricing_plan', { plan: plan.id, billing })}>
+                  <ButtonLink to={href} variant={plan.recommended ? 'primary' : 'ink'} className="mt-6 w-full" onClick={() => trackHomeCta('pricing_plan', { plan: plan.id, billing })}>
                     {label}<span className="sr-only"> — {plan.name}</span>
                   </ButtonLink>
                 )}
