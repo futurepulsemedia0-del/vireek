@@ -148,6 +148,7 @@ function useSiteSections(): SiteSection[] {
           { label: 'About', href: '/about' },
           { label: 'Manifesto', href: '/manifesto' },
           { label: 'Leadership & Advisors', href: '/leadership' },
+          { label: 'Founder', href: '/founder' },
           { label: 'Culture & Values', href: '/culture' },
           { label: 'Contact', href: '/contact' },
           { label: 'Status', href: '/status' },
