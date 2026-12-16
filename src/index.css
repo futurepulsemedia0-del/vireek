@@ -164,6 +164,35 @@ body {
   }
 
   /*
+   * v6 utilities (scripts/color/palette.mjs):
+   *  .bg-spectrum   4px brand ribbon: Clay, yellow, green, blue, Blurple (decorative; graphic tokens >= 3:1)
+   *  .bg-ink-glow   glow for the black .bg-surface-inverse band; peak alphas = INK_GLOW_ALPHA in palette.mjs (keep in sync)
+   */
+  .bg-spectrum {
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--accent-graphic)),
+      rgb(var(--warning-graphic)),
+      rgb(var(--success-graphic)),
+      rgb(var(--info-graphic)),
+      rgb(var(--cta-graphic))
+    );
+  }
+  .bg-ink-glow {
+    background-image:
+      radial-gradient(ellipse 60% 90% at 12% -10%, rgb(var(--aurora-1) / 0.22), transparent 62%),
+      radial-gradient(ellipse 55% 80% at 92% 0%, rgb(var(--aurora-3) / 0.22), transparent 62%),
+      radial-gradient(ellipse 50% 70% at 55% 125%, rgb(var(--cta-graphic) / 0.28), transparent 62%);
+  }
+  @media (prefers-contrast: more) {
+    .bg-ink-glow { background-image: none; }
+  }
+  .a11y-high-contrast .bg-ink-glow { background-image: none; }
+  @media (forced-colors: active) {
+    .bg-spectrum, .bg-ink-glow { background-image: none; }
+  }
+
+  /*
    * Icon scale + touch-target tokens (docs/design/ICON_SCALE.md).
    * Four icon sizes, one constant stroke. rem-based so icons follow the user's font-size setting.
    * `.hit-area` expands the tappable area of a small control to >= 44x44 CSS px WITHOUT changing its visual box,
@@ -434,8 +463,8 @@ html {
 }
 .logo-marquee[data-entered='true'] { opacity: 1; transform: translate3d(0, 0, 0); }
 .logo-marquee__viewport {
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
 }
 .logo-marquee__track {
   animation: logo-marquee var(--marquee-duration) linear infinite;
