@@ -17,7 +17,7 @@ export const STATIC_PUBLIC_PATHS = [
   '/', '/audit', '/privacy', '/cookies', '/terms', '/dpa', '/subprocessors', '/refund-policy', '/sla',
   '/acceptable-use-policy', '/responsible-ai', '/trademark-policy', '/vulnerability-disclosure',
   '/ccpa', '/accessibility-statement', '/gdpr-dpa', '/faq', '/help', '/about', '/manifesto',
-  '/leadership', '/docs', '/blog', '/report', '/podcast', '/glossary', '/testimonials', '/contact',
+  '/leadership', '/founder', '/docs', '/blog', '/report', '/podcast', '/glossary', '/testimonials', '/contact',
   '/services', '/features', '/features/lead-qualification', '/features/sms-text-back',
   '/features/whatsapp-instagram-dm', '/features/live-escalation', '/platform', '/compare',
   '/compare/matrix', '/switch', '/ai-receptionist-vs-human-receptionist', '/open-voice-benchmark', '/industries', '/pricing',
@@ -243,5 +243,3 @@ export function appRoutesManifest() {
     prerenderedPatterns: PRERENDERED_PATTERNS,
   };
 }
-
-
