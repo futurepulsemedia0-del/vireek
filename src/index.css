@@ -239,6 +239,12 @@ body {
       0 0 0 2px rgb(var(--bg-primary)),
       0 0 0 5px rgb(var(--accent-primary));
   }
+  /* Black footer: the focus ring must read on the inverse panel (page-coloured ring would turn dark-on-dark). */
+  [data-site-footer] .focus-ring:focus-visible {
+    box-shadow:
+      0 0 0 2px rgb(var(--surface-inverse)),
+      0 0 0 5px rgb(var(--on-inverse));
+  }
   @media (forced-colors: active) {
     .focus-ring:focus-visible {
       outline-color: Highlight;
