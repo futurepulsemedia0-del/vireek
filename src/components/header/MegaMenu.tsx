@@ -247,18 +247,18 @@ export function DesktopMegaNav() {
       onBlur={onWrapBlur}
     >
       <nav aria-label="Main">
-        <ul className="flex items-center gap-1">
+        <ul className="flex items-center gap-2">
           {NAV_ITEMS.map((item, index) => {
             const label = t(item.labelKey);
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-[0.9375rem] font-medium tracking-[-0.005em] transition-colors duration-150 ${
+            const cls = `focus-ring group relative inline-flex h-[30px] items-center gap-1.5 rounded-full border px-3.5 text-[0.8125rem] font-normal leading-none transition-colors duration-150 ${
               open
                 ? 'border-text-primary bg-text-primary text-bg-primary'
                 : active
-                  ? 'border-border bg-bg-tertiary text-text-primary'
-                  : 'border-border bg-bg-secondary/60 text-text-primary hover:bg-bg-tertiary'
+                  ? 'border-border/60 bg-bg-tertiary text-text-primary'
+                  : 'border-border/50 bg-bg-tertiary/70 text-text-primary hover:bg-bg-tertiary'
             }`;
             return (
               <li key={item.id}>
@@ -278,7 +278,7 @@ export function DesktopMegaNav() {
                     onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen(item.id)}
                   >
                     {label}
-                    <ChevronDown size={12} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={12} strokeWidth={1.75} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
