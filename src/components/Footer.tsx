@@ -677,9 +677,6 @@ export function Footer() {
         {/* Copyright and social | mission | log in */}
         <div className={`${ROW} pb-16 pt-2`}>
           <div className="flex flex-col items-start gap-4">
-            <p className="max-w-xs text-sm leading-relaxed text-on-inverse-muted">
-              © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
-            </p>
             <ul className="-ms-3 flex flex-wrap items-center">
               {SOCIAL_LINKS.map(({ label, href, icon }) => (
                 <li key={href}>
@@ -769,6 +766,10 @@ export function Footer() {
               <EndorsementStructuredData />
             </div>
           )}
+
+          <p>
+            © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
+          </p>
         </div>
       </div>
     </footer>
