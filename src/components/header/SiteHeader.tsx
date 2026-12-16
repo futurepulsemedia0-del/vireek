@@ -290,10 +290,10 @@ export function SiteHeader() {
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div
-            className="relative flex items-center justify-between gap-4 py-3"
+            className="relative flex items-center justify-between gap-4 py-3 xl:grid xl:grid-cols-[1fr_auto_1fr]"
           >
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
-            <div className="shrink-0" style={{ width: wordmarkWidth(WORDMARK_H) }}>
+            <div className="shrink-0 xl:col-start-2 xl:row-start-1" style={{ width: wordmarkWidth(WORDMARK_H) }}>
               <Link
                 to="/"
                 className="focus-ring inline-flex rounded-lg transition-opacity duration-200 hover:opacity-90"
@@ -303,9 +303,11 @@ export function SiteHeader() {
               </Link>
             </div>
 
-            <DesktopMegaNav />
+            <div className="flex items-center xl:col-start-1 xl:row-start-1 xl:justify-self-start">
+              <DesktopMegaNav />
+            </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 xl:col-start-3 xl:row-start-1 xl:justify-self-end">
               <a
                 href={SARAH_PHONE}
                 aria-label={t('cta.talkToSarah')}
