@@ -32,7 +32,7 @@ export function FounderNote() {
               to="/founder"
               className="focus-ring group inline-flex items-center gap-3 rounded-lg"
             >
-              <span className="relative h-14 w-14 shrink-0" aria-hidden="true">
+              <span className="relative h-[72px] w-[72px] shrink-0" aria-hidden="true">
                 <svg
                   viewBox="0 0 56 56"
                   className="absolute inset-0 h-full w-full animate-spin text-[#0A84FF] motion-reduce:animate-none"
@@ -45,18 +45,20 @@ export function FounderNote() {
                     r="26"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.75"
                     strokeLinecap="round"
                     strokeDasharray="7 4.669"
                   />
                 </svg>
-                <Img
-                  src={PHOTO.src}
-                  width={PHOTO.width}
-                  height={PHOTO.height}
-                  decorative
-                  className="absolute inset-[6px] h-11 w-11 rounded-full object-cover object-top transition-opacity group-hover:opacity-90"
-                />
+                <span className="absolute inset-[7px] overflow-hidden rounded-full bg-[#d7d7d7]">
+                  <Img
+                    src={PHOTO.src}
+                    width={PHOTO.width}
+                    height={PHOTO.height}
+                    decorative
+                    className="absolute left-1/2 top-0 h-auto w-[85%] -translate-x-1/2 transition-opacity group-hover:opacity-90"
+                  />
+                </span>
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-sm font-semibold text-text-primary underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-text-primary">
