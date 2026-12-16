@@ -33,7 +33,7 @@ export type TourKey = (typeof TOUR_KEYS)[number];
 export const TOUR_TRADES = ['hvac', 'plumbing', 'electrical', 'roofing'] as const;
 export type TourTrade = (typeof TOUR_TRADES)[number];
 /** Seconds per card the visitor can choose. The first one is the default. */
-export const TOUR_SECONDS = [3, 2, 5] as const;
+export const TOUR_SECONDS = [2, 3, 5] as const;
 type Tone = 'cta' | 'info' | 'success' | 'warning' | 'danger' | 'neutral' | 'inverse';
 
 interface TourItem { key: TourKey; icon: LucideIcon; tone: Tone; href: string }
