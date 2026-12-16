@@ -1187,6 +1187,7 @@ function AppRoutes() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/manifesto" element={<ManifestoPage />} />
         <Route path="/leadership" element={<LeadershipPage />} />
+        <Route path="/founder" element={<FounderPage />} />
         <Route path="/docs" element={<DeveloperDocsPage />} />
         <Route path="/blog" element={<BlogIndexPage />} />
         <Route path="/state-of-home-service-calls" element={<StateOfCallsReportPage />} />
