@@ -154,7 +154,7 @@ export function NoticeDialog({ window: w, customerName, businessName, onClose, o
         )}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="focus-ring min-h-[44px] rounded-xl border border-border px-4 text-sm text-text-primary">{t('actions.close')}</button>
-          <button type="button" disabled={!canSave} onClick={() => void save()} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50">{t('actions.save')}</button>
+          <button type="button" disabled={!canSave} onClick={() => void save()} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50">{t('actions.save')}</button>
         </div>
       </div>
     </div>
