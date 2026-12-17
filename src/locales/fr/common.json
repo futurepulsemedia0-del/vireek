@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "Pause", "play": "Lecture" },
   "nav": {
     "features": "Fonctionnalités",
     "platform": "Plateforme",
