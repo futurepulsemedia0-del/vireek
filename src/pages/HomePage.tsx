@@ -14,7 +14,7 @@ import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
 // Everything below the fold is code-split so the hero paints without waiting on it.
 const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then((m) => ({ default: m.CostOfSilence })));
 const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) => ({ default: m.PlatformMap })));
-const FeatureTour = lazy(() => import('@/components/home/FeatureTour').then((m) => ({ default: m.FeatureTour })));
+const Spotlight = lazy(() => import('@/components/home/Spotlight').then((m) => ({ default: m.Spotlight })));
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
 const ProductProof = lazy(() => import('@/components/home/ProductProof').then((m) => ({ default: m.ProductProof })));
@@ -97,7 +97,7 @@ export function HomePage() {
         <Slot minHeight={780} anchorId="calls-in-the-dark"><CallsInTheDark /></Slot>
         <Slot minHeight={640}><CostOfSilence /></Slot>
         <Slot minHeight={760} anchorId="emergencies"><EmergencyPanels /></Slot>
-        <Slot minHeight={960} anchorId="tour"><FeatureTour /></Slot>
+        <Slot minHeight={830} anchorId="tour"><Spotlight /></Slot>
         <Slot minHeight={1100} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
