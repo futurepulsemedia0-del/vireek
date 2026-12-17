@@ -227,7 +227,7 @@ export function StoredValueCard() {
             type="button"
             onClick={() => void onSave()}
             disabled={busy}
-            className="focus-ring rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            className="focus-ring rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50"
           >
             {t('settings.save')}
           </button>
