@@ -20,6 +20,7 @@ import {
   AuthIconBadge,
 } from '@/components/auth/AuthParts';
 import { AuthShowcase } from '@/components/auth/AuthShowcase';
+import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
@@ -259,6 +260,8 @@ useEffect(() => {
 
   return (
       <AuthShell formMark={false} side={<AuthShowcase variant="signup" />}>
+      {/* Phone/tablet only; desktop shows the same mark in the side panel. */}
+      <AuthBrandMark placement="form" motion="animated" />
       <AuthStepTransition stepKey={step}>
       {step === 'verify' ? (
         <div className="flex flex-col items-center text-center">
