@@ -136,7 +136,7 @@ export function ExportProfileEditor({ initial, defaultManufacturer, onClose, onS
         )}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="focus-ring min-h-[44px] rounded-xl border border-border px-4 text-sm text-text-primary">Cancel</button>
-          <button type="button" disabled={busy} onClick={() => void save()} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50">Save format</button>
+          <button type="button" disabled={busy} onClick={() => void save()} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50">Save format</button>
         </div>
       </div>
     </div>
