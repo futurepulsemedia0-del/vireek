@@ -27,6 +27,9 @@ const TRADE_DEFS: readonly TradeDef[] = [
 ];
 const SCENARIOS = ['a', 'b'] as const;
 const FADE_MS = 180;
+/** Time between two automatic steps, cross-fade included. */
+const ROTATE_MS = 2000;
+const DWELL_MS = ROTATE_MS - FADE_MS;
 
 /**
  * "Every trade has its own 2 a.m. call": a trade picker, a living canvas scene that reacts to the pointer,
@@ -40,6 +43,11 @@ export function EmergencyPanels() {
   const [fading, setFading] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
+  // Rotation waits while the visitor is reading or operating the section.
+  const rotating = loop.running && !hovered && !keyboardFocus;
   const pointer = useRef(createPointer());
   const palette = useRef<Palette>(FALLBACK_PALETTE);
 
@@ -67,6 +75,30 @@ export function EmergencyPanels() {
       setFading(false);
     }, FADE_MS);
   };
+
+  useEffect(() => {
+    if (!rotating || fading) return;
+    const id = window.setTimeout(() => {
+      const trade = (active.trade + 1) % TRADE_DEFS.length;
+      // Each full lap switches to the other example call, so all of them get shown.
+      const scenario = trade === 0 ? (active.scenario + 1) % SCENARIOS.length : active.scenario;
+      select(trade, scenario);
+    }, DWELL_MS);
+    return () => window.clearTimeout(id);
+    // `select` is recreated on every render; depending on it would restart the countdown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rotating, fading, active]);
+
+  // Keep the selected trade visible in the horizontally scrolling list on small screens,
+  // without ever scrolling the page itself.
+  useEffect(() => {
+    const list = listRef.current;
+    const tab = tabRefs.current[active.trade];
+    if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+    const l = list.getBoundingClientRect();
+    const b = tab.getBoundingClientRect();
+    list.scrollBy?.({ left: b.left - l.left - (l.width - b.width) / 2, behavior: loop.reduced ? 'auto' : 'smooth' });
+  }, [active.trade, loop.reduced]);
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
@@ -102,8 +134,15 @@ export function EmergencyPanels() {
         <h2 id="emergencies-heading" className={h2}>{t('emergencies.title')}</h2>
         <p className={lead}>{t('emergencies.lead')}</p>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-12">
+        <div
+          className="mt-10 grid gap-4 lg:grid-cols-12"
+          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHovered(true); }}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={(e) => setKeyboardFocus(e.target.matches(':focus-visible'))}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setKeyboardFocus(false); }}
+        >
           <div
+            ref={listRef}
             role="tablist"
             aria-label={t('emergencies.tabsLabel')}
             onKeyDown={onTabKeyDown}
@@ -122,12 +161,19 @@ export function EmergencyPanels() {
                   aria-controls="emergencies-panel"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => select(i, 0)}
-                  className={`focus-ring min-h-touch shrink-0 rounded-lg border px-4 py-3 text-start transition-colors duration-base motion-reduce:transition-none lg:w-full ${
+                  className={`focus-ring relative min-h-touch shrink-0 overflow-hidden rounded-lg border px-4 py-3 text-start transition-colors duration-base motion-reduce:transition-none lg:w-full ${
                     selected ? 'border-text-primary bg-bg-secondary text-text-primary' : 'border-border text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   <span className="block text-sm font-semibold">{t(`emergencies.trades.${trade.id}.name`)}</span>
                   <span className="mt-0.5 block font-display text-lg leading-tight">{t(`emergencies.trades.${trade.id}.word`)}</span>
+                  {selected && rotating && !fading && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-rotate-progress bg-text-primary rtl:origin-right"
+                      style={{ animationDuration: `${DWELL_MS}ms` }}
+                    />
+                  )}
                 </button>
               );
             })}
@@ -170,7 +216,7 @@ export function EmergencyPanels() {
                 <MotionPauseButton loop={loop} />
               </div>
 
-              <div className={`absolute inset-x-0 bottom-0 z-10 bg-bg-primary/80 p-5 sm:p-8 ${fadeClass}`} aria-live="polite">
+              <div className={`absolute inset-x-0 bottom-0 z-10 bg-bg-primary/80 p-5 sm:p-8 ${fadeClass}`} aria-live={rotating ? 'off' : 'polite'}>
                 <p className="font-display text-display-xl leading-none text-text-primary sm:text-display-2xl">{t(`${key}.word`)}</p>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   <div>
