@@ -17,7 +17,7 @@ export function Hero() {
     <section id="top" aria-labelledby="hero-heading" className="pt-28 pb-14 sm:pt-32 sm:pb-20 lg:pt-36">
       <div className={`${container} grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16`}>
         <div className="text-start">
-          <p className="inline-block rounded-lg border border-accent-subtle-border bg-accent-subtle px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
+          <p className="inline-block text-sm font-medium text-text-secondary">
             AI receptionist for {TRADES.map((t) => t.toLowerCase()).slice(0, 3).join(', ')} &amp; roofing contractors
           </p>
 
