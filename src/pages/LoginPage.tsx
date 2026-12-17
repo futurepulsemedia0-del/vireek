@@ -7,7 +7,6 @@ import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
 import {
   AuthShell,
-  AuthSidePanel,
   AuthInput,
   AuthBanner,
   AuthDivider,
@@ -18,6 +17,7 @@ import {
   AuthBackLink,
   AuthIconBadge,
 } from '@/components/auth/AuthParts';
+import { AuthShowcase } from '@/components/auth/AuthShowcase';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { PlatformEndorsement } from '@/components/brand/PlatformEndorsement';
 import { PasskeyButton, PhoneButton } from '@/components/auth/SocialAuthButtons';
@@ -420,7 +420,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell formMark={false} side={<AuthSidePanel motion="animated" />}>
+    <AuthShell formMark={false} side={<AuthShowcase variant="login" />}>
       <AuthStepTransition stepKey={step}>
         {step === 'confirm-email' ? (
           <div className="flex flex-col items-center text-center">
@@ -578,32 +578,12 @@ export function LoginPage() {
               </p>
             </div>
 
-                       {passkeysAvailable && (
-              <div className="mb-3">
-                <PasskeyButton
-                  onClick={handlePasskeySignIn}
-                  loading={passkeyLoading}
-                  disabled={submitting || googleLoading}
-                  label="Sign in with a passkey"
-                />
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-3">
-              <GoogleButton
-                onClick={handleGoogleSignIn}
-                loading={googleLoading}
-                disabled={submitting || passkeyLoading}
-                label="Google"
-              />
-              <PhoneButton
-                onClick={() => {
-                  setAuthError('');
-                  setStep('phone-entry');
-                }}
-                disabled={submitting || passkeyLoading || googleLoading}
-                label="Phone"
-              />
-            </div>
+            <GoogleButton
+              onClick={handleGoogleSignIn}
+              loading={googleLoading}
+              disabled={submitting || passkeyLoading}
+              label="Continue with Google"
+            />
 
             <AuthDivider />
 
@@ -697,25 +677,44 @@ export function LoginPage() {
                     : 'Sending link…'
                 }
               />
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSignInMode((m) => (m === 'password' ? 'magic-link' : 'password'));
-                  setAuthError('');
-                }}
-                className="focus-ring block w-full text-center text-sm font-medium text-text-secondary transition-colors hover:text-accent"
-              >
-                {signInMode === 'password' ? 'Sign in with a magic link instead' : 'Sign in with a password instead'}
-              </button>
-
-              <Link
-                to="/sso-login"
-                className="focus-ring block w-full text-center text-sm font-medium text-text-secondary transition-colors hover:text-accent"
-              >
-                Sign in with company SSO
-              </Link>
             </form>
+
+            <details className="mt-5 text-center">
+              <summary className="focus-ring cursor-pointer rounded text-sm font-medium text-text-secondary hover:text-accent">
+                Other ways to sign in
+              </summary>
+              <div className="mt-3 space-y-3">
+                {passkeysAvailable && (
+                  <PasskeyButton
+                    onClick={handlePasskeySignIn}
+                    loading={passkeyLoading}
+                    disabled={submitting || googleLoading}
+                    label="Sign in with a passkey"
+                  />
+                )}
+                <PhoneButton
+                  onClick={() => {
+                    setAuthError('');
+                    setStep('phone-entry');
+                  }}
+                  disabled={submitting || passkeyLoading || googleLoading}
+                  label="Sign in with phone"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSignInMode((m) => (m === 'password' ? 'magic-link' : 'password'));
+                    setAuthError('');
+                  }}
+                  className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent"
+                >
+                  {signInMode === 'password' ? 'Sign in with a magic link instead' : 'Sign in with a password instead'}
+                </button>
+                <Link to="/sso-login" className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent">
+                  Sign in with company SSO
+                </Link>
+              </div>
+            </details>
 
             {/* Footer */}
             <div className="mt-8 border-t border-border pt-6 text-center">
