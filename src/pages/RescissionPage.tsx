@@ -152,7 +152,7 @@ export function RescissionPage() {
                   {!final && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {w.status === 'pending_notice' && (
-                        <button type="button" onClick={() => setNotice(w)} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-white">{t('actions.recordNotice')}</button>
+                        <button type="button" onClick={() => setNotice(w)} className="focus-ring min-h-[44px] rounded-xl bg-accent px-4 text-sm font-medium text-on-accent">{t('actions.recordNotice')}</button>
                       )}
                       <button type="button" onClick={() => setCancel(w)} className="focus-ring min-h-[44px] rounded-xl border border-border px-4 text-sm text-text-primary">{t('actions.recordCancellation')}</button>
                       <button type="button" onClick={() => void makeLink(w)} className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border px-4 text-sm text-text-primary">
