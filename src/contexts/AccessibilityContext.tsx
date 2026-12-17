@@ -13,34 +13,6 @@ export type { AccessibilitySettings, ColorBlindMode } from '@/lib/a11y/settings'
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
-const DEFAULT_SETTINGS: AccessibilitySettings = {
-  textSize: 1,
-  contentScale: 1,
-  readableFont: false,
-  dyslexiaFont: false,
-  largeCursor: false,
-  highlightLinks: false,
-  highlightHeadings: false,
-  strongFocus: false,
-  highContrast: false,
-  invertColors: false,
-  grayscale: false,
-  monochrome: false,
-  highSaturation: false,
-  lowSaturation: false,
-  darkContrast: false,
-  lightContrast: false,
-  readingMode: false,
-  lineHeight: 1.6,
-  letterSpacing: 0,
-  wordSpacing: 0,
-  reduceMotion: false,
-  stopAnimations: false,
-  hideImages: false,
-  highlightKeyboardFocus: false,
-  screenReaderMode: false,
-};
-
 /* ------------------------------------------------------------------ */
 /*  Profiles                                                           */
 /* ------------------------------------------------------------------ */
