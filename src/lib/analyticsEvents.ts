@@ -153,6 +153,19 @@ export const EVENT_REGISTRY = {
   sign_up: ev('growth', 'Trial signup completed (GA4 recommended event).', { method: str('Signup method') }),
   generate_lead: ev('growth', 'Lead generated (GA4 recommended event).', { lead_source: str('"signup" or "demo"') }),
   demo_booked: ev('growth', 'Demo booked.', { days_until_demo: num('Whole days until the demo; absent if unknown', true) }),
+  // ---- Homepage ---------------------------------------------------------------------------------------------
+  home_cta_click: ev('growth', 'A homepage call-to-action was clicked.', {
+    cta_id: str('CTA id (HomeCtaId in homeAnalytics.ts)'),
+    target: str('Optional sub-target of the CTA', true),
+    source: str('Optional section the CTA sits in', true),
+    offer: str('Optional offer the CTA promotes', true),
+  }),
+  home_scroll_depth: ev('growth', 'Homepage scroll milestone reached (once per page view).', { percent: num('25, 50, 75 or 100') }),
+  demo_start: ev('growth', 'A live demo was started on the homepage.', { mode: str('"voice", "chat", "phone" or "fallback_transcript"') }),
+  sample_call_play: ev('growth', 'The sample call was played (first play per page view).', {}),
+  sample_call_progress: ev('growth', 'The sample call was listened to up to a quarter milestone.', { percent: num('25, 50 or 75') }),
+  sample_call_complete: ev('growth', 'The sample call played to the end.', {}),
+  sample_call_error: ev('growth', 'The sample call could not be played in this browser.', {}),
 } as const satisfies Readonly<Record<string, EventDef>>;
 
 export type EventRegistry = typeof EVENT_REGISTRY;
