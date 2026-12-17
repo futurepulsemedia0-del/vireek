@@ -21,7 +21,7 @@ import './featureTour.css';
 /*  previous card slides out at the start. The row loops forever.       */
 /*                                                                      */
 /*  Copy lives in locales/en/home.json under `tour`.                    */
-/*  Photos: drop public/tour/<key>.jpg (key = TOUR_KEYS) and it covers  */
+/*  Photos: drop public/images/spotlight/<key>.webp (key = TOUR_KEYS)   */
 /*  that card's artwork. A missing file is skipped without any error.   */
 /*  Every screen in the cards is an illustration with made-up data and  */
 /*  says so. Claims are limited to what the repo supports               */
@@ -402,7 +402,7 @@ export function FeatureTour() {
     const im = new Image();
     im.onload = () => setPhoto((p) => ({ ...p, [key]: 'ok' }));
     im.onerror = () => setPhoto((p) => ({ ...p, [key]: 'no' }));
-    im.src = `/tour/${key}.jpg`;
+    im.src = `/images/spotlight/${key}.webp`;
     return () => { im.onload = null; im.onerror = null; };
   }, [active, count, photo]);
 
@@ -537,7 +537,7 @@ export function FeatureTour() {
                     {photo[it.key] !== 'no' && (
                       <img
                         className="ft-photo"
-                        src={`/tour/${it.key}.jpg`}
+                        src={`/images/spotlight/${it.key}.webp`}
                         alt=""
                         decoding="async"
                         draggable={false}
