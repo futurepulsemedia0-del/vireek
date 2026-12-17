@@ -1,0 +1,50 @@
+/* src/components/support/supportAgent.css
+   Brand skin for Vireek Support: ink surface, brand accent rim, brand-orange spark.
+   Uses the site's design tokens only, so light and dark themes follow automatically. */
+
+.vk-agent-brand {
+  background: rgb(var(--surface-inverse));
+  color: rgb(var(--on-inverse));
+}
+
+/* The spark in the agent icon takes the brand's orange dot, like the Vireek mark. */
+.vk-agent-brand svg circle[fill='currentColor'] {
+  fill: rgb(var(--accent-graphic));
+}
+
+.vk-agent-launcher {
+  border: 2px solid rgb(var(--accent-primary));
+  box-shadow: 0 14px 30px -12px rgb(var(--accent-primary) / 0.65);
+}
+
+.vk-agent-panel {
+  box-shadow:
+    0 28px 60px -24px rgb(var(--accent-primary) / 0.45),
+    0 10px 28px -14px rgb(0 0 0 / 0.3);
+}
+
+.vk-agent-header {
+  background: rgb(var(--surface-inverse));
+  color: rgb(var(--on-inverse));
+  border-bottom: 3px solid rgb(var(--accent-primary));
+}
+
+.vk-agent-mark {
+  border: 1px solid rgb(var(--on-inverse) / 0.2);
+}
+
+.vk-agent-muted {
+  color: rgb(var(--on-inverse-muted));
+}
+
+.vk-agent-close:hover {
+  background: rgb(var(--on-inverse) / 0.12);
+}
+
+.vk-agent-tab-on {
+  box-shadow: inset 0 -2px 0 rgb(var(--accent-primary));
+}
+
+@media (forced-colors: active) {
+  .vk-agent-tab-on { outline: 2px solid Highlight; }
+}
