@@ -1,11 +1,10 @@
 import { useState, FormEvent, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mail, Lock, User, Check, X, MailCheck } from 'lucide-react';
+import { Mail, Lock, User, MailCheck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { useToast } from '@/contexts/ToastContext';
-import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { supabase } from '@/lib/supabase';
 import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
 import {
@@ -22,7 +21,6 @@ import {
   AuthIconBadge,
 } from '@/components/auth/AuthParts';
 import { OtpEntry } from '@/components/auth/OtpEntry';
-import { PhoneButton } from '@/components/auth/SocialAuthButtons';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
 import { deepLinkFromSearch, readDeepLink, saveDeepLink, signupMetadata } from '@/lib/planOnboarding/intent';
@@ -58,17 +56,15 @@ export function SignupPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
 
   const [nameTouched, setNameTouched] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
-  const [confirmTouched, setConfirmTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
 
   const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
-  const [confirmError, setConfirmError] = useState('');
+  const [termsError, setTermsError] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -111,60 +107,32 @@ useEffect(() => {
     return true;
   }, [email]);
 
-  const validateConfirm = useCallback(() => {
-    if (confirmPassword !== password) {
-      setConfirmError('Passwords do not match');
-      return false;
-    }
-    setConfirmError('');
-    return true;
-  }, [confirmPassword, password]);
-
   const strength = useMemo(() => getPasswordStrength(password), [password]);
-  const hasMinLength = password.length >= 8;
-  const hasNumber = /[0-9]/.test(password);
-  const hasSymbol = /[^A-Za-z0-9]/.test(password);
-  const passwordMeetsPolicy = hasMinLength && hasNumber && hasSymbol;
-
-  const isFormValid =
-    fullName.trim().length >= 2 &&
-    EMAIL_REGEX.test(email.trim()) &&
-    passwordMeetsPolicy &&
-    confirmPassword === password &&
-    agreeTerms;
+  const passwordMeetsPolicy = password.length >= 8;
 
   const handleNameBlur = () => {
+    if (!fullName.trim()) return;
     setNameTouched(true);
     validateName();
   };
 
   const handleEmailBlur = () => {
+    if (!email.trim()) return; // no error for a field the user never filled
     setEmailTouched(true);
     validateEmail();
-  };
-
-  const handleConfirmBlur = () => {
-    setConfirmTouched(true);
-    validateConfirm();
   };
 
   const handleSignUp = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError('');
 
+    setNameTouched(true);
+    setEmailTouched(true);
+    setPasswordTouched(true);
     const nameOk = validateName();
     const emailOk = validateEmail();
-    const confirmOk = validateConfirm();
-
-    if (!nameOk || !emailOk || !confirmOk) return;
-    if (!passwordMeetsPolicy) {
-      setAuthError('Password must be at least 8 characters with a number and a symbol.');
-      return;
-    }
-    if (!agreeTerms) {
-      setAuthError('Please agree to the Terms of Service and Privacy Policy.');
-      return;
-    }
+    setTermsError(agreeTerms ? '' : 'Please agree to the Terms of Service and Privacy Policy.');
+    if (!nameOk || !emailOk || !passwordMeetsPolicy || !agreeTerms) return;
 
     setSubmitting(true);
     try {
@@ -319,7 +287,6 @@ useEffect(() => {
         </div>
       ) : (
         <>
-      <AuthBrandMark placement="form" motion="animated" />
       {/* Heading */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary">Create your account</h1>
@@ -328,13 +295,7 @@ useEffect(() => {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <GoogleButton onClick={handleGoogleSignUp} loading={googleLoading} disabled={submitting} label="Google" />
-        <PhoneButton onClick={() => navigate('/home/sign-in')} disabled={submitting || googleLoading} label="Phone" />
-      </div>
-      <p className="mt-3 text-center text-xs text-text-muted">
-        Phone sign-up is for homeowners (Vireek Home). Business accounts use email or Google.
-      </p>
+      <GoogleButton onClick={handleGoogleSignUp} loading={googleLoading} disabled={submitting} label="Continue with Google" />
       <AuthDivider />
 
       {/* Banners */}
@@ -399,9 +360,10 @@ useEffect(() => {
             autoComplete="new-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            onBlur={() => setPasswordTouched(true)}
+            onBlur={() => password && setPasswordTouched(true)}
             placeholder="Create a password"
             showPasswordToggle
+            error={passwordTouched && !passwordMeetsPolicy ? 'Use at least 8 characters' : ''}
             touched={passwordTouched}
             isValid={passwordMeetsPolicy}
             aria-describedby="password-requirements"
@@ -432,54 +394,10 @@ useEffect(() => {
               </span>
             </div>
           )}
-          <ul id="password-requirements" className="mt-2 space-y-1">
-            {[
-              { met: hasMinLength, label: 'At least 8 characters' },
-              { met: hasNumber, label: 'At least one number' },
-              { met: hasSymbol, label: 'At least one symbol (e.g. ! @ # $ %)' },
-            ].map(({ met, label }) => (
-              <li
-                key={label}
-                className={`flex items-center gap-1.5 text-xs transition-colors ${
-                  met
-                    ? 'text-success'
-                    : passwordTouched
-                      ? 'text-danger'
-                      : 'text-text-muted'
-                }`}
-              >
-                {met ? (
-                  <Check size={12} className="shrink-0" />
-                ) : passwordTouched ? (
-                  <X size={12} className="shrink-0" />
-                ) : (
-                  <span className="ml-[1px] h-1 w-1 shrink-0 rounded-full bg-current" />
-                )}
-                {label}
-              </li>
-            ))}
-          </ul>
+          <p id="password-requirements" className="mt-2 text-xs text-text-muted">
+            At least 8 characters. A longer passphrase is stronger.
+          </p>
         </div>
-
-        {/* Confirm password */}
-        <AuthInput
-          id="confirmPassword"
-          type="password"
-          label="Confirm password"
-          icon={<Lock size={18} />}
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={(e) => {
-            setConfirmPassword(e.target.value);
-            if (confirmTouched) validateConfirm();
-          }}
-          onBlur={handleConfirmBlur}
-          placeholder="Re-enter your password"
-          showPasswordToggle
-          error={confirmError}
-          touched={confirmTouched}
-          isValid={confirmPassword === password && password.length > 0}
-        />
 
         {/* Terms checkbox */}
         <div>
@@ -487,7 +405,12 @@ useEffect(() => {
             <input
               type="checkbox"
               checked={agreeTerms}
-              onChange={(e) => setAgreeTerms(e.target.checked)}
+              onChange={(e) => {
+                setAgreeTerms(e.target.checked);
+                setTermsError('');
+              }}
+              aria-invalid={!!termsError || undefined}
+              aria-describedby={termsError ? 'terms-error' : undefined}
               className="focus-ring mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent"
             />
             <span>
@@ -512,11 +435,16 @@ useEffect(() => {
               .
             </span>
           </label>
+          {termsError && (
+            <p id="terms-error" role="alert" className="mt-1.5 text-xs text-danger">
+              {termsError}
+            </p>
+          )}
         </div>
 
         <AuthSubmitButton
           loading={submitting}
-          disabled={googleLoading || !isFormValid}
+          disabled={googleLoading}
           label="Create account"
           loadingLabel="Creating account…"
         />
