@@ -1,18 +1,19 @@
 // src/components/support/SupportAgentIcon.tsx
 //
-// The Vireek Support Agent mark: a speech bubble whose inside is a "V" (Vireek) and
-// whose corner carries a live "spark" node — the agent's pulse. One glyph, three states:
-//   idle      spark breathes slowly
-//   thinking  an orbit ring spins around the spark (fast)
-//   healing   the orbit ring turns slowly while a fix is being applied
-// Uses currentColor only (the host decides the colour → works on gradient, light, dark and
-// forced-colors). Animations are SMIL and are skipped entirely under prefers-reduced-motion.
+// The Vireek Support Agent: an animated robot head.
+//   always    head floats, eyes look around and blink, antenna light pulses
+//   thinking  antenna pulses fast
+//   healing   antenna pulses at a medium pace while a fix is being applied
+// Head and ears use currentColor; visor and accent use design tokens. SMIL animations are
+// skipped entirely under prefers-reduced-motion.
 
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 
 export type SupportAgentIconState = 'idle' | 'thinking' | 'healing';
 
 const SIZES = { sm: 20, md: 24, lg: 32, xl: 48 } as const;
+const PULSE = { idle: '2.4s', thinking: '0.7s', healing: '1.4s' } as const;
+const ACCENT = 'rgb(var(--accent-graphic))';
 
 interface Props {
   size?: keyof typeof SIZES;
@@ -26,7 +27,6 @@ export function SupportAgentIcon({ size = 'md', state = 'idle', title, className
   const reduced = usePrefersReducedMotion();
   const px = SIZES[size];
   const animate = !reduced;
-  const ringDur = state === 'thinking' ? '0.9s' : '2.6s';
 
   return (
     <svg
@@ -42,28 +42,46 @@ export function SupportAgentIcon({ size = 'md', state = 'idle', title, className
       focusable="false"
     >
       {title ? <title>{title}</title> : null}
-      {/* Bubble with a tail at the lower-left */}
-      <path
-        d="M6.5 8.5A4.5 4.5 0 0 1 11 4h10a4.5 4.5 0 0 1 4.5 4.5v9A4.5 4.5 0 0 1 21 22h-6.6l-4.9 4.3a.8.8 0 0 1-1.3-.6V22.1A4.5 4.5 0 0 1 6.5 17.5v-9Z"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
-      />
-      {/* The V */}
-      <path d="m11.2 11.3 4.3 6.2 4.3-6.2" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Agent spark */}
-      <circle cx="24.5" cy="6" r="2.4" fill="currentColor">
-        {animate && state === 'idle' ? (
-          <animate attributeName="r" values="2.1;2.8;2.1" dur="2.8s" repeatCount="indefinite" />
+      <g>
+        {animate ? (
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -0.8;0 0" dur="2.4s" repeatCount="indefinite" />
         ) : null}
-      </circle>
-      {state !== 'idle' ? (
-        <circle cx="24.5" cy="6" r="4.6" stroke="currentColor" strokeWidth="1.2" strokeDasharray="5 4.4" strokeLinecap="round">
-          {animate ? (
-            <animateTransform attributeName="transform" type="rotate" from="0 24.5 6" to="360 24.5 6" dur={ringDur} repeatCount="indefinite" />
-          ) : null}
+        {/* Antenna */}
+        <path d="M16 5v4" stroke="currentColor" strokeWidth="1.4" />
+        <circle cx="16" cy="3.4" r="2.1" fill={ACCENT}>
+          {animate ? <animate attributeName="r" values="1.7;2.5;1.7" dur={PULSE[state]} repeatCount="indefinite" /> : null}
         </circle>
-      ) : null}
+        {/* Ears */}
+        <rect x="0.6" y="15.6" width="3.6" height="8.4" rx="1.6" fill="currentColor" opacity="0.7" />
+        <rect x="27.8" y="15.6" width="3.6" height="8.4" rx="1.6" fill="currentColor" opacity="0.7" />
+        {/* Head */}
+        <rect x="3.2" y="8.4" width="25.6" height="22.6" rx="10.4" fill="currentColor" />
+        {/* Visor */}
+        <rect x="6.8" y="13.8" width="18.4" height="10" rx="5" fill="rgb(var(--surface-inverse))" />
+        {/* Eyes: look around and blink */}
+        <g>
+          {animate ? (
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0 0;0 0;-1.3 0;-1.3 0;1.3 0;1.3 0;0 0;0 0"
+              keyTimes="0;0.3;0.38;0.52;0.6;0.74;0.82;1"
+              dur="6s"
+              repeatCount="indefinite"
+            />
+          ) : null}
+          {[10.5, 19.1].map((x) => (
+            <rect key={x} x={x} y="16.6" width="2.4" height="4.4" rx="1.2" fill={ACCENT}>
+              {animate ? (
+                <>
+                  <animate attributeName="height" values="4.4;4.4;0.6;4.4" keyTimes="0;0.92;0.96;1" dur="3.5s" repeatCount="indefinite" />
+                  <animate attributeName="y" values="16.6;16.6;18.5;16.6" keyTimes="0;0.92;0.96;1" dur="3.5s" repeatCount="indefinite" />
+                </>
+              ) : null}
+            </rect>
+          ))}
+        </g>
+      </g>
     </svg>
   );
 }
