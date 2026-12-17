@@ -74,6 +74,7 @@ export default {
         // نوار حرکتی راست‌به‌چپ و بی‌درز برای Live AI Activity Stream.
         // ترک، محتوا را دقیقاً دو بار پشت‌سرهم رندر می‌کند، پس ترنسلیت -50%
         // بدون هیچ پرش/درزی حلقه می‌شود.
+        'rotate-progress': { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
         marquee: {
           '0%': { transform: 'translateX(0%)' },
           '100%': { transform: 'translateX(-50%)' },
@@ -81,6 +82,7 @@ export default {
       },
       animation: {
         marquee: 'marquee 138s linear infinite',
+        'rotate-progress': 'rotate-progress 2s linear forwards',
       },
     },
   },
