@@ -9,14 +9,14 @@ const bad = (cls: string): boolean => fails(measure(cls));
 
 describe('surface-lib: patterns the audit found must FAIL', () => {
   it.each([
-    ['tint at 20% with plain family text', 'bg-danger/20 text-danger'],
+    ['tint at 20% with graphic-grade (3:1) family text', 'bg-danger/20 text-danger-graphic'],
     ['cobalt→copper gradient with white (dark 2.32:1)', 'bg-gradient-to-br from-accent to-cta text-white'],
     ['white on a theme surface tint (codemod damage)', 'bg-bg-secondary/10 text-white'],
     ['black on a theme surface (dark = 1:1)', 'bg-bg-secondary text-black'],
     ['faded secondary text', 'bg-bg-tertiary text-text-secondary/40'],
     ['legacy dark: override on a solid fill (dark 4.12:1)', 'bg-accent text-on-accent dark:text-white'],
     ['faded placeholder (placeholder: variant)', 'bg-bg-primary placeholder:text-text-secondary/60'],
-    ['hover tint with plain family text', 'bg-bg-tertiary text-text-secondary hover:bg-danger/20 hover:text-danger'],
+    ['hover tint with graphic-grade (3:1) family text', 'bg-bg-tertiary text-text-secondary hover:bg-danger/20 hover:text-danger-graphic'],
     ['hover fill that kills the label in high-contrast', 'bg-bg-tertiary text-text-secondary hover:bg-border'],
     ['white on warning in dark (banner icon)', 'flex h-12 w-12 items-center justify-center text-white bg-warning'],
   ])('%s', (_n, cls) => {
@@ -30,6 +30,7 @@ describe('surface-lib: canonical pairs must PASS', () => {
     'bg-accent text-on-accent',
     'bg-danger text-on-danger hover:brightness-110',
     'bg-danger/10 text-danger-strong',
+    'bg-danger/20 text-danger', // the solver clears the WORST translucent tint (5-20%), so plain family text is canonical on every tint
     'bg-danger-subtle text-danger',
     'bg-gradient-to-br from-brand-from to-brand-to text-on-brand',
     'bg-static-white/10 text-static-white hover:bg-static-white/25',
