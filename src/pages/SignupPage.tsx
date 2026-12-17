@@ -266,7 +266,7 @@ useEffect(() => {
       {step === 'verify' ? (
         <div className="flex flex-col items-center text-center">
           <AuthIconBadge icon={<MailCheck size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Verify your email</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Verify your email</h1>
           <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
             We sent a 6-digit code and a confirmation link to{' '}
             <span className="font-semibold text-text-primary">{pendingEmail}</span>. Enter the
@@ -292,7 +292,7 @@ useEffect(() => {
         <>
       {/* Heading */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary">Create your account</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Create your account</h1>
         <p className="mt-1.5 text-sm text-text-secondary">
           Start your free trial — no credit card required. Set up in under two minutes.
         </p>
@@ -422,7 +422,7 @@ useEffect(() => {
                 to="/terms"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-accent transition-colors hover:underline"
+                className="font-medium text-accent-text transition-colors hover:underline"
               >
                 Terms of Service
               </Link>{' '}
@@ -431,7 +431,7 @@ useEffect(() => {
                 to="/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-accent transition-colors hover:underline"
+                className="font-medium text-accent-text transition-colors hover:underline"
               >
                 Privacy Policy
               </Link>
@@ -457,7 +457,7 @@ useEffect(() => {
       <div className="mt-8 border-t border-border pt-6 text-center">
         <p className="text-sm text-text-secondary">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent transition-colors hover:underline">
+          <Link to="/login" className="font-semibold text-accent-text transition-colors hover:underline">
             Sign in
           </Link>
         </p>
