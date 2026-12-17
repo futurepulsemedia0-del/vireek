@@ -24,6 +24,7 @@ const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) 
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
+const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
 const CallsInTheDark = lazy(() => import('@/components/home/CallsInTheDark').then((m) => ({ default: m.CallsInTheDark })));
 const EmergencyPanels = lazy(() => import('@/components/home/EmergencyPanels').then((m) => ({ default: m.EmergencyPanels })));
@@ -106,6 +107,7 @@ export function HomePage() {
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
+        <Slot minHeight={720}><ExploreShowcase /></Slot>
         <Slot minHeight={380}><FinalCta /></Slot>
       </main>
       <Footer />
