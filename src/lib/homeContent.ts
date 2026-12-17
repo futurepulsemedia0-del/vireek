@@ -5,7 +5,7 @@
  * Strings live here (not inline) so they can be moved to i18n resources in one pass.
  */
 
-import { PRICING_PLANS } from '@/lib/pricing';
+import { PRICING_PLANS, type PlanId } from '@/lib/pricing';
 
 export const SITE_URL = 'https://vireek.com';
 
@@ -91,8 +91,63 @@ export const SARAH_SAMPLE_AUDIO: {
   transcript?: readonly { who: 'Sarah' | 'Caller'; text: string }[];
 } | null = null;
 
-/** Real founding-customer offer. While null, the section states plainly that the program has no fixed offer yet. */
-export const FOUNDING_OFFER: { title: string; terms: string } | null = null;
+/** Founding-customer offer. If set to null, the homepage section falls back to the plain 'we are early' message. */
+export interface FoundingOffer {
+  title: string;
+  terms: string;
+  spots: number;
+  /** Founding monthly price (USD) per plan id. Regular price is read from pricing.ts, never hand-typed. */
+  prices: Partial<Record<PlanId, number>>;
+  perks: readonly { title: string; body: string }[];
+  fineprint: string;
+}
+
+/**
+ * OWNER_CONFIRM: this is a PROPOSED offer. Before launch confirm the numbers, create matching Stripe
+ * prices/coupons (founding price must be locked per subscription), and make sure you can honour the setup session.
+ */
+export const FOUNDING_OFFER: FoundingOffer | null = {
+  title: 'Founding customer pricing',
+  terms:
+    'The first 25 businesses to join pay a reduced monthly price that stays locked for as long as the subscription stays active, plus a setup session with us.',
+  spots: 25,
+  prices: { starter: 79, professional: 199, business: 449 },
+  perks: [
+    { title: 'Price locked while you stay', body: 'Your founding rate does not rise when list prices do, as long as your subscription stays active.' },
+    { title: 'Setup done with you', body: 'A live session: we forward your line, load your services and hours, and test Sarah on a real call together.' },
+    { title: 'Direct line to the builders', body: 'You talk to the people who build Vireek, and your feedback shapes what we ship next.' },
+  ],
+  fineprint:
+    'Founding prices apply to monthly billing on Starter, Professional and Business and are limited to the first 25 businesses. When the spots are filled, the program closes.',
+};
+
+export interface FoundingPlanRow {
+  id: PlanId;
+  name: string;
+  minutes: string;
+  regular: number;
+  founding: number;
+  savingPercent: number;
+}
+
+/** Rows for the founding price card; regular prices come from PRICING_PLANS. */
+export function foundingPlans(): FoundingPlanRow[] {
+  if (!FOUNDING_OFFER) return [];
+  const rows: FoundingPlanRow[] = [];
+  for (const p of PRICING_PLANS) {
+    const founding = FOUNDING_OFFER.prices[p.id];
+    if (founding === undefined || p.monthly === null) continue;
+    rows.push({
+      id: p.id,
+      name: p.name,
+      minutes: p.minutes,
+      regular: p.monthly,
+      founding,
+      savingPercent: Math.max(0, Math.round((1 - founding / p.monthly) * 100)),
+    });
+  }
+  return rows;
+}
 
 export interface FaqItem {
   q: string;
