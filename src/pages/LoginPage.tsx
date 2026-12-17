@@ -20,7 +20,6 @@ import {
 } from '@/components/auth/AuthParts';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { PlatformEndorsement } from '@/components/brand/PlatformEndorsement';
-import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { PasskeyButton, PhoneButton } from '@/components/auth/SocialAuthButtons';
 import { toE164 } from '@/lib/homeowner/format';
 import { requestPhoneSignInCode, verifyPhoneSignInCode, type PhoneDestination } from '@/lib/phoneAuth';
@@ -48,6 +47,7 @@ export function LoginPage() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError, setEmailError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
@@ -126,9 +126,8 @@ export function LoginPage() {
     return true;
   }, [email]);
 
-  const isFormValid = EMAIL_REGEX.test(email.trim()) && password.length >= 6;
-
   const handleEmailBlur = () => {
+    if (!email.trim()) return; // no error for a field the user never filled
     setEmailTouched(true);
     validateEmail();
   };
@@ -137,11 +136,11 @@ export function LoginPage() {
     e.preventDefault();
     setAuthError('');
 
-    if (!validateEmail()) return;
-    if (password.length < 6) {
-      setAuthError('Password must be at least 6 characters');
-      return;
-    }
+    setEmailTouched(true);
+    const emailOk = validateEmail();
+    const passwordProblem = !password ? 'Enter your password' : password.length < 6 ? 'Password must be at least 6 characters' : '';
+    setPasswordError(passwordProblem);
+    if (!emailOk || passwordProblem) return;
 
     setSubmitting(true);
     try {
@@ -207,6 +206,7 @@ export function LoginPage() {
         const handleMagicLinkRequest = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    setEmailTouched(true);
     if (!validateEmail()) return;
 
     setMagicLinkSending(true);
@@ -570,7 +570,6 @@ export function LoginPage() {
           </div>
         ) : (
           <>
-            <AuthBrandMark placement="form" motion="animated" />
             {/* Heading */}
             <div className="mb-8">
               <h1 className="text-2xl font-bold tracking-tight text-text-primary">Welcome back</h1>
@@ -655,7 +654,12 @@ export function LoginPage() {
                     icon={<Lock size={18} />}
                     autoComplete="current-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setPasswordError('');
+                    }}
+                    error={passwordError}
+                    touched={!!passwordError}
                     placeholder="Enter your password"
                     showPasswordToggle
                   />
@@ -683,10 +687,7 @@ export function LoginPage() {
 
               <AuthSubmitButton
                 loading={signInMode === 'password' ? submitting : magicLinkSending}
-                disabled={
-                  googleLoading ||
-                  (signInMode === 'password' ? !isFormValid : !EMAIL_REGEX.test(email.trim()))
-                }
+                disabled={googleLoading}
                 label={signInMode === 'password' ? 'Sign In' : 'Send Magic Link'}
                 loadingLabel={
                   signInMode === 'password'
