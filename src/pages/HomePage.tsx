@@ -31,6 +31,7 @@ const ScenarioWall = lazy(() => import('@/components/home/ScenarioWall').then((m
 const CallsInTheDark = lazy(() => import('@/components/home/CallsInTheDark').then((m) => ({ default: m.CallsInTheDark })));
 const EmergencyPanels = lazy(() => import('@/components/home/EmergencyPanels').then((m) => ({ default: m.EmergencyPanels })));
 const JobAnatomy = lazy(() => import('@/components/home/JobAnatomy').then((m) => ({ default: m.JobAnatomy })));
+const SarahBoundaries = lazy(() => import('@/components/home/SarahBoundaries').then((m) => ({ default: m.SarahBoundaries })));
 
 /** A section whose chunk fails to load (offline, new deploy) disappears instead of blanking the whole page. */
 class SectionBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -96,6 +97,7 @@ export function HomePage() {
         <IntegrationsMarquee />
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
         {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
+        <Slot minHeight={760} anchorId="what-sarah-does"><SarahBoundaries /></Slot>
         <Slot minHeight={780} anchorId="calls-in-the-dark"><CallsInTheDark /></Slot>
         <Slot minHeight={640}><CostOfSilence /></Slot>
         <Slot minHeight={760} anchorId="emergencies"><EmergencyPanels /></Slot>
