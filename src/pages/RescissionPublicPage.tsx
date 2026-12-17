@@ -50,7 +50,7 @@ export function RescissionPublicPage() {
             <p className="text-sm text-text-secondary">{t('public.deadline', { date })}</p>
             {outcome === 'error' && <p role="alert" className="text-sm text-danger">{done.error}</p>}
             <button type="button" disabled={busy} onClick={() => void confirm()}
-              className="focus-ring min-h-[48px] rounded-xl bg-danger px-5 text-base font-semibold text-white disabled:opacity-60">
+              className="focus-ring min-h-[48px] rounded-xl bg-danger px-5 text-base font-semibold text-on-danger disabled:opacity-60">
               {busy ? t('public.working') : t('public.confirm')}
             </button>
           </>
