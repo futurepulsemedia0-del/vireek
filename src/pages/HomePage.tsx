@@ -102,7 +102,7 @@ export function HomePage() {
         <Hero />
         <IntegrationsMarquee />
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
-        {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
+        {SARAH_SAMPLE_AUDIO && <Slot minHeight={760} anchorId="sample-call"><SampleCall /></Slot>}
         <Slot minHeight={760} anchorId="what-sarah-does"><SarahBoundaries /></Slot>
         <Slot minHeight={780} anchorId="calls-in-the-dark"><CallsInTheDark /></Slot>
         <Slot minHeight={640}><CostOfSilence /></Slot>
