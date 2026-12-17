@@ -45,7 +45,7 @@ export function PlanResumeBanner() {
         <p className="text-sm text-text-secondary">{t(`banner.${key}.body`)}</p>
       </div>
       <div className="flex items-center gap-2">
-        <Link to={PLAN_STEP_PATH} className="focus-ring inline-flex min-h-[44px] items-center rounded-control bg-accent px-4 text-sm font-medium text-white">{t(`banner.${key}.cta`)}</Link>
+        <Link to={PLAN_STEP_PATH} className="focus-ring inline-flex min-h-[44px] items-center rounded-control …text-on-accent">{t(`banner.${key}.cta`)}</Link>
         <button
           type="button"
           className="focus-ring min-h-[44px] rounded-control px-3 text-sm text-text-secondary"
