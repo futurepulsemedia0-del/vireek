@@ -11,7 +11,8 @@
 //                         Clay #D97757 (brand + primary action), Sky #6A9BCC, Sage #788C5D (aurora + charts)
 //   APPLE (second):       Blue #0071E3 / #0091FF (info), Green #34C759 / #30D158, Red #FF383C / #FF4245, Yellow #FFCC00 / #FFD600
 //   STRIPE (third):       Blurple #533AFD (`cta`; dark tone = same hue, lighter), orange #FF911E (aurora)
-//   charts also use:      NVIDIA #76B900, SAP #6C32A9 / #046C7A, Microsoft #882A8B / #F25022, Vercel black #000 (high-contrast dark).
+//   charts also use:      hue FAMILIES within ~15° of the seeds above (Clay, Blurple, Sky, Sage) plus a warm gold (Apple Yellow family), a plum
+//                         (Microsoft magenta family), a teal (SAP teal family) and a warm stone; see VIZ_CAT_OKLCH.
 // No other hue is allowed anywhere in the product. Clay = brand/primary action (fill carries Slate text, like NVIDIA's green + black,
 // 5.9:1); Blurple (cta) = LIVE / AI signal only; status colours are Apple's, fill + Slate text (red 5.2:1).
 
@@ -113,14 +114,16 @@ export const NEUTRAL_SCALE = (() => {
 })();
 
 // ---------------------------------------------------------------- data-viz
-// 8 categorical colours: hue + chroma are inherited from published colours of the three reference brands (Anthropic Clay /
-// Sky / Kraft / Fig / Mid Gray, Apple Blue / Purple / Cyan / Yellow / Brown, Stripe Blurple / Lilac / Navy-range); lightness was
-// then optimised by maximin search (OKLab ΔE under normal + protan + deutan + tritan vision, >=3:1 on every surface).
-// Hues (never moved): Anthropic Clay / Sky / Sage, Stripe Blurple, NVIDIA lime, SAP violet, Microsoft magenta / orange. Only lightness + chroma are tuned: eight EXACT brand colours cannot all be told apart under colour-blindness, so slot 1 stays Clay (dark = #D97757 exactly) and the rest are tuned to reach min pairwise ΔE 0.1006 (light) / 0.0967 (dark); gate is 0.09.
-// Series 1 is always brand Clay. Colour alone can NEVER carry meaning: charts must also use VIZ_PATTERNS + VIZ_MARKERS + direct labels.
+// 8 categorical colours ("Signal Calm" chart set). Hue families stay within ~15° of brand seeds: Clay, Blurple, Sky, Sage, a warm gold,
+// plum, teal and warm stone. Slot 1 is ALWAYS brand Clay: exact #D97757 in dark; in light it is the same hue (38.76°) deepened to L 0.44
+// (#86361A) because a lighter Clay cannot keep both >= 3:1 on every surface AND the CVD separation below. Every colour is held inside a
+// calm lightness band (light L 0.44-0.66, dark L 0.62-0.84) with moderate chroma, so charts never show near-black, brown-black or neon
+// series. Found by a maximin search (OKLab dE under normal + protan + deutan + tritan vision, >= 3:1 on all four surfaces of the theme
+// AND of its high-contrast twin): min pairwise dE 0.0925 (light) / 0.1012 (dark); gate is 0.09.
+// Colour alone can NEVER carry meaning: charts must also use VIZ_PATTERNS + VIZ_MARKERS + direct labels.
 const VIZ_CAT_OKLCH = {
-  light: [[0.625, 0.1308, 38.76], [0.4304, 0.27, 277.43], [0.6291, 0.1589, 260.37], [0.3155, 0.1697, 305.68], [0.6058, 0.0533, 334.51], [0.366, 0.0939, 57.22], [0.2309, 0.01, 249.29], [0.4563, 0.022, 106.59]],
-  dark: [[0.6724, 0.1308, 38.76], [0.6148, 0.1968, 277.43], [0.9, 0.2, 130.8], [0.7816, 0.2, 327.9], [0.575, 0.0499, 359.65], [0.8147, 0.0895, 127.12], [0.8761, 0.1878, 334.51], [0.722, 0.002, 96.48]],
+  light: [[0.44, 0.1173, 38.76], [0.44, 0.1686, 271.8446], [0.5261, 0.116, 252.1562], [0.6179, 0.0808, 118.6192], [0.5305, 0.1564, 78], [0.44, 0.0816, 328.4359], [0.6091, 0.1128, 196.2905], [0.5183, 0.0072, 104.4143]],
+  dark: [[0.6724, 0.1308, 38.76], [0.6538, 0.1851, 274.1857], [0.7474, 0.1056, 255.7989], [0.84, 0.0892, 132.9896], [0.7664, 0.1386, 78.6527], [0.6556, 0.0752, 329.6401], [0.8393, 0.095, 203.8786], [0.7469, 0.0115, 103.4104]],
 };
 
 // ---------------------------------------------------------------- the solver
@@ -174,7 +177,7 @@ export function buildTheme(theme) {
   const inv = rgbOf(mode === 'light' ? INK.light : [0.33, 0.005, 104]);
   tok['surface-inverse'] = inv;
   tok['on-inverse'] = rgbOf([0.981775, 0.005392, 95.0986]);
-  tok['on-inverse-muted'] = oklchToRgb(solveL(0.749863, 0.012863, 96.4777, [inv], hc ? 7 : 5.2, +1), 0.012863, 96.4777);
+  tok['on-inverse-muted'] = oklchToRgb(solveL(0.749863, 0.012863, 96.4777, [inv], hc ? 7 : 5.2, +1), 0.012863, 96.4777); // non-HC: re-solved below against the ink-glow pools
   tok['border-inverse'] = oklchToRgb(solveL(0.45, 0.01, 98, [inv], 3.2, +1), 0.01, 98);
 
   // families
@@ -224,6 +227,13 @@ export function buildTheme(theme) {
     }
   }
 
+  // on-inverse-muted over the ink-band glow (.bg-ink-glow). Solved here (after the families, because the glow uses cta-graphic) against the flat
+  // inverse surface AND the three composited glow pools at full strength. Before this, dark themes measured 4.2-4.4:1 on the pools (< 4.5).
+  if (!hc) {
+    const glows = Object.entries(INK_GLOW_ALPHA).map(([k, a]) => over(AURORA_OKLCH[k] ? rgbOf(AURORA_OKLCH[k]) : tok[k], a, inv)); // aurora-* tokens are assigned further down, so read their seeds directly
+    tok['on-inverse-muted'] = oklchToRgb(solveL(0.749863, 0.012863, 96.4777, [inv, ...glows], 5.2, +1), 0.012863, 96.4777);
+  }
+
   // brand gradient (Clay -> Blurple). ONE on-colour must clear BOTH ends:
   //   light themes: white text on both ends, each end deepened (hue kept) until white passes 4.8:1 (7:1 in HC);
   //   dark themes : Slate text on both ends, each end kept at its exact brand colour (Clay / Lilac) or lightened until Slate passes.
@@ -231,7 +241,14 @@ export function buildTheme(theme) {
   {
     const onInk = mode === 'dark';
     const onRgb = onInk ? (hc ? [0, 0, 0] : GRAPHITE) : WHITE;
-    const end = (fam) => { const [L, C, h] = FAMILIES[fam].fillSeed[mode]; return oklchToRgb(solveL(L, C, h, [onRgb], tgt.on, onInk ? +1 : -1), C, h); };
+    // Step 1 clears the on-colour (text); step 2 lifts/deepens the SAME hue just enough that the gradient edge is also >= 3:1 against every
+    // page surface (WCAG 1.4.11). Dark: the old blurple end sat at 2.67:1 on surface-overlay. Moving away from the page also moves away from `on`, so step 2 never breaks step 1.
+    const end = (fam) => {
+      const [L, C, h] = FAMILIES[fam].fillSeed[mode];
+      const L1 = solveL(L, C, h, [onRgb], tgt.on, onInk ? +1 : -1);
+      const L2 = hc ? L1 : solveL(L1, C, h, SF, 3.05, onInk ? +1 : -1);
+      return oklchToRgb(L2, C, h);
+    };
     tok['brand-from'] = end('accent');
     tok['brand-to'] = end('cta');
     tok['on-brand'] = onRgb;
