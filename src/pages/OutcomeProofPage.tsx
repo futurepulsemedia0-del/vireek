@@ -48,7 +48,7 @@ function CreateForm({ onCreated }: { onCreated: (id: string) => void }) {
       </div>
       <label className={LABEL}>{t('create.costLabel')}<input className={FIELD} inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} aria-describedby="cost-help" /></label>
       <p id="cost-help" className="text-xs text-text-secondary">{t('create.costHelp')}</p>
-      {error && <p role="alert" className="text-sm text-danger-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <Button type="submit" disabled={busy}>{busy ? t('create.creating') : t('create.submit')}</Button>
     </form>
   );
@@ -88,8 +88,8 @@ function ConsentPanel({ bundle, canConsent, onChanged }: { bundle: CaseBundle; c
             <label className={LABEL}>{t('consent.signerName')}<input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></label>
             <label className={LABEL}>{t('consent.signerRole')}<input className={FIELD} value={role} onChange={(e) => setRole(e.target.value)} maxLength={80} /></label>
           </div>
-          {error && <p role="alert" className="text-sm text-danger-500">{error}</p>}
-          {status && <p role="status" className="text-sm text-success-500">{status}</p>}
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+          {status && <p role="status" className="text-sm text-success">{status}</p>}
           <div className="flex flex-wrap gap-2">
             <Button disabled={busy || name.trim().length < 2} onClick={() => void send('granted')}>{t('consent.grant')}</Button>
             <Button variant="secondary" disabled={busy || name.trim().length < 2 || cur?.decision !== 'granted'} onClick={() => void send('revoked')}>{t('consent.revoke')}</Button>
@@ -152,7 +152,7 @@ function CaseDetail({ id, ownerId, isOwner, onBack }: { id: string; ownerId: str
           ? t('detail.return', { low: formatRatioPct(outcome.roiLow), high: formatRatioPct(outcome.roiHigh) })
           : t('detail.noReturn', { reasons: reasonText })}
       </p>
-      <p className={`text-xs ${intact ? 'text-text-secondary' : 'text-danger-500'}`} role={intact ? undefined : 'alert'}>
+      <p className={`text-xs ${intact ? 'text-text-secondary' : 'text-danger'}`} role={intact ? undefined : 'alert'}>
         {intact ? t('detail.integrityOk') : t('detail.integrityBad')} {t('detail.hash')}: <span className="break-all font-mono">{c.snapshotSha256}</span>
       </p>
 
@@ -167,7 +167,7 @@ function CaseDetail({ id, ownerId, isOwner, onBack }: { id: string; ownerId: str
           <Button disabled={!gate.mayPublish} onClick={() => void exportAs('pdf', 'public')}>{t('export.pdfPublic')}</Button>
         </div>
         {!gate.mayPublish && <p className="text-xs text-text-secondary">{t('export.blocked', { blocks: gate.blocks.map((b) => t(`consent.blocks.${b}`)).join(', ') })}</p>}
-        {exportError && <p role="alert" className="text-sm text-danger-500">{exportError}</p>}
+        {exportError && <p role="alert" className="text-sm text-danger">{exportError}</p>}
       </section>
 
       <section aria-labelledby="src-h">
