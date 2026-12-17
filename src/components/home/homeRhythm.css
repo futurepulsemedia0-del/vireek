@@ -1,0 +1,14 @@
+/* One vertical rhythm and type scale for the homepage (phone, tablet, laptop). */
+#main > section[class*='sm:py-24'] { padding-block: clamp(2.75rem, 1.5rem + 3.2vw, 4.5rem); }
+#main > section#top { padding-block: clamp(5.5rem, 4rem + 3vw, 6.5rem) clamp(2.5rem, 1.5rem + 2vw, 3.5rem); }
+#main > section:not(.sky-hero) h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; text-wrap: balance; }
+#main > section:not(.sky-hero) h2 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem); line-height: 1.2; text-wrap: balance; }
+#main > section:not(.sky-hero) p { text-wrap: pretty; }
+
+/* The small label above each title stays for screen readers only. */
+#main > section p.text-sm.font-medium.text-text-primary:has(+ h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#main > section p.text-sm.font-medium.text-text-primary + h2 { margin-top: 0; }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  #main [data-stack-content] div[class*='aspect-'] { max-height: 14rem; }
+}
