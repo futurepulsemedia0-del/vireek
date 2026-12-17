@@ -1,0 +1,192 @@
+{
+  "emergencies": {
+    "eyebrow": "Conçu pour les métiers du bâtiment",
+    "title": "Chaque métier a son appel de 2 h du matin",
+    "lead": "Choisissez un métier, puis un appel. Sarah pose les questions propres à ce métier, signale ce qui est urgent et réserve l'intervention. Passez le curseur sur la scène pour l'essayer.",
+    "tabsLabel": "Métier",
+    "scenariosLabel": "Exemple d'appel",
+    "hint": "Passez le curseur ou faites glisser un doigt sur la scène.",
+    "callerLabel": "Appelant",
+    "sarahLabel": "Sarah",
+    "outcomeLabel": "Résultat",
+    "note": "Appels fictifs, pas des enregistrements.",
+    "urgency": {
+      "emergency": "Urgence",
+      "urgent": "Prioritaire",
+      "sameDay": "Le jour même",
+      "standard": "Standard"
+    },
+    "trades": {
+      "plumbing": {
+        "name": "Plomberie",
+        "word": "Fuite",
+        "a": {
+          "call": "Il y a de l'eau partout sur le sol du garage.",
+          "sarah": "Je suis désolée. Pouvez-vous atteindre le robinet d'arrêt ? Je le signale comme une urgence et je cherche qui est le plus proche.",
+          "outcome": "Plombier réservé pour aujourd'hui à 16 h 30"
+        },
+        "b": {
+          "call": "Les toilettes débordent et ça ne s'arrête pas.",
+          "sarah": "Fermez le robinet derrière les toilettes, s'il vous plaît. Je marque l'appel comme prioritaire et je vous envoie le créneau d'arrivée par SMS.",
+          "outcome": "Plombier en route, environ 40 min"
+        }
+      },
+      "electrical": {
+        "name": "Électricité",
+        "word": "Étincelle",
+        "a": {
+          "call": "La moitié de la maison n'a plus de courant et ça sent le brûlé.",
+          "sarah": "Éloignez-vous du tableau électrique et tenez tout le monde à distance. J'alerte l'électricien d'astreinte tout de suite.",
+          "outcome": "Électricien d'astreinte alerté"
+        },
+        "b": {
+          "call": "Plusieurs prises ne fonctionnent plus et le disjoncteur saute sans arrêt.",
+          "sarah": "Merci. Voyez-vous des traces de brûlure ou sentez-vous une odeur de chaud ? Sinon, je réserve une visite de diagnostic aujourd'hui.",
+          "outcome": "Visite de diagnostic aujourd'hui à 15 h"
+        }
+      },
+      "hvac": {
+        "name": "Chauffage et climatisation",
+        "word": "Gel",
+        "a": {
+          "call": "Le chauffage est tombé en panne et il fait un froid glacial. Nous avons un bébé.",
+          "sarah": "Je vous passe en tête de liste. Y a-t-il aussi une personne âgée ou malade à la maison ? Un technicien peut venir entre 14 h et 16 h.",
+          "outcome": "Technicien affecté, entre 14 h et 16 h"
+        },
+        "b": {
+          "call": "La climatisation ne refroidit plus et la maison devient dangereusement chaude.",
+          "sarah": "Je suis désolée. Y a-t-il à la maison une personne âgée, très jeune ou malade ? Je vous fais passer en priorité et je réserve le prochain créneau libre.",
+          "outcome": "Prochain créneau libre, aujourd'hui à 17 h 15"
+        }
+      },
+      "roofing": {
+        "name": "Toiture",
+        "word": "Tempête",
+        "a": {
+          "call": "La tempête a arraché des bardeaux et l'eau passe à travers le plafond.",
+          "sarah": "L'eau entre-t-elle en ce moment ? Si oui, placez un seau dessous et je réserve une visite d'urgence pour bâcher le toit.",
+          "outcome": "Visite de bâchage réservée, demain à 8 h"
+        },
+        "b": {
+          "call": "Nous voulons un devis pour la toiture avant l'hiver.",
+          "sarah": "Avec plaisir. Quel âge a la toiture environ, et y a-t-il une fuite en ce moment ? Je réserve un métreur et je vous envoie un lien pour les photos.",
+          "outcome": "Devis réservé, jeudi à 10 h"
+        }
+      }
+    }
+  },
+  "anatomy": {
+    "eyebrow": "Sous le capot",
+    "title": "Un appel, sept choses faites",
+    "lead": "Sarah ne se contente pas de décrocher. Survolez ou sélectionnez une couche pour voir ce qui se passe entre la première sonnerie et l'intervention réservée.",
+    "listLabel": "Couches d'une intervention réservée",
+    "spread": "Écarter les couches",
+    "stack": "Empiler les couches",
+    "note": "Illustration avec des données fictives.",
+    "layers": {
+      "call": {
+        "title": "L'appel",
+        "body": "Sarah répond au nom de votre entreprise, à toute heure."
+      },
+      "transcript": {
+        "title": "La transcription",
+        "body": "Chaque mot est consigné au fil de la conversation : rien ne dépend de la mémoire de quelqu'un."
+      },
+      "triage": {
+        "title": "Le tri",
+        "body": "Elle pose les questions de sécurité propres à votre métier et détermine l'urgence de l'intervention."
+      },
+      "order": {
+        "title": "L'ordre de travail",
+        "body": "Nom, adresse, problème et priorité sont déjà remplis."
+      },
+      "dispatch": {
+        "title": "Le dispatch",
+        "body": "L'intervention est confiée au technicien disponible le plus proche, avec les bonnes compétences."
+      },
+      "calendar": {
+        "title": "Le créneau",
+        "body": "Un vrai créneau est réservé, pas une promesse de rappel."
+      },
+      "texts": {
+        "title": "Les messages",
+        "body": "Le client reçoit un SMS de confirmation et vous, un résumé de l'appel."
+      }
+    },
+    "sample": {
+      "incoming": "Appel entrant",
+      "callTime": "2 h 14",
+      "transcript": {
+        "c1": "Mon chauffe-eau fuit dans tout le garage.",
+        "s1": "Je suis désolée. Pouvez-vous atteindre le robinet d'arrêt ?",
+        "c2": "Oui, je viens de le fermer."
+      },
+      "triage": {
+        "leak": "Fuite active",
+        "valve": "Robinet d'arrêt atteint",
+        "priority": "Priorité",
+        "yes": "Oui",
+        "emergency": "Urgence"
+      },
+      "order": {
+        "name": "Nom",
+        "address": "Adresse",
+        "problem": "Problème",
+        "window": "Créneau",
+        "nameValue": "Dana W.",
+        "addressValue": "18 Alder Lane",
+        "problemValue": "Fuite du chauffe-eau",
+        "windowValue": "Aujourd'hui, de 16 h à 17 h"
+      },
+      "dispatch": {
+        "truck": "Camion 2",
+        "eta": "Arrivée dans 35 min"
+      },
+      "calendar": {
+        "day": "Aujourd'hui",
+        "slot": "16 h à 17 h"
+      },
+      "texts": {
+        "customerLabel": "Au client",
+        "ownerLabel": "À vous",
+        "customer": "Réservé pour aujourd'hui, de 16 h à 17 h. Répondez C pour modifier.",
+        "owner": "Nouvelle intervention d'urgence réservée : fuite du chauffe-eau, 18 Alder Lane."
+      }
+    }
+  },
+  "dark": {
+    "eyebrow": "Les appels que vous ne voyez jamais",
+    "title": "Que cache l'obscurité ?",
+    "lead": "Les téléphones sonnent pendant le dîner, sur les toits et sous les éviers. Promenez la lumière dans la pièce pour trouver les appels qu'une messagerie laisse derrière elle, puis sélectionnez-en un pour y répondre.",
+    "hint": "Déplacez le curseur, faites glisser un doigt ou appuyez sur Tab pour trouver des appels.",
+    "roomLabel": "Une pièce sombre remplie d'appels manqués. Déplacez la lumière pour les trouver.",
+    "lights": "Activer Sarah",
+    "dim": "Retour dans le noir",
+    "counter": "{{found}} sur {{total}} décrochés · {{value}} réservés",
+    "answered": "Décroché",
+    "missed": "Appel manqué",
+    "note": "Appels et montants fictifs, à titre d'illustration.",
+    "tags": {
+      "t01": "Canalisation éclatée",
+      "t02": "Pas de chauffage",
+      "t03": "Fuite de toiture",
+      "t04": "Évacuation bouchée",
+      "t05": "Devis de remise à niveau du tableau",
+      "t06": "Climatisation qui ne refroidit pas",
+      "t07": "Chauffe-eau en panne",
+      "t08": "Broyeur bloqué",
+      "t09": "Prise qui fait des étincelles",
+      "t10": "Entretien de chaudière",
+      "t11": "Refoulement d'égout",
+      "t12": "Fuite sous l'évier",
+      "t13": "Pas d'eau chaude",
+      "t14": "Canalisation gelée",
+      "t15": "Réparation de gouttière",
+      "t16": "Devis de réfection de toiture",
+      "t17": "Thermostat qui ne répond plus",
+      "t18": "Sous-sol inondé",
+      "t19": "Toilettes qui débordent",
+      "t20": "Installation de borne de recharge"
+    }
+  }
+}
