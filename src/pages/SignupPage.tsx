@@ -9,7 +9,6 @@ import { supabase } from '@/lib/supabase';
 import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
 import {
   AuthShell,
-  AuthSidePanel,
   AuthInput,
   AuthBanner,
   AuthDivider,
@@ -20,6 +19,7 @@ import {
   AuthBackLink,
   AuthIconBadge,
 } from '@/components/auth/AuthParts';
+import { AuthShowcase } from '@/components/auth/AuthShowcase';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
@@ -258,7 +258,7 @@ useEffect(() => {
   };
 
   return (
-      <AuthShell formMark={false} side={<AuthSidePanel motion="animated" />}>
+      <AuthShell formMark={false} side={<AuthShowcase variant="signup" />}>
       <AuthStepTransition stepKey={step}>
       {step === 'verify' ? (
         <div className="flex flex-col items-center text-center">
