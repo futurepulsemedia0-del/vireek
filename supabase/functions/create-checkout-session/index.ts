@@ -159,7 +159,8 @@ if (isOnboarding) {
 
     return jsonResponse({ url: session.url });
   } catch (error) {
-    console.error(JSON.stringify({ event: "create_checkout_session_failed", error: error instanceof Error ? error.message : String(error) }));
-    return jsonResponse({ error: "Something went wrong starting checkout." }, 500);
+    const se = error as { type?: string; code?: string; param?: string; statusCode?: number; requestId?: string; message?: string };
+    console.error(JSON.stringify({ event: "create_checkout_session_failed", error: se?.message ?? String(error), stripe_type: se?.type, stripe_code: se?.code, stripe_param: se?.param, stripe_status: se?.statusCode, stripe_request_id: se?.requestId }));
+    return jsonResponse({ error: "Something went wrong starting checkout.", code: "unavailable", stripeCode: se?.code ?? null, stripeParam: se?.param ?? null }, 500);
   }
 });
