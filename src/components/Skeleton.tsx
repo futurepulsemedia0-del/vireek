@@ -9,7 +9,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ className = '' }: SkeletonProps) {
-  return <div className={`animate-pulse rounded bg-bg-tertiary ${className}`} />;
+  return <div className={`motion-safe:animate-pulse rounded bg-bg-tertiary ${className}`} />;
 }
 
 // ============================================================
