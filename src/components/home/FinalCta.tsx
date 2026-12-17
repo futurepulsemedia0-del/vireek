@@ -19,6 +19,7 @@ export function FinalCta() {
             <p className="mt-3 text-sm text-text-secondary">
               Sarah is an AI and tells callers so.{' '}
               <Link to="/security" className="underline underline-offset-2">Security</Link> ·{' '}
+              <Link to="/trust" className="underline underline-offset-2">Trust Center</Link> ·{' '}
               <Link to="/refund-policy" className="underline underline-offset-2">Cancellation policy</Link>
             </p>
           </div>
