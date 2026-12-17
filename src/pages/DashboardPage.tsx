@@ -350,7 +350,6 @@ function RecentActivity({ items, highlightId }: { items: ActivityItem[]; highlig
                 animate={{
                   opacity: 1,
                   y: 0,
-                  backgroundColor: isNew ? 'rgba(83, 58, 253, 0.08)' : 'rgba(0, 0, 0, 0)',
                 }}
                 transition={{ duration: 0.25, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
                 className={`flex items-start gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-bg-tertiary/50 ${
