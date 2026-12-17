@@ -14,16 +14,16 @@ import './spotlight.css';
    (16:9, subject centred). A missing photo falls back to a tinted card with its icon. */
 
 const ITEMS: ReadonlyArray<{ key: string; icon: LucideIcon; tone: string; href: string }> = [
+  { key: 'disp', icon: Route, tone: 'cta', href: '/demo' },
+  { key: 'urgent', icon: TriangleAlert, tone: 'danger', href: '/features/live-escalation' },
+  { key: 'int', icon: Plug, tone: 'info', href: '/integrations' },
+  { key: 'secure', icon: ShieldCheck, tone: 'cta', href: '/security' },
   { key: 'call', icon: Phone, tone: 'cta', href: '/features' },
   { key: 'night', icon: Moon, tone: 'info', href: '/features' },
   { key: 'book', icon: CalendarCheck, tone: 'warning', href: '/features' },
   { key: 'sms', icon: MessageSquare, tone: 'success', href: '/features/sms-text-back' },
-  { key: 'urgent', icon: TriangleAlert, tone: 'danger', href: '/features/live-escalation' },
-  { key: 'disp', icon: Route, tone: 'cta', href: '/demo' },
   { key: 'photo', icon: Camera, tone: 'warning', href: '/features' },
   { key: 'approve', icon: ThumbsUp, tone: 'success', href: '/features' },
-  { key: 'int', icon: Plug, tone: 'info', href: '/integrations' },
-  { key: 'secure', icon: ShieldCheck, tone: 'cta', href: '/security' },
 ];
 const COUNT = ITEMS.length;
 const INTERVAL_MS = 5000;
