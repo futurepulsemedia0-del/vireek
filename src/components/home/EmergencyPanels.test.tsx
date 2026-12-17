@@ -19,9 +19,13 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(); document.documentElement.className = ''; });
 
 describe('EmergencyPanels auto-rotation', () => {
+  it('offers seven trades', () => {
+    render(<EmergencyPanels />);
+    expect(screen.getAllByRole('tab')).toHaveLength(7);
+  });
   it('moves to the next trade every 2 seconds and wraps around', () => {
     render(<EmergencyPanels />);
-    for (const i of [1, 2, 3, 0]) { step(); expect(tab(i)).toHaveAttribute('aria-selected', 'true'); }
+    for (const i of [1, 2, 3, 4, 5, 6, 0]) { step(); expect(tab(i)).toHaveAttribute('aria-selected', 'true'); }
   });
   it('waits while the mouse is over the section', () => {
     render(<EmergencyPanels />);
