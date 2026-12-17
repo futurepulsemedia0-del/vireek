@@ -1,0 +1,192 @@
+{
+  "emergencies": {
+    "eyebrow": "Gebaut für das Handwerk",
+    "title": "Jedes Gewerk hat seinen eigenen Anruf um 2 Uhr nachts",
+    "lead": "Wählen Sie ein Gewerk und dann einen Anruf. Sarah stellt die Fragen, die dieses Gewerk braucht, markiert, was dringend ist, und bucht den Auftrag. Bewegen Sie den Cursor durch die Szene, um sie auszuprobieren.",
+    "tabsLabel": "Gewerk",
+    "scenariosLabel": "Beispielanruf",
+    "hint": "Bewegen Sie den Cursor oder ziehen Sie einen Finger über die Szene.",
+    "callerLabel": "Anrufer",
+    "sarahLabel": "Sarah",
+    "outcomeLabel": "Ergebnis",
+    "note": "Beispielanrufe, keine Aufnahmen.",
+    "urgency": {
+      "emergency": "Notfall",
+      "urgent": "Dringend",
+      "sameDay": "Am selben Tag",
+      "standard": "Standard"
+    },
+    "trades": {
+      "plumbing": {
+        "name": "Sanitär",
+        "word": "Leck",
+        "a": {
+          "call": "In der Garage steht überall Wasser.",
+          "sarah": "Das tut mir leid. Können Sie das Absperrventil erreichen? Ich markiere das als Notfall und prüfe, wer am nächsten ist.",
+          "outcome": "Installateur für heute, 16:30 Uhr gebucht"
+        },
+        "b": {
+          "call": "Die Toilette läuft über und hört nicht auf.",
+          "sarah": "Bitte schließen Sie das Ventil hinter der Toilette. Ich markiere das als dringend und schicke Ihnen das Ankunftsfenster per SMS.",
+          "outcome": "Installateur ist unterwegs, etwa 40 Min."
+        }
+      },
+      "electrical": {
+        "name": "Elektrik",
+        "word": "Funke",
+        "a": {
+          "call": "Im halben Haus ist der Strom weg und es riecht verbrannt.",
+          "sarah": "Bitte gehen Sie nicht an den Sicherungskasten und halten Sie alle davon fern. Ich rufe jetzt den Bereitschafts-Elektriker.",
+          "outcome": "Bereitschafts-Elektriker alarmiert"
+        },
+        "b": {
+          "call": "Mehrere Steckdosen funktionieren nicht mehr und die Sicherung fliegt ständig raus.",
+          "sarah": "Danke. Sehen Sie Brandspuren oder riechen Sie etwas Heißes? Wenn nicht, buche ich heute einen Diagnosetermin.",
+          "outcome": "Diagnosetermin heute, 15:00 Uhr"
+        }
+      },
+      "hvac": {
+        "name": "Heizung & Klima",
+        "word": "Frost",
+        "a": {
+          "call": "Die Heizung ist ausgefallen und es ist eiskalt. Wir haben ein Baby.",
+          "sarah": "Ich setze Sie ganz nach vorn. Ist auch jemand älter oder krank im Haus? Ein Techniker kann zwischen 14 und 16 Uhr kommen.",
+          "outcome": "Techniker zugewiesen, 14 bis 16 Uhr"
+        },
+        "b": {
+          "call": "Die Klimaanlage kühlt nicht mehr und das Haus wird gefährlich heiß.",
+          "sarah": "Das tut mir leid. Ist jemand im Haus älter, sehr jung oder krank? Ich ziehe Sie vor und buche den nächsten freien Termin.",
+          "outcome": "Nächster freier Termin, heute 17:15 Uhr"
+        }
+      },
+      "roofing": {
+        "name": "Dachdecker",
+        "word": "Sturm",
+        "a": {
+          "call": "Der Sturm hat Dachschindeln abgerissen und es tropft durch die Decke.",
+          "sarah": "Dringt gerade Wasser ein? Dann stellen Sie einen Eimer darunter, und ich buche einen Notdienst für die Plane.",
+          "outcome": "Plane-Einsatz gebucht, morgen 8:00 Uhr"
+        },
+        "b": {
+          "call": "Wir möchten vor dem Winter ein Angebot für das Dach.",
+          "sarah": "Gern. Wie alt ist das Dach ungefähr, und tropft aktuell etwas? Ich buche einen Kalkulator und schicke Ihnen einen Link für Fotos.",
+          "outcome": "Angebotstermin gebucht, Donnerstag 10:00 Uhr"
+        }
+      }
+    }
+  },
+  "anatomy": {
+    "eyebrow": "Unter der Haube",
+    "title": "Ein Anruf, sieben erledigte Dinge",
+    "lead": "Sarah nimmt nicht nur ab. Bewegen Sie den Mauszeiger auf eine Ebene oder fokussieren Sie sie, um zu sehen, was zwischen dem ersten Klingeln und dem gebuchten Auftrag passiert.",
+    "listLabel": "Ebenen eines gebuchten Auftrags",
+    "spread": "Ebenen auffächern",
+    "stack": "Ebenen stapeln",
+    "note": "Illustration mit erfundenen Daten.",
+    "layers": {
+      "call": {
+        "title": "Der Anruf",
+        "body": "Sarah nimmt zu jeder Zeit im Namen Ihres Unternehmens ab."
+      },
+      "transcript": {
+        "title": "Das Transkript",
+        "body": "Jedes Wort wird beim Sprechen mitgeschrieben, sodass nichts vom Gedächtnis einer Person abhängt."
+      },
+      "triage": {
+        "title": "Die Einstufung",
+        "body": "Sie stellt die Sicherheitsfragen, die Ihr Gewerk braucht, und entscheidet, wie dringend der Auftrag ist."
+      },
+      "order": {
+        "title": "Der Arbeitsauftrag",
+        "body": "Name, Adresse, Problem und Priorität werden für Sie ausgefüllt."
+      },
+      "dispatch": {
+        "title": "Die Disposition",
+        "body": "Der Auftrag geht an den nächsten verfügbaren Techniker mit den passenden Fähigkeiten."
+      },
+      "calendar": {
+        "title": "Der Kalendertermin",
+        "body": "Es wird ein echter Termin gebucht, kein Rückrufversprechen."
+      },
+      "texts": {
+        "title": "Die Nachrichten",
+        "body": "Der Kunde erhält eine Bestätigungs-SMS und Sie eine Zusammenfassung des Anrufs."
+      }
+    },
+    "sample": {
+      "incoming": "Eingehender Anruf",
+      "callTime": "02:14 Uhr",
+      "transcript": {
+        "c1": "Mein Warmwasserspeicher läuft in der ganzen Garage aus.",
+        "s1": "Das tut mir leid. Können Sie das Absperrventil erreichen?",
+        "c2": "Ja, ich habe es gerade zugedreht."
+      },
+      "triage": {
+        "leak": "Aktives Leck",
+        "valve": "Absperrventil erreicht",
+        "priority": "Priorität",
+        "yes": "Ja",
+        "emergency": "Notfall"
+      },
+      "order": {
+        "name": "Name",
+        "address": "Adresse",
+        "problem": "Problem",
+        "window": "Zeitfenster",
+        "nameValue": "Dana W.",
+        "addressValue": "18 Alder Lane",
+        "problemValue": "Warmwasserspeicher undicht",
+        "windowValue": "Heute, 16:00 bis 17:00 Uhr"
+      },
+      "dispatch": {
+        "truck": "Fahrzeug 2",
+        "eta": "Ankunft in 35 Min."
+      },
+      "calendar": {
+        "day": "Heute",
+        "slot": "16:00 bis 17:00 Uhr"
+      },
+      "texts": {
+        "customerLabel": "An den Kunden",
+        "ownerLabel": "An Sie",
+        "customer": "Gebucht für heute, 16 bis 17 Uhr. Antworten Sie mit C, um zu ändern.",
+        "owner": "Neuer Notfallauftrag gebucht: Warmwasserspeicher undicht, 18 Alder Lane."
+      }
+    }
+  },
+  "dark": {
+    "eyebrow": "Die Anrufe, die Sie nie sehen",
+    "title": "Was steckt im Dunkeln?",
+    "lead": "Telefone klingeln beim Abendessen, auf dem Dach und unter dem Waschbecken. Bewegen Sie das Licht durch den Raum, um die Anrufe zu finden, die eine Mailbox zurücklässt, und wählen Sie einen aus, um ihn anzunehmen.",
+    "hint": "Bewegen Sie den Cursor, ziehen Sie einen Finger oder drücken Sie Tab, um Anrufe zu finden.",
+    "roomLabel": "Ein dunkler Raum mit verpassten Anrufen. Bewegen Sie das Licht, um sie zu finden.",
+    "lights": "Sarah einschalten",
+    "dim": "Zurück ins Dunkel",
+    "counter": "{{found}} von {{total}} beantwortet · {{value}} gebucht",
+    "answered": "Beantwortet",
+    "missed": "Verpasster Anruf",
+    "note": "Erfundene Anrufe und Beträge zur Veranschaulichung.",
+    "tags": {
+      "t01": "Rohrbruch",
+      "t02": "Keine Heizung",
+      "t03": "Dach undicht",
+      "t04": "Verstopfter Abfluss",
+      "t05": "Angebot Zählerschrank-Modernisierung",
+      "t06": "Klimaanlage kühlt nicht",
+      "t07": "Warmwasserbereiter ausgefallen",
+      "t08": "Müllzerkleinerer blockiert",
+      "t09": "Funkende Steckdose",
+      "t10": "Heizungswartung",
+      "t11": "Rückstau im Abwasser",
+      "t12": "Leck unter der Spüle",
+      "t13": "Kein Warmwasser",
+      "t14": "Eingefrorene Leitung",
+      "t15": "Dachrinne reparieren",
+      "t16": "Angebot Dachneueindeckung",
+      "t17": "Thermostat reagiert nicht",
+      "t18": "Keller unter Wasser",
+      "t19": "Überlaufende Toilette",
+      "t20": "Wallbox-Installation"
+    }
+  }
+}
