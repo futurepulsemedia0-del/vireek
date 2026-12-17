@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { BarChart3, CalendarDays, CreditCard, FileText, MessageSquare, Pause, Play, ShieldCheck, Truck, Users, type LucideIcon } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { container, inkBand, inkH2, sectionY } from './sectionStyles';
 
@@ -12,6 +12,9 @@ import { container, inkBand, inkH2, sectionY } from './sectionStyles';
 
 interface MapNode {
   label: string;
+  icon: LucideIcon;
+  /** What this module does in the illustrative call below. */
+  step: string;
   x: number;
   y: number;
   chips: readonly [string, string];
@@ -22,16 +25,18 @@ interface MapNode {
 
 const CORE = { x: 600, y: 300 } as const;
 const TOUR_MS = 4200;
+/** Order of the illustrative call, as indexes into NODES. */
+const TOUR: readonly number[] = [0, 3, 1, 2, 4, 5, 6, 7];
 
 const NODES: readonly MapNode[] = [
-  { label: 'CRM', x: 340, y: 70, chips: ['History', 'VIP'], title: 'One memory for every customer', body: 'Callers are recognised across calls, texts and visits, so Sarah can start from what she already knows.', points: ['Cross-channel customer history', 'VIP and no-show handling', 'Membership plan lifecycle'] },
-  { label: 'Calendar', x: 290, y: 220, chips: ['Booking', 'On-call'], title: 'Booking without the back-and-forth', body: 'Sarah books against real availability, with protection against double-booking.', points: ['Public no-login booking flow', 'Technician capacity locking', 'On-call rotation and escalation'] },
-  { label: 'Messaging', x: 290, y: 380, chips: ['Reminders', 'Reviews'], title: 'Follow-up that sends itself', body: 'Confirmations, reminders and requests go out automatically after the call.', points: ['A2P 10DLC registration support', 'Review and referral requests', 'Outbound campaign automation'] },
-  { label: 'Compliance', x: 340, y: 530, chips: ['DNC', 'Audit log'], title: 'Guardrails built in', body: 'Do-not-call suppression, AI disclosure and audit trails, so growth never becomes risk.', points: ['Do-not-call suppression', 'AI disclosure ledger', 'Full audit log'] },
-  { label: 'Dispatch', x: 860, y: 70, chips: ['Auto-assign', 'Live ETA'], title: 'The right tech, sooner', body: 'AI-assisted and manual dispatch with auto-assignment, and live ETAs for the customer.', points: ['Auto-assignment', 'Live ETA tracking', 'Route optimisation'] },
-  { label: 'Quotes', x: 910, y: 220, chips: ['Follow-ups', 'BNPL'], title: 'Estimates that get chased', body: 'Quotes go out with automated follow-ups, so an estimate doesn’t quietly die.', points: ['Automated quote follow-ups', 'BNPL financing offers', 'Missed-revenue recovery ledger'] },
-  { label: 'Payments', x: 910, y: 380, chips: ['Collection', 'Forecast'], title: 'Closing the estimate-to-cash gap', body: 'Collection and dunning run in the background, with your price book kept in sync.', points: ['Smart payment collection and dunning', 'Cash-flow forecasting', 'ServiceTitan and Housecall Pro price-book sync'] },
-  { label: 'Analytics', x: 860, y: 530, chips: ['Margins', 'Attribution'], title: 'Know what actually earns', body: 'Margins, technician performance and marketing attribution computed from real job history.', points: ['Per-job gross margin', 'Technician scorecards', 'Multi-touch attribution'] },
+  { label: 'CRM', icon: Users, step: 'Sarah recognises the caller', x: 340, y: 70, chips: ['History', 'VIP'], title: 'One memory for every customer', body: 'Callers are recognised across calls, texts and visits, so Sarah can start from what she already knows.', points: ['Cross-channel customer history', 'VIP and no-show handling', 'Membership plan lifecycle'] },
+  { label: 'Calendar', icon: CalendarDays, step: 'A visit is booked', x: 290, y: 220, chips: ['Booking', 'On-call'], title: 'Booking without the back-and-forth', body: 'Sarah books against real availability, with protection against double-booking.', points: ['Public no-login booking flow', 'Technician capacity locking', 'On-call rotation and escalation'] },
+  { label: 'Messaging', icon: MessageSquare, step: 'A confirmation goes out', x: 290, y: 380, chips: ['Reminders', 'Reviews'], title: 'Follow-up that sends itself', body: 'Confirmations, reminders and requests go out automatically after the call.', points: ['A2P 10DLC registration support', 'Review and referral requests', 'Outbound campaign automation'] },
+  { label: 'Compliance', icon: ShieldCheck, step: 'The AI disclosure is logged', x: 340, y: 530, chips: ['DNC', 'Audit log'], title: 'Guardrails built in', body: 'Do-not-call suppression, AI disclosure and audit trails, so growth never becomes risk.', points: ['Do-not-call suppression', 'AI disclosure ledger', 'Full audit log'] },
+  { label: 'Dispatch', icon: Truck, step: 'A technician is assigned', x: 860, y: 70, chips: ['Auto-assign', 'Live ETA'], title: 'The right tech, sooner', body: 'AI-assisted and manual dispatch with auto-assignment, and live ETAs for the customer.', points: ['Auto-assignment', 'Live ETA tracking', 'Route optimisation'] },
+  { label: 'Quotes', icon: FileText, step: 'The estimate is sent', x: 910, y: 220, chips: ['Follow-ups', 'BNPL'], title: 'Estimates that get chased', body: 'Quotes go out with automated follow-ups, so an estimate doesn’t quietly die.', points: ['Automated quote follow-ups', 'BNPL financing offers', 'Missed-revenue recovery ledger'] },
+  { label: 'Payments', icon: CreditCard, step: 'Payment is collected', x: 910, y: 380, chips: ['Collection', 'Forecast'], title: 'Closing the estimate-to-cash gap', body: 'Collection and dunning run in the background, with your price book kept in sync.', points: ['Smart payment collection and dunning', 'Cash-flow forecasting', 'ServiceTitan and Housecall Pro price-book sync'] },
+  { label: 'Analytics', icon: BarChart3, step: 'The job’s margin is recorded', x: 860, y: 530, chips: ['Margins', 'Attribution'], title: 'Know what actually earns', body: 'Margins, technician performance and marketing attribution computed from real job history.', points: ['Per-job gross margin', 'Technician scorecards', 'Multi-touch attribution'] },
 ];
 
 /** Rounded elbow from a node's inner edge to the core. */
@@ -45,14 +50,14 @@ const pathFor = ({ x, y }: MapNode) => {
 export function PlatformMap() {
   const reduced = usePrefersReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
-  const [active, setActive] = useState(6);
+  const [active, setActive] = useState(0);
   const [hovering, setHovering] = useState(false);
   const [stopped, setStopped] = useState(false);
   const touring = !reduced && !stopped && !hovering;
 
   useEffect(() => {
     if (!touring) return;
-    const t = window.setInterval(() => setActive((a) => (a + 1) % NODES.length), TOUR_MS);
+    const t = window.setInterval(() => setActive((a) => TOUR[(TOUR.indexOf(a) + 1) % TOUR.length]!), TOUR_MS);
     return () => window.clearInterval(t);
   }, [touring]);
 
@@ -92,8 +97,13 @@ export function PlatformMap() {
               <pattern id="pm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
                 <circle cx="1.5" cy="1.5" r="1" className="fill-on-inverse" opacity={0.14} />
               </pattern>
+              <radialGradient id="pm-glow" className="text-cta">
+                <stop offset="0%" stopColor="currentColor" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="currentColor" stopOpacity={0} />
+              </radialGradient>
             </defs>
             <rect width="1200" height="600" fill="url(#pm-dots)" aria-hidden="true" />
+            <circle cx={CORE.x} cy={CORE.y} r={190} fill="url(#pm-glow)" aria-hidden="true" />
 
             {NODES.map((n, i) => (
               <g key={n.label} aria-hidden="true">
@@ -101,7 +111,7 @@ export function PlatformMap() {
                 {i === active && <path d={pathFor(n)} className="fill-none stroke-cta" strokeWidth={2.5} />}
                 {!reduced && (
                   <circle r={i === active ? 5 : 3} className={i === active ? 'fill-on-inverse' : 'fill-cta'}>
-                    <animateMotion dur="3.2s" begin={`${i * 0.4}s`} repeatCount="indefinite">
+                    <animateMotion dur="3.2s" begin={`-${(i * 0.4).toFixed(1)}s`} keyPoints="1;0" keyTimes="0;1" calcMode="linear" repeatCount="indefinite">
                       <mpath href={`#pm-path-${i}`} />
                     </animateMotion>
                   </circle>
@@ -111,6 +121,7 @@ export function PlatformMap() {
 
             {NODES.map((n, i) => {
               const on = i === active;
+              const Icon = n.icon;
               const chipX = n.x < CORE.x ? n.x - 269 : n.x + 85;
               return (
                 <g key={n.label}>
@@ -123,6 +134,9 @@ export function PlatformMap() {
                       <text x={chipX + k * 94 + 45} y={n.y} textAnchor="middle" dominantBaseline="central" className={`text-[13px] ${on ? 'fill-on-cta' : 'fill-on-inverse'}`}>{chip}</text>
                     </g>
                   ))}
+                  {on && !reduced && !stopped && (
+                    <rect key={active} aria-hidden="true" x={n.x - 75} y={n.y - 24} width={150} height={48} rx={11} className="origin-center animate-ping fill-none stroke-cta [animation-iteration-count:1] [animation-fill-mode:forwards] [transform-box:fill-box]" />
+                  )}
                   <g
                     role="button"
                     tabIndex={0}
@@ -134,7 +148,8 @@ export function PlatformMap() {
                     className="group cursor-pointer outline-none"
                   >
                     <rect x={n.x - 75} y={n.y - 24} width={150} height={48} rx={11} strokeWidth={2} className={`transition-colors duration-slow group-focus-visible:stroke-accent ${on ? 'fill-on-inverse stroke-on-inverse' : 'fill-cta stroke-cta'}`} />
-                    <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="central" className={`pointer-events-none text-[16px] font-semibold ${on ? 'fill-surface-inverse' : 'fill-on-cta'}`}>{n.label}</text>
+                    <Icon aria-hidden="true" x={n.x - 63} y={n.y - 9} width={18} height={18} className={`pointer-events-none ${on ? 'text-surface-inverse' : 'text-on-cta'}`} />
+                    <text x={n.x + 12} y={n.y} textAnchor="middle" dominantBaseline="central" className={`pointer-events-none text-[16px] font-semibold ${on ? 'fill-surface-inverse' : 'fill-on-cta'}`}>{n.label}</text>
                   </g>
                 </g>
               );
@@ -167,16 +182,28 @@ export function PlatformMap() {
                     setActive(i);
                     setStopped(true);
                   }}
-                  className={`focus-ring min-h-[48px] rounded-xl border border-cta text-sm font-semibold ${i === active ? 'bg-cta text-on-cta' : 'text-on-inverse'}`}
+                  className={`focus-ring flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-cta text-sm font-semibold ${i === active ? 'bg-cta text-on-cta' : 'text-on-inverse'}`}
                 >
+                  <n.icon aria-hidden="true" className="h-4 w-4" />
                   {n.label}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="mt-10 grid gap-6 border-t border-cta pt-8 lg:min-h-[11rem] lg:grid-cols-[1.1fr_1fr] lg:gap-16" aria-live={touring ? 'off' : 'polite'}>
+          <div aria-hidden="true" className="mt-10 grid grid-cols-8 gap-1.5">
+            {TOUR.map((n, k) => (
+              <span key={n} className={`h-1 rounded-full bg-cta transition-opacity duration-slow ${k <= TOUR.indexOf(active) ? 'opacity-100' : 'opacity-25'}`} />
+            ))}
+          </div>
+
+          <div className="grid gap-6 pt-8 lg:min-h-[11rem] lg:grid-cols-[1.1fr_1fr] lg:gap-16" aria-live={touring ? 'off' : 'polite'}>
             <div>
+              <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-on-inverse-muted">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
+                <span>Example call, step {TOUR.indexOf(active) + 1} of {TOUR.length}</span>
+                <span className="font-semibold text-on-inverse">{node.step}</span>
+              </p>
               <h3 className="font-display text-2xl font-semibold leading-snug tracking-tight text-on-inverse sm:text-3xl">{node.title}</h3>
               <p className="mt-3 max-w-xl text-base leading-relaxed text-on-inverse-muted">{node.body}</p>
             </div>
