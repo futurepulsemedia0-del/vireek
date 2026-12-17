@@ -98,7 +98,7 @@ export function HomePage() {
         <Slot minHeight={640}><CostOfSilence /></Slot>
         <Slot minHeight={760} anchorId="emergencies"><EmergencyPanels /></Slot>
         <Slot minHeight={960} anchorId="tour"><FeatureTour /></Slot>
-        <Slot minHeight={640} anchorId="platform"><PlatformMap /></Slot>
+        <Slot minHeight={1100} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
