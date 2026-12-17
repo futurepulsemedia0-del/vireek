@@ -1,10 +1,11 @@
 import { useEffect, useId, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CALCULATOR_DEFAULTS, calculateMissedCallCost, type MissedCallInputs } from '@/lib/missedCallMath';
 import { trackHomeCta } from '@/lib/homeAnalytics';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
-import { container, eyebrow, h2, lead, panel, sectionY } from './sectionStyles';
+import { container, eyebrow, h2, lead, panel, sectionY, textLink } from './sectionStyles';
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const usdShort = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
@@ -136,6 +137,10 @@ export function CostOfSilence() {
                 Start free trial
                 <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />
               </ButtonLink>
+              <Link to="/calculator" className={`${textLink} mt-2`} onClick={() => trackHomeCta('calculator_full')}>
+                Open the full calculator
+                <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+              </Link>
               <p className="mt-3 text-xs leading-relaxed text-text-secondary">
                 This is an estimate from the numbers you entered, not a promise of results. Sarah can only recover the calls she is able to answer and book.
               </p>
