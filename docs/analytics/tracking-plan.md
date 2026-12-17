@@ -59,6 +59,13 @@ area each event lives in; confirm it with the actual team leads.
 | `sign_up` | growth | Trial signup completed (GA4 recommended event). | `method` (string) | no |
 | `generate_lead` | growth | Lead generated (GA4 recommended event). | `lead_source` (string) | no |
 | `demo_booked` | growth | Demo booked. | `days_until_demo` (number, optional) | no |
+| `home_cta_click` | growth | A homepage call-to-action was clicked. | `cta_id` (string), `target` (string, optional), `source` (string, optional), `offer` (string, optional) | no |
+| `home_scroll_depth` | growth | Homepage scroll milestone reached (once per page view). | `percent` (number) | no |
+| `demo_start` | growth | A live demo was started on the homepage. | `mode` (string) | no |
+| `sample_call_play` | growth | The sample call was played (first play per page view). | — | no |
+| `sample_call_progress` | growth | The sample call was listened to up to a quarter milestone. | `percent` (number) | no |
+| `sample_call_complete` | growth | The sample call played to the end. | — | no |
+| `sample_call_error` | growth | The sample call could not be played in this browser. | — | no |
 
 ## page_view URL hygiene
 
