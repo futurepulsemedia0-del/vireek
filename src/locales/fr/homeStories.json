@@ -72,6 +72,48 @@
           "sarah": "Avec plaisir. Quel âge a la toiture environ, et y a-t-il une fuite en ce moment ? Je réserve un métreur et je vous envoie un lien pour les photos.",
           "outcome": "Devis réservé, jeudi à 10 h"
         }
+      },
+      "locksmith": {
+        "name": "Serrurerie",
+        "word": "Porte claquée",
+        "a": {
+          "call": "Je suis enfermé dehors, ma voiture est verrouillée et mon petit est encore dedans.",
+          "sarah": "Restez près de la voiture. Si votre enfant semble mal, appelez les secours tout de suite. Je signale une urgence et je cherche le serrurier le plus proche.",
+          "outcome": "Serrurier envoyé, environ 20 min"
+        },
+        "b": {
+          "call": "Je viens d'emménager et je veux faire changer toutes les serrures extérieures.",
+          "sarah": "Félicitations pour votre nouveau chez-vous. Combien de portes extérieures y a-t-il, et voulez-vous des serrures à clé unique ? Je réserve un passage aujourd'hui.",
+          "outcome": "Changement de serrures aujourd'hui, 16 h 00"
+        }
+      },
+      "restoration": {
+        "name": "Remise en état",
+        "word": "Fumée",
+        "a": {
+          "call": "Il y a eu un incendie dans la cuisine. Les flammes sont éteintes, mais toute la maison sent la fumée.",
+          "sarah": "Je suis soulagée que tout le monde soit sain et sauf. Les pompiers ont-ils terminé et y a-t-il de l'eau au sol ? J'alerte l'équipe d'urgence.",
+          "outcome": "Équipe de remise en état alertée"
+        },
+        "b": {
+          "call": "Un tuyau a éclaté à l'étage et le plafond en dessous est trempé.",
+          "sarah": "Fermez le robinet d'arrêt général et restez hors de la pièce si le plafond s'affaisse. Je marque l'appel urgent et je vous envoie le créneau par SMS.",
+          "outcome": "Équipe d'extraction réservée, environ 1 h"
+        }
+      },
+      "garage": {
+        "name": "Porte de garage",
+        "word": "Bloquée",
+        "a": {
+          "call": "Le ressort de la porte de garage a cassé et ma voiture est coincée à l'intérieur.",
+          "sarah": "Surtout, n'essayez pas de soulever la porte à la main : avec un ressort cassé, c'est dangereux. Je marque l'appel urgent et je réserve le premier technicien.",
+          "outcome": "Technicien assigné, entre 14 h et 16 h"
+        },
+        "b": {
+          "call": "La porte de garage est bruyante et tremble à chaque fermeture.",
+          "sarah": "Merci. S'arrête-t-elle et remonte-t-elle quand un obstacle est détecté ? Je réserve pour aujourd'hui un contrôle de sécurité et un réglage.",
+          "outcome": "Contrôle de sécurité aujourd'hui, 17 h 30"
+        }
       }
     }
   },
