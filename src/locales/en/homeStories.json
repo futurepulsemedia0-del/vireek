@@ -72,6 +72,48 @@
           "sarah": "Happy to help. About how old is the roof, and is anything leaking now? I'll book an estimator and text you a link for photos.",
           "outcome": "Estimate booked, Thursday 10:00 AM"
         }
+      },
+      "locksmith": {
+        "name": "Locksmith",
+        "word": "Lockout",
+        "a": {
+          "call": "I'm locked out of my car and my toddler is still inside.",
+          "sarah": "Stay beside the car. If your child seems unwell, call 911 now. I'm flagging this as an emergency and finding the closest locksmith.",
+          "outcome": "Locksmith dispatched, about 20 min"
+        },
+        "b": {
+          "call": "I just moved in and I want every exterior lock changed.",
+          "sarah": "Congratulations on the new home. How many exterior doors are there, and do you want the locks keyed alike? I'll book a rekey visit today.",
+          "outcome": "Rekey visit today, 4:00 PM"
+        }
+      },
+      "restoration": {
+        "name": "Restoration",
+        "word": "Smoke",
+        "a": {
+          "call": "We had a kitchen fire. The flames are out, but the whole house smells of smoke.",
+          "sarah": "I'm glad everyone is safe. Has the fire department finished, and is any water standing in the house? I'm paging the emergency restoration crew.",
+          "outcome": "Restoration crew paged"
+        },
+        "b": {
+          "call": "A pipe burst upstairs and the ceiling below is soaked.",
+          "sarah": "Please shut off the main water valve and stay out of that room if the ceiling sags. I'll mark this urgent and text you the crew's arrival window.",
+          "outcome": "Extraction crew booked, about 1 hour"
+        }
+      },
+      "garage": {
+        "name": "Garage door",
+        "word": "Stuck",
+        "a": {
+          "call": "The garage door spring snapped and my car is stuck inside.",
+          "sarah": "Please don't try to lift the door by hand. A broken spring makes that dangerous. I'm marking this urgent and booking the first technician.",
+          "outcome": "Technician assigned, 2 to 4 PM"
+        },
+        "b": {
+          "call": "The garage door is loud and shakes every time it closes.",
+          "sarah": "Thanks. Does it stop and reverse when something is in the way? I'll book a safety check and tune-up for today.",
+          "outcome": "Safety check today, 5:30 PM"
+        }
       }
     }
   },
