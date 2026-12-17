@@ -185,7 +185,7 @@ export function ConsentBanner({ leaving, onAcceptAll, onReject, onCustomize, onD
             {/* Visual only: essential cookies cannot be switched off, so this is not a control. */}
             <span aria-hidden="true" className="flex h-11 w-14 cursor-not-allowed items-center justify-self-end">
               <span className="flex h-8 w-14 items-center rounded-full border border-accent bg-accent p-[3px] opacity-60">
-                <span className="ms-6 flex h-6 w-6 items-center justify-center rounded-full bg-on-accent text-accent">
+                <span className="ms-6 flex h-6 w-6 items-center justify-center rounded-full bg-on-accent text-accent-fill">
                   <Lock size={12} strokeWidth={2.5} />
                 </span>
               </span>
