@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "Pause", "play": "Play" },
   "net": {
     "pending_one": "{{count}} change waiting to sync",
     "pending_other": "{{count}} changes waiting to sync",
