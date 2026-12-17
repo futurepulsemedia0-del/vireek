@@ -1,0 +1,56 @@
+/* src/components/home/spotlight.css — styles for <Spotlight />. Colours come from design tokens only. */
+.sp { --sp-ease: cubic-bezier(0.25, 1, 0.5, 1); }
+
+.sp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.sp-title, .sp-lead { font-family: inherit; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 500; }
+.sp-title { color: rgb(var(--text-primary)); }
+.sp-lead { color: rgb(var(--text-secondary)); }
+[dir='rtl'] :is(.sp-title, .sp-lead) { letter-spacing: 0; line-height: 1.45; }
+.sp-nav { display: flex; flex: none; gap: 8px; }
+.sp-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: rgb(var(--cta-subtle)); color: rgb(var(--cta-text)); transition: background-color 0.2s; }
+.sp-btn:hover { background: rgb(var(--cta-subtle-border)); }
+
+.sp-track { position: relative; margin-top: 32px; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.sp-track[data-dragging='true'], .sp-track[data-dragging='true'] .sp-card { cursor: grabbing; }
+.sp-card {
+  position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; border-radius: 6px; isolation: isolate;
+  background: rgb(var(--tone)); color: rgb(var(--text-primary)); will-change: transform;
+}
+.sp-card[data-open='false'] { cursor: pointer; }
+.sp-cta { --tone: var(--cta-subtle-border); }
+.sp-info { --tone: var(--info-subtle-border); }
+.sp-success { --tone: var(--success-subtle-border); }
+.sp-warning { --tone: var(--warning-subtle-border); }
+.sp-danger { --tone: var(--danger-subtle-border); }
+
+/* The picture keeps the open card's width and stays centred, so a closed card shows a true slice of it. */
+.sp-media { position: absolute; inset-block: 0; left: 50%; width: var(--open); translate: -50% 0; display: grid; place-items: center; }
+.sp-media img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: scale 0.9s var(--sp-ease), filter 0.3s; }
+.sp-media > img { position: absolute; inset: 0; }
+.sp-card[data-open='false']:hover img { scale: 1.04; filter: brightness(1.08); }
+
+.sp-card[data-photo='true'] { color: rgb(var(--static-white)); }
+.sp-card[data-photo='true']::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: linear-gradient(to top, rgb(var(--static-black) / 0.62), rgb(var(--static-black) / 0) 48%);
+}
+.sp-card[data-open='true']::after { opacity: 1; }
+.sp-cap, .sp-mark { position: absolute; z-index: 1; bottom: 28px; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.sp-cap { inset-inline-start: 32px; max-width: calc(var(--open) - 112px); font-size: clamp(1.5rem, 2.8vw, 2.125rem); font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; white-space: pre-line; }
+[dir='rtl'] .sp-cap { letter-spacing: 0; line-height: 1.35; }
+.sp-mark { inset-inline-end: 28px; }
+.sp-card[data-open='true'] :is(.sp-cap, .sp-mark) { opacity: 1; transition-delay: 0.35s; }
+
+.sp-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-height: 96px; margin-top: 24px; }
+.sp-copy { max-width: 60ch; font-size: 1rem; line-height: 1.55; animation: sp-in 0.45s var(--sp-ease) both; }
+.sp-copy > * { display: inline; }
+.sp-copy h3 { font: inherit; font-weight: 600; color: rgb(var(--text-primary)); }
+.sp-copy p { color: rgb(var(--text-secondary)); }
+@keyframes sp-in { from { opacity: 0; } }
+
+@media (min-width: 640px) { .sp-foot { flex-direction: row; justify-content: space-between; gap: 48px; } }
+@media (max-width: 639px) {
+  .sp-cap { inset-inline-start: 20px; bottom: 20px; max-width: calc(var(--open) - 40px); }
+  .sp-mark { display: none; }
+  .sp-foot { min-height: 190px; }
+}
