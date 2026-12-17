@@ -6,6 +6,8 @@
  */
 
 import { PRICING_PLANS, type PlanId } from '@/lib/pricing';
+import type { SampleCallData } from '@/lib/sarahSampleCall';
+import { SAMPLE_CALL_DATA } from '@/lib/sarahSampleCall.data';
 
 export const SITE_URL = 'https://vireek.com';
 
@@ -84,12 +86,12 @@ export const PRODUCT_SHOTS: Record<'answer' | 'dispatch' | 'recover', RealAsset 
   dispatch: null,
   recover: null,
 };
-/** Real recorded demo call (mp3/m4a). While null, no audio player is rendered. */
-export const SARAH_SAMPLE_AUDIO: {
-  src: string;
-  durationLabel: string;
-  transcript?: readonly { who: 'Sarah' | 'Caller'; text: string }[];
-} | null = null;
+/**
+ * Real recorded demo call. While null, no sample-call section is rendered (no placeholder).
+ * Do not edit by hand: scripts/prepare-sample-call.mjs generates src/lib/sarahSampleCall.data.ts from a real,
+ * consented recording (audio, waveform, timed transcript, consent flag).
+ */
+export const SARAH_SAMPLE_AUDIO: SampleCallData | null = SAMPLE_CALL_DATA;
 
 /** Founding-customer offer. If set to null, the homepage section falls back to the plain 'we are early' message. */
 export interface FoundingOffer {
