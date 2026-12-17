@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { CalendarCheck } from 'lucide-react';
+import { ArrowRight, CalendarCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { MotionPauseButton } from '@/components/ui/MotionPauseButton';
 import { useCanvasLoop, type CanvasFrame } from '@/hooks/useCanvasLoop';
 import { useMotionLoop } from '@/hooks/useMotionLoop';
@@ -28,6 +29,15 @@ const TRADE_DEFS: readonly TradeDef[] = [
   { id: 'restoration', scene: 'smoke', urgencies: ['emergency', 'urgent'] },
   { id: 'garage', scene: 'door', urgencies: ['urgent', 'sameDay'] },
 ];
+/** Public /industries/<slug> page per trade. `garage` has no industry page yet, so it falls back to the index. */
+const INDUSTRY_SLUG: Partial<Record<TradeId, string>> = {
+  plumbing: 'plumbing',
+  electrical: 'electrical',
+  hvac: 'hvac',
+  roofing: 'roofing',
+  locksmith: 'locksmith',
+  restoration: 'restoration',
+};
 const SCENARIOS = ['a', 'b'] as const;
 const FADE_MS = 180;
 /** Time between two automatic steps, cross-fade included. */
@@ -241,6 +251,24 @@ export function EmergencyPanels() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-note text-text-secondary">
               <span>{t('emergencies.hint')}</span>
               <span className={exampleChip}>{t('emergencies.note')}</span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
+              {INDUSTRY_SLUG[tradeId] && (
+                <Link
+                  to={`/industries/${INDUSTRY_SLUG[tradeId]}`}
+                  className="focus-ring inline-flex min-h-touch items-center gap-1.5 text-sm font-semibold text-text-primary underline decoration-border underline-offset-4 hover:decoration-text-primary"
+                >
+                  {t('emergencies.tradeLink', { trade: t(`${key}.name`) })}
+                  <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+                </Link>
+              )}
+              <Link
+                to="/industries"
+                className="focus-ring inline-flex min-h-touch items-center gap-1.5 text-sm font-semibold text-text-primary underline decoration-border underline-offset-4 hover:decoration-text-primary"
+              >
+                {t('emergencies.allIndustries')}
+                <ArrowRight size={16} aria-hidden="true" className="rtl:-scale-x-100" />
+              </Link>
             </div>
           </div>
         </div>
