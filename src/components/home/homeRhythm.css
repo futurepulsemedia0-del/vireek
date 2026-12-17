@@ -4,11 +4,24 @@
 #main > section:not(.sky-hero) h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; text-wrap: balance; }
 #main > section:not(.sky-hero) h2 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem); line-height: 1.2; text-wrap: balance; }
 #main > section:not(.sky-hero) p { text-wrap: pretty; }
-
 /* The small label above each title stays for screen readers only. */
 #main > section p.text-sm.font-medium.text-text-primary:has(+ h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #main > section p.text-sm.font-medium.text-text-primary + h2 { margin-top: 0; }
+@media (min-width: 640px) and (max-width: 1023px) { #main [data-stack-content] div[class*='aspect-'] { max-height: 14rem; } }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-  #main [data-stack-content] div[class*='aspect-'] { max-height: 14rem; }
+/* Calmer surfaces: one radius, no glow or drop shadow, neutral panels instead of solid colour blocks. */
+#main > section:not(.sky-hero) :is(.rounded-xl, .rounded-2xl, .rounded-3xl) { border-radius: 0.625rem; }
+#main > section:not(.sky-hero) :is([class*='shadow-']) { box-shadow: none; }
+#main > section:not(.sky-hero) :is(.bg-aurora-1, .bg-aurora-2, .bg-aurora-3, .bg-aurora-4) {
+  background: rgb(var(--bg-secondary)); color: rgb(var(--text-primary)); box-shadow: inset 0 0 0 1px rgb(var(--text-primary) / 0.12);
+}
+
+/* Six moments: an even grid on tablet and laptop instead of a long sticky stack. */
+#main [data-stack-content] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+#main [data-stack-content] > * { grid-column: auto; grid-row: auto; }
+@media (min-width: 640px) {
+  #main ol:has([data-stack-content]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  #main ol:has([data-stack-content]) > li { position: static !important; margin: 0 !important; }
+  #main ol:has([data-stack-content]) article { height: 100%; padding: 1.25rem; border: 1px solid rgb(var(--text-primary) / 0.12); border-radius: 0.625rem; }
+  #main [data-stack-content] h3 { font-size: 1.125rem; }
 }
