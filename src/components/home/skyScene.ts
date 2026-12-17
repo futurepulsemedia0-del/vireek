@@ -18,8 +18,15 @@ const MAX_BOOST = 3.5; //           cap for that boost (x multiplier on top of S
 const PARALLAX = 0.6; //            clouds move this fraction of the scrolled distance (depth)
 const MAX_DPR = 2; //               start resolution cap (the cloud pass is resolution independent, so this is cheap)
 const MIN_DPR = 0.75; //            the governor never goes below this
-const CLOUD_TEXELS = 0.5; //        cloud texture resolution, texels per CSS px
+const CLOUD_TEXELS = 0.75; //       cloud texture resolution, texels per CSS px
 const GROW_DIST = 0.5; //           the frame is fully open after scrolling this fraction of its own height
+// Entrance, in seconds: flat grid, then it sinks into a tunnel, then the card rises out of it.
+const DRAW_FOR = 0.9; //            the grid lines draw themselves in
+const SINK_AT = 1.1;
+const SINK_FOR = 1.3;
+const RISE_AT = 2.65;
+const RISE_FOR = 1.1;
+const TUNNEL_SCALE = 0.2; //        size of the tunnel's back wall relative to its mouth
 
 // ───────────────────────────── shaders ─────────────────────────────
 const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -45,7 +52,7 @@ void main(){
  vec2 w=vec2(fbm3(u*1.3+vec2(T*.05,0.)),fbm3(u*1.3+vec2(5.2,T*.04)));
  float f=fbm5(u*1.7+w*1.7+vec2(T*.055,-T*.008));
  float top=1.-P.y/S.y;
- float c=smoothstep(.24,.72,f+(top-.5)*.2);
+ float c=smoothstep(.32,.7,f+(top-.5)*.34);
  float dp=0.;
  if(c>.5){dp=smoothstep(.55,.95,fbm3(u*3.1-w+T*.02))*c;}
  gl_FragColor=vec4(c,dp,n(P/70.),1.);
@@ -59,8 +66,8 @@ void main(){
  * edge depths, which also yields the four corner diagonals for free (they are where two depths are equal).
  */
 const FS_COMPOSE = `${HEAD}
-uniform sampler2D U;uniform vec2 R,O;uniform vec4 C,B;uniform float D,G,RG;
-float line(float d){return 1.-smoothstep(.7,1.7,d);}
+uniform sampler2D U;uniform vec2 R,O;uniform vec4 C,B;uniform float D,G,RG,A;
+float line(float d){return 1.-smoothstep(.4,1.2,d);}
 void main(){
  vec2 P=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
  vec2 ctr=C.xy+C.zw*.5;
@@ -70,27 +77,30 @@ void main(){
  vec2 Q=P+normalize(P-ctr+.001)*rg*8.;
  /* clouds as grain */
  vec4 tx=texture2D(U,gl_FragCoord.xy/R);
- float cs=floor(D*1.5+.5)+1.;
+ float cs=max(1.,floor(D+.25));
  vec2 cell=floor(gl_FragCoord.xy/cs);
  float g1=h(cell),g2=n(P/4.5)*.6+n(P/13.)*.4;
- float ink=clamp(tx.r+(g1-.5)*.95+(g2-.5)*.5,0.,1.);
- ink=smoothstep(.2,.8,ink);
+ float ink=clamp(tx.r+(g1-.5)*.4+(g2-.5)*.18,0.,1.);
+ ink=smoothstep(.22,.78,ink);
  vec3 paper=vec3(.902,.875,.820)+(tx.b-.5)*.035;
- vec3 pale=vec3(.624,.773,.839),sky=vec3(.369,.624,.753),deep=vec3(.259,.522,.682);
+ vec3 pale=vec3(.624,.773,.839),sky=vec3(.345,.600,.741),deep=vec3(.235,.494,.667);
  vec3 blue=mix(pale,sky,smoothstep(.25,.75,tx.r+(g2-.5)*.5));
  blue=mix(blue,deep,tx.g);
  vec3 col=mix(paper,blue,ink);
- col=mix(col,paper,step(.93,h(cell+17.))*.75*tx.r);
- col+=(h(cell+3.)-.5)*.045;
+ col=mix(col,paper,step(.965,h(cell+17.))*.35*tx.r);
+ col+=(h(cell+3.)-.5)*.024;
  /* grid */
  vec2 I0=C.xy,I1=C.xy+C.zw;
  float dL=I0.x-B.x,dR=B.z-I1.x,dT=I0.y-B.y,dB=B.w-I1.y;
  float tl=(Q.x-B.x)/dL,tr=(B.z-Q.x)/dR,tt=(Q.y-B.y)/dT,tb=(B.w-Q.y)/dB;
  float t=min(min(tl,tr),min(tt,tb));
  float ln=0.;
- if(t<0.){
+ if(t<0.||dL<.6||dT<.6){
   vec2 l=abs(fract((Q-O)/G+.5)-.5)*G;
-  ln=line(min(l.x,l.y));
+  vec2 id=floor((Q-O)/G+.5),size=R/D;
+  float v=line(l.x)*step(P.y,A*size.y*(1.+1.6*h(vec2(id.x,3.))));
+  float hz=line(l.y)*step(P.x,A*size.x*(1.+1.6*h(vec2(7.,id.y))));
+  ln=max(v,hz);
  }else if(t<=1.){
   float sx=C.z/(B.z-B.x),sy=C.w/(B.w-B.y);
   if(t==tt||t==tb){
@@ -110,6 +120,18 @@ void main(){
    float tn=(yo*(sy-1.)+k)/dd;
    ln=max(line(dy*f/sqrt(1.+tn*tn)),line(t*dd));
   }
+  /* cross lines on the walls, spaced evenly in depth; they fade out before they could merge */
+  float s=t==tt||t==tb?sx:sy,dd=t==tl?dL:t==tr?dR:t==tt?dT:dB;
+  float f=1.-t+t*s,z=(1./f-1.)/.16;
+  float px=dd*f*f*.16/max(1.-s,.001);
+  ln=max(ln,line(abs(fract(z+.5)-.5)*px)*smoothstep(2.5,6.,px)*step(.5,z)*smoothstep(.22,.38,1.-s));
+  ln=max(ln,line((1.-t)*dd));
+ }else{
+  /* back wall of the tunnel: the same grid, seen from far away */
+  vec2 s=C.zw/(B.zw-B.xy);
+  vec2 q=(Q-ctr)/s+ctr;
+  vec2 l=abs(fract((q-O)/G+.5)-.5)*G*s;
+  ln=line(min(l.x,l.y))*smoothstep(3.,8.,G*min(s.x,s.y));
  }
  col=mix(col,vec3(.078,.106,.129),ln*.9);
  gl_FragColor=vec4(col,1.);
@@ -146,8 +168,8 @@ export type SkyCardLayout = {
 /** Cell size, ring thickness and card width: the card plus its ring always spans a whole number of cells. */
 export function planGrid(W: number): SkyGrid {
   const narrow = W < 700;
-  const G = narrow ? Math.max(40, Math.round(W / 6.6)) : Math.round(clamp(W / 22, 52, 76));
-  const gap = Math.round(G * (narrow ? 0.5 : 0.62));
+  const G = narrow ? Math.max(34, Math.round(W / 10)) : Math.round(clamp(W / 30, 42, 52));
+  const gap = Math.round(G * (narrow ? 0.6 : 0.8));
   const room = Math.max(4, 2 * Math.floor((narrow ? W - 8 : W - 2 * G) / G / 2)); // most even cell count that fits
   const nx = narrow ? room : Math.min(room, 2 * Math.ceil(440 / G / 2)); // phones: as wide as fits; else about 440px
   return { G, gap, nx, cw: nx * G - 2 * gap };
@@ -174,7 +196,7 @@ type Locs<K extends string> = Record<K, WebGLUniformLocation | null>;
 type Scene = {
   pa: WebGLProgram; pb: WebGLProgram; buffer: WebGLBuffer; tex: WebGLTexture; fbo: WebGLFramebuffer;
   ua: Locs<'R' | 'S' | 'D' | 'T' | 'Z' | 'Y'>;
-  ub: Locs<'U' | 'R' | 'O' | 'C' | 'B' | 'D' | 'G' | 'RG'>;
+  ub: Locs<'U' | 'R' | 'O' | 'C' | 'B' | 'D' | 'G' | 'RG' | 'A'>;
   tw: number; th: number;
 };
 type Placed = { el: HTMLElement; l: number; t: number; out: boolean };
@@ -234,7 +256,7 @@ function createScene(gl: WebGLRenderingContext): Scene | null {
   return {
     pa, pb, buffer, tex, fbo, tw: 0, th: 0,
     ua: locations(gl, pa, ['R', 'S', 'D', 'T', 'Z', 'Y']),
-    ub: locations(gl, pb, ['U', 'R', 'O', 'C', 'B', 'D', 'G', 'RG']),
+    ub: locations(gl, pb, ['U', 'R', 'O', 'C', 'B', 'D', 'G', 'RG', 'A']),
   };
 }
 
@@ -281,7 +303,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   let ring: [number, number, number, number] = [0, 0, 0, 0];
   let skyTop = 68, stageTop = 0;
   // animation state
-  let time = 0, flow = 0, clock = 0, callIndex = 0, step = -1, ringAt = -9, k = 0;
+  let intro = 0, lastRise = -1, time = 0, flow = 0, clock = 0, callIndex = 0, step = -1, ringAt = -9, k = 0;
   let lastY = window.scrollY, scrollSpeed = 0, drawnY = NaN, drawnK = NaN;
   let raf = 0, last = 0, visible = false, sizeDirty = true, dirty = true, wasStill = false;
   let ema = 16.7, slowFrames = 0;
@@ -337,18 +359,19 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     jobs.textContent = '';
     placed.length = 0;
     lastClip = lastBtn = '';
+    lastRise = -1;
     sizeDirty = false;
   }
 
   /** Drops the booked job into a free calendar cell (two cells wide) that touches neither the ring nor another job. */
   function book(call: Call) {
-    const narrow = W < 700, side = W * (narrow ? 0.06 : 0.08), m = G * 0.5, w = G * 2;
+    const narrow = W < 700, side = W * (narrow ? 0.06 : 0.08), m = G * 0.5, w = G * (narrow ? 3 : 2);
     const free: { l: number; t: number }[] = [];
     for (let l = OX - G * Math.ceil(OX / G); l < W; l += G) {
       for (let t = OY - G * Math.ceil(OY / G); t < H; t += G) {
         if (l < side || l + w > W - side || t < H * 0.06 || t + G > H * 0.9) continue;
         if (l < ring[2] + m && l + w > ring[0] - m && t < ring[3] + m && t + G > ring[1] - m) continue;
-        if (placed.some((p) => Math.abs(p.l - l) < G * 2.9 && Math.abs(p.t - t) < G * 1.9)) continue;
+        if (placed.some((p) => Math.abs(p.l - l) < w + G * 0.9 && Math.abs(p.t - t) < G * 1.9)) continue;
         free.push({ l, t });
       }
     }
@@ -419,6 +442,30 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     if (clock > CALL_SECONDS) { clock = 0; step = -1; callIndex++; }
   }
 
+  const introProgress = (still: boolean, at: number, length: number) => (still ? 1 : ease(clamp((intro - at) / length)));
+
+  /** The far end of the well: the mouth (flat), then a small back wall (deep), then exactly the card. */
+  function innerRect(still: boolean): [number, number, number, number] {
+    const sink = introProgress(still, SINK_AT, SINK_FOR);
+    const rise = introProgress(still, RISE_AT, RISE_FOR);
+    const [x0, y0, x1, y1] = ring;
+    const mouth = [x0, y0, x1 - x0, y1 - y0] as const;
+    const deep = [(x0 + x1 - mouth[2] * TUNNEL_SCALE) / 2, (y0 + y1 - mouth[3] * TUNNEL_SCALE) / 2, mouth[2] * TUNNEL_SCALE, mouth[3] * TUNNEL_SCALE] as const;
+    const at = (i: 0 | 1 | 2 | 3) => mix(mix(mouth[i], deep[i], sink), cardBox[i], rise);
+    return [at(0), at(1), at(2), at(3)];
+  }
+
+  /** Slides the card up from the bottom edge of its own box; transform and clip-path only. */
+  function placeCard(rise: number) {
+    const q = Math.round(rise * 1000) / 1000;
+    if (q === lastRise) return;
+    lastRise = q;
+    const hidden = (1 - q) * cardBox[3];
+    card.style.transform = q === 1 ? 'none' : `translate3d(0,${hidden.toFixed(1)}px,0)`;
+    card.style.clipPath = q === 1 ? '' : `inset(0 0 ${hidden.toFixed(1)}px 0)`;
+    card.style.visibility = q === 0 ? 'hidden' : '';
+  }
+
   function render(still: boolean, scrolled: number) {
     if (!gl || !scene) return;
     const { ua, ub } = scene;
@@ -443,10 +490,12 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     gl.uniform1i(ub.U, 0);
     gl.uniform2f(ub.R, canvas.width, canvas.height);
     gl.uniform2f(ub.O, OX, OY);
-    gl.uniform4f(ub.C, cardBox[0], cardBox[1], cardBox[2], cardBox[3]);
+    const [ix, iy, iw, ih] = innerRect(still);
+    gl.uniform4f(ub.C, ix, iy, iw, ih);
     gl.uniform4f(ub.B, ring[0], ring[1], ring[2], ring[3]);
     gl.uniform1f(ub.D, D);
     gl.uniform1f(ub.G, G);
+    gl.uniform1f(ub.A, still ? 1 : ease(clamp(intro / DRAW_FOR)));
     gl.uniform1f(ub.RG, still || age > 1.6 ? -1 : age);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -492,8 +541,10 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     } else {
       time += dt;
       flow += dt * SKY_SPEED * (1 + Math.min(MAX_BOOST, scrollSpeed * SCROLL_BOOST)); // scrolling makes the sky rush
-      advanceCall(dt);
+      intro += dt;
+      if (!scene || intro >= RISE_AT + RISE_FOR) advanceCall(dt);
     }
+    placeCard(scene ? introProgress(still, RISE_AT, RISE_FOR) : 1);
 
     // Under reduced motion nothing changes between frames: draw once, then stay idle. Paused: redraw only on scroll.
     const moved = sy !== drawnY || Math.abs(k - drawnK) > 1e-4;
@@ -579,6 +630,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     media?.removeEventListener?.('change', onMotion);
     canvas.removeEventListener('webglcontextlost', onLost);
     canvas.removeEventListener('webglcontextrestored', onRestored);
+    card.style.clipPath = card.style.visibility = '';
     jobs.textContent = '';
     placed.length = 0;
     root.classList.remove('sky-static');
