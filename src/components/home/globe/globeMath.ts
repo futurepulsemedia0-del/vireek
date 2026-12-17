@@ -80,15 +80,35 @@ export function isLand(mask: Uint8Array, lon: number, lat: number): boolean {
  * Evenly spaced dots over the sphere (rows of constant latitude, fewer dots towards the poles, every other row
  * shifted by half a step so they read as a honeycomb), kept where the mask says land. Flat xyz triples.
  */
+/** Bilinear sample of the 1-degree mask (threshold 0.5): rounds the staircase coastlines that a raw lookup gives. */
+export function isLandSmooth(mask: Uint8Array, lon: number, lat: number): boolean {
+  const u = lon + 180 - 0.5;
+  const v = clamp(90 - lat - 0.5, 0, MASK_H - 1);
+  const i0 = Math.floor(u);
+  const j0 = Math.min(MASK_H - 2, Math.floor(v));
+  const fu = u - i0;
+  const fv = v - j0;
+  const at = (i: number, j: number): number => mask[j * MASK_W + (((i % MASK_W) + MASK_W) % MASK_W)];
+  const top = at(i0, j0) * (1 - fu) + at(i0 + 1, j0) * fu;
+  const bottom = at(i0, j0 + 1) * (1 - fu) + at(i0 + 1, j0 + 1) * fu;
+  return top * (1 - fv) + bottom * fv >= 0.5;
+}
+
+/**
+ * Evenly spaced dots over the sphere on a hexagonal grid: neighbours are `stepDeg` apart in every direction
+ * (row spacing = step * sqrt(3) / 2, every other row shifted by half a step, fewer dots per row towards the poles).
+ * Kept where the smoothed mask says land. Flat xyz triples.
+ */
 export function buildLandDots(mask: Uint8Array, stepDeg: number): Float32Array {
   const out: number[] = [];
+  const rowStep = (stepDeg * Math.sqrt(3)) / 2;
   let row = 0;
-  for (let lat = -90 + stepDeg / 2; lat < 90; lat += stepDeg) {
+  for (let lat = -90 + rowStep / 2; lat < 90; lat += rowStep) {
     const n = Math.max(1, Math.round((360 * Math.cos(lat * DEG)) / stepDeg));
     const shift = row % 2 ? 0.5 : 0;
     for (let i = 0; i < n; i += 1) {
       const lon = -180 + ((i + shift) * 360) / n;
-      if (isLand(mask, lon, lat)) out.push(...lonLatToVec(lon, lat));
+      if (isLandSmooth(mask, lon, lat)) out.push(...lonLatToVec(lon, lat));
     }
     row += 1;
   }
