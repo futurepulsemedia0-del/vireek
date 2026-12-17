@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { EASE, viewport } from '@/lib/motion';
 
 const CONTACT_EMAIL = 'ali@vireek.com';
+const LAST_UPDATED = 'December 17, 2026';
 
 interface Section {
   id: string;
@@ -14,15 +15,18 @@ interface Section {
 
 const SECTIONS: Section[] = [
   { id: 'program-description', number: '1', title: 'Program Description' },
-  { id: 'how-you-opt-in', number: '2', title: 'How You Opt In' },
-  { id: 'message-types', number: '3', title: 'Message Types and Frequency' },
-  { id: 'costs', number: '4', title: 'Costs' },
-  { id: 'opt-out', number: '5', title: 'How to Opt Out' },
-  { id: 'help', number: '6', title: 'Getting Help' },
-  { id: 'carriers', number: '7', title: 'Carriers and Delivery' },
-  { id: 'privacy', number: '8', title: 'Privacy and Data Sharing' },
-  { id: 'changes', number: '9', title: 'Changes to These Terms' },
-  { id: 'contact-us', number: '10', title: 'Contact Us' },
+  { id: 'who-sends', number: '2', title: 'Who Sends the Messages' },
+  { id: 'how-you-opt-in', number: '3', title: 'How You Opt In' },
+  { id: 'message-types', number: '4', title: 'Message Types and Frequency' },
+  { id: 'costs', number: '5', title: 'Costs' },
+  { id: 'opt-out', number: '6', title: 'How to Opt Out' },
+  { id: 'help', number: '7', title: 'Getting Help' },
+  { id: 'wrong-number', number: '8', title: 'Wrong Numbers and Changed Numbers' },
+  { id: 'carriers', number: '9', title: 'Carriers and Delivery' },
+  { id: 'privacy', number: '10', title: 'Privacy and Data Sharing' },
+  { id: 'business-responsibilities', number: '11', title: 'Business Customer Responsibilities' },
+  { id: 'changes', number: '12', title: 'Changes to These Terms' },
+  { id: 'contact-us', number: '13', title: 'Contact Us' },
 ];
 
 function CalloutCard({ icon: Icon, children }: { icon: typeof MessageSquareText; children: ReactNode }) {
@@ -71,7 +75,35 @@ function SectionBody({ children }: { children: ReactNode }) {
   return <div className="mt-4 space-y-4 text-base leading-relaxed text-text-secondary">{children}</div>;
 }
 
+function SubHeading({ children }: { children: ReactNode }) {
+  return <h3 className="pt-2 text-lg font-semibold text-text-primary">{children}</h3>;
+}
+
+function Bullets({ items }: { items: ReactNode[] }) {
+  return (
+    <ul className="ml-1 space-y-1.5">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-2.5">
+          <span aria-hidden="true" className="text-text-muted">
+            •
+          </span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Quote({ children }: { children: ReactNode }) {
+  return (
+    <blockquote className="rounded-xl border border-border bg-bg-tertiary px-5 py-4 text-sm leading-relaxed text-text-primary">
+      {children}
+    </blockquote>
+  );
+}
+
 const strong = 'text-text-primary';
+const linkClass = 'font-semibold text-accent hover:underline';
 
 export function SmsTermsContent() {
   const [activeId, setActiveId] = useState<string>('program-description');
@@ -104,7 +136,7 @@ export function SmsTermsContent() {
               <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">
                 Table of Contents
               </p>
-              <nav className="flex flex-col gap-1 border-l border-border">
+              <nav className="flex flex-col gap-1 border-l border-border" aria-label="SMS Terms sections">
                 {SECTIONS.map((s) => (
                   <a
                     key={s.id}
@@ -138,7 +170,10 @@ export function SmsTermsContent() {
                 />
               </button>
               {mobileTocOpen && (
-                <nav className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3">
+                <nav
+                  className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3"
+                  aria-label="SMS Terms sections"
+                >
                   {SECTIONS.map((s) => (
                     <a
                       key={s.id}
@@ -168,9 +203,10 @@ export function SmsTermsContent() {
               <h1 className="mt-3 text-4xl font-bold leading-[1.15] tracking-tight text-text-primary md:text-5xl">
                 SMS Terms &amp; Conditions
               </h1>
-              <p className="mt-4 text-sm text-text-secondary">Last updated: October 9, 2026</p>
+              <p className="mt-4 text-sm text-text-secondary">Last updated: {LAST_UPDATED}</p>
             </motion.div>
 
+            {/* 1 */}
             <div className="mt-10">
               <SectionHeading id="program-description" number="1" title="Program Description" />
               <div className="mt-5">
@@ -191,23 +227,73 @@ export function SmsTermsContent() {
                   </div>
                 </CalloutCard>
               </div>
+              <SectionBody>
+                <p>
+                  These SMS Terms &amp; Conditions describe how the program works, what you agree to when you
+                  opt in, and how to stop it. They supplement our{' '}
+                  <Link to="/terms" className={linkClass}>
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/privacy" className={linkClass}>
+                    Privacy Policy
+                  </Link>
+                  . By opting in, you agree to them.
+                </p>
+              </SectionBody>
             </div>
 
-            <SectionHeading id="how-you-opt-in" number="2" title="How You Opt In" />
+            {/* 2 */}
+            <SectionHeading id="who-sends" number="2" title="Who Sends the Messages" />
+            <SectionBody>
+              <p>
+                Vireek provides an AI voice receptionist and messaging service to home-service businesses such
+                as HVAC, plumbing, roofing, electrical, and restoration companies. When one of these businesses
+                texts you, Vireek sends the message for that business. The message relates to the business
+                you contacted, and replies are handled for that business.
+              </p>
+              <p>
+                Each business that uses Vireek is a separate company. Vireek is the technology provider that
+                operates the program and delivers the messages. For questions about a specific appointment,
+                price, or job, contact the business that texted you.
+              </p>
+            </SectionBody>
+
+            {/* 3 */}
+            <SectionHeading id="how-you-opt-in" number="3" title="How You Opt In" />
             <SectionBody>
               <p>
                 You opt in by giving your mobile number to a business that uses Vireek and agreeing to receive
                 text messages about your appointment or service request. This can happen when you:
               </p>
-              <ul className="ml-1 space-y-1.5">
-                <li>• Provide your number by phone while booking with the business or its AI receptionist, and agree to receive texts</li>
-                <li>• Submit your number in a booking or contact form that asks for your consent to receive texts</li>
-                <li>• Text the business directly and ask it to continue the conversation by text</li>
-              </ul>
+              <Bullets
+                items={[
+                  'Provide your number by phone while booking with the business or its AI receptionist, and agree to receive texts',
+                  'Submit your number in a booking or contact form that asks for your consent to receive texts',
+                  'Text the business directly and ask it to continue the conversation by text',
+                ]}
+              />
+              <SubHeading>What you agree to</SubHeading>
+              <p>When you opt in, you confirm that:</p>
+              <Bullets
+                items={[
+                  'You are the subscriber or the regular authorized user of the mobile number you gave.',
+                  'You agree to receive appointment and service-related text messages from or on behalf of that business through Vireek, which may be sent using automated technology.',
+                  'Consent is not a condition of any purchase or of getting service. You can book by phone or another method instead.',
+                  'You understand that message and data rates may apply, and that you can stop messages at any time by replying STOP.',
+                ]}
+              />
+              <SubHeading>Example consent wording</SubHeading>
+              <p>Where a booking or contact form asks for your consent, it says something like:</p>
+              <Quote>
+                I agree to receive appointment and service text messages from [Business name], sent through
+                Vireek. Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP
+                for help. Consent is not a condition of any purchase. See the SMS Terms and Privacy Policy.
+              </Quote>
               <p>
                 Business customers are responsible for obtaining your consent before using Vireek to text you, as
                 required by our{' '}
-                <Link to="/terms" className="font-semibold text-accent hover:underline">
+                <Link to="/terms" className={linkClass}>
                   Terms of Service
                 </Link>{' '}
                 and applicable law, including the Telephone Consumer Protection Act (TCPA). We do not send text
@@ -215,30 +301,44 @@ export function SmsTermsContent() {
               </p>
             </SectionBody>
 
-            <SectionHeading id="message-types" number="3" title="Message Types and Frequency" />
+            {/* 4 */}
+            <SectionHeading id="message-types" number="4" title="Message Types and Frequency" />
             <SectionBody>
               <p>Messages sent through this program are limited to:</p>
-              <ul className="ml-1 space-y-1.5">
-                <li>• Appointment confirmations, reminders, and rescheduling or cancellation notices</li>
-                <li>• Updates about a service request you made, such as arrival windows or job status</li>
-                <li>• Replies to questions you sent to the business by call or text</li>
-              </ul>
+              <Bullets
+                items={[
+                  'Appointment confirmations, reminders, and rescheduling or cancellation notices',
+                  'Updates about a service request you made, such as arrival windows or job status',
+                  'Replies to questions you sent to the business by call or text',
+                ]}
+              />
               <p>
                 This program is not used for promotional or marketing messages. Message frequency varies; for most
                 people it is a few messages per appointment.
               </p>
+              <SubHeading>Examples</SubHeading>
+              <Quote>
+                [Business name]: Your appointment is confirmed for Tuesday at 2:00 PM. Reply STOP to opt out, HELP
+                for help. Msg &amp; data rates may apply.
+              </Quote>
+              <Quote>
+                [Business name]: Your technician is on the way and should arrive between 2:00 and 2:30 PM.
+              </Quote>
             </SectionBody>
 
-            <SectionHeading id="costs" number="4" title="Costs" />
+            {/* 5 */}
+            <SectionHeading id="costs" number="5" title="Costs" />
             <SectionBody>
               <p>
                 Vireek does not charge you to receive messages. <strong className={strong}>Message and data rates
-                may apply</strong>, depending on your mobile plan. Check with your wireless provider for details.
+                may apply</strong>, depending on your mobile plan, including for messages you send us such as STOP
+                or HELP. Check with your wireless provider for details.
               </p>
             </SectionBody>
 
+            {/* 6 */}
             <div className="mt-10">
-              <SectionHeading id="opt-out" number="5" title="How to Opt Out" />
+              <SectionHeading id="opt-out" number="6" title="How to Opt Out" />
               <SectionBody>
                 <p>
                   You can stop receiving text messages at any time by replying{' '}
@@ -253,21 +353,50 @@ export function SmsTermsContent() {
                   that business. If you want to receive messages again after opting out, ask the business to enroll
                   you again, and give your consent again.
                 </p>
+                <p>
+                  You can also ask us to stop texting you by emailing{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  with the mobile number and, if you know it, the name of the business. Opting out of texts does
+                  not cancel an appointment you already booked. Contact the business to change or cancel it.
+                </p>
               </SectionBody>
             </div>
 
-            <SectionHeading id="help" number="6" title="Getting Help" />
+            {/* 7 */}
+            <SectionHeading id="help" number="7" title="Getting Help" />
             <SectionBody>
               <p>
                 Reply <strong className={strong}>HELP</strong> to any message for help, or email us at{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-accent hover:underline">
+                <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
                   {CONTACT_EMAIL}
                 </a>
                 . For questions about a specific appointment, contact the business that texted you.
               </p>
+              <p>
+                If you are not receiving messages you expect, check that your number was entered correctly, that
+                you have not previously replied STOP to that business, that the number is not blocked on your
+                phone, and that your carrier has not filtered the messages.
+              </p>
             </SectionBody>
 
-            <SectionHeading id="carriers" number="7" title="Carriers and Delivery" />
+            {/* 8 */}
+            <SectionHeading id="wrong-number" number="8" title="Wrong Numbers and Changed Numbers" />
+            <SectionBody>
+              <p>
+                If you receive a text meant for someone else, for example because a number was reassigned to
+                you, reply <strong className={strong}>STOP</strong> and we will stop messages to your number from
+                that business. You can also email us so we can look into it.
+              </p>
+              <p>
+                If you change or give up your mobile number, please tell the business, and reply STOP from the old
+                number if you can, so that messages do not reach the next person who uses it.
+              </p>
+            </SectionBody>
+
+            {/* 9 */}
+            <SectionHeading id="carriers" number="9" title="Carriers and Delivery" />
             <SectionBody>
               <p>
                 Wireless carriers and Vireek are not liable for delayed or undelivered messages. Delivery depends
@@ -276,35 +405,86 @@ export function SmsTermsContent() {
               </p>
             </SectionBody>
 
-            <SectionHeading id="privacy" number="8" title="Privacy and Data Sharing" />
+            {/* 10 */}
+            <SectionHeading id="privacy" number="10" title="Privacy and Data Sharing" />
             <SectionBody>
               <p>
                 We collect and use your phone number and message content only to provide this program for the
                 business you contacted. Your mobile number and SMS opt-in information are{' '}
                 <strong className={strong}>not shared with third parties or affiliates for marketing or
                 promotional purposes</strong>. We share information only with service providers that help us deliver
-                messages (such as our messaging provider), and where required by law. Read our full{' '}
-                <Link to="/privacy#sms-consent" className="font-semibold text-accent hover:underline">
+                messages (such as our messaging provider), and where required by law.
+              </p>
+              <Bullets
+                items={[
+                  <>
+                    <strong className={strong}>What we keep:</strong> your number, the message content, delivery
+                    status, and a record of your consent and any opt-out, so that we can provide the service,
+                    honor your choices, and show that consent was given.
+                  </>,
+                  <>
+                    <strong className={strong}>Who handles it:</strong> our messaging and telephony providers, who
+                    are listed on our{' '}
+                    <Link to="/subprocessors" className={linkClass}>
+                      Sub-processors
+                    </Link>{' '}
+                    page, and the business whose messages you receive.
+                  </>,
+                  <>
+                    <strong className={strong}>How long:</strong> as described in our{' '}
+                    <Link to="/data-retention" className={linkClass}>
+                      Data Retention &amp; Deletion Policy
+                    </Link>
+                    . Opt-out records are kept so that we continue to honor your request.
+                  </>,
+                ]}
+              />
+              <p>
+                Read our full{' '}
+                <Link to="/privacy#sms-consent" className={linkClass}>
                   Privacy Policy
                 </Link>
                 . To access, delete, or correct your data, use our{' '}
-                <Link to="/data-request" className="font-semibold text-accent hover:underline">
+                <Link to="/data-request" className={linkClass}>
                   data request form
                 </Link>
                 .
               </p>
             </SectionBody>
 
-            <SectionHeading id="changes" number="9" title="Changes to These Terms" />
+            {/* 11 */}
+            <SectionHeading
+              id="business-responsibilities"
+              number="11"
+              title="Business Customer Responsibilities"
+            />
             <SectionBody>
+              <p>Businesses that use Vireek to send text messages agree to:</p>
+              <Bullets
+                items={[
+                  'Get the consent that the law requires from each person before texting them, and keep records of it.',
+                  'Use the program only for appointment and service-related messages, and not for promotional content unless they have separate, valid consent and a separate, approved program.',
+                  'Honor opt-out requests promptly, including requests sent to the business by any other channel.',
+                  'Follow all laws that apply to their messages, including the TCPA, state telemarketing and messaging laws, and carrier rules.',
+                ]}
+              />
               <p>
-                We may update these terms from time to time. The &ldquo;Last updated&rdquo; date above shows when
-                they last changed. If a change materially affects your rights, we will provide notice as required
-                by law.
+                Vireek may suspend messaging for a business that does not meet these requirements.
               </p>
             </SectionBody>
 
-            <SectionHeading id="contact-us" number="10" title="Contact Us" />
+            {/* 12 */}
+            <SectionHeading id="changes" number="12" title="Changes to These Terms" />
+            <SectionBody>
+              <p>
+                We may update these terms, or change or discontinue the program, from time to time. The &ldquo;Last
+                updated&rdquo; date above shows when they last changed. If a change materially affects your rights,
+                we will provide notice as required by law.
+              </p>
+            </SectionBody>
+
+            {/* 13 */}
+            <SectionHeading id="contact-us" number="13" title="Contact Us" />
             <SectionBody>
               <p>Questions about our text messaging program? Email us.</p>
               <div className="mt-2 flex items-center gap-3">
@@ -322,12 +502,26 @@ export function SmsTermsContent() {
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">
                 Related
               </p>
-              <Link to="/privacy" className="mt-3 flex items-center gap-2 text-base font-semibold text-accent hover:underline">
-                Privacy Policy &rarr;
-              </Link>
-              <Link to="/terms" className="mt-2 flex items-center gap-2 text-base font-semibold text-accent hover:underline">
-                Terms of Service &rarr;
-              </Link>
+              <div className="mt-3 flex flex-col gap-2">
+                <Link
+                  to="/privacy"
+                  className="flex items-center gap-2 text-base font-semibold text-accent hover:underline"
+                >
+                  Privacy Policy &rarr;
+                </Link>
+                <Link
+                  to="/terms"
+                  className="flex items-center gap-2 text-base font-semibold text-accent hover:underline"
+                >
+                  Terms of Service &rarr;
+                </Link>
+                <Link
+                  to="/data-request"
+                  className="flex items-center gap-2 text-base font-semibold text-accent hover:underline"
+                >
+                  Submit a data request &rarr;
+                </Link>
+              </div>
             </div>
           </div>
         </div>
