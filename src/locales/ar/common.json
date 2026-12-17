@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "إيقاف مؤقت", "play": "تشغيل" },
   "nav": {
     "features": "الميزات",
     "platform": "المنصة",
