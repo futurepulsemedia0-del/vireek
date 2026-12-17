@@ -84,7 +84,7 @@ export function HomeownerPwaCard({ token, jobStatus }: { token: string; jobStatu
             type="button"
             onClick={() => void onInstall()}
             aria-expanded={install.ios && !install.canPrompt ? showIosSteps : undefined}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <SquarePlus size={16} aria-hidden="true" /> Add to Home Screen
           </button>
