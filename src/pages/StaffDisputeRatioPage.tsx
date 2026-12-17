@@ -128,7 +128,7 @@ export function StaffDisputeRatioPage() {
                 <input type="checkbox" checked={form.verified} onChange={(e) => setForm((f) => ({ ...f, verified: e.target.checked }))} />
                 {t('platform.markVerified')}
               </label>
-              <button type="button" onClick={() => void onSave()} disabled={busy} className="focus-ring mt-4 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+              <button type="button" onClick={() => void onSave()} disabled={busy} className="focus-ring mt-4 rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50">
                 {t('platform.save')}
               </button>
               {msg && <p className={`mt-3 text-xs ${msg.kind === 'err' ? 'text-danger' : 'text-text-secondary'}`} role={msg.kind === 'err' ? 'alert' : 'status'}>{msg.text}</p>}
