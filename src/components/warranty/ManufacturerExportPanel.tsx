@@ -130,7 +130,7 @@ export function ManufacturerExportPanel({ claim }: { claim: WarrantyClaim }) {
                 {built.truncated && <p className="mt-2 text-sm text-warning">Only the first 500 part lines are exported.</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" disabled={busy || !packet} onClick={() => void doExport()}
-                    className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50">
+                    className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50">
                     <FileDown size={16} aria-hidden />Download {profile.format.toUpperCase()}
                   </button>
                   <button type="button" onClick={() => setEditor({ profile: null })}
