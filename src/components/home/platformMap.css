@@ -1,0 +1,23 @@
+/* PlatformMap, phone and tablet layout: signals travelling up the trunk towards Sarah. */
+.pm-dot {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: pm-up 3.2s linear infinite;
+  animation-delay: var(--d, 0s);
+}
+.pm-mobile[data-paused='true'] .pm-dot { animation-play-state: paused; }
+@keyframes pm-up {
+  0% { top: 100%; opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { top: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-dot { display: none; }
+}
