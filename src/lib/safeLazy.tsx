@@ -18,7 +18,7 @@ function BrokenPage() {
 
 /**
  * Drop-in replacement for React.lazy. If a module has no usable default
- * export (the cause of React error #130), it renders a recoverable message
+ * export (the cause of React error 130), it renders a recoverable message
  * instead of crashing the whole app, and logs WHICH loader is broken.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
