@@ -54,6 +54,14 @@ const TRADE_STYLES: Record<(typeof TRADES)[number], { icon: LucideIcon; pill: st
   Roofing: { icon: House, pill: 'border-accent/30 bg-accent/10', color: 'text-accent-graphic' },
 };
 
+/** Every trade pill links to its public /industries/<slug> page (slugs exist in src/lib/industries.ts). */
+const TRADE_SLUGS: Record<(typeof TRADES)[number], string> = {
+  Plumbing: 'plumbing',
+  HVAC: 'hvac',
+  Electrical: 'electrical',
+  Roofing: 'roofing',
+};
+
 export const MARQUEE_ITEMS: readonly MarqueeItem[] = [...FIELD_AND_CRM, ...CALENDAR_AND_PAYMENTS];
 
 export function IntegrationsMarquee() {
@@ -99,16 +107,27 @@ export function IntegrationsMarquee() {
             {TRADES.map((trade) => {
               const { icon: Icon, pill, color } = TRADE_STYLES[trade];
               return (
-                <li
-                  key={trade}
-                  className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-text-primary ${pill}`}
-                >
-                  <Icon size={16} aria-hidden="true" className={color} />
-                  {trade}
+                <li key={trade}>
+                  <Link
+                    to={`/industries/${TRADE_SLUGS[trade]}`}
+                    className={`focus-ring inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-bg-tertiary ${pill}`}
+                  >
+                    <Icon size={16} aria-hidden="true" className={color} />
+                    {trade}
+                  </Link>
                 </li>
               );
             })}
           </ul>
+          <p className="mt-4 text-center">
+            <Link
+              to="/industries"
+              className="inline-flex items-center gap-1 rounded-md text-xs font-semibold text-accent transition-colors hover:text-accent-hover"
+            >
+              Find your trade: browse all industries
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </p>
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
