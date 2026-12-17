@@ -27,10 +27,10 @@ export function SsoLoginPage() {
   return (
     <AuthShell formMark={false} side={<AuthShowcase variant="login" />}>
       <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent-text">
           <Building2 size={20} />
         </span>
-        <h1 className="text-xl font-bold text-text-primary">Sign in with company SSO</h1>
+        <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Sign in with company SSO</h1>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -54,7 +54,7 @@ export function SsoLoginPage() {
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-text-secondary">
-        <Link to="/login" className="font-medium text-accent hover:underline">Back to regular sign in</Link>
+        <Link to="/login" className="font-medium text-accent-text hover:underline">Back to regular sign in</Link>
       </p>
     </AuthShell>
   );
