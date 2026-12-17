@@ -13,10 +13,8 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Check,
   CheckCircle2,
   ChevronDown,
-  Copy,
   CreditCard,
   Loader2,
   Mail,
@@ -570,42 +568,6 @@ function FooterNewsletter() {
 /*  Small pieces                                                       */
 /* ------------------------------------------------------------------ */
 
-function CopyEmail() {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard can be blocked; the mailto link next to this still works.
-    }
-  };
-
-  const Icon = copied ? Check : Copy;
-
-  return (
-    <div className="flex items-center">
-      <a href={`mailto:${CONTACT_EMAIL}`} className={`${UTILITY} gap-2.5 text-sm`}>
-        <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
-        {CONTACT_EMAIL}
-      </a>
-      <button type="button" onClick={copy} aria-label={t('footer.copyEmail', { defaultValue: 'Copy email address' })} className={ICON_LINK}>
-        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-      <span aria-live="polite" className="sr-only">
-        {copied ? t('footer.copied', { defaultValue: 'Copied' }) : ''}
-      </span>
-    </div>
-  );
-}
-
 function BottomButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" onClick={onClick} className={UTILITY}>
@@ -675,20 +637,28 @@ export function Footer() {
 
         {/* Social and email | mission | log in */}
         <div className={`${ROW} pb-10 pt-2`}>
-          <div className="flex flex-col items-start gap-4">
-            <ul className="-ms-3 flex flex-wrap items-center">
-              {SOCIAL_LINKS.map(({ label, href, icon }) => (
-                <li key={href}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} title={label} className={ICON_LINK}>
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
-                      <path d={icon} />
-                    </svg>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <CopyEmail />
-          </div>
+          {/* Social and email, one row of icons */}
+          <ul className="-ms-3 flex flex-wrap items-center self-start">
+            {SOCIAL_LINKS.map(({ label, href, icon }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Vireek on ${label}`} title={label} className={ICON_LINK}>
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-[18px] w-[18px]" aria-hidden="true">
+                    <path d={icon} />
+                  </svg>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                aria-label={t('footer.emailUs', { defaultValue: 'Email Vireek' })}
+                title={CONTACT_EMAIL}
+                className={ICON_LINK}
+              >
+                <Mail className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </li>
+          </ul>
 
           <div className={HALVES}>
             <div className="max-w-md">
