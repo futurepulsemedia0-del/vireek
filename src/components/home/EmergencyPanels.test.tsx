@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { EmergencyPanels } from './EmergencyPanels';
@@ -20,22 +21,22 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks(
 
 describe('EmergencyPanels auto-rotation', () => {
   it('offers seven trades', () => {
-    render(<EmergencyPanels />);
+    render(<MemoryRouter><EmergencyPanels /></MemoryRouter>);
     expect(screen.getAllByRole('tab')).toHaveLength(7);
   });
   it('moves to the next trade every 2 seconds and wraps around', () => {
-    render(<EmergencyPanels />);
+    render(<MemoryRouter><EmergencyPanels /></MemoryRouter>);
     for (const i of [1, 2, 3, 4, 5, 6, 0]) { step(); expect(tab(i)).toHaveAttribute('aria-selected', 'true'); }
   });
   it('waits while the mouse is over the section', () => {
-    render(<EmergencyPanels />);
+    render(<MemoryRouter><EmergencyPanels /></MemoryRouter>);
     fireEvent.pointerEnter(screen.getByRole('tablist').parentElement!, { pointerType: 'mouse' });
     advance(10000);
     expect(tab(0)).toHaveAttribute('aria-selected', 'true');
   });
   it('does not move when motion is reduced', () => {
     document.documentElement.classList.add('a11y-reduce-motion');
-    render(<EmergencyPanels />);
+    render(<MemoryRouter><EmergencyPanels /></MemoryRouter>);
     advance(10000);
     expect(tab(0)).toHaveAttribute('aria-selected', 'true');
   });
