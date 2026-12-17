@@ -7,8 +7,9 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { container, eyebrow, h2, lead, panel, sectionY } from './sectionStyles';
 
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+const usdShort = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
 const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-US');
-const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'] as const;
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
 /** Eases the displayed number toward `target`; jumps straight there under reduced motion. */
 function useCountUp(target: number, reduced: boolean) {
@@ -55,6 +56,11 @@ export function CostOfSilence() {
   const set = <K extends keyof MissedCallInputs>(k: K) => (v: number) => setInputs((p) => ({ ...p, [k]: v }));
   const r = calculateMissedCallCost(inputs);
   const shown = useCountUp(r.annualRevenueAtStake, reduced);
+  const steps = [
+    { label: 'Missed calls a month', how: `${inputs.callsPerWeek} a week × ${inputs.missedPercent}% × 52 ÷ 12`, value: num(r.missedPerMonth) },
+    { label: 'Jobs never booked', how: `${num(r.missedPerMonth)} calls × ${inputs.bookRatePercent}%`, value: num(r.bookedJobsPerMonth) },
+    { label: 'Revenue at stake a month', how: `${num(r.bookedJobsPerMonth)} jobs × ${usd(inputs.jobValue)}`, value: usd(r.monthlyRevenueAtStake) },
+  ];
 
   return (
     <section id="calculator" aria-labelledby="cost-heading" className={sectionY}>
@@ -66,62 +72,74 @@ export function CostOfSilence() {
           and watch what that adds up to over a year.
         </p>
 
-        <div className={`${panel} mt-10 grid overflow-hidden lg:grid-cols-[1fr_1.25fr]`}>
-          <div className="flex flex-col gap-6 p-6 sm:p-8">
+        <div className={`${panel} mt-10 grid overflow-hidden lg:grid-cols-2`}>
+          <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-8">
+            <p className="text-base font-semibold text-text-primary">Your numbers</p>
             <Slider label="Calls per week" value={inputs.callsPerWeek} min={10} max={200} step={5} onChange={set('callsPerWeek')} format={(v) => `${v}`} />
             <Slider label="Share you miss" value={inputs.missedPercent} min={0} max={80} step={5} onChange={set('missedPercent')} format={(v) => `${v}%`} />
             <Slider label="Missed callers who would have booked" value={inputs.bookRatePercent} min={5} max={80} step={5} onChange={set('bookRatePercent')} format={(v) => `${v}%`} />
             <Slider label="Average job value" value={inputs.jobValue} min={50} max={2000} step={25} onChange={set('jobValue')} format={usd} />
+
+            <div className="mt-auto border-t border-border pt-5">
+              <p className="text-base font-semibold text-text-primary">How this is calculated</p>
+              <dl className="mt-2 divide-y divide-border">
+                {steps.map((s) => (
+                  <div key={s.label} className="flex items-center justify-between gap-4 py-3">
+                    <dt className="min-w-0 text-sm font-medium text-text-primary">
+                      {s.label}
+                      <span className="mt-0.5 block text-xs font-normal tabular-nums text-text-secondary">{s.how}</span>
+                    </dt>
+                    <dd className="text-lg font-semibold tabular-nums text-text-primary">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-5 border-t border-border bg-bg-tertiary p-6 sm:p-8 lg:border-s lg:border-t-0">
+          <div className="flex min-w-0 flex-col gap-6 border-t border-border bg-bg-tertiary p-5 sm:p-8 lg:border-s lg:border-t-0">
             <div>
-              <p className="text-sm font-medium text-text-secondary">Revenue at stake each year</p>
-              <p className="mt-1 font-display text-5xl font-semibold leading-none tracking-tightest text-text-primary sm:text-7xl" aria-hidden="true">
+              <p className="text-base font-semibold text-text-primary">Revenue at stake each year</p>
+              <p className="mt-3 font-display text-5xl font-semibold leading-none tracking-tightest tabular-nums text-text-primary sm:text-7xl" aria-hidden="true">
                 {usd(shown)}
               </p>
               <p className="sr-only" aria-live="polite" aria-atomic="true">{usd(r.annualRevenueAtStake)} a year</p>
-              <p className="mt-2 text-sm text-text-secondary">About {usd(r.monthlyRevenueAtStake)} a month · {num(r.bookedJobsPerMonth)} jobs that never got booked.</p>
             </div>
 
-            <figure aria-label="Revenue at stake building up month by month">
-              <div className="flex h-32 items-end gap-1.5" aria-hidden="true">
-                {MONTHS.map((_, i) => {
-                  const h = Math.max(4, ((i + 1) / 12) * 100);
+            <figure aria-label="Revenue at stake building up month by month" className="flex flex-1 flex-col">
+              <div className="flex min-h-[14rem] flex-1 gap-1 border-b border-border sm:gap-2" aria-hidden="true">
+                {MONTHS.map((month) => {
+                  const height = r.annualRevenueAtStake > 0 ? `${(month / 12) * 88}%` : '4px';
+                  const quarter = month % 3 === 0;
                   return (
-                    <div key={i} className="flex h-full flex-1 items-end">
+                    <div key={month} className="relative flex-1">
                       <div
-                        className={`w-full rounded-t-sm transition-[height] duration-slow ease-out-expo motion-reduce:transition-none ${i === 11 ? 'bg-cta' : 'bg-text-primary/70'}`}
-                        style={{ height: r.monthlyRevenueAtStake > 0 ? `${h}%` : '4px' }}
+                        className={`absolute inset-x-0 bottom-0 rounded-t-md transition-[height] duration-slow ease-out-expo motion-reduce:transition-none ${quarter ? 'bg-accent' : 'bg-accent/40'}`}
+                        style={{ height }}
                       />
+                      {quarter && r.annualRevenueAtStake > 0 && (
+                        <span className="absolute inset-x-0 mb-1.5 flex justify-center whitespace-nowrap text-xs font-semibold tabular-nums text-text-primary" style={{ bottom: height }}>
+                          {usdShort.format(r.monthlyRevenueAtStake * month)}
+                        </span>
+                      )}
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-1.5 flex gap-1.5 font-mono text-[0.6875rem] text-text-secondary" aria-hidden="true">
-                {MONTHS.map((m, i) => <span key={i} className="flex-1 text-center">{m}</span>)}
+              <div className="mt-2 flex gap-1 text-xs tabular-nums text-text-secondary sm:gap-2" aria-hidden="true">
+                {MONTHS.map((month) => <span key={month} className="flex-1 text-center">{month}</span>)}
               </div>
-              <figcaption className="mt-2 text-xs text-text-secondary">Cumulative revenue at stake, month by month, at your numbers.</figcaption>
+              <figcaption className="mt-2 text-sm text-text-secondary">Running total by month, at your numbers.</figcaption>
             </figure>
 
-            <div className="rounded-xl border border-border bg-bg-secondary p-4 text-sm leading-relaxed text-text-secondary">
-              <p className="font-semibold text-text-primary">How this is calculated</p>
-              <p className="mt-1">
-                {inputs.callsPerWeek} calls a week × {inputs.missedPercent}% missed × 52 ÷ 12 = <strong className="text-text-primary">{num(r.missedPerMonth)}</strong> missed calls a month.
-              </p>
-              <p className="mt-1">
-                × {inputs.bookRatePercent}% booked = <strong className="text-text-primary">{num(r.bookedJobsPerMonth)}</strong> jobs × {usd(inputs.jobValue)} = <strong className="text-text-primary">{usd(r.monthlyRevenueAtStake)}</strong> a month.
+            <div>
+              <ButtonLink to="/signup" size="lg" className="w-full" onClick={() => trackHomeCta('calculator_primary')}>
+                Start free trial
+                <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />
+              </ButtonLink>
+              <p className="mt-3 text-xs leading-relaxed text-text-secondary">
+                This is an estimate from the numbers you entered, not a promise of results. Sarah can only recover the calls she is able to answer and book.
               </p>
             </div>
-
-            <p className="text-xs leading-relaxed text-text-secondary">
-              This is an estimate from the numbers you entered, not a promise of results. Sarah can only recover the calls she is able to answer and book.
-            </p>
-
-            <ButtonLink to="/signup" size="lg" className="w-full" onClick={() => trackHomeCta('calculator_primary')}>
-              Start free trial
-              <ArrowRight size={18} aria-hidden="true" className="rtl:-scale-x-100" />
-            </ButtonLink>
           </div>
         </div>
       </div>
