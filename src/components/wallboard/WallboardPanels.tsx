@@ -32,12 +32,14 @@ const TONE: Record<'success' | 'accent' | 'warning' | 'muted' | 'danger', string
   danger: 'bg-danger-subtle text-danger ring-danger/40',
 };
 
+// Map-dot colours. The wallboard is always dark, so these are the DARK-theme graphic tokens (success / info / warning-graphic, graphic-muted):
+// each is >= 3:1 on every dark surface (WCAG 1.4.11). Hex because they feed SVG attributes; status is also spelled out in the chip beside the name.
 const DOT: Record<TechStatus, string> = {
-  on_site: '#67d97a',
-  en_route: '#60aeff',
-  driving: '#60aeff',
-  available: '#ffcc00',
-  offline: '#73726c',
+  on_site: '#30D158',
+  en_route: '#1A95FF',
+  driving: '#1A95FF',
+  available: '#FFD600',
+  offline: '#94938C',
 };
 
 const PER_COLUMN = 6;
