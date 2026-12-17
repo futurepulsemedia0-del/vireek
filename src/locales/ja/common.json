@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "一時停止", "play": "再生" },
   "nav": {
     "features": "機能",
     "platform": "プラットフォーム",
