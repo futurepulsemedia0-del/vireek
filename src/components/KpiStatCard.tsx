@@ -15,13 +15,13 @@ export function KpiStatCard({ label, value, hint, badge, loading = false }: KpiS
   return (
     <div
       aria-busy={loading || undefined}
-      className={`rounded-xl border border-border bg-bg-secondary p-5 transition-opacity ${loading ? 'opacity-60' : ''}`}
+      className={`rounded-lg border border-border bg-bg-secondary p-5 transition-opacity ${loading ? 'opacity-60' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-text-secondary">{label}</p>
         {badge}
       </div>
-      <p className="mt-2 text-2xl font-bold tabular-nums text-text-primary">{value}</p>
+      <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-text-primary">{value}</p>
       {hint && <p className="mt-1 text-xs text-text-muted">{hint}</p>}
     </div>
   );
