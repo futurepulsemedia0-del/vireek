@@ -10,6 +10,8 @@
     "sarahLabel": "Sarah",
     "outcomeLabel": "Outcome",
     "note": "Example calls, not recordings.",
+    "tradeLink": "See how Sarah handles {{trade}} calls",
+    "allIndustries": "Not your trade? Browse all industries",
     "urgency": {
       "emergency": "Emergency",
       "urgent": "Urgent",
