@@ -2,7 +2,19 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { Link } from 'react-router-dom';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 
+/** Colour of a monochrome (`currentColor`) mark, from the design tokens. Full-colour marks ignore it. */
+const TONES = {
+  accent: 'text-accent-graphic',
+  cta: 'text-cta-graphic',
+  info: 'text-info-graphic',
+  success: 'text-success-graphic',
+  warning: 'text-warning-graphic',
+  danger: 'text-danger-graphic',
+} as const;
+
 export interface MarqueeItem {
+  /** Colour of a monochrome mark (`showName` only). */
+  tone?: MarqueeTone;
   id: string;
   /** Brand name. Used as the visible wordmark when `logo` is omitted, and as the accessible name. */
   name: string;
@@ -10,7 +22,7 @@ export interface MarqueeItem {
   href?: string;
   /** Official inline SVG that paints with `currentColor`. Omit to render a text wordmark. */
   logo?: ReactNode;
-  /** Render a bordered tile with the mark and the visible brand name next to it. Needs `logo`. */
+  /** Render the mark with the visible brand name next to it, as one lockup. Needs `logo`. */
   showName?: boolean;
 }
 
@@ -35,22 +47,23 @@ const LINK_CLASS =
   'focus-visible:-translate-y-0.5 focus-visible:text-text-primary ' +
   'motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0';
 
-const TILE_CLASS =
-  'focus-ring inline-flex h-12 items-center gap-3 whitespace-nowrap rounded-xl border border-border bg-bg-primary px-4 ' +
-  'text-text-primary transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-border-strong ' +
-  'focus-visible:-translate-y-0.5 focus-visible:border-border-strong ' +
-  'motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0';
+const LOCKUP_CLASS =
+  'focus-ring inline-flex h-11 items-center gap-2.5 whitespace-nowrap rounded-md px-1 text-text-primary ' +
+  'transition-opacity duration-200 ease-out hover:opacity-70 motion-reduce:transition-none';
 
 function Mark({ item, decorative }: { item: MarqueeItem; decorative: boolean }) {
   const tile = Boolean(item.logo && item.showName);
-  const linkClass = tile ? TILE_CLASS : LINK_CLASS;
+  const linkClass = tile ? LOCKUP_CLASS : LINK_CLASS;
+  const markClass = tile
+    ? `flex h-6 items-center ${TONES[item.tone ?? 'accent']} [&>svg]:h-full [&>svg]:w-auto`
+    : 'flex h-6 items-center [&>svg]:h-full [&>svg]:w-auto';
   const inner = item.logo ? (
     <>
-      <span aria-hidden="true" className="flex h-6 items-center [&>svg]:h-full [&>svg]:w-auto">
+      <span aria-hidden="true" className={markClass}>
         {item.logo}
       </span>
       {tile ? (
-        <span className="text-sm font-semibold tracking-tight sm:text-base">{item.name}</span>
+        <span className="text-base font-bold tracking-tight sm:text-lg">{item.name}</span>
       ) : (
         <span className="sr-only">{item.name}</span>
       )}
@@ -81,7 +94,7 @@ function Entries({
       {items.map((item) => (
         <li
           key={item.id}
-          className={padded ? (item.logo && item.showName ? 'shrink-0 pr-4 sm:pr-5' : 'shrink-0 pr-12 sm:pr-14') : undefined}
+          className={padded ? (item.logo && item.showName ? 'shrink-0 pr-12 sm:pr-20' : 'shrink-0 pr-12 sm:pr-14') : undefined}
         >
           <Mark item={item} decorative={decorative} />
         </li>
@@ -183,7 +196,7 @@ export function LogoMarquee({
       data-direction={direction}
       style={style}
     >
-      <div className="logo-marquee__viewport overflow-x-clip py-3">
+      <div className="logo-marquee__viewport overflow-x-clip py-2">
         <div className="logo-marquee__track flex w-max">
           {/* Half A: the one real, focusable list + decorative copies */}
           <div className="flex shrink-0">
