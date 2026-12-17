@@ -25,6 +25,9 @@ const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ de
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
+const CallsInTheDark = lazy(() => import('@/components/home/CallsInTheDark').then((m) => ({ default: m.CallsInTheDark })));
+const EmergencyPanels = lazy(() => import('@/components/home/EmergencyPanels').then((m) => ({ default: m.EmergencyPanels })));
+const JobAnatomy = lazy(() => import('@/components/home/JobAnatomy').then((m) => ({ default: m.JobAnatomy })));
 
 /** A section whose chunk fails to load (offline, new deploy) disappears instead of blanking the whole page. */
 class SectionBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -52,8 +55,9 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 }
 
 /**
- * Homepage order: Hero → integrations/trades → live demo → sample call → cost of silence → platform map → how it works →
- * product proof → founding customers → founder note → pricing → FAQ → final CTA.
+ * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → calls in the dark →
+ * cost of silence → emergencies by trade → feature tour → platform map → how it works → job anatomy →
+ * product proof → stacking showcase → founding customers → founder note → pricing → FAQ → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
  */
@@ -89,10 +93,13 @@ export function HomePage() {
         <IntegrationsMarquee />
         <Slot minHeight={760} anchorId={LIVE_DEMO_SECTION_ID}><LiveDemo /></Slot>
         {SARAH_SAMPLE_AUDIO && <Slot minHeight={0}><SampleCall /></Slot>}
+        <Slot minHeight={780} anchorId="calls-in-the-dark"><CallsInTheDark /></Slot>
         <Slot minHeight={640}><CostOfSilence /></Slot>
+        <Slot minHeight={760} anchorId="emergencies"><EmergencyPanels /></Slot>
         <Slot minHeight={960} anchorId="tour"><FeatureTour /></Slot>
         <Slot minHeight={640} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
+        <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
