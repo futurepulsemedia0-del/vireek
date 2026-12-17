@@ -32,7 +32,7 @@ export function AuthShowcase({ variant }: { variant: 'login' | 'signup' }) {
   return (
     <div className="sticky top-0 flex h-screen flex-col justify-center overflow-y-auto border-s border-border bg-bg-tertiary px-12 py-8 xl:px-20">
       <div className="mx-auto w-full max-w-md">
-        <div className="mb-4 flex justify-center [@media(max-height:620px)]:hidden">
+        <div className="mb-4 flex justify-center">
           <VireekMark
             size={160}
             className="h-auto w-[clamp(72px,calc(100vh_-_580px),160px)]"
