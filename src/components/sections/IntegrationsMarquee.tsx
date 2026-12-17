@@ -29,32 +29,32 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
  * Wordmarks are plain text until an official brand-kit SVG is supplied via
  * `logo` (see the brand guidelines of each vendor).
  */
-const ROW_A: readonly MarqueeItem[] = [
+const FIELD_AND_CRM: readonly MarqueeItem[] = [
   // Order is deliberate: the three field-service platforms never sit next to each other (also across the loop seam).
-  { id: 'servicetitan', name: 'ServiceTitan', href: '/integrations/servicetitan', showName: true, logo: <ServiceTitanMark /> },
-  { id: 'hubspot', name: 'HubSpot', href: '/integrations/hubspot', showName: true, logo: <HubSpotMark /> },
-  { id: 'jobber', name: 'Jobber', href: '/integrations/jobber', showName: true, logo: <JobberMark /> },
-  { id: 'quickbooks', name: 'QuickBooks', href: '/integrations/quickbooks', showName: true, logo: <QuickBooksMark /> },
-  { id: 'housecall-pro', name: 'Housecall Pro', href: '/integrations', showName: true, logo: <HousecallProMark /> },
-  { id: 'salesforce', name: 'Salesforce', href: '/integrations/salesforce', showName: true, logo: <SalesforceMark /> },
+  { id: 'servicetitan', tone: 'danger', name: 'ServiceTitan', href: '/integrations/servicetitan', showName: true, logo: <ServiceTitanMark /> },
+  { id: 'hubspot', tone: 'accent', name: 'HubSpot', href: '/integrations/hubspot', showName: true, logo: <HubSpotMark /> },
+  { id: 'jobber', tone: 'warning', name: 'Jobber', href: '/integrations/jobber', showName: true, logo: <JobberMark /> },
+  { id: 'quickbooks', tone: 'success', name: 'QuickBooks', href: '/integrations/quickbooks', showName: true, logo: <QuickBooksMark /> },
+  { id: 'housecall-pro', tone: 'cta', name: 'Housecall Pro', href: '/integrations', showName: true, logo: <HousecallProMark /> },
+  { id: 'salesforce', tone: 'info', name: 'Salesforce', href: '/integrations/salesforce', showName: true, logo: <SalesforceMark /> },
 ];
 
-const ROW_B: readonly MarqueeItem[] = [
-  { id: 'google-calendar', name: 'Google Calendar', href: '/integrations/google-calendar', showName: true, logo: <GoogleCalendarMark /> },
-  { id: 'microsoft-365', name: 'Microsoft 365', href: '/integrations/microsoft-365', showName: true, logo: <Microsoft365Mark /> },
-  { id: 'slack', name: 'Slack', href: '/integrations/slack', showName: true, logo: <SlackMark /> },
-  { id: 'microsoft-teams', name: 'Microsoft Teams', href: '/integrations', showName: true, logo: <MicrosoftTeamsMark /> },
-  { id: 'stripe', name: 'Stripe', href: '/integrations/stripe', showName: true, logo: <StripeMark /> },
+const CALENDAR_AND_PAYMENTS: readonly MarqueeItem[] = [
+  { id: 'google-calendar', tone: 'success', name: 'Google Calendar', href: '/integrations/google-calendar', showName: true, logo: <GoogleCalendarMark /> },
+  { id: 'microsoft-365', tone: 'warning', name: 'Microsoft 365', href: '/integrations/microsoft-365', showName: true, logo: <Microsoft365Mark /> },
+  { id: 'slack', tone: 'danger', name: 'Slack', href: '/integrations/slack', showName: true, logo: <SlackMark /> },
+  { id: 'microsoft-teams', tone: 'info', name: 'Microsoft Teams', href: '/integrations', showName: true, logo: <MicrosoftTeamsMark /> },
+  { id: 'stripe', tone: 'cta', name: 'Stripe', href: '/integrations/stripe', showName: true, logo: <StripeMark /> },
 ];
 
-const TRADE_ICONS: Record<(typeof TRADES)[number], LucideIcon> = {
-  Plumbing: Droplets,
-  HVAC: Snowflake,
-  Electrical: Zap,
-  Roofing: House,
+const TRADE_STYLES: Record<(typeof TRADES)[number], { icon: LucideIcon; pill: string; color: string }> = {
+  Plumbing: { icon: Droplets, pill: 'border-info/30 bg-info/10', color: 'text-info-graphic' },
+  HVAC: { icon: Snowflake, pill: 'border-cta/30 bg-cta/10', color: 'text-cta-graphic' },
+  Electrical: { icon: Zap, pill: 'border-warning/40 bg-warning/10', color: 'text-warning-graphic' },
+  Roofing: { icon: House, pill: 'border-accent/30 bg-accent/10', color: 'text-accent-graphic' },
 };
 
-export const MARQUEE_ITEMS: readonly MarqueeItem[] = [...ROW_A, ...ROW_B];
+export const MARQUEE_ITEMS: readonly MarqueeItem[] = [...FIELD_AND_CRM, ...CALENDAR_AND_PAYMENTS];
 
 export function IntegrationsMarquee() {
   const headingId = useId();
@@ -65,7 +65,7 @@ export function IntegrationsMarquee() {
     <section
       aria-labelledby={headingId}
       data-testid="integrations-marquee"
-      className="border-y border-border/60 bg-bg-secondary/50 py-10 sm:py-12"
+      className="border-y border-border/60 bg-bg-primary py-10 sm:py-12"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h2
@@ -75,47 +75,35 @@ export function IntegrationsMarquee() {
           Works with the tools you already use
         </h2>
 
-        <div className="mt-5 sm:mt-6">
-          {reduced ? (
-            <LogoMarquee items={MARQUEE_ITEMS} label="Supported integrations" />
-          ) : (
-            <>
-              <div className="md:hidden">
-                <LogoMarquee items={MARQUEE_ITEMS} label="Supported integrations" paused={paused} />
-              </div>
-              <div className="hidden md:block">
-                <LogoMarquee
-                  items={ROW_A}
-                  label="Field service, CRM and accounting integrations"
-                  direction="left"
-                  speed={26}
-                  paused={paused}
-                />
-                <LogoMarquee
-                  items={ROW_B}
-                  label="Calendar, messaging and payments integrations"
-                  direction="right"
-                  speed={22}
-                  paused={paused}
-                />
-              </div>
-            </>
-          )}
-        </div>
+      </div>
 
-        <div className="mt-8 border-t border-border/60 pt-6 sm:mt-10">
+      {/* One hairline-framed row: full-width rules top and bottom, side rails at the content edges. */}
+      <div className="mt-6 border-y border-border">
+        <div className="mx-auto max-w-7xl border-x border-border py-2">
+          <LogoMarquee
+            items={MARQUEE_ITEMS}
+            label="Supported integrations"
+            speed={25}
+            paused={paused}
+            className="logo-marquee--crisp"
+          />
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mt-10">
           <h3 className="text-center text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-text-secondary sm:text-xs sm:tracking-[0.18em]">
             Built for the vocabulary of each trade
           </h3>
           <ul aria-label="Trades we support" className="mt-4 flex flex-wrap items-center justify-center gap-3">
             {TRADES.map((trade) => {
-              const Icon = TRADE_ICONS[trade];
+              const { icon: Icon, pill, color } = TRADE_STYLES[trade];
               return (
                 <li
                   key={trade}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-bg-primary px-4 text-sm font-semibold text-text-primary"
+                  className={`inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold text-text-primary ${pill}`}
                 >
-                  <Icon size={16} aria-hidden="true" className="text-text-secondary" />
+                  <Icon size={16} aria-hidden="true" className={color} />
                   {trade}
                 </li>
               );
