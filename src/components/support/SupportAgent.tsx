@@ -30,6 +30,7 @@ import { AskComposer } from './AskComposer';
 import { SupportTeamPanel } from './SupportTeamPanel';
 import { FixPanel } from './FixPanel';
 import { useSupportDiagnostics } from './useSupportDiagnostics';
+import './supportAgent.css';
 
 type Tab = 'ask' | 'fix' | 'team';
 const TABS: { id: Tab; label: string; Icon: typeof Wrench }[] = [
@@ -306,7 +307,7 @@ export function SupportAgent() {
           aria-expanded={open}
           aria-haspopup="dialog"
           whileHover={reduced ? undefined : { scale: 1.06 }} whileTap={reduced ? undefined : { scale: 0.94 }}
-          className="focus-ring relative flex h-12 w-12 items-center justify-center rounded-control border border-on-inverse/30 bg-accent text-on-accent shadow-glow-accent sm:h-16 sm:w-16 sm:rounded-2xl"
+          className="focus-ring relative flex h-12 w-12 items-center justify-center rounded-control vk-agent-brand vk-agent-launcher sm:h-16 sm:w-16 sm:rounded-2xl"
         >
           {open ? (
             <>
@@ -349,30 +350,30 @@ export function SupportAgent() {
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: dur, ease: [0.16, 1, 0.3, 1] }}
               role="dialog" aria-modal="false" aria-label="Vireek Support"
-              className="fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] shadow-elevation-4 sm:inset-x-auto sm:right-8 sm:bottom-[calc(7rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-10rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
+              className="vk-agent-panel fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:right-8 sm:bottom-[calc(7rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-10rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
             >
-              <header className="flex items-center gap-3 border-b border-border/80 px-4 py-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-inset bg-accent text-on-accent">
+              <header className="vk-agent-header flex items-center gap-3 px-4 py-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-inset vk-agent-brand vk-agent-mark">
                   <SupportAgentIcon size="lg" state={d.iconState} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold text-text-primary">
+                  <p className="flex items-center gap-1.5 text-base font-semibold">
                     Vireek Support <OnlineDot online={status.online} />
                   </p>
-                  <p className="truncate text-xs text-text-secondary">
+                  <p className="vk-agent-muted truncate text-xs">
                     {status.online ? 'AI + our team, online now' : `AI available 24/7 · team back ${SUPPORT_HOURS_LABEL}`}
                   </p>
                 </div>
-                <Button variant="ghost" size="sm" iconOnly aria-label="Close Vireek Support" onClick={() => setOpen(false)}>
+                <button type="button" className="vk-agent-close focus-ring flex min-h-touch min-w-touch items-center justify-center rounded-control" aria-label="Close Vireek Support" onClick={() => setOpen(false)}>
                   <X size={18} aria-hidden="true" />
-                </Button>
+                </button>
               </header>
 
               <p className="border-b border-border/60 bg-bg-tertiary px-4 py-1.5 text-center text-xs font-medium text-text-secondary">
                 {t('aiDisclosure.chatNotice')}
               </p>
 
-              <div role="tablist" aria-label="Support options" className="grid grid-cols-3 gap-1 border-b border-border/80 p-1.5">
+              <div role="tablist" aria-label="Support options" className="mx-3 mt-3 grid grid-cols-3 gap-1 rounded-surface bg-bg-tertiary p-1">
                 {TABS.map(({ id, label, Icon }, i) => (
                   <button
                     key={id}
@@ -380,7 +381,7 @@ export function SupportAgent() {
                     type="button" role="tab" id={`vk-agent-tab-${id}`} aria-controls={`vk-agent-panel-${id}`}
                     aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
                     onClick={() => setTab(id)} onKeyDown={(e) => onTabKey(e, i)}
-                    className={`focus-ring flex min-h-touch items-center justify-center gap-1.5 rounded-control text-sm font-semibold ${tab === id ? 'bg-bg-tertiary text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
+                    className={`focus-ring flex min-h-touch items-center justify-center gap-1.5 rounded-control text-sm font-semibold ${tab === id ? 'vk-agent-tab-on bg-bg-secondary text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
                   >
                     <Icon size={15} aria-hidden="true" /> {label}
                   </button>
