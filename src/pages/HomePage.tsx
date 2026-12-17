@@ -10,6 +10,7 @@ import { useSEO } from '@/lib/seo';
 import { useScrollDepthTracking } from '@/lib/homeAnalytics';
 import { HOME_FAQS, HOME_SEO, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeContent';
 import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
+import '@/components/home/homeRhythm.css';
 
 // Everything below the fold is code-split so the hero paints without waiting on it.
 const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then((m) => ({ default: m.CostOfSilence })));
