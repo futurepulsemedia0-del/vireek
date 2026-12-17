@@ -5,12 +5,8 @@ import {
   ArrowLeft,
   Search,
   X,
-  Mail,
-  Phone,
-  MapPin,
   Plus,
   Building2,
-  Home,
   Trash2,
   Star,
   Tag as TagIcon,
@@ -24,6 +20,8 @@ import { useKeyboardShortcut } from '@/lib/hooks';
 import { TagEditor } from '@/components/TagEditor';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
+import { Button } from '@/components/ui/Button';
+import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { SkeletonTable } from '@/components/Skeleton';
 import { SavedViewsBar, type AppliedViewExtras } from '@/components/SavedViewsBar';
 import { SortSelect, type SortOption } from '@/components/SortSelect';
@@ -74,6 +72,72 @@ function formatDate(dateStr: string | null): string {
   if (!dateStr) return 'Never';
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+const CUSTOMER_COLUMNS: DataTableColumn<Customer>[] = [
+  {
+    key: 'name',
+    header: 'Customer',
+    cell: (c) => (
+      <>
+        <div className="font-medium text-text-primary">{c.name}</div>
+        <CustomFieldBadgesAuto entity="customer" data={c.custom_data} />
+        {c.tags.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {c.tags.slice(0, 3).map((t) => (
+              <span key={t} className="inline-flex items-center gap-1 rounded bg-bg-tertiary px-1.5 py-0.5 text-[11px] text-text-secondary">
+                <TagIcon size={10} aria-hidden="true" />
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
+      </>
+    ),
+  },
+  {
+    key: 'contact',
+    header: 'Contact',
+    hideBelow: 'md',
+    cell: (c) => (
+      <>
+        {c.phone && (
+          <div dir="ltr" className="text-start font-mono text-[13px] text-text-primary">
+            {c.phone}
+          </div>
+        )}
+        {c.email && <div className="truncate text-text-secondary">{c.email}</div>}
+        {c.address && <div className="max-w-[280px] truncate text-xs text-text-muted">{c.address}</div>}
+      </>
+    ),
+  },
+  {
+    key: 'type',
+    header: 'Type',
+    hideBelow: 'lg',
+    cell: (c) => <span className="text-text-secondary">{c.customer_type === 'commercial' ? 'Commercial' : 'Residential'}</span>,
+  },
+  {
+    key: 'stage',
+    header: 'Stage',
+    cell: (c) => {
+      const meta = lifecycleMeta(c.lifecycle_stage);
+      return (
+        <span className="inline-flex items-center gap-1.5 text-text-secondary">
+          <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${meta.dotColor}`} />
+          {meta.label}
+          {c.lifecycle_stage === 'vip' && <Star size={12} aria-hidden="true" className="text-warning" />}
+        </span>
+      );
+    },
+  },
+  {
+    key: 'last_contacted_at',
+    header: 'Last contact',
+    hideBelow: 'sm',
+    className: 'tabular-nums text-text-secondary',
+    cell: (c) => formatDate(c.last_contacted_at),
+  },
+];
 
 type DraftCustomer = Pick<
   Customer,
@@ -489,7 +553,7 @@ export function CustomersPage() {
           </p>
         </div>
         <div className="relative w-full min-w-0 sm:max-w-xs sm:flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" />
+          <Search size={16} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input
             ref={searchRef}
             type="text"
@@ -497,17 +561,13 @@ export function CustomersPage() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search customers…  (press /)"
             aria-label="Search customers"
-            className="focus-ring w-full rounded-xl border border-border bg-bg-secondary py-2.5 pl-10 pr-4 text-sm text-text-primary placeholder:text-text-placeholder"
+            className="focus-ring w-full rounded-xl border border-border bg-bg-secondary py-2.5 ps-10 pe-4 text-sm text-text-primary placeholder:text-text-placeholder"
           />
         </div>
-        <button
-          type="button"
-          onClick={openNewDrawer}
-          className="focus-ring flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
-        >
-          <Plus size={16} />
+        <Button onClick={openNewDrawer}>
+          <Plus size={16} aria-hidden="true" />
           Add customer
-        </button>
+        </Button>
       </div>
 
       <CustomFilterBar defs={cfDefs} value={cfFilters} onChange={setCfFilters} className="mb-4" />
@@ -540,7 +600,7 @@ export function CustomersPage() {
             {s.label}
           </button>
         ))}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           <SortSelect value={sort} options={CUSTOMER_SORT_OPTIONS} onChange={setSort} />
           <SavedViewsBar page="customers" currentFilters={currentFilters} currentSort={sort} onApply={applyView} />
         </div>
@@ -556,84 +616,14 @@ export function CustomersPage() {
           action={{ label: 'Add customer', onClick: openNewDrawer }}
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-bg-secondary">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs text-text-secondary">
-                <th className="w-10 px-4 py-3">{bulk.headerCheckbox()}</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Contact</th>
-                <th className="px-4 py-3 font-medium">Type</th>
-                <th className="px-4 py-3 font-medium">Stage</th>
-                <th className="px-4 py-3 font-medium">Last contact</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredCustomers.map((c) => {
-                const meta = lifecycleMeta(c.lifecycle_stage);
-                return (
-                  <tr
-                    key={c.id}
-                    onClick={() => openEditDrawer(c)}
-                    className="cursor-pointer border-b border-border/60 transition-colors last:border-0 hover:bg-bg-tertiary/60"
-                  >
-                    <td className="w-10 px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                      {bulk.rowCheckbox(c.id, c.name)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium text-text-primary">{c.name}</div>
-                      <CustomFieldBadgesAuto entity="customer" data={c.custom_data} />
-                      {c.tags.length > 0 && (
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {c.tags.slice(0, 3).map((t) => (
-                            <span
-                              key={t}
-                              className="flex items-center gap-1 rounded-full bg-bg-tertiary px-2 py-0.5 text-[11px] text-text-secondary"
-                            >
-                              <TagIcon size={10} />
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">
-                      {c.phone && (
-                        <div className="flex items-center gap-1.5">
-                          <Phone size={13} /> {c.phone}
-                        </div>
-                      )}
-                      {c.email && (
-                        <div className="mt-0.5 flex items-center gap-1.5">
-                          <Mail size={13} /> {c.email}
-                        </div>
-                      )}
-                      {c.address && (
-                        <div className="mt-0.5 flex items-center gap-1.5">
-                          <MapPin size={13} /> {c.address}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">
-                      <div className="flex items-center gap-1.5">
-                        {c.customer_type === 'commercial' ? <Building2 size={14} /> : <Home size={14} />}
-                        {c.customer_type === 'commercial' ? 'Commercial' : 'Residential'}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="flex items-center gap-1.5 text-text-secondary">
-                        {c.lifecycle_stage === 'vip' && <Star size={13} className="text-warning" />}
-                        <span className={`h-1.5 w-1.5 rounded-full ${meta.dotColor}`} />
-                        {meta.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">{formatDate(c.last_contacted_at)}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          caption="Customers"
+          columns={CUSTOMER_COLUMNS}
+          rows={filteredCustomers}
+          getRowId={(c) => c.id}
+          onRowActivate={openEditDrawer}
+          selection={{ header: bulk.headerCheckbox(), cell: (c) => bulk.rowCheckbox(c.id, c.name) }}
+        />
       )}
 
       <CustomerDrawer
