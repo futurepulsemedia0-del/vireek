@@ -235,7 +235,7 @@ export function AuthSidePanel({ motion: markMotion = 'still' }: { motion?: AuthM
           {/* Floating call card mockup */}
           <div className="rounded-2xl border border-border/60 bg-bg-secondary/60 p-6 shadow-2xl backdrop-blur-md">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent-text">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
@@ -269,7 +269,7 @@ export function AuthSidePanel({ motion: markMotion = 'still' }: { motion?: AuthM
           <h2 className="mt-10 text-2xl font-bold tracking-tight text-text-primary">
             Every call answered.
             <br />
-            <span className="text-accent">Every opportunity captured.</span>
+            <span className="text-accent-text">Every opportunity captured.</span>
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-text-secondary">
             Vireek&rsquo;s AI receptionist handles your calls 24/7 — booking jobs, capturing leads,
@@ -284,7 +284,7 @@ export function AuthSidePanel({ motion: markMotion = 'still' }: { motion?: AuthM
               { icon: 'check', label: 'No card required' },
             ].map((badge) => (
               <div key={badge.label} className="flex items-center gap-2 text-xs font-medium text-text-muted">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/10 text-accent">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/10 text-accent-text">
                   {badge.icon === 'shield' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>}
                   {badge.icon === 'lock' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>}
                   {badge.icon === 'check' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>}
@@ -456,11 +456,11 @@ export function AuthLegalLine() {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
       <span>
         By continuing, you agree to our{' '}
-        <Link to="/terms" className="font-medium text-text-secondary transition-colors hover:text-accent hover:underline">
+        <Link to="/terms" className="font-medium text-text-secondary transition-colors hover:text-accent-text hover:underline">
           Terms of Service
         </Link>{' '}
         and{' '}
-        <Link to="/privacy" className="font-medium text-text-secondary transition-colors hover:text-accent hover:underline">
+        <Link to="/privacy" className="font-medium text-text-secondary transition-colors hover:text-accent-text hover:underline">
           Privacy Policy
         </Link>
         .
@@ -505,7 +505,7 @@ export function AuthBackLink({ onClick, label = 'Back' }: { onClick: () => void;
     <button
       type="button"
       onClick={onClick}
-      className="focus-ring group mb-5 flex items-center gap-1.5 rounded text-sm font-medium text-text-secondary transition-colors hover:text-accent"
+      className="focus-ring group mb-5 flex items-center gap-1.5 rounded text-sm font-medium text-text-secondary transition-colors hover:text-accent-text"
     >
       <ArrowLeft size={15} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
       {label}
@@ -523,7 +523,7 @@ export function AuthIconBadge({ icon }: { icon: ReactNode }) {
       initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: 'spring', stiffness: 340, damping: 22 }}
-      className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/20 bg-accent/10 text-accent"
+      className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-subtle-border bg-accent-subtle text-accent-strong"
     >
       {icon}
     </motion.span>
