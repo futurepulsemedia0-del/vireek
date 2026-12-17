@@ -33,11 +33,11 @@ const wrap = (i: number) => ((i % COUNT) + COUNT) % COUNT;
 function sideShares(width: number): number[] {
   if (width < 640) return [0.1, 0.022, 0.016];
   if (width < 900) return [0.13, 0.06, 0.028, 0.008, 0.007];
-  return [0.152, 0.074, 0.035, 0.009, 0.007, 0.007];
+  return [0.14, 0.062, 0.028, 0.008, 0.006, 0.006];
 }
 
 function layout(width: number) {
-  const gap = width < 640 ? 7 : 12;
+  const gap = width < 640 ? 6 : 8;
   const sides = sideShares(width).map((s) => Math.max(5, Math.round(s * width)));
   const open = width - sides.reduce((a, b) => a + b, 0) - gap * sides.length;
   const height = Math.round(width < 640 ? open * 1.25 : open * 0.5625);
