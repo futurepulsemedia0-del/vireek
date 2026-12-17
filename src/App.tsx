@@ -1169,6 +1169,7 @@ function AppRoutes() {
         <Route path="/msa" element={<MsaPage />} />
         <Route path="/ai-disclosure" element={<AiDisclosurePage />} />
         <Route path="/open-voice-benchmark" element={<OpenVoiceBenchmarkPage />} />
+        <Route path="/benchmarks" element={<Navigate to="/open-voice-benchmark" replace />} />
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/trademark-policy" element={<TrademarkPolicyPage />} />
         <Route path="/legal/company" element={<CompanyPage />} />
