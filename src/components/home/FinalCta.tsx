@@ -5,7 +5,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { SARAH_PHONE } from '@/lib/site';
 import { TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { container, inkBand, inkH2, sectionY } from './sectionStyles';
+import { container, inkBand, inkH2, sectionY, textLink } from './sectionStyles';
 
 export function FinalCta() {
   return (
