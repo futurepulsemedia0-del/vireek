@@ -9,7 +9,7 @@ import { createScene, type SceneKind } from './stories/emergencyScenes';
 import { container, eyebrow, exampleChip, h2, lead, sectionY } from './sectionStyles';
 
 type Urgency = 'emergency' | 'urgent' | 'sameDay' | 'standard';
-type TradeId = 'plumbing' | 'electrical' | 'hvac' | 'roofing';
+type TradeId = 'plumbing' | 'electrical' | 'hvac' | 'roofing' | 'locksmith' | 'restoration' | 'garage';
 
 interface TradeDef {
   id: TradeId;
@@ -18,12 +18,15 @@ interface TradeDef {
   urgencies: readonly [Urgency, Urgency];
 }
 
-/** The four trades the product supports (TRADES in homeContent.ts), each with two example calls. */
+/** The trades shown in the picker, each with two example calls. Copy: homeStories.json `emergencies.trades.<id>`. */
 const TRADE_DEFS: readonly TradeDef[] = [
   { id: 'plumbing', scene: 'water', urgencies: ['emergency', 'urgent'] },
   { id: 'electrical', scene: 'spark', urgencies: ['emergency', 'sameDay'] },
   { id: 'hvac', scene: 'frost', urgencies: ['urgent', 'sameDay'] },
   { id: 'roofing', scene: 'rain', urgencies: ['urgent', 'standard'] },
+  { id: 'locksmith', scene: 'lock', urgencies: ['emergency', 'sameDay'] },
+  { id: 'restoration', scene: 'smoke', urgencies: ['emergency', 'urgent'] },
+  { id: 'garage', scene: 'door', urgencies: ['urgent', 'sameDay'] },
 ];
 const SCENARIOS = ['a', 'b'] as const;
 const FADE_MS = 180;
