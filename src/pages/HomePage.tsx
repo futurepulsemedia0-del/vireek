@@ -26,7 +26,6 @@ const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) =>
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const ComparePreview = lazy(() => import('@/components/home/ComparePreview').then((m) => ({ default: m.ComparePreview })));
 const ShadowModeSection = lazy(() => import('@/components/home/ShadowModeSection').then((m) => ({ default: m.ShadowModeSection })));
-const TrustProof = lazy(() => import('@/components/home/TrustProof').then((m) => ({ default: m.TrustProof })));
 const ProofLinks = lazy(() => import('@/components/home/ProofLinks').then((m) => ({ default: m.ProofLinks })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
@@ -66,7 +65,7 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
  * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
  * horizon globe (any field, any hour) → job anatomy → product proof → stacking showcase → founding customers →
- * founder note → scenario wall → compare (/compare) → shadow mode (zero risk) → trust & security (claims-gated) →
+ * founder note → scenario wall → compare (/compare) → shadow mode (zero risk) →
  * pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
@@ -119,7 +118,6 @@ export function HomePage() {
         <Slot minHeight={900}><ScenarioWall /></Slot>
         <Slot minHeight={620} anchorId="compare"><ComparePreview /></Slot>
         <Slot minHeight={640} anchorId="shadow-mode"><ShadowModeSection /></Slot>
-        <Slot minHeight={720} anchorId="trust"><TrustProof /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
         <Slot minHeight={460} anchorId="proof"><ProofLinks /></Slot>
