@@ -1,5 +1,5 @@
 /* Desktop side panel for the sign-in and sign-up screens (AuthShell already hides it below lg). */
-
+import { VireekMark } from '@/components/brand/VireekMark';
 const STEPS = [
   { time: '9:40 PM', title: 'A customer calls', body: '“My AC stopped cooling.”' },
   { time: '9:41 PM', title: 'Sarah answers', body: 'She takes the name, address and problem.' },
@@ -32,6 +32,15 @@ export function AuthShowcase({ variant }: { variant: 'login' | 'signup' }) {
   return (
     <div className="sticky top-0 flex h-screen flex-col justify-center overflow-y-auto border-s border-border bg-bg-tertiary px-12 py-8 xl:px-20">
       <div className="mx-auto w-full max-w-md">
+        <div className="mb-4 flex justify-center [@media(max-height:620px)]:hidden">
+          <VireekMark
+            size={160}
+            className="h-auto w-[clamp(72px,calc(100vh_-_580px),160px)]"
+            animated
+            intro="once"
+            decorative
+          />
+        </div>       
         <h2 className="font-display text-3xl font-semibold leading-tight text-text-primary">From a missed call to a booked job</h2>
         <p className="mt-2 text-xs text-text-secondary">Example with sample data</p>
         <ol className="mt-6 space-y-3">
