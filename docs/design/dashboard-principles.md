@@ -1,7 +1,7 @@
 # Dashboard design principles
 
 Reference quality: Linear, Stripe Dashboard, Attio, Mercury (quality bar only; no copied assets or layouts).
-Brand: "Signal" palette — warm graphite neutrals, one cobalt accent, copper (`cta`) only for live/urgent.
+Brand: "Signal" palette — warm graphite neutrals, one Clay accent (`accent`: brand + primary action), Blurple (`cta`) only for live / AI signals. Status colours (`success`, `warning`, `danger`, `info`) carry state only. Charts use the 8-colour `viz-*` set (Clay first) and never rely on colour alone.
 
 Measure first: `node scripts/design/ai-tells.mjs` (table) · `--json` · `--check` (CI ratchet) · `--update` (lowers baseline).
 
