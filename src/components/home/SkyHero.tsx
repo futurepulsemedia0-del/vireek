@@ -33,18 +33,20 @@ export function SkyHero() {
             <div data-sky="jobs" aria-hidden="true" />
             <div className="sky-card" data-sky="card" aria-hidden="true">
               <div className="sky-head">
-                <span>
+                <span className="sky-title">
                   <span className="sky-wave"><b /><b /><b /><b /></span>
                   Sarah is on a call
                 </span>
                 <em>Example</em>
               </div>
+              <p className="sky-who" data-sky="who" data-speaker="caller">Caller</p>
               <p className="sky-quote" data-sky="quote" />
               <ul className="sky-steps">
                 <li><i />Call answered</li>
                 <li><i /><span data-sky="kind">Emergency flagged</span></li>
                 <li><i />Job booked on your calendar</li>
               </ul>
+              <span className="sky-bar" data-sky="bar" />
             </div>
             <button type="button" className="sky-pause" data-sky="pause" onClick={toggle} aria-label={paused ? 'Play example call' : 'Pause example call'}>
               {paused ? 'Play' : 'Pause'}
