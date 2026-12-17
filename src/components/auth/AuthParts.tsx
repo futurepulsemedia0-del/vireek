@@ -175,7 +175,7 @@ export function AuthShell({
   formMark?: boolean;
 }) {
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-bg-primary">
+    <div className="relative flex min-h-screen overflow-clip bg-bg-primary">
       {/* Left side — form */}
       <div className="relative flex w-full flex-col lg:w-[480px] lg:shrink-0">
         {/* Top bar */}
