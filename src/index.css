@@ -477,6 +477,8 @@ html {
   animation-play-state: paused;
   will-change: transform;
 }
+/* Framed row: the side rails clip the logos, so no edge fade. */
+.logo-marquee--crisp .logo-marquee__viewport { -webkit-mask-image: none; mask-image: none; }
 .logo-marquee[data-direction='right'] .logo-marquee__track { animation-direction: reverse; }
 .logo-marquee[data-entered='true'][data-visible='true'][data-paused='false'] .logo-marquee__track {
   animation-play-state: running;
