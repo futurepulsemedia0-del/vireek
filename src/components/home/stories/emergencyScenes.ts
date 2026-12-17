@@ -5,7 +5,7 @@ import { clamp, rgba, type Palette, type Pointer } from '@/lib/storyCanvas';
  * Canvas scenes for EmergencyPanels. Every colour comes from the Palette (design tokens read at runtime).
  * Each scene keeps its own state in a closure, so replacing the scene resets it.
  */
-export type SceneKind = 'water' | 'spark' | 'frost' | 'rain';
+export type SceneKind = 'water' | 'spark' | 'frost' | 'rain' | 'lock' | 'smoke' | 'door';
 
 export interface Scene {
   draw: (frame: CanvasFrame, pointer: Pointer, palette: Palette) => void;
@@ -249,6 +249,174 @@ function rainScene(): Scene {
   };
 }
 
+/* ---------------- locksmith: pin tumblers that lift under the cursor ---------------- */
+function lockScene(): Scene {
+  const PINS = 7;
+  let lift: number[] | null = null;
+  return {
+    draw({ ctx, width: w, height: h, time, delta }, ptr, pal) {
+      if (lift === null) lift = Array.from({ length: PINS }, () => 0);
+      wash(ctx, w, h, pal, pal.cta, 0.16);
+      const dt = Math.min(delta, 50) / 16;
+      const left = w * 0.1;
+      const span = w * 0.8;
+      const step = span / (PINS - 1);
+      const shear = h * 0.42;
+      const pinW = Math.max(18, Math.min(34, w * 0.035));
+      // the cylinder body and the shear line
+      ctx.fillStyle = rgba(pal.panel, 1);
+      ctx.fillRect(left - step * 0.5, shear - 8, span + step, h * 0.18);
+      ctx.strokeStyle = rgba(pal.ink, 0.22);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(left - step * 0.5, shear - 8, span + step, h * 0.18);
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(left - step * 0.5, shear + 6);
+      ctx.lineTo(left + span + step * 0.5, shear + 6);
+      ctx.strokeStyle = rgba(pal.info, 0.7);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let i = 0; i < PINS; i++) {
+        const x = left + i * step;
+        const near = ptr.inside ? clamp(1 - Math.abs(ptr.x - x) / (step * 1.6)) : 0;
+        // With no pointer the pins "pick" themselves in a slow wave.
+        const idle = (Math.sin(time * 0.0016 + i * 0.9) + 1) * 0.5 * 0.55;
+        const target = ptr.inside ? near * (0.35 + clamp(1 - ptr.y / h) * 0.65) : idle;
+        const cur = lift[i] ?? 0;
+        const next = cur + (target - cur) * Math.min(1, 0.14 * dt);
+        lift[i] = next;
+        const travel = h * 0.2 * next;
+        const set = next > 0.5;
+        ctx.fillStyle = rgba(set ? pal.info : pal.ink, set ? 0.9 : 0.5);
+        ctx.fillRect(x - pinW / 2, shear - 8 - h * 0.18 - travel, pinW, h * 0.18);
+        ctx.fillStyle = rgba(pal.ink, 0.28);
+        ctx.fillRect(x - pinW / 2, shear + 6 + h * 0.02 - travel * 0.4, pinW, h * 0.1);
+        // spring above each pin
+        ctx.strokeStyle = rgba(pal.muted, 0.7);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        const top = shear - 8 - h * 0.18 - travel;
+        for (let k = 0; k <= 6; k++) ctx.lineTo(x + (k % 2 === 0 ? -pinW * 0.3 : pinW * 0.3), top - (k * (h * 0.11 - travel * 0.4)) / 6);
+        ctx.stroke();
+      }
+      ctx.fillStyle = rgba(pal.ink, 0.12);
+      ctx.fillRect(0, h * 0.9, w, h * 0.1);
+    },
+  };
+}
+
+/* ---------------- restoration: smoke that drifts away from the cursor ---------------- */
+function smokeScene(): Scene {
+  interface Puff { x: number; y: number; r: number; v: number; a: number; d: number }
+  interface Ember { x: number; y: number; a: number }
+  let puffs: Puff[] | null = null;
+  let embers: Ember[] = [];
+  const seed = (w: number, h: number, fresh: boolean): Puff => ({
+    x: w * (0.1 + Math.random() * 0.8),
+    y: fresh ? h + 40 : Math.random() * h,
+    r: 40 + Math.random() * 70,
+    v: 0.35 + Math.random() * 0.7,
+    a: 0.08 + Math.random() * 0.1,
+    d: Math.random() * 6,
+  });
+  return {
+    draw({ ctx, width: w, height: h, time, delta }, ptr, pal) {
+      if (puffs === null) puffs = Array.from({ length: 46 }, () => seed(w, h, false));
+      wash(ctx, w, h, pal, pal.muted, 0.22);
+      const dt = Math.min(delta, 50) / 16;
+      for (const p of puffs) {
+        p.y -= p.v * dt;
+        p.x += Math.sin(time * 0.0007 + p.d) * 0.35 * dt;
+        if (ptr.inside) {
+          const dx = p.x - ptr.x;
+          const dy = p.y - ptr.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 220) {
+            const push = (1 - dist / 220) * 3.2 * dt;
+            p.x += (dx / (dist || 1)) * push;
+            p.y += (dy / (dist || 1)) * push * 0.6;
+          }
+        }
+        if (p.y < -p.r) Object.assign(p, seed(w, h, true));
+        p.r += 0.05 * dt;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+        g.addColorStop(0, rgba(pal.ink, p.a));
+        g.addColorStop(1, rgba(pal.ink, 0));
+        ctx.fillStyle = g;
+        ctx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+      }
+      // a few embers near the floor ("live / urgent")
+      if (Math.random() < 0.12 * dt) embers.push({ x: w * (0.1 + Math.random() * 0.8), y: h * 0.92, a: 1 });
+      embers = embers.filter((e) => e.a > 0.03).slice(-40);
+      for (const e of embers) {
+        e.y -= 1.1 * dt;
+        e.x += Math.sin(time * 0.004 + e.y * 0.05) * 0.5 * dt;
+        e.a -= 0.012 * dt;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(pal.accent, Math.max(0, e.a));
+        ctx.fill();
+      }
+    },
+  };
+}
+
+/* ---------------- garage door: panels that roll up and down with the cursor ---------------- */
+function doorScene(): Scene {
+  let open = 0.5;
+  return {
+    draw({ ctx, width: w, height: h, time, delta }, ptr, pal) {
+      wash(ctx, w, h, pal, pal.info, 0.14);
+      const dt = Math.min(delta, 50) / 16;
+      // Pointer height sets how far the door is open; with no pointer it slowly cycles and stalls halfway ("stuck").
+      const target = ptr.inside ? 1 - clamp(ptr.y / h) : 0.3 + 0.25 * Math.sin(time * 0.0011);
+      open += (target - open) * Math.min(1, 0.08 * dt);
+      const left = w * 0.14;
+      const right = w * 0.86;
+      const top = h * 0.12;
+      const floor = h * 0.9;
+      const frameH = floor - top;
+      const panels = 6;
+      const panelH = frameH / panels;
+      // Closed: the panels fill the whole frame. Open: they roll up and stack tightly at the top.
+      const spread = 1 - open * 0.86;
+      // the opening: light spilling out of the garage as the door lifts
+      const lit = ctx.createLinearGradient(0, top, 0, floor);
+      lit.addColorStop(0, rgba(pal.ink, 0));
+      lit.addColorStop(1, rgba(pal.ink, 0.14 * open));
+      ctx.fillStyle = lit;
+      ctx.fillRect(left, top, right - left, frameH);
+      for (let i = panels - 1; i >= 0; i--) {
+        const y = top + i * panelH * spread;
+        ctx.fillStyle = rgba(pal.panel, 1);
+        ctx.fillRect(left, y, right - left, panelH - 3);
+        ctx.strokeStyle = rgba(pal.ink, 0.22);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(left, y, right - left, panelH - 3);
+        ctx.fillStyle = rgba(pal.ink, 0.1);
+        for (let k = 0; k < 4; k++) ctx.fillRect(left + (right - left) * (0.08 + k * 0.24), y + panelH * 0.22, (right - left) * 0.16, panelH * 0.4);
+      }
+      // side tracks and the door frame
+      ctx.strokeStyle = rgba(pal.muted, 0.8);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(left - 6, top);
+      ctx.lineTo(left - 6, floor);
+      ctx.moveTo(right + 6, top);
+      ctx.lineTo(right + 6, floor);
+      ctx.stroke();
+      // the floor line, and one copper warning lamp ("urgent")
+      ctx.fillStyle = rgba(pal.ink, 0.16);
+      ctx.fillRect(0, floor, w, h - floor);
+      const blink = Math.sin(time * 0.006) > 0 ? 1 : 0.25;
+      ctx.beginPath();
+      ctx.arc(right + 28, top + 14, 6, 0, Math.PI * 2);
+      ctx.fillStyle = rgba(pal.accent, blink);
+      ctx.fill();
+    },
+  };
+}
+
 export function createScene(kind: SceneKind): Scene {
   switch (kind) {
     case 'water':
@@ -259,5 +427,11 @@ export function createScene(kind: SceneKind): Scene {
       return frostScene();
     case 'rain':
       return rainScene();
+    case 'lock':
+      return lockScene();
+    case 'smoke':
+      return smokeScene();
+    case 'door':
+      return doorScene();
   }
 }
