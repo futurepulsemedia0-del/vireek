@@ -1,51 +1,66 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
-import { container, eyebrow, h2, lead, panel, sectionY } from './sectionStyles';
+import { container, inkBand, inkH2, sectionY } from './sectionStyles';
 
 /**
- * "The platform" — Sarah in the middle, the rest of the system around her.
+ * "The platform": Sarah in the middle, the rest of the system around her, on the brand ink band.
  * Every capability listed below comes from the product README; nothing here is a benchmark or a promise of results.
- * SVG + SMIL only (no new dependency). Colours are design tokens; blurple (`cta`) marks live flow, per BRAND_MOTION.md.
+ * SVG + SMIL only (no new dependency). Colours are design tokens: blurple (`cta`) marks live flow,
+ * orange (`accent`) stays the "answered" signal, per BRAND_MOTION.md.
  */
 
 interface MapNode {
   label: string;
   x: number;
   y: number;
+  chips: readonly [string, string];
   title: string;
   body: string;
   points: readonly string[];
 }
 
-const CORE = { x: 450, y: 260 } as const;
+const CORE = { x: 600, y: 300 } as const;
+const TOUR_MS = 4200;
 
 const NODES: readonly MapNode[] = [
-  { label: 'CRM', x: 120, y: 90, title: 'One memory for every customer', body: 'Callers are recognised across calls, texts and visits, so Sarah can start from what she already knows.', points: ['Cross-channel customer history', 'VIP and no-show handling', 'Membership plan lifecycle'] },
-  { label: 'Calendar', x: 120, y: 200, title: 'Booking without the back-and-forth', body: 'Sarah books against real availability, with protection against double-booking.', points: ['Public no-login booking flow', 'Technician capacity locking', 'On-call rotation and escalation'] },
-  { label: 'Messaging', x: 120, y: 320, title: 'Follow-up that sends itself', body: 'Confirmations, reminders and requests go out automatically after the call.', points: ['A2P 10DLC registration support', 'Review and referral requests', 'Outbound campaign automation'] },
-  { label: 'Compliance', x: 120, y: 430, title: 'Guardrails built in', body: 'Do-not-call suppression, AI disclosure and audit trails, so growth never becomes risk.', points: ['Do-not-call suppression', 'AI disclosure ledger', 'Full audit log'] },
-  { label: 'Dispatch', x: 780, y: 90, title: 'The right tech, sooner', body: 'AI-assisted and manual dispatch with auto-assignment, and live ETAs for the customer.', points: ['Auto-assignment', 'Live ETA tracking', 'Route optimisation'] },
-  { label: 'Quotes', x: 780, y: 200, title: 'Estimates that get chased', body: 'Quotes go out with automated follow-ups, so an estimate doesn’t quietly die.', points: ['Automated quote follow-ups', 'BNPL financing offers', 'Missed-revenue recovery ledger'] },
-  { label: 'Payments', x: 780, y: 320, title: 'Closing the estimate-to-cash gap', body: 'Collection and dunning run in the background, with your price book kept in sync.', points: ['Smart payment collection and dunning', 'Cash-flow forecasting', 'ServiceTitan and Housecall Pro price-book sync'] },
-  { label: 'Analytics', x: 780, y: 430, title: 'Know what actually earns', body: 'Margins, technician performance and marketing attribution computed from real job history.', points: ['Per-job gross margin', 'Technician scorecards', 'Multi-touch attribution'] },
-] as const;
+  { label: 'CRM', x: 340, y: 70, chips: ['History', 'VIP'], title: 'One memory for every customer', body: 'Callers are recognised across calls, texts and visits, so Sarah can start from what she already knows.', points: ['Cross-channel customer history', 'VIP and no-show handling', 'Membership plan lifecycle'] },
+  { label: 'Calendar', x: 290, y: 220, chips: ['Booking', 'On-call'], title: 'Booking without the back-and-forth', body: 'Sarah books against real availability, with protection against double-booking.', points: ['Public no-login booking flow', 'Technician capacity locking', 'On-call rotation and escalation'] },
+  { label: 'Messaging', x: 290, y: 380, chips: ['Reminders', 'Reviews'], title: 'Follow-up that sends itself', body: 'Confirmations, reminders and requests go out automatically after the call.', points: ['A2P 10DLC registration support', 'Review and referral requests', 'Outbound campaign automation'] },
+  { label: 'Compliance', x: 340, y: 530, chips: ['DNC', 'Audit log'], title: 'Guardrails built in', body: 'Do-not-call suppression, AI disclosure and audit trails, so growth never becomes risk.', points: ['Do-not-call suppression', 'AI disclosure ledger', 'Full audit log'] },
+  { label: 'Dispatch', x: 860, y: 70, chips: ['Auto-assign', 'Live ETA'], title: 'The right tech, sooner', body: 'AI-assisted and manual dispatch with auto-assignment, and live ETAs for the customer.', points: ['Auto-assignment', 'Live ETA tracking', 'Route optimisation'] },
+  { label: 'Quotes', x: 910, y: 220, chips: ['Follow-ups', 'BNPL'], title: 'Estimates that get chased', body: 'Quotes go out with automated follow-ups, so an estimate doesn’t quietly die.', points: ['Automated quote follow-ups', 'BNPL financing offers', 'Missed-revenue recovery ledger'] },
+  { label: 'Payments', x: 910, y: 380, chips: ['Collection', 'Forecast'], title: 'Closing the estimate-to-cash gap', body: 'Collection and dunning run in the background, with your price book kept in sync.', points: ['Smart payment collection and dunning', 'Cash-flow forecasting', 'ServiceTitan and Housecall Pro price-book sync'] },
+  { label: 'Analytics', x: 860, y: 530, chips: ['Margins', 'Attribution'], title: 'Know what actually earns', body: 'Margins, technician performance and marketing attribution computed from real job history.', points: ['Per-job gross margin', 'Technician scorecards', 'Multi-touch attribution'] },
+];
 
-const pathFor = (n: MapNode) => {
-  const left = n.x < CORE.x;
-  return `M${CORE.x} ${CORE.y} H${left ? 300 : 600} V${n.y} H${left ? n.x + 65 : n.x - 65}`;
+/** Rounded elbow from a node's inner edge to the core. */
+const pathFor = ({ x, y }: MapNode) => {
+  const side = x < CORE.x ? 1 : -1;
+  const down = y < CORE.y ? 1 : -1;
+  const bend = CORE.x - side * 150;
+  return `M${x + side * 75} ${y} H${bend - side * 12} Q${bend} ${y} ${bend} ${y + down * 12} V${CORE.y - down * 12} Q${bend} ${CORE.y} ${bend + side * 12} ${CORE.y} H${CORE.x}`;
 };
 
 export function PlatformMap() {
   const reduced = usePrefersReducedMotion();
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [active, setActive] = useState(6);
+  const [hovering, setHovering] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const touring = !reduced && !stopped && !hovering;
 
-  // Gentle auto-tour until the visitor touches the map; never under reduced motion.
   useEffect(() => {
-    if (reduced || paused) return;
-    const t = window.setInterval(() => setActive((a) => (a + 1) % NODES.length), 4200);
+    if (!touring) return;
+    const t = window.setInterval(() => setActive((a) => (a + 1) % NODES.length), TOUR_MS);
     return () => window.clearInterval(t);
-  }, [reduced, paused]);
+  }, [touring]);
+
+  // The pause button also freezes the SVG signals (absent in jsdom, hence the optional calls).
+  useEffect(() => {
+    if (stopped) svgRef.current?.pauseAnimations?.();
+    else svgRef.current?.unpauseAnimations?.();
+  }, [stopped]);
 
   const onKey = (i: number) => (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -57,44 +72,58 @@ export function PlatformMap() {
   const node = NODES[active]!;
 
   return (
-    <section id="platform" aria-labelledby="platform-heading" className={`${sectionY} border-t border-border bg-bg-tertiary`}>
+    <section id="platform" aria-labelledby="platform-heading" className={`${sectionY} ${inkBand}`}>
       <div className={container}>
-        <p className={eyebrow}>The platform</p>
-        <h2 id="platform-heading" className={h2}>One call in. Your whole business moves.</h2>
-        <p className={lead}>
+        <h2 id="platform-heading" className={`${inkH2} max-w-3xl`}>One call in. Your whole business moves.</h2>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-on-inverse-muted sm:text-lg">
           Sarah isn’t a phone bot bolted onto your stack. She’s the front door to a system that books, dispatches,
-          quotes and collects — wired together end to end.
+          quotes and collects, wired together end to end.
         </p>
 
         <div
-          className="mt-10 grid items-center gap-6 lg:grid-cols-[1.7fr_1fr]"
-          onPointerEnter={() => setPaused(true)}
-          onPointerLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
+          onPointerEnter={() => setHovering(true)}
+          onPointerLeave={() => setHovering(false)}
+          onFocus={() => setHovering(true)}
+          onBlur={() => setHovering(false)}
         >
-          <div className={`${panel} overflow-hidden p-3 sm:p-6`}>
-            <svg viewBox="0 0 900 520" className="h-auto w-full" role="group" aria-label="Vireek platform map. Select a capability to read about it.">
-              {NODES.map((n, i) => (
-                <path key={`w${n.label}`} id={`pm-path-${i}`} d={pathFor(n)} className="fill-none stroke-border" strokeWidth={1.5} />
-              ))}
+          {/* Desktop: the live network */}
+          <svg ref={svgRef} viewBox="0 0 1200 600" className="mt-12 hidden h-auto w-full lg:block" role="group" aria-label="Vireek platform map. Select a capability to read about it.">
+            <defs>
+              <pattern id="pm-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r="1" className="fill-on-inverse" opacity={0.14} />
+              </pattern>
+            </defs>
+            <rect width="1200" height="600" fill="url(#pm-dots)" aria-hidden="true" />
 
-              {!reduced &&
-                NODES.map((n, i) =>
-                  [0, 1].map((k) => (
-                    <circle key={`p${n.label}${k}`} r={3.6} className="fill-cta" aria-hidden="true">
-                      <animateMotion dur={`${3.2 + k * 0.5}s`} begin={`${(i * 0.45 + k * 1.6).toFixed(2)}s`} repeatCount="indefinite">
-                        <mpath href={`#pm-path-${i}`} />
-                      </animateMotion>
-                    </circle>
-                  )),
+            {NODES.map((n, i) => (
+              <g key={n.label} aria-hidden="true">
+                <path id={`pm-path-${i}`} d={pathFor(n)} className="fill-none stroke-on-inverse" strokeOpacity={0.16} strokeWidth={1.5} />
+                {i === active && <path d={pathFor(n)} className="fill-none stroke-cta" strokeWidth={2.5} />}
+                {!reduced && (
+                  <circle r={i === active ? 5 : 3} className={i === active ? 'fill-on-inverse' : 'fill-cta'}>
+                    <animateMotion dur="3.2s" begin={`${i * 0.4}s`} repeatCount="indefinite">
+                      <mpath href={`#pm-path-${i}`} />
+                    </animateMotion>
+                  </circle>
                 )}
+              </g>
+            ))}
 
-              {NODES.map((n, i) => {
-                const on = i === active;
-                return (
+            {NODES.map((n, i) => {
+              const on = i === active;
+              const chipX = n.x < CORE.x ? n.x - 269 : n.x + 85;
+              return (
+                <g key={n.label}>
+                  {n.chips.map((chip, k) => (
+                    <g key={chip} aria-hidden="true" opacity={on ? 1 : 0.65}>
+                      {!reduced && !on && (
+                        <animate attributeName="opacity" values="0.45;0.85;0.45" dur="6s" begin={`${(i * 0.7 + k * 1.9).toFixed(1)}s`} repeatCount="indefinite" />
+                      )}
+                      <rect x={chipX + k * 94} y={n.y - 17} width={90} height={34} rx={8} className={on ? 'fill-cta stroke-cta' : 'fill-surface-inverse stroke-on-inverse'} strokeOpacity={0.3} />
+                      <text x={chipX + k * 94 + 45} y={n.y} textAnchor="middle" dominantBaseline="central" className={`text-[13px] ${on ? 'fill-on-cta' : 'fill-on-inverse'}`}>{chip}</text>
+                    </g>
+                  ))}
                   <g
-                    key={n.label}
                     role="button"
                     tabIndex={0}
                     aria-pressed={on}
@@ -104,46 +133,70 @@ export function PlatformMap() {
                     onKeyDown={onKey(i)}
                     className="group cursor-pointer outline-none"
                   >
-                    <rect
-                      x={n.x - 65}
-                      y={n.y - 19}
-                      width={130}
-                      height={38}
-                      rx={9}
-                      strokeWidth={1.5}
-                      className={`transition-colors duration-300 group-focus-visible:stroke-text-primary ${on ? 'fill-cta stroke-cta' : 'fill-bg-secondary stroke-border'}`}
-                    />
-                    <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="central" className={`pointer-events-none text-[13px] font-medium ${on ? 'fill-white' : 'fill-text-primary'}`}>
-                      {n.label}
-                    </text>
+                    <rect x={n.x - 75} y={n.y - 24} width={150} height={48} rx={11} strokeWidth={2} className={`transition-colors duration-slow group-focus-visible:stroke-accent ${on ? 'fill-on-inverse stroke-on-inverse' : 'fill-cta stroke-cta'}`} />
+                    <text x={n.x} y={n.y} textAnchor="middle" dominantBaseline="central" className={`pointer-events-none text-[16px] font-semibold ${on ? 'fill-surface-inverse' : 'fill-on-cta'}`}>{n.label}</text>
                   </g>
-                );
-              })}
+                </g>
+              );
+            })}
 
-              {/* Sarah — the V mark's orange dot is the "answered" signal */}
-              <g aria-hidden="true">
-                {!reduced && <rect x={378} y={230} width={144} height={60} rx={16} className="origin-center animate-ping fill-none stroke-cta [transform-box:fill-box]" strokeWidth={1.2} opacity={0.5} />}
-                <rect x={385} y={237} width={130} height={46} rx={13} className="fill-text-primary" />
-                <circle cx={407} cy={260} r={5} className="fill-accent" />
-                <text x={460} y={260} textAnchor="middle" dominantBaseline="central" className="fill-bg-primary text-[14px] font-semibold">Sarah · Voice AI</text>
-              </g>
-            </svg>
+            <g aria-hidden="true">
+              <rect x={518} y={218} width={164} height={164} rx={32} className="fill-none stroke-cta" strokeOpacity={0.4} />
+              <rect x={530} y={230} width={140} height={140} rx={24} className="fill-surface-inverse stroke-cta" strokeWidth={2} />
+              <rect x={530} y={230} width={140} height={140} rx={24} className="fill-cta" opacity={0.28} />
+              <circle cx={600} cy={263} r={7} className="fill-accent" />
+              <text x={600} y={308} textAnchor="middle" dominantBaseline="central" className="fill-on-inverse font-display text-[36px] font-semibold">Sarah</text>
+              <text x={600} y={343} textAnchor="middle" dominantBaseline="central" className="fill-on-inverse text-[14px]">Voice AI</text>
+            </g>
+          </svg>
+
+          {/* Phone and tablet: the same map as a hub and a grid of touch targets */}
+          <div className="mt-10 lg:hidden">
+            <p className="mx-auto flex w-fit items-center gap-3 rounded-2xl border border-cta px-6 py-4 font-display text-2xl font-semibold text-on-inverse">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
+              Sarah · Voice AI
+            </p>
+            <span aria-hidden="true" className="mx-auto block h-6 w-px bg-cta" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {NODES.map((n, i) => (
+                <button
+                  key={n.label}
+                  type="button"
+                  aria-pressed={i === active}
+                  onClick={() => {
+                    setActive(i);
+                    setStopped(true);
+                  }}
+                  className={`focus-ring min-h-[48px] rounded-xl border border-cta text-sm font-semibold ${i === active ? 'bg-cta text-on-cta' : 'text-on-inverse'}`}
+                >
+                  {n.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className={`${panel} p-6 sm:p-8`} aria-live="polite">
-            <p className={eyebrow}>{node.label}</p>
-            <h3 className="mt-2 font-display text-2xl font-semibold leading-snug tracking-tight text-text-primary sm:text-3xl">{node.title}</h3>
-            <p className="mt-3 text-base leading-relaxed text-text-secondary">{node.body}</p>
-            <ul className="mt-5 grid gap-2 font-mono text-sm text-text-secondary">
+          <div className="mt-10 grid gap-6 border-t border-cta pt-8 lg:min-h-[11rem] lg:grid-cols-[1.1fr_1fr] lg:gap-16" aria-live={touring ? 'off' : 'polite'}>
+            <div>
+              <h3 className="font-display text-2xl font-semibold leading-snug tracking-tight text-on-inverse sm:text-3xl">{node.title}</h3>
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-on-inverse-muted">{node.body}</p>
+            </div>
+            <ul className="grid content-start gap-3 text-base text-on-inverse">
               {node.points.map((p) => (
-                <li key={p} className="flex gap-2">
-                  <span aria-hidden="true" className="text-cta">→</span>
+                <li key={p} className="flex gap-3">
+                  <span aria-hidden="true" className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cta" />
                   {p}
                 </li>
               ))}
             </ul>
           </div>
         </div>
+
+        {!reduced && (
+          <button type="button" onClick={() => setStopped((s) => !s)} className="focus-ring mt-6 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-on-inverse-muted">
+            {stopped ? <Play aria-hidden="true" className="h-4 w-4" /> : <Pause aria-hidden="true" className="h-4 w-4" />}
+            {stopped ? 'Play animation' : 'Pause animation'}
+          </button>
+        )}
       </div>
     </section>
   );
