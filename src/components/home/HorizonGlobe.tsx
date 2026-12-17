@@ -26,10 +26,10 @@ import { container, eyebrow, h2, lead, sectionY, TONES, toneAt } from './section
 const TILT = -24; // latitude at the middle of the disc: we look down on the northern half, like from orbit
 const START_LON = 12; // longitude facing us at load (Europe / Africa / Middle East)
 const SPIN_DEG_PER_S = 3.4; // one full turn in ~106 s, slow enough to read the cards
-const DOT_STEP = 0.8; // spacing of the land dots, in degrees
+const DOT_STEP = 0.86; // spacing of the land dots, in degrees
 const NB = 8; // alpha buckets for the land dots (one path per bucket)
-const SPAWN_EVERY = 2.1; // seconds between new example calls
-const MAX_ACTIVE = 3;
+const SPAWN_EVERY = 1.7; // seconds between new example calls
+const MAX_ACTIVE = 4;
 const T_RING = 1.8; // ringing ends
 const T_ANSWER = 3.7; // answered ends, outcome shown
 const T_END = 7.4; // card starts fading
@@ -236,7 +236,7 @@ export function HorizonGlobe() {
     const geo = () => {
       const narrow = w < 640;
       const R = clamp(w * (narrow ? 0.9 : 0.47), 300, 760);
-      const top = h * (narrow ? 0.14 : 0.14);
+      const top = h * 0.07;
       return { R, cx: w / 2, cy: top + R, top, narrow };
     };
 
@@ -366,66 +366,88 @@ export function HorizonGlobe() {
         ctx.restore();
       }
 
-      // 4. graticule
+      // 4. graticule: lines are cut exactly where they cross the horizon (z = 0), not at the last sample
       ctx.strokeStyle = rgba(ink, pal.dark ? 0.1 : 0.075);
       ctx.lineWidth = 0.7;
       ctx.beginPath();
-      const seg = (lon: number, lat: number, pen: { down: boolean }) => {
+      type Pen = { down: boolean; vx: number; vy: number; vz: number };
+      const seg = (lon: number, lat: number, pen: Pen) => {
         const v = lonLatToVec(lon, lat);
         project(view, v[0], v[1], v[2], tmp);
-        if (tmp[2] <= 0) {
+        const vx = tmp[0];
+        const vy = tmp[1];
+        const vz = tmp[2];
+        if (vz > 0) {
+          if (pen.down) {
+            ctx.lineTo(cx + R * vx, cy - R * vy);
+          } else {
+            if (pen.vz <= 0) {
+              const t = pen.vz / (pen.vz - vz);
+              const ex = pen.vx + (vx - pen.vx) * t;
+              const ey = pen.vy + (vy - pen.vy) * t;
+              const len = Math.hypot(ex, ey) || 1;
+              ctx.moveTo(cx + (R * ex) / len, cy - (R * ey) / len);
+              ctx.lineTo(cx + R * vx, cy - R * vy);
+            } else {
+              ctx.moveTo(cx + R * vx, cy - R * vy);
+            }
+            pen.down = true;
+          }
+        } else if (pen.down) {
+          const t = pen.vz / (pen.vz - vz);
+          const ex = pen.vx + (vx - pen.vx) * t;
+          const ey = pen.vy + (vy - pen.vy) * t;
+          const len = Math.hypot(ex, ey) || 1;
+          ctx.lineTo(cx + (R * ex) / len, cy - (R * ey) / len);
           pen.down = false;
-          return;
         }
-        const x = cx + R * tmp[0];
-        const y = cy - R * tmp[1];
-        if (pen.down) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-        pen.down = true;
+        pen.vx = vx;
+        pen.vy = vy;
+        pen.vz = vz;
       };
       for (let lat = -60; lat <= 60; lat += 30) {
-        const pen = { down: false };
-        for (let lon = -180; lon <= 180; lon += 4) seg(lon, lat, pen);
+        const pen: Pen = { down: false, vx: 0, vy: 0, vz: NaN };
+        for (let lon = -180; lon <= 180; lon += 2) seg(lon, lat, pen);
       }
       for (let lon = -180; lon < 180; lon += 30) {
-        const pen = { down: false };
-        for (let lat = -84; lat <= 84; lat += 4) seg(lon, lat, pen);
+        const pen: Pen = { down: false, vx: 0, vy: 0, vz: NaN };
+        for (let lat = -88; lat <= 88; lat += 2) seg(lon, lat, pen);
       }
       ctx.stroke();
 
-      // 5. land: a honeycomb of dots, brighter on the day side, fading towards the limb
+      // 5. land: a hex grid of dots. Each dot is a tiny disc lying on the sphere, so it is drawn as an ellipse
+      // squeezed by cos(angle to the viewer) = z along the radial direction: round in the middle, flat at the limb
       buckets.forEach((b) => (b.length = 0));
       const d = world.dots;
+      const r0 = clamp(R / 600, 0.85, 1.3);
       for (let i = 0; i < d.length; i += 3) {
-        const x = d[i];
-        const y = d[i + 1];
-        const z = d[i + 2];
-        project(view, x, y, z, tmp);
-        if (tmp[2] < 0.03) continue;
+        project(view, d[i], d[i + 1], d[i + 2], tmp);
+        const z = tmp[2];
+        if (z < 0.02) continue;
         const px = cx + R * tmp[0];
         const py = cy - R * tmp[1];
         if (py < -4 || py > h + 4 || px < -4 || px > w + 4) continue;
-        const day = smoothstep(-0.12, 0.32, x * sun[0] + y * sun[1] + z * sun[2]);
-        const a = (0.17 + 0.5 * day) * (0.3 + 0.7 * smoothstep(0, 0.7, tmp[2]));
-        buckets[Math.min(NB - 1, Math.floor((a / 0.7) * NB))].push(px, py);
+        const day = smoothstep(-0.12, 0.32, d[i] * sun[0] + d[i + 1] * sun[1] + d[i + 2] * sun[2]);
+        const a = (0.26 + 0.5 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
+        buckets[Math.min(NB - 1, Math.floor(a * NB))].push(px, py, r0 * Math.max(z, 0.2), Math.atan2(-tmp[1], tmp[0]));
       }
-      const r = clamp(R / 640, 0.8, 1.2);
       for (let b = 0; b < NB; b += 1) {
         const pts = buckets[b];
         if (!pts.length) continue;
-        ctx.fillStyle = rgba(ink, ((b + 0.5) / NB) * 0.7);
+        ctx.fillStyle = rgba(ink, (b + 0.5) / NB);
         ctx.beginPath();
-        for (let i = 0; i < pts.length; i += 2) {
-          ctx.moveTo(pts[i] + r, pts[i + 1]);
-          ctx.arc(pts[i], pts[i + 1], r, 0, Math.PI * 2);
+        for (let i = 0; i < pts.length; i += 4) {
+          const rot = pts[i + 3];
+          ctx.moveTo(pts[i] + pts[i + 2] * Math.cos(rot), pts[i + 1] + pts[i + 2] * Math.sin(rot));
+          ctx.ellipse(pts[i], pts[i + 1], pts[i + 2], r0, rot, 0, Math.PI * 2);
         }
         ctx.fill();
       }
 
       // 6. limb: the planet falls away into the page colour
-      const limb = ctx.createRadialGradient(cx, cy, R * 0.68, cx, cy, R);
+      const limb = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R);
       limb.addColorStop(0, rgba(bg, 0));
-      limb.addColorStop(1, rgba(bg, pal.dark ? 0.62 : 0.5));
+      limb.addColorStop(1, rgba(bg, pal.dark ? 0.5 : 0.32));
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -489,12 +511,21 @@ export function HorizonGlobe() {
       for (const th of s.threads) {
         const age = s.t - th.born;
         const grow = th.sticky ? 1 : clamp(age / 1.5, 0, 1);
-        const fade = th.sticky ? 1 : 1 - smoothstep(6.5, 9.5, age);
-        if (fade <= 0) continue;
         const a = world.cityVec[th.a];
         const b = world.cityVec[th.b];
-        const lift = 0.05 + 0.2 * (angularDistance(a, b) / Math.PI);
-        const steps = 48;
+        project(view, a[0], a[1], a[2], tmp);
+        const za = tmp[2];
+        const ax = cx + R * tmp[0];
+        const ay = cy - R * tmp[1];
+        project(view, b[0], b[1], b[2], tmp);
+        const zb = tmp[2];
+        const bx = cx + R * tmp[0];
+        const by = cy - R * tmp[1];
+        // a thread lives only while both of its cities face us, so it never ends in empty space
+        const fade = (th.sticky ? 1 : 1 - smoothstep(6.5, 9.5, age)) * smoothstep(0.04, 0.3, Math.min(za, zb));
+        if (fade <= 0.01) continue;
+        const lift = 0.03 + 0.14 * (angularDistance(a, b) / Math.PI);
+        const steps = 64;
         ctx.strokeStyle = rgba(info, 0.78 * fade);
         ctx.beginPath();
         let pen = false;
@@ -518,6 +549,14 @@ export function HorizonGlobe() {
           pen = true;
         }
         ctx.stroke();
+        ctx.fillStyle = rgba(info, 0.9 * fade);
+        ctx.beginPath();
+        ctx.arc(ax, ay, 2.4, 0, Math.PI * 2);
+        if (grow >= 1) {
+          ctx.moveTo(bx + 2.4, by);
+          ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
+        }
+        ctx.fill();
         if (grow < 1 && pen) {
           ctx.fillStyle = rgba(info, 0.95 * fade);
           ctx.beginPath();
@@ -736,14 +775,14 @@ export function HorizonGlobe() {
         ref={canvasRef}
         role="img"
         aria-label="A globe slowly turning. On it, example calls from many different fields ring, get answered and end in a booking."
-        className="mt-8 block h-[500px] w-full cursor-grab touch-pan-y font-sans active:cursor-grabbing sm:h-[680px]"
+        className="mt-2 block h-[500px] w-full cursor-grab touch-pan-y font-sans active:cursor-grabbing sm:h-[680px]"
       />
       <div className={`${container} relative -mt-6 sm:-mt-10`}>
         <ul aria-label="Fields Vireek works in" className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2">
           {FIELDS.map((field, i) => (
             <li
               key={field}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold text-text-primary ${TONES[toneAt(i)].chip}`}
+              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold text-text-primary ${TONES[toneAt(i)].chip}`}
             >
               <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${TONES[toneAt(i)].dot}`} />
               {field}
