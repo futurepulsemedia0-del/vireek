@@ -72,6 +72,48 @@
           "sarah": "Encantada de ayudar. ¿Qué antigüedad tiene el tejado y gotea algo ahora? Reservo a un tasador y te mando un enlace para las fotos.",
           "outcome": "Presupuesto reservado, jueves a las 10:00"
         }
+      },
+      "locksmith": {
+        "name": "Cerrajería",
+        "word": "Cerrado fuera",
+        "a": {
+          "call": "Me quedé fuera del coche y mi hijo pequeño sigue dentro.",
+          "sarah": "Quédese junto al coche. Si su hijo parece estar mal, llame al número de emergencias ahora. Marco esto como emergencia y busco al cerrajero más cercano.",
+          "outcome": "Cerrajero en camino, unos 20 min"
+        },
+        "b": {
+          "call": "Acabo de mudarme y quiero cambiar todas las cerraduras exteriores.",
+          "sarah": "Felicidades por la nueva casa. ¿Cuántas puertas exteriores hay y quiere que todas usen la misma llave? Reservo una visita hoy para cambiar los bombines.",
+          "outcome": "Cambio de cerraduras hoy, 16:00"
+        }
+      },
+      "restoration": {
+        "name": "Restauración",
+        "word": "Humo",
+        "a": {
+          "call": "Hubo un incendio en la cocina. Las llamas se apagaron, pero toda la casa huele a humo.",
+          "sarah": "Me alegra que todos estén a salvo. ¿Ya terminaron los bomberos y hay agua acumulada en la casa? Aviso al equipo de restauración de emergencia.",
+          "outcome": "Equipo de restauración avisado"
+        },
+        "b": {
+          "call": "Se reventó una tubería arriba y el techo de abajo está empapado.",
+          "sarah": "Cierre la llave de paso principal y no entre en esa habitación si el techo se hunde. Lo marco como urgente y le envío por SMS la franja de llegada.",
+          "outcome": "Equipo de extracción reservado, en 1 hora aprox."
+        }
+      },
+      "garage": {
+        "name": "Puertas de garaje",
+        "word": "Atascada",
+        "a": {
+          "call": "Se rompió el resorte de la puerta del garaje y mi coche está atrapado dentro.",
+          "sarah": "Por favor, no intente levantar la puerta a mano. Con el resorte roto es peligroso. La marco como urgente y reservo al primer técnico.",
+          "outcome": "Técnico asignado, de 14:00 a 16:00"
+        },
+        "b": {
+          "call": "La puerta del garaje hace mucho ruido y tiembla cada vez que se cierra.",
+          "sarah": "Gracias. ¿Se detiene y retrocede cuando hay algo en el camino? Reservo para hoy una revisión de seguridad y ajuste.",
+          "outcome": "Revisión de seguridad hoy, 17:30"
+        }
       }
     }
   },
