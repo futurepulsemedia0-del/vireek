@@ -24,6 +24,7 @@ const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) 
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
+const ComparePreview = lazy(() => import('@/components/home/ComparePreview').then((m) => ({ default: m.ComparePreview })));
 const ProofLinks = lazy(() => import('@/components/home/ProofLinks').then((m) => ({ default: m.ProofLinks })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
@@ -63,7 +64,8 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
  * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
  * horizon globe (any field, any hour) → job anatomy → product proof → stacking showcase → founding customers →
- * founder note → scenario wall → pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
+ * founder note → scenario wall → compare (/compare) → pricing → FAQ → proof links (/calculator, /trust,
+ * /open-voice-benchmark) → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
  */
@@ -113,6 +115,7 @@ export function HomePage() {
         <Slot minHeight={360}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
+        <Slot minHeight={620} anchorId="compare"><ComparePreview /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
         <Slot minHeight={460} anchorId="proof"><ProofLinks /></Slot>
