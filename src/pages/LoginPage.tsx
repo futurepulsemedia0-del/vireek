@@ -425,7 +425,7 @@ export function LoginPage() {
         {step === 'confirm-email' ? (
           <div className="flex flex-col items-center text-center">
             <AuthIconBadge icon={<MailCheck size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">Verify your email</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Verify your email</h1>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
               Your account needs one more step. We sent a 6-digit code and a confirmation link to{' '}
               <span className="font-semibold text-text-primary">{pendingEmail}</span>.
@@ -446,7 +446,7 @@ export function LoginPage() {
         ) : step === 'magic-link-sent' ? (
           <div className="flex flex-col items-center text-center">
             <AuthIconBadge icon={<Sparkles size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">Check your email</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Check your email</h1>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
               We sent a sign-in link to{' '}
               <span className="font-semibold text-text-primary">{pendingEmail}</span>. Open it on
@@ -461,7 +461,7 @@ export function LoginPage() {
                   result.success ? 'success' : 'error'
                 );
               }}
-              className="focus-ring mt-6 text-sm font-semibold text-accent hover:underline"
+              className="focus-ring mt-6 text-sm font-semibold text-accent-text hover:underline"
             >
               Resend link
             </button>
@@ -472,7 +472,7 @@ export function LoginPage() {
         ) : step === 'phone-entry' ? (
           <div className="flex flex-col items-center text-center">
             <AuthIconBadge icon={<Smartphone size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">Sign in with your phone</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Sign in with your phone</h1>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
               Enter the mobile number on your account. We&rsquo;ll text you a 6-digit code.
             </p>
@@ -498,11 +498,11 @@ export function LoginPage() {
               {phoneNoAccount && (
                 <p className="text-sm text-text-secondary">
                   Homeowner?{' '}
-                  <Link to="/home/sign-in" className="font-semibold text-accent hover:underline">
+                  <Link to="/home/sign-in" className="font-semibold text-accent-text hover:underline">
                     Continue with Vireek Home
                   </Link>
                   . Business owner?{' '}
-                  <Link to="/signup" className="font-semibold text-accent hover:underline">
+                  <Link to="/signup" className="font-semibold text-accent-text hover:underline">
                     Create an account
                   </Link>
                   .
@@ -523,7 +523,7 @@ export function LoginPage() {
         ) : step === 'phone-otp' ? (
           <div className="flex flex-col items-center text-center">
             <AuthIconBadge icon={<Smartphone size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">Check your phone</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Check your phone</h1>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
               We texted a 6-digit code to{' '}
               <span className="font-semibold text-text-primary">{phoneE164}</span>.
@@ -551,7 +551,7 @@ export function LoginPage() {
         ) : step === 'device-otp' ? (
           <div className="flex flex-col items-center text-center">
             <AuthIconBadge icon={<KeyRound size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">New device detected</h1>
+            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">New device detected</h1>
             <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
               We don&rsquo;t recognize this browser. Enter the 6-digit code we sent to{' '}
               <span className="font-semibold text-text-primary">{pendingEmail}</span> to finish signing in.
@@ -572,7 +572,7 @@ export function LoginPage() {
           <>
             {/* Heading */}
             <div className="mb-8">
-              <h1 className="text-2xl font-bold tracking-tight text-text-primary">Welcome back</h1>
+              <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Welcome back</h1>
               <p className="mt-1.5 text-sm text-text-secondary">
                 Sign in to your Vireek account to manage calls, leads, and bookings.
               </p>
@@ -657,7 +657,7 @@ export function LoginPage() {
                     </label>
                     <Link
                       to="/forgot-password"
-                      className="focus-ring rounded text-sm font-medium text-accent transition-colors hover:underline"
+                      className="focus-ring rounded text-sm font-medium text-accent-text transition-colors hover:underline"
                     >
                       Forgot password?
                     </Link>
@@ -680,7 +680,7 @@ export function LoginPage() {
             </form>
 
             <details className="mt-5 text-center">
-              <summary className="focus-ring cursor-pointer rounded text-sm font-medium text-text-secondary hover:text-accent">
+              <summary className="focus-ring cursor-pointer rounded text-sm font-medium text-text-secondary hover:text-accent-text">
                 Other ways to sign in
               </summary>
               <div className="mt-3 space-y-3">
@@ -706,11 +706,11 @@ export function LoginPage() {
                     setSignInMode((m) => (m === 'password' ? 'magic-link' : 'password'));
                     setAuthError('');
                   }}
-                  className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent"
+                  className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent-text"
                 >
                   {signInMode === 'password' ? 'Sign in with a magic link instead' : 'Sign in with a password instead'}
                 </button>
-                <Link to="/sso-login" className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent">
+                <Link to="/sso-login" className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent-text">
                   Sign in with company SSO
                 </Link>
               </div>
@@ -720,7 +720,7 @@ export function LoginPage() {
             <div className="mt-8 border-t border-border pt-6 text-center">
               <p className="text-sm text-text-secondary">
                 Don&rsquo;t have an account?{' '}
-                <Link to="/signup" className="font-semibold text-accent transition-colors hover:underline">
+                <Link to="/signup" className="font-semibold text-accent-text transition-colors hover:underline">
                   Create account
                 </Link>
               </p>
