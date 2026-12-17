@@ -16,7 +16,8 @@ export type HomeCtaId =
   | 'pricing_plan'
   | 'founding_primary'
   | 'final_primary'
-  | 'final_call';
+  | 'final_call'
+  | 'tour_cta';
 
 export function trackHomeCta(id: HomeCtaId, extra: Record<string, unknown> = {}) {
   trackEvent('home_cta_click', { cta_id: id, ...extra });
