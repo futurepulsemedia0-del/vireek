@@ -25,9 +25,9 @@ export const BRAND = {
   registered: false,
   colors: {
     light: { bg: '#FAF9F5', text: '#141413', muted: '#6C6A65', accent: '#9F4223', live: '#533AFD' },
-    dark: { bg: '#141413', text: '#FAF9F5', muted: '#97968F', accent: '#F69271', live: '#6E71FF' },
+    dark: { bg: '#141413', text: '#FAF9F5', muted: '#B0AFA8', accent: '#FFB096', live: '#6E71FF' },
     accent500: '#D97757',
-    accent300: '#F69271',
+    accent300: '#FFB49C',
   },
 } as const;
 
