@@ -388,7 +388,7 @@ export function PlanStepPage() {
             {(['monthly', 'annual'] as const).map((b) => (
               <label key={b} className="relative">
                 <input type="radio" name="billing" value={b} checked={billing === b} onChange={() => onBilling(b)} className="peer sr-only" />
-                <span className="block min-h-[44px] min-w-[6.5rem] cursor-pointer rounded-full px-4 py-2.5 text-center text-sm font-semibold text-text-secondary transition-colors peer-checked:bg-accent peer-checked:text-[rgb(var(--on-accent))] peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
+                <span className="block min-h-[44px] min-w-[6.5rem] cursor-pointer rounded-full px-4 py-2.5 text-center text-sm font-semibold text-text-secondary transition-colors peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 motion-reduce:transition-none">
                   {t(`billing.${b}`)}
                 </span>
               </label>
