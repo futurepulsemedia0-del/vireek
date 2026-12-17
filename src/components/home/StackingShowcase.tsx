@@ -31,7 +31,7 @@ function CardImage({ meta, alt }: { meta: CardMeta; alt: string }) {
   const [failed, setFailed] = useState(false);
   const Icon = meta.icon;
   return (
-    <div className={`relative aspect-[7/3] w-full overflow-hidden rounded-md lg:aspect-[16/9] ${BLOCKS[meta.block].tile}`}>
+    <div className={`relative aspect-[7/3] w-full overflow-hidden rounded-md lg:aspect-[2/1] ${BLOCKS[meta.block].tile}`}>
       {failed ? (
         <div aria-hidden="true" data-testid="stack-placeholder" className="grid h-full place-items-center">
           <Icon className="h-10 w-10" strokeWidth={1.5} />
