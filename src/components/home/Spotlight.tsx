@@ -40,7 +40,8 @@ function layout(width: number) {
   const gap = width < 640 ? 6 : 8;
   const sides = sideShares(width).map((s) => Math.max(5, Math.round(s * width)));
   const open = width - sides.reduce((a, b) => a + b, 0) - gap * sides.length;
-  const height = Math.round(width < 640 ? open * 1.25 : open * 0.5625);
+  const screen = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const height = Math.round(Math.min(width < 640 ? open * 1.25 : open * 0.5625, Math.max(260, screen * 0.56)));
   return { gap, sides, open, height };
 }
 
