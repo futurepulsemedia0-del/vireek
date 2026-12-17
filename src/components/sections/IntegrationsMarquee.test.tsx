@@ -46,13 +46,11 @@ describe('IntegrationsMarquee (animated)', () => {
     expect(document.body.textContent ?? '').not.toMatch(/trusted by|our partners|official partner/i);
   });
 
-  it('exposes exactly one real list per row; the full list has every integration once', () => {
+  it('exposes one real list of logos; it has every integration once', () => {
     renderSection();
     const lists = screen.getAllByRole('list');
     expect(lists.map((l) => l.getAttribute('aria-label'))).toEqual([
       'Supported integrations',
-      'Field service, CRM and accounting integrations',
-      'Calendar, messaging and payments integrations',
       'Trades we support',
     ]);
     const full = screen.getByRole('list', { name: 'Supported integrations' });
