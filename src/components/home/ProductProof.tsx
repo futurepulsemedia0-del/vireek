@@ -20,7 +20,8 @@ function Shot({ asset, fallback }: { asset: RealAsset | null; fallback: React.Re
 }
 
 // Bullets are limited to features listed in src/lib/pricing.ts.
-const BLOCKS = [
+// (Named PROOF_ITEMS: `BLOCKS` is the colour map imported from ./sectionStyles and is used below.)
+const PROOF_ITEMS = [
   {
     key: 'answer',
     tone: 'accent',
@@ -60,7 +61,7 @@ export function ProductProof() {
           Vireek is a full operations platform for service businesses. Calls are where it starts.
         </p>
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {BLOCKS.map((b) => (
+          {PROOF_ITEMS.map((b) => (
             <article key={b.key} className={`${panel} flex flex-col gap-5 p-5`}>
               <div>
                 <span aria-hidden="true" className={`mb-4 block h-1 w-10 rounded-full ${TONES[b.tone].bar}`} />
