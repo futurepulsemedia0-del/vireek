@@ -40,9 +40,9 @@ function Slider({ label, value, min, max, step, onChange, format }: {
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium text-text-primary">{label}</label>
-        <output htmlFor={id} className="font-display text-2xl font-semibold tracking-tight text-text-primary">{format(value)}</output>
+        <output htmlFor={id} className="font-display text-lg font-semibold tracking-tight sm:text-xl text-text-primary">{format(value)}</output>
       </div>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 h-11 w-full cursor-pointer accent-accent" />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-1 h-11 w-full cursor-pointer lg:h-8 accent-accent" />
     </div>
   );
 }
@@ -73,41 +73,41 @@ export function CostOfSilence() {
           and watch what that adds up to over a year.
         </p>
 
-        <div className={`${panel} mt-10 grid overflow-hidden lg:grid-cols-2`}>
-          <div className="flex min-w-0 flex-col gap-6 p-5 sm:p-8">
+        <div className={`${panel} mx-auto mt-8 grid max-w-xl overflow-hidden lg:max-w-4xl lg:grid-cols-2`}>
+          <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5 lg:gap-5 lg:p-6">
             <p className="text-base font-semibold text-text-primary">Your numbers</p>
             <Slider label="Calls per week" value={inputs.callsPerWeek} min={10} max={200} step={5} onChange={set('callsPerWeek')} format={(v) => `${v}`} />
             <Slider label="Share you miss" value={inputs.missedPercent} min={0} max={80} step={5} onChange={set('missedPercent')} format={(v) => `${v}%`} />
             <Slider label="Missed callers who would have booked" value={inputs.bookRatePercent} min={5} max={80} step={5} onChange={set('bookRatePercent')} format={(v) => `${v}%`} />
             <Slider label="Average job value" value={inputs.jobValue} min={50} max={2000} step={25} onChange={set('jobValue')} format={usd} />
 
-            <div className="mt-auto border-t border-border pt-5">
+            <div className="mt-auto border-t border-border pt-4">
               <p className="text-base font-semibold text-text-primary">How this is calculated</p>
               <dl className="mt-2 divide-y divide-border">
                 {steps.map((s) => (
-                  <div key={s.label} className="flex items-center justify-between gap-4 py-3">
+                  <div key={s.label} className="flex items-center justify-between gap-4 py-2">
                     <dt className="min-w-0 text-sm font-medium text-text-primary">
                       {s.label}
                       <span className="mt-0.5 block text-xs font-normal tabular-nums text-text-secondary">{s.how}</span>
                     </dt>
-                    <dd className="text-lg font-semibold tabular-nums text-text-primary">{s.value}</dd>
+                    <dd className="text-base font-semibold tabular-nums text-text-primary">{s.value}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-6 border-t border-border bg-bg-tertiary p-5 sm:p-8 lg:border-s lg:border-t-0">
+          <div className="flex min-w-0 flex-col gap-4 border-t border-border bg-bg-tertiary p-4 sm:p-5 lg:gap-5 lg:p-6 lg:border-s lg:border-t-0">
             <div>
               <p className="text-base font-semibold text-text-primary">Revenue at stake each year</p>
-              <p className="mt-3 font-display text-5xl font-semibold leading-none tracking-tightest tabular-nums text-text-primary sm:text-7xl" aria-hidden="true">
+              <p className="mt-2 font-display text-4xl font-semibold leading-none tracking-tightest tabular-nums text-text-primary sm:text-5xl" aria-hidden="true">
                 {usd(shown)}
               </p>
               <p className="sr-only" aria-live="polite" aria-atomic="true">{usd(r.annualRevenueAtStake)} a year</p>
             </div>
 
             <figure aria-label="Revenue at stake building up month by month" className="flex flex-1 flex-col">
-              <div className="flex min-h-[14rem] flex-1 gap-1 border-b border-border sm:gap-2" aria-hidden="true">
+              <div className="flex min-h-[9rem] sm:min-h-[10rem] flex-1 gap-1 border-b border-border sm:gap-2" aria-hidden="true">
                 {MONTHS.map((month) => {
                   const height = r.annualRevenueAtStake > 0 ? `${(month / 12) * 88}%` : '4px';
                   const quarter = month % 3 === 0;
