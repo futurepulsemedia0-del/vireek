@@ -186,9 +186,9 @@ export const escapeXml = (s: string): string =>
 const BADGE_STYLE: Record<CredentialStatus, { fill: string; text: string; label: string }> = {
   valid: { fill: '#007C2C', text: '#FFFFFF', label: 'Verified' },
   expired: { fill: '#595852', text: '#FFFFFF', label: 'Expired' },
-  revoked: { fill: '#B3261E', text: '#FFFFFF', label: 'Revoked' },
-  invalid_signature: { fill: '#B3261E', text: '#FFFFFF', label: 'Invalid' },
-  unknown_key: { fill: '#B3261E', text: '#FFFFFF', label: 'Invalid' },
+  revoked: { fill: '#B80034', text: '#FFFFFF', label: 'Revoked' },
+  invalid_signature: { fill: '#B80034', text: '#FFFFFF', label: 'Invalid' },
+  unknown_key: { fill: '#B80034', text: '#FFFFFF', label: 'Invalid' },
   not_found: { fill: '#595852', text: '#FFFFFF', label: 'Not found' },
 };
 
