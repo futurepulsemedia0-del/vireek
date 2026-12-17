@@ -25,6 +25,10 @@ export async function startEmbeddedCheckout(args: { plan: PurchasablePlanId; bil
     body: { planId: args.plan, billing: args.billing, source: 'onboarding', ui: 'embedded', ...(promo ? { promoCode: promo } : {}) },
   });
   invalidatePlanState();
-  if (error) return parseEmbeddedBody(await readInvokeBody(error));
+  if (error) {
+    const body = await readInvokeBody(error);
+    console.error('[embedded-checkout] create-checkout-session failed', body ?? error);
+    return parseEmbeddedBody(body);
+  }
   return parseEmbeddedBody(data);
 }
