@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent } from 'react';
+import { PhoneCall, PhoneMissed } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useStoriesT } from '@/i18n/homeStoriesNamespace';
 import { formatCurrency, formatDateTime, formatNumber } from '@/lib/format';
-import { FALLBACK_PALETTE, mulberry32, readPalette, rgba, type Palette } from '@/lib/storyCanvas';
-import { container, eyebrow, exampleChip, h2, lead, sectionY } from './sectionStyles';
+import { container, eyebrow, h2, lead, sectionY } from './sectionStyles';
 
 interface TagDef {
   id: string;
@@ -38,108 +38,37 @@ const TAG_DEFS: readonly TagDef[] = [
   { id: 't20', day: 6, h: 14, m: 25, value: 1200 },
 ];
 
-/** Deterministic scatter: the same layout on every render, in tests and across visitors. */
-const JITTER = (() => {
-  const rnd = mulberry32(7);
-  return TAG_DEFS.map(() => [rnd(), rnd()] as const);
-})();
-
 const COMPACT_COUNT = 12;
 
-function place(index: number, compact: boolean): { left: string; top: string } {
-  const cols = compact ? 2 : 5;
-  const count = compact ? COMPACT_COUNT : TAG_DEFS.length;
-  const rows = Math.ceil(count / cols);
-  const col = index % cols;
-  const row = Math.floor(index / cols);
-  const [jx, jy] = JITTER[index] ?? [0, 0];
-  const left = (col * 100) / cols + 2 + jx * (compact ? 4 : 5);
-  const top = (row * 100) / rows + 3 + jy * (compact ? 3 : 5);
-  return { left: `${left}%`, top: `${top}%` };
-}
-
-const lightRadius = (width: number): number => Math.max(96, Math.min(200, width * 0.17));
+/** The darkness: a soft hole at (--lx, --ly). Unanswered calls stay faintly visible so the room never looks empty. */
+const SHADE =
+  'radial-gradient(circle clamp(11rem, 24vw, 18rem) at var(--lx, 50%) var(--ly, 40%), transparent 0%, rgb(var(--bg-primary) / 0.25) 45%, rgb(var(--bg-primary) / 0.86) 100%)';
 
 /**
- * "What is in the dark?": a dark room where missed calls are only visible inside a moving light.
- * The darkness is a canvas drawn on demand (no animation loop); every call is a real, focusable button whose text
- * is always available to screen readers, and Tab moves the light. "Switch on Sarah" answers them all.
+ * "What is in the dark?": a board of missed calls under a moving light. Answered calls rise above the darkness and
+ * stay lit. Every call is a real, focusable button and Tab moves the light. "Switch on Sarah" answers them all.
  */
 export function CallsInTheDark() {
   const { t, language } = useStoriesT();
   const compact = !useMediaQuery('(min-width: 768px)');
   const roomRef = useRef<HTMLDivElement | null>(null);
-  const shadeRef = useRef<HTMLCanvasElement | null>(null);
-  const light = useRef({ x: 0, y: 0, placed: false });
-  const palette = useRef<Palette>(FALLBACK_PALETTE);
-  const raf = useRef(0);
   const [answered, setAnswered] = useState<ReadonlySet<string>>(() => new Set());
   const [lit, setLit] = useState(false);
 
   const tags = useMemo(() => (compact ? TAG_DEFS.slice(0, COMPACT_COUNT) : TAG_DEFS), [compact]);
-  const total = tags.length;
   const labels = useMemo(
     () => tags.map((tag) => formatDateTime(new Date(2026, 0, 5 + tag.day, tag.h, tag.m), { weekday: 'short', hour: 'numeric', minute: '2-digit' }, language)),
     [tags, language],
   );
+  const money = (n: number): string => formatCurrency(n, 'USD', { maximumFractionDigits: 0 }, language);
 
-  const paint = useCallback((): void => {
-    const canvas = shadeRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (w === 0 || h === 0) return;
-    if (!light.current.placed) light.current = { x: w * 0.5, y: h * 0.55, placed: true };
-    const { x, y } = light.current;
-    const r = lightRadius(w);
-    const pal = palette.current;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = rgba(pal.bg, 0.97);
-    ctx.fillRect(0, 0, w, h);
-    const g = ctx.createRadialGradient(x, y, r * 0.15, x, y, r);
-    g.addColorStop(0, rgba(pal.ink, 1));
-    g.addColorStop(0.6, rgba(pal.ink, 0.55));
-    g.addColorStop(1, rgba(pal.ink, 0));
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'source-over';
-  }, []);
-
-  const schedule = useCallback((): void => {
-    if (raf.current) return;
-    raf.current = requestAnimationFrame(() => {
-      raf.current = 0;
-      paint();
-    });
-  }, [paint]);
-
-  useEffect(() => {
-    const canvas = shadeRef.current;
-    const room = roomRef.current;
-    if (!canvas || !room || typeof ResizeObserver === 'undefined') return undefined;
-    palette.current = readPalette(room);
-    const ro = new ResizeObserver(() => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
-      canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      paint();
-    });
-    ro.observe(canvas);
-    return () => {
-      ro.disconnect();
-      cancelAnimationFrame(raf.current);
-    };
-  }, [paint]);
-
+  /** Written straight to CSS variables: moving the light never re-renders React. */
   const moveLight = (clientX: number, clientY: number): void => {
-    const box = roomRef.current?.getBoundingClientRect();
-    if (!box) return;
-    light.current = { x: clientX - box.left, y: clientY - box.top, placed: true };
-    schedule();
+    const room = roomRef.current;
+    if (!room) return;
+    const box = room.getBoundingClientRect();
+    room.style.setProperty('--lx', `${clientX - box.left}px`);
+    room.style.setProperty('--ly', `${clientY - box.top}px`);
   };
   const onPointer = (e: PointerEvent<HTMLDivElement>): void => moveLight(e.clientX, e.clientY);
   const onTagFocus = (e: FocusEvent<HTMLButtonElement>): void => {
@@ -150,8 +79,9 @@ export function CallsInTheDark() {
   const answer = (id: string): void => setAnswered((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
   const isAnswered = (id: string): boolean => lit || answered.has(id);
 
-  const foundTags = tags.filter((tag) => isAnswered(tag.id));
-  const value = foundTags.reduce((sum, tag) => sum + tag.value, 0);
+  const found = tags.filter((tag) => isAnswered(tag.id));
+  const value = found.reduce((sum, tag) => sum + tag.value, 0);
+  const progress = found.length / tags.length;
 
   return (
     <section id="calls-in-the-dark" aria-labelledby="dark-heading" className={`dark overflow-hidden bg-bg-primary text-text-primary ${sectionY} border-t border-border`}>
@@ -160,68 +90,80 @@ export function CallsInTheDark() {
         <h2 id="dark-heading" className={h2}>{t('dark.title')}</h2>
         <p className={lead}>{t('dark.lead')}</p>
 
-        <div
-          ref={roomRef}
-          role="group"
-          aria-label={t('dark.roomLabel')}
-          onPointerMove={onPointer}
-          onPointerDown={onPointer}
-          className="relative mt-10 h-[34rem] touch-pan-y overflow-hidden rounded-xl border border-border bg-bg-secondary md:aspect-[16/9] md:h-auto"
-        >
-          {tags.map((tag, i) => {
-            const done = isAnswered(tag.id);
-            const pos = place(i, compact);
-            return (
-              <button
-                key={tag.id}
-                type="button"
-                aria-pressed={done}
-                onClick={() => answer(tag.id)}
-                onFocus={onTagFocus}
-                className={`focus-ring absolute w-36 rounded-lg border p-3 text-start transition-colors duration-slow motion-reduce:transition-none md:w-40 ${
-                  done ? 'border-accent bg-accent text-on-accent' : 'border-border bg-bg-primary text-text-primary'
-                }`}
-                style={{ left: pos.left, top: pos.top, transitionDelay: lit ? `${i * 40}ms` : undefined }}
-              >
-                <span className={`block text-xs ${done ? 'text-on-accent' : 'text-text-secondary'}`}>
-                  {done ? t('dark.answered') : t('dark.missed')} · {labels[i]}
-                </span>
-                <span className="mt-1 block text-sm font-semibold">{t(`dark.tags.${tag.id}`)}</span>
-                <span className={`mt-0.5 block text-xs ${done ? 'text-on-accent' : 'text-text-secondary'}`}>
-                  {formatCurrency(tag.value, 'USD', { maximumFractionDigits: 0 }, language)}
-                </span>
-              </button>
-            );
-          })}
-          <canvas
-            ref={shadeRef}
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity motion-reduce:transition-none ${lit ? 'opacity-0' : 'opacity-100'}`}
-            style={{ transitionDuration: '900ms' }}
-          />
-        </div>
-
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <p role="status" className="text-base font-semibold text-text-primary">
-            {t('dark.counter', {
-              found: formatNumber(foundTags.length, undefined, language),
-              total: formatNumber(total, undefined, language),
-              value: formatCurrency(value, 'USD', { maximumFractionDigits: 0 }, language),
-            })}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-note text-text-secondary">{t('dark.hint')}</span>
+        <div className="mt-10 overflow-hidden rounded-2xl border border-border bg-bg-secondary">
+          <div className="flex flex-col gap-4 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="min-w-0 flex-1">
+              <p role="status" className="text-lg font-semibold tabular-nums text-text-primary">
+                {t('dark.counter', {
+                  found: formatNumber(found.length, undefined, language),
+                  total: formatNumber(tags.length, undefined, language),
+                  value: money(value),
+                })}
+              </p>
+              <div aria-hidden="true" className="mt-2 h-1 max-w-sm overflow-hidden rounded-full bg-bg-tertiary">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-slow motion-reduce:transition-none"
+                  style={{ width: `${progress * 100}%` }}
+                />
+              </div>
+            </div>
             <button
               type="button"
               aria-pressed={lit}
               onClick={() => setLit((v) => !v)}
-              className="focus-ring min-h-touch rounded-full bg-text-primary px-6 text-sm font-semibold text-bg-primary transition-opacity duration-base hover:opacity-90 motion-reduce:transition-none"
+              className="focus-ring inline-flex min-h-touch shrink-0 items-center justify-center gap-2 rounded-full bg-text-primary px-6 text-sm font-semibold text-bg-primary transition-opacity duration-base hover:opacity-90 motion-reduce:transition-none"
             >
+              <PhoneCall aria-hidden="true" className="h-4 w-4" />
               {lit ? t('dark.dim') : t('dark.lights')}
             </button>
           </div>
+
+          <div
+            ref={roomRef}
+            role="group"
+            aria-label={t('dark.roomLabel')}
+            onPointerMove={onPointer}
+            onPointerDown={onPointer}
+            className="relative isolate grid touch-pan-y grid-cols-2 gap-2 p-3 sm:gap-3 sm:p-4 md:grid-cols-4 lg:grid-cols-5"
+          >
+            {tags.map((tag, i) => {
+              const done = isAnswered(tag.id);
+              const Icon = done ? PhoneCall : PhoneMissed;
+              const style: CSSProperties = { transitionDelay: lit ? `${i * 35}ms` : undefined };
+              return (
+                <button
+                  key={tag.id}
+                  type="button"
+                  aria-pressed={done}
+                  onClick={() => answer(tag.id)}
+                  onFocus={onTagFocus}
+                  style={style}
+                  className={`focus-ring flex min-h-[8.5rem] min-w-0 flex-col items-start rounded-xl border p-3 text-start transition-colors duration-slow motion-reduce:transition-none sm:p-4 ${
+                    done ? 'relative z-20 border-accent bg-accent text-on-accent' : 'border-border bg-bg-primary text-text-primary'
+                  }`}
+                >
+                  <span className={`flex items-center gap-1.5 text-xs font-medium ${done ? 'text-on-accent' : 'text-text-secondary'}`}>
+                    <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    {done ? t('dark.answered') : t('dark.missed')}
+                  </span>
+                  <span className={`mt-1 text-xs tabular-nums ${done ? 'text-on-accent' : 'text-text-secondary'}`}>{labels[i]}</span>
+                  <span className="mt-2 text-sm font-semibold leading-snug">{t(`dark.tags.${tag.id}`)}</span>
+                  <span className="mt-auto pt-2 text-base font-semibold tabular-nums">{money(tag.value)}</span>
+                </button>
+              );
+            })}
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-slow motion-reduce:transition-none ${lit ? 'opacity-0' : 'opacity-100'}`}
+              style={{ background: SHADE }}
+            />
+          </div>
         </div>
-        <p className="mt-3"><span className={exampleChip}>{t('dark.note')}</span></p>
+
+        <div className="mt-4 flex flex-col gap-1 text-note text-text-secondary sm:flex-row sm:justify-between sm:gap-6">
+          <p>{t('dark.hint')}</p>
+          <p>{t('dark.note')}</p>
+        </div>
       </div>
     </section>
   );
