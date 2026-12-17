@@ -1,0 +1,192 @@
+{
+  "emergencies": {
+    "eyebrow": "Built for the trades",
+    "title": "Every trade has its own 2 a.m. call",
+    "lead": "Pick a trade, then a call. Sarah asks the questions that trade needs, flags what is urgent and books the job. Move your cursor through the scene to play with it.",
+    "tabsLabel": "Trade",
+    "scenariosLabel": "Example call",
+    "hint": "Move your cursor or drag a finger across the scene.",
+    "callerLabel": "Caller",
+    "sarahLabel": "Sarah",
+    "outcomeLabel": "Outcome",
+    "note": "Example calls, not recordings.",
+    "urgency": {
+      "emergency": "Emergency",
+      "urgent": "Urgent",
+      "sameDay": "Same day",
+      "standard": "Standard"
+    },
+    "trades": {
+      "plumbing": {
+        "name": "Plumbing",
+        "word": "Leak",
+        "a": {
+          "call": "There's water all over the garage floor.",
+          "sarah": "I'm sorry to hear that. Can you reach the shut-off valve? I'm flagging this as an emergency and checking who is closest.",
+          "outcome": "Plumber booked for today, 4:30 PM"
+        },
+        "b": {
+          "call": "The toilet is overflowing and it won't stop.",
+          "sarah": "Please close the valve behind the toilet. I'll mark this urgent and text you the arrival window.",
+          "outcome": "Plumber on the way, about 40 min"
+        }
+      },
+      "electrical": {
+        "name": "Electrical",
+        "word": "Spark",
+        "a": {
+          "call": "Half the house lost power and I smell burning.",
+          "sarah": "Please stay away from the panel and keep everyone clear of it. I'm paging the on-call electrician now.",
+          "outcome": "On-call electrician paged"
+        },
+        "b": {
+          "call": "Several outlets stopped working and the breaker keeps tripping.",
+          "sarah": "Thanks. Do you see scorch marks or smell anything hot? If not, I'll book a diagnostic visit today.",
+          "outcome": "Diagnostic visit today, 3:00 PM"
+        }
+      },
+      "hvac": {
+        "name": "HVAC",
+        "word": "Freeze",
+        "a": {
+          "call": "The furnace quit and it's freezing. We have a baby.",
+          "sarah": "I'm putting you at the front of the line. Is anyone elderly or unwell at home too? A technician can come between 2 and 4 PM.",
+          "outcome": "Technician assigned, 2 to 4 PM"
+        },
+        "b": {
+          "call": "The AC stopped cooling and the house is getting dangerously hot.",
+          "sarah": "I'm sorry. Is anyone at home elderly, very young or unwell? I'll move you up and book the next open slot.",
+          "outcome": "Next open slot, today 5:15 PM"
+        }
+      },
+      "roofing": {
+        "name": "Roofing",
+        "word": "Storm",
+        "a": {
+          "call": "The storm took shingles off and water is coming through the ceiling.",
+          "sarah": "Is water coming in right now? If so, put a bucket under it and I'll book an emergency tarp visit.",
+          "outcome": "Tarp visit booked, tomorrow 8:00 AM"
+        },
+        "b": {
+          "call": "We want a roof estimate before winter.",
+          "sarah": "Happy to help. About how old is the roof, and is anything leaking now? I'll book an estimator and text you a link for photos.",
+          "outcome": "Estimate booked, Thursday 10:00 AM"
+        }
+      }
+    }
+  },
+  "anatomy": {
+    "eyebrow": "Under the hood",
+    "title": "One call, seven things done",
+    "lead": "Sarah does more than pick up. Hover over or focus a layer to see what happens between the first ring and the booked job.",
+    "listLabel": "Layers of a booked job",
+    "spread": "Spread the layers",
+    "stack": "Stack the layers",
+    "note": "Illustration with made-up data.",
+    "layers": {
+      "call": {
+        "title": "The call",
+        "body": "Sarah answers in your company's name at any hour."
+      },
+      "transcript": {
+        "title": "The transcript",
+        "body": "Every word is written down as it is spoken, so nothing depends on someone's memory."
+      },
+      "triage": {
+        "title": "The triage",
+        "body": "She asks the safety questions your trade needs and decides how urgent the job is."
+      },
+      "order": {
+        "title": "The work order",
+        "body": "Name, address, problem and priority are filled in for you."
+      },
+      "dispatch": {
+        "title": "The dispatch",
+        "body": "The job is matched to the closest available technician with the right skills."
+      },
+      "calendar": {
+        "title": "The calendar slot",
+        "body": "A real opening is booked, not a promise to call back."
+      },
+      "texts": {
+        "title": "The messages",
+        "body": "The customer gets a confirmation text and you get a summary of the call."
+      }
+    },
+    "sample": {
+      "incoming": "Incoming call",
+      "callTime": "2:14 AM",
+      "transcript": {
+        "c1": "My water heater is leaking all over the garage.",
+        "s1": "I'm sorry to hear that. Can you reach the shut-off valve?",
+        "c2": "Yes, I just closed it."
+      },
+      "triage": {
+        "leak": "Active leak",
+        "valve": "Shut-off reached",
+        "priority": "Priority",
+        "yes": "Yes",
+        "emergency": "Emergency"
+      },
+      "order": {
+        "name": "Name",
+        "address": "Address",
+        "problem": "Problem",
+        "window": "Window",
+        "nameValue": "Dana W.",
+        "addressValue": "18 Alder Lane",
+        "problemValue": "Water heater leak",
+        "windowValue": "Today, 4:00 to 5:00 PM"
+      },
+      "dispatch": {
+        "truck": "Truck 2",
+        "eta": "ETA 35 min"
+      },
+      "calendar": {
+        "day": "Today",
+        "slot": "4:00 to 5:00 PM"
+      },
+      "texts": {
+        "customerLabel": "To the customer",
+        "ownerLabel": "To you",
+        "customer": "Booked for today, 4 to 5 PM. Reply C to change it.",
+        "owner": "New emergency job booked: water heater leak, 18 Alder Lane."
+      }
+    }
+  },
+  "dark": {
+    "eyebrow": "The calls you never see",
+    "title": "What is in the dark?",
+    "lead": "Phones ring at dinner, on rooftops and under sinks. Move your light around the room to find the calls a voicemail box leaves behind, then select one to answer it.",
+    "hint": "Move your cursor, drag a finger or press Tab to find calls.",
+    "roomLabel": "A dark room with missed calls. Move the light to find them.",
+    "lights": "Switch on Sarah",
+    "dim": "Back to the dark",
+    "counter": "{{found}} of {{total}} answered · {{value}} booked",
+    "answered": "Answered",
+    "missed": "Missed call",
+    "note": "Made-up calls and amounts for illustration.",
+    "tags": {
+      "t01": "Burst pipe",
+      "t02": "No heat",
+      "t03": "Roof leak",
+      "t04": "Clogged drain",
+      "t05": "Panel upgrade quote",
+      "t06": "AC not cooling",
+      "t07": "Water heater out",
+      "t08": "Garbage disposal jam",
+      "t09": "Sparking outlet",
+      "t10": "Furnace tune-up",
+      "t11": "Sewer backup",
+      "t12": "Leak under the sink",
+      "t13": "No hot water",
+      "t14": "Frozen pipe",
+      "t15": "Gutter repair",
+      "t16": "Re-roof estimate",
+      "t17": "Thermostat unresponsive",
+      "t18": "Flooded basement",
+      "t19": "Toilet overflowing",
+      "t20": "EV charger install"
+    }
+  }
+}
