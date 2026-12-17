@@ -72,6 +72,48 @@
           "sarah": "Gern. Wie alt ist das Dach ungefähr, und tropft aktuell etwas? Ich buche einen Kalkulator und schicke Ihnen einen Link für Fotos.",
           "outcome": "Angebotstermin gebucht, Donnerstag 10:00 Uhr"
         }
+      },
+      "locksmith": {
+        "name": "Schlüsseldienst",
+        "word": "Ausgesperrt",
+        "a": {
+          "call": "Ich habe mich aus dem Auto ausgesperrt und mein Kleinkind sitzt noch drin.",
+          "sarah": "Bleiben Sie beim Auto. Wenn es Ihrem Kind schlecht zu gehen scheint, rufen Sie sofort den Notruf. Ich markiere das als Notfall und suche den nächsten Schlüsseldienst.",
+          "outcome": "Schlüsseldienst unterwegs, etwa 20 Min."
+        },
+        "b": {
+          "call": "Ich bin gerade eingezogen und möchte alle Außenschlösser austauschen lassen.",
+          "sarah": "Willkommen im neuen Zuhause. Wie viele Außentüren sind es, und sollen die Schlösser gleichschließend sein? Ich buche heute einen Termin zum Umkodieren.",
+          "outcome": "Schlosstausch heute, 16:00 Uhr"
+        }
+      },
+      "restoration": {
+        "name": "Sanierung",
+        "word": "Rauch",
+        "a": {
+          "call": "In der Küche hat es gebrannt. Die Flammen sind aus, aber das ganze Haus riecht nach Rauch.",
+          "sarah": "Ich bin froh, dass alle in Sicherheit sind. Ist die Feuerwehr fertig und steht irgendwo Wasser im Haus? Ich alarmiere das Notfall-Sanierungsteam.",
+          "outcome": "Sanierungsteam alarmiert"
+        },
+        "b": {
+          "call": "Oben ist ein Rohr geplatzt und die Decke darunter ist durchnässt.",
+          "sarah": "Bitte schließen Sie den Hauptwasserhahn und gehen Sie nicht in den Raum, wenn die Decke durchhängt. Ich markiere das als dringend und schicke Ihnen das Ankunftsfenster per SMS.",
+          "outcome": "Trocknungsteam gebucht, etwa 1 Stunde"
+        }
+      },
+      "garage": {
+        "name": "Garagentor",
+        "word": "Klemmt",
+        "a": {
+          "call": "Die Feder vom Garagentor ist gerissen und mein Auto steckt in der Garage fest.",
+          "sarah": "Bitte versuchen Sie nicht, das Tor von Hand anzuheben. Mit einer gerissenen Feder ist das gefährlich. Ich markiere das als dringend und buche den ersten Techniker.",
+          "outcome": "Techniker zugewiesen, 14 bis 16 Uhr"
+        },
+        "b": {
+          "call": "Das Garagentor ist laut und wackelt bei jedem Schließen.",
+          "sarah": "Danke. Stoppt es und fährt zurück, wenn etwas im Weg ist? Ich buche für heute eine Sicherheitsprüfung mit Wartung.",
+          "outcome": "Sicherheitsprüfung heute, 17:30 Uhr"
+        }
       }
     }
   },
