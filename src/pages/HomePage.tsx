@@ -26,7 +26,7 @@ const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) =>
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
-const LivingThread = lazy(() => import('@/components/home/LivingThread').then((m) => ({ default: m.LivingThread })));
+const HorizonGlobe = lazy(() => import('@/components/home/HorizonGlobe').then((m) => ({ default: m.HorizonGlobe })));
 const ScenarioWall = lazy(() => import('@/components/home/ScenarioWall').then((m) => ({ default: m.ScenarioWall })));
 const CallsInTheDark = lazy(() => import('@/components/home/CallsInTheDark').then((m) => ({ default: m.CallsInTheDark })));
 const EmergencyPanels = lazy(() => import('@/components/home/EmergencyPanels').then((m) => ({ default: m.EmergencyPanels })));
@@ -59,9 +59,10 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 }
 
 /**
- * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → calls in the dark →
- * cost of silence → emergencies by trade → feature tour → platform map → how it works → job anatomy →
- * product proof → stacking showcase → founding customers → founder note → scenario wall → pricing → FAQ → explore → living thread → final CTA.
+ * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
+ * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
+ * horizon globe (any field, any hour) → job anatomy → product proof → stacking showcase → founding customers →
+ * founder note → scenario wall → pricing → FAQ → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
  */
@@ -104,6 +105,7 @@ export function HomePage() {
         <Slot minHeight={830} anchorId="tour"><Spotlight /></Slot>
         <Slot minHeight={1100} anchorId="platform"><PlatformMap /></Slot>
         <Slot minHeight={520}><HowItWorks /></Slot>
+        <Slot minHeight={860} anchorId="everywhere"><HorizonGlobe /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={620}><ProductProof /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
@@ -113,7 +115,6 @@ export function HomePage() {
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
         <Slot minHeight={720}><ExploreShowcase /></Slot>
-        <Slot minHeight={900}><LivingThread /></Slot>
         <Slot minHeight={380}><FinalCta /></Slot>
       </main>
       <Footer />
