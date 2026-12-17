@@ -1,0 +1,192 @@
+{
+  "emergencies": {
+    "eyebrow": "Hecho para los oficios",
+    "title": "Cada oficio tiene su propia llamada de las 2 de la madrugada",
+    "lead": "Elige un oficio y luego una llamada. Sarah hace las preguntas que ese oficio necesita, marca lo urgente y reserva el trabajo. Mueve el cursor por la escena para probarla.",
+    "tabsLabel": "Oficio",
+    "scenariosLabel": "Llamada de ejemplo",
+    "hint": "Mueve el cursor o desliza un dedo por la escena.",
+    "callerLabel": "Quien llama",
+    "sarahLabel": "Sarah",
+    "outcomeLabel": "Resultado",
+    "note": "Llamadas de ejemplo, no grabaciones.",
+    "urgency": {
+      "emergency": "Emergencia",
+      "urgent": "Urgente",
+      "sameDay": "Mismo día",
+      "standard": "Estándar"
+    },
+    "trades": {
+      "plumbing": {
+        "name": "Fontanería",
+        "word": "Fuga",
+        "a": {
+          "call": "Hay agua por todo el suelo del garaje.",
+          "sarah": "Lamento oírlo. ¿Puedes llegar a la llave de paso? Voy a marcarlo como emergencia y a ver quién está más cerca.",
+          "outcome": "Fontanero reservado para hoy a las 16:30"
+        },
+        "b": {
+          "call": "El inodoro se desborda y no para.",
+          "sarah": "Cierra la llave detrás del inodoro, por favor. Lo marco como urgente y te envío por mensaje el horario de llegada.",
+          "outcome": "Fontanero en camino, unos 40 min"
+        }
+      },
+      "electrical": {
+        "name": "Electricidad",
+        "word": "Chispa",
+        "a": {
+          "call": "Se fue la luz en media casa y huele a quemado.",
+          "sarah": "Aléjate del cuadro eléctrico y que nadie se acerque. Aviso ahora mismo al electricista de guardia.",
+          "outcome": "Electricista de guardia avisado"
+        },
+        "b": {
+          "call": "Varios enchufes dejaron de funcionar y el automático salta una y otra vez.",
+          "sarah": "Gracias. ¿Ves marcas de quemado o notas olor a caliente? Si no, reservo una visita de diagnóstico para hoy.",
+          "outcome": "Visita de diagnóstico hoy a las 15:00"
+        }
+      },
+      "hvac": {
+        "name": "Climatización",
+        "word": "Helada",
+        "a": {
+          "call": "Se averió la calefacción y hace un frío terrible. Tenemos un bebé.",
+          "sarah": "Te pongo el primero de la lista. ¿Hay también alguna persona mayor o enferma en casa? Un técnico puede ir entre las 14:00 y las 16:00.",
+          "outcome": "Técnico asignado, de 14:00 a 16:00"
+        },
+        "b": {
+          "call": "El aire acondicionado dejó de enfriar y la casa se está calentando peligrosamente.",
+          "sarah": "Lo siento. ¿Hay en casa alguien mayor, muy pequeño o enfermo? Te adelanto y reservo el siguiente hueco libre.",
+          "outcome": "Siguiente hueco libre, hoy a las 17:15"
+        }
+      },
+      "roofing": {
+        "name": "Techos",
+        "word": "Tormenta",
+        "a": {
+          "call": "La tormenta arrancó tejas y el agua se cuela por el techo.",
+          "sarah": "¿Entra agua ahora mismo? Si es así, pon un cubo debajo y reservo una visita urgente para colocar una lona.",
+          "outcome": "Visita para la lona reservada, mañana a las 8:00"
+        },
+        "b": {
+          "call": "Queremos un presupuesto del tejado antes del invierno.",
+          "sarah": "Encantada de ayudar. ¿Qué antigüedad tiene el tejado y gotea algo ahora? Reservo a un tasador y te mando un enlace para las fotos.",
+          "outcome": "Presupuesto reservado, jueves a las 10:00"
+        }
+      }
+    }
+  },
+  "anatomy": {
+    "eyebrow": "Bajo el capó",
+    "title": "Una llamada, siete cosas hechas",
+    "lead": "Sarah hace más que contestar. Pasa el cursor o enfoca una capa para ver qué ocurre entre el primer timbre y el trabajo reservado.",
+    "listLabel": "Capas de un trabajo reservado",
+    "spread": "Separar las capas",
+    "stack": "Apilar las capas",
+    "note": "Ilustración con datos inventados.",
+    "layers": {
+      "call": {
+        "title": "La llamada",
+        "body": "Sarah contesta en nombre de tu empresa a cualquier hora."
+      },
+      "transcript": {
+        "title": "La transcripción",
+        "body": "Cada palabra se escribe a medida que se dice, así que nada depende de la memoria de nadie."
+      },
+      "triage": {
+        "title": "La clasificación",
+        "body": "Hace las preguntas de seguridad que tu oficio necesita y decide lo urgente que es el trabajo."
+      },
+      "order": {
+        "title": "La orden de trabajo",
+        "body": "Nombre, dirección, problema y prioridad se rellenan por ti."
+      },
+      "dispatch": {
+        "title": "El despacho",
+        "body": "El trabajo se asigna al técnico disponible más cercano y con las habilidades adecuadas."
+      },
+      "calendar": {
+        "title": "El hueco en el calendario",
+        "body": "Se reserva un hueco real, no la promesa de devolver la llamada."
+      },
+      "texts": {
+        "title": "Los mensajes",
+        "body": "El cliente recibe un mensaje de confirmación y tú, un resumen de la llamada."
+      }
+    },
+    "sample": {
+      "incoming": "Llamada entrante",
+      "callTime": "2:14",
+      "transcript": {
+        "c1": "Mi calentador de agua pierde agua por todo el garaje.",
+        "s1": "Lamento oírlo. ¿Puedes llegar a la llave de paso?",
+        "c2": "Sí, ya la cerré."
+      },
+      "triage": {
+        "leak": "Fuga activa",
+        "valve": "Llave de paso alcanzada",
+        "priority": "Prioridad",
+        "yes": "Sí",
+        "emergency": "Emergencia"
+      },
+      "order": {
+        "name": "Nombre",
+        "address": "Dirección",
+        "problem": "Problema",
+        "window": "Franja",
+        "nameValue": "Dana W.",
+        "addressValue": "18 Alder Lane",
+        "problemValue": "Fuga en el calentador",
+        "windowValue": "Hoy, de 16:00 a 17:00"
+      },
+      "dispatch": {
+        "truck": "Furgoneta 2",
+        "eta": "Llega en 35 min"
+      },
+      "calendar": {
+        "day": "Hoy",
+        "slot": "16:00 a 17:00"
+      },
+      "texts": {
+        "customerLabel": "Al cliente",
+        "ownerLabel": "A ti",
+        "customer": "Reservado para hoy, de 16 a 17 h. Responde C para cambiarlo.",
+        "owner": "Nuevo trabajo de emergencia reservado: fuga en el calentador, 18 Alder Lane."
+      }
+    }
+  },
+  "dark": {
+    "eyebrow": "Las llamadas que nunca ves",
+    "title": "¿Qué hay en la oscuridad?",
+    "lead": "Los teléfonos suenan durante la cena, en los tejados y bajo los fregaderos. Mueve la luz por la sala para encontrar las llamadas que deja atrás un buzón de voz y selecciona una para contestarla.",
+    "hint": "Mueve el cursor, desliza un dedo o pulsa Tab para encontrar llamadas.",
+    "roomLabel": "Una sala oscura con llamadas perdidas. Mueve la luz para encontrarlas.",
+    "lights": "Activar a Sarah",
+    "dim": "Volver a la oscuridad",
+    "counter": "{{found}} de {{total}} contestadas · {{value}} reservados",
+    "answered": "Contestada",
+    "missed": "Llamada perdida",
+    "note": "Llamadas e importes inventados a modo de ilustración.",
+    "tags": {
+      "t01": "Tubería reventada",
+      "t02": "Sin calefacción",
+      "t03": "Gotera en el techo",
+      "t04": "Desagüe atascado",
+      "t05": "Presupuesto de cuadro eléctrico",
+      "t06": "El aire no enfría",
+      "t07": "Calentador averiado",
+      "t08": "Triturador atascado",
+      "t09": "Enchufe que echa chispas",
+      "t10": "Revisión de la calefacción",
+      "t11": "Reflujo de aguas residuales",
+      "t12": "Fuga bajo el fregadero",
+      "t13": "Sin agua caliente",
+      "t14": "Tubería congelada",
+      "t15": "Reparar canalón",
+      "t16": "Presupuesto de tejado nuevo",
+      "t17": "Termostato sin respuesta",
+      "t18": "Sótano inundado",
+      "t19": "Inodoro desbordado",
+      "t20": "Instalación de cargador de coche eléctrico"
+    }
+  }
+}
