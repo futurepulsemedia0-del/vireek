@@ -21,6 +21,7 @@ export type HomeCtaId =
   | 'compare_human'
   | 'compare_answering'
   | 'compare_voicemail'
+  | 'shadow_primary'
   | 'pricing_plan'
   | 'founding_primary'
   | 'final_primary'
