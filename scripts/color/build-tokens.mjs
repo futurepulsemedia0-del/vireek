@@ -77,9 +77,9 @@ md += `## Before / after (measured, WCAG 2.x relative luminance)\n\n| Pair | Bef
 const L = themes.light.tok, D = themes.dark.tok;
 const bgL = L['bg-primary'], bgL3 = L['bg-tertiary'];
 const legacyRows = [
-  ['Light — copper as TEXT on bg-primary', contrast([214, 88, 42], LEGACY.light.bg), contrast(L['cta-text'], bgL), '≥ 4.5'],
-  ['Light — white text on copper FILL', contrast([255, 255, 255], [214, 88, 42]), contrast(L['on-cta'], L['cta-fill']), '≥ 4.5'],
-  ['Light — copper graphic on bg-tertiary', contrast([214, 88, 42], [246, 244, 240]), contrast(L['cta-graphic'], bgL3), '≥ 3'],
+  ['Light — cta (Blurple) as TEXT on bg-primary (before: legacy copper)', contrast([214, 88, 42], LEGACY.light.bg), contrast(L['cta-text'], bgL), '≥ 4.5'],
+  ['Light — white text on cta (Blurple) FILL (before: legacy copper)', contrast([255, 255, 255], [214, 88, 42]), contrast(L['on-cta'], L['cta-fill']), '≥ 4.5'],
+  ['Light — cta (Blurple) graphic on bg-tertiary (before: legacy copper)', contrast([214, 88, 42], [246, 244, 240]), contrast(L['cta-graphic'], bgL3), '≥ 3'],
   ['Light — success text on bg-tertiary', contrast([22, 132, 88], [246, 244, 240]), contrast(L['success-text'], bgL3), '≥ 4.5'],
   ['Light — text-secondary on bg-tertiary', contrast([103, 103, 112], [246, 244, 240]), contrast(L['text-secondary'], bgL3), '≥ 4.5'],
   ['Light — control border vs bg-secondary', contrast([231, 229, 224], [255, 255, 255]), contrast(L['border-strong'], L['bg-secondary']), '≥ 3 (1.4.11)'],
