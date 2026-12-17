@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { BarChart3, CalendarDays, CreditCard, FileText, MessageSquare, Pause, Play, ShieldCheck, Truck, Users, type LucideIcon } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { container, inkBand, inkH2, sectionY } from './sectionStyles';
+import './platformMap.css';
 
 /**
  * "The platform": Sarah in the middle, the rest of the system around her, on the brand ink band.
@@ -165,29 +166,54 @@ export function PlatformMap() {
             </g>
           </svg>
 
-          {/* Phone and tablet: the same map as a hub and a grid of touch targets */}
-          <div className="mt-10 lg:hidden">
-            <p className="mx-auto flex w-fit items-center gap-3 rounded-2xl border border-cta px-6 py-4 font-display text-2xl font-semibold text-on-inverse">
-              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-accent" />
-              Sarah · Voice AI
-            </p>
-            <span aria-hidden="true" className="mx-auto block h-6 w-px bg-cta" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {NODES.map((n, i) => (
-                <button
-                  key={n.label}
-                  type="button"
-                  aria-pressed={i === active}
-                  onClick={() => {
-                    setActive(i);
-                    setStopped(true);
-                  }}
-                  className={`focus-ring flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-cta text-sm font-semibold ${i === active ? 'bg-cta text-on-cta' : 'text-on-inverse'}`}
-                >
-                  <n.icon aria-hidden="true" className="h-4 w-4" />
-                  {n.label}
-                </button>
-              ))}
+          {/* Phone and tablet: the same map as a vertical hub. Inputs on the left, outputs on the right, one trunk into Sarah. */}
+          <div className="pm-mobile relative mx-auto mt-10 max-w-md lg:hidden" data-paused={String(stopped)}>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 -top-6 h-44 rounded-full bg-cta opacity-25 blur-3xl" />
+            <div className="relative mx-auto flex w-44 flex-col items-center rounded-3xl border-2 border-cta bg-surface-inverse px-4 py-5 text-center">
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
+              <span className="mt-2 font-display text-3xl font-semibold leading-none text-on-inverse">Sarah</span>
+              <span className="mt-1.5 text-xs text-on-inverse-muted">Voice AI</span>
+            </div>
+
+            <div className="relative pt-6">
+              <span aria-hidden="true" className="absolute bottom-8 left-1/2 top-0 w-px -translate-x-1/2 bg-cta">
+                {!reduced && [0, 1.07, 2.13].map((d) => <i key={d} className="pm-dot bg-on-inverse" style={{ '--d': `${d}s` } as CSSProperties} />)}
+              </span>
+              <div className="relative grid gap-y-3">
+                {[0, 1, 2, 3].map((r) => (
+                  <div key={r} className="grid grid-cols-2 gap-x-8">
+                    {[NODES[r]!, NODES[r + 4]!].map((n, side) => {
+                      const i = r + side * 4;
+                      const on = i === active;
+                      return (
+                        <div key={n.label} className="relative">
+                          <span
+                            aria-hidden="true"
+                            className={`absolute top-1/2 h-px w-4 transition-colors duration-slow ${on ? 'bg-on-inverse' : 'bg-cta'}`}
+                            style={side === 0 ? { insetInlineEnd: '-1rem' } : { insetInlineStart: '-1rem' }}
+                          />
+                          <button
+                            type="button"
+                            aria-pressed={on}
+                            aria-label={`${n.label}: ${n.title}`}
+                            onClick={() => {
+                              setActive(i);
+                              setStopped(true);
+                            }}
+                            className={`focus-ring flex h-full min-h-[64px] w-full flex-col justify-center gap-1 rounded-xl border-2 px-3 py-2 text-start transition-colors duration-slow ${on ? 'border-on-inverse bg-on-inverse text-surface-inverse' : 'border-cta bg-cta text-on-cta'}`}
+                          >
+                            <span className="flex items-center gap-2 text-sm font-semibold">
+                              <n.icon aria-hidden="true" className="h-4 w-4 shrink-0" />
+                              {n.label}
+                            </span>
+                            <span aria-hidden="true" className="text-[11px] leading-tight opacity-80">{n.chips.join(' · ')}</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
