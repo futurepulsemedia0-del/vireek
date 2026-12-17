@@ -1,4 +1,5 @@
 {
+  "motion": { "pause": "रोकें", "play": "चलाएँ" },
   "nav": {
     "features": "सुविधाएँ",
     "platform": "प्लेटफ़ॉर्म",
