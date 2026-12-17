@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, CalendarCheck, ChevronRight, MessageSquareReply, PhoneCall, Plug, Siren, UserRound, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarCheck, ChevronRight, MessageSquareReply, PhoneCall, Plug, Siren, type LucideIcon } from 'lucide-react';
 import { asRecords, useHomeT } from '@/i18n/homeNamespace';
 import { BLOCKS, container, eyebrow, h2, lead, sectionY, type Block } from './sectionStyles';
 
@@ -17,7 +17,6 @@ interface CardMeta {
 /** Order must match `stack.items` in locales/en/home.json. Images live in public/images/home-stack/<id>.webp */
 export const STACK_CARDS: readonly CardMeta[] = [
   { id: 'answering', block: 'clay', icon: PhoneCall, to: '/platform' },
-  { id: 'founder', block: 'orange', icon: UserRound, to: '/founder' },
   { id: 'emergency', block: 'sky', icon: Siren, to: '/pricing' },
   { id: 'booking', block: 'orange', icon: CalendarCheck, to: '/platform' },
   { id: 'follow-up', block: 'sage', icon: MessageSquareReply, to: '/platform' },
