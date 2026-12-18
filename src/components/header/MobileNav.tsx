@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/ui/Icon';
 import { useDirection } from '@/hooks/useDirection';
 import { NavGlyph } from '@/components/header/NavGlyph';
+import type { NavGlyphName } from '@/lib/navGlyphs';
 import { NAV_ITEMS, isInternalHref, isNavItemActive, type MegaFeatured, type MegaLink } from '@/lib/headerNav';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -15,14 +16,12 @@ const ARROW = 'transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100
 /** Exact-route match for one link. External hrefs (tel:, https:) are never "current". */
 const isLinkCurrent = (href: string, pathname: string): boolean => isInternalHref(href) && pathname === href;
 
-function RowIcon({ icon, active }: { icon?: LucideIcon; active: boolean }) {
+/** Top-level row icon: the same ink-tile glyph as the sub-menu links, so every level of the menu looks like one set. */
+function RowIcon({ glyph, icon }: { glyph?: NavGlyphName; icon?: LucideIcon }) {
+  if (glyph) return <NavGlyph glyph={glyph} size="lg" />;
   if (!icon) return null;
   return (
-    <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-accent ${
-        active ? 'border-accent/30 bg-accent/20' : 'border-border bg-bg-tertiary'
-      }`}
-    >
+    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-inverse text-on-inverse ring-1 ring-inset ring-static-white/10">
       <Icon icon={icon} size="md" />
     </span>
   );
@@ -137,7 +136,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
           const label = t(item.labelKey);
           const active = isNavItemActive(item, pathname);
           const open = expanded === item.id;
-          const rowCls = `focus-ring flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-[1.0625rem] font-medium transition-colors ${
+          const rowCls = `focus-ring group flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 text-[1.0625rem] font-medium transition-colors ${
             active ? 'bg-accent/10 text-accent' : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
           }`;
           return (
@@ -157,7 +156,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                     aria-controls={`${baseId}-${item.id}`}
                     onClick={() => setExpanded(open ? null : item.id)}
                   >
-                    <RowIcon icon={item.icon} active={active} />
+                    <RowIcon glyph={item.glyph} icon={item.icon} />
                     <span className="flex-1 text-start">{label}</span>
                     <Icon icon={ChevronDown} size="sm" className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
@@ -202,7 +201,7 @@ export function MobileNav({ onNavigate }: { onNavigate: () => void }) {
                 </>
               ) : (
                 <Link to={item.href} onClick={onNavigate} className={rowCls} aria-current={active ? 'page' : undefined}>
-                  <RowIcon icon={item.icon} active={active} />
+                  <RowIcon glyph={item.glyph} icon={item.icon} />
                   <span className="flex-1 text-start">{label}</span>
                 </Link>
               )}
