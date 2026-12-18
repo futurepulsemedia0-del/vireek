@@ -1,13 +1,13 @@
 // Recreated: verify against original intent (recovered verbatim from homepage-redesign.patch)
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Phone } from 'lucide-react';
+import { ArrowRight, Phone } from 'lucide-react';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { SARAH_PHONE } from '@/lib/site';
 import { trackHomeCta } from '@/lib/homeAnalytics';
 import { useBottomReserve } from '@/lib/askVireek/useBottomReserve';
 
-export const STICKY_CTA_HEIGHT_CLASS = 'h-[calc(4.5rem+env(safe-area-inset-bottom))]';
+export const STICKY_CTA_HEIGHT_CLASS = 'h-[calc(5rem+env(safe-area-inset-bottom))]';
 
 /** True while any element matching `selector` is on screen. `initial` avoids a flash before the first observation. */
 function useAnyVisible(selector: string, initial: boolean): boolean {
@@ -92,22 +92,26 @@ export function StickyMobileCta() {
           animate={{ y: 0 }}
           exit={reduce ? { opacity: 0 } : { y: '100%' }}
           transition={{ duration: reduce ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg-secondary/90 px-4 pt-3 shadow-[0_-8px_24px_-14px_rgb(0_0_0/0.35)] backdrop-blur-xl md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pt-3 md:hidden"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <div className="mx-auto flex max-w-md items-stretch gap-2">
-            <ButtonLink to="/signup" className="min-w-0 flex-1" onClick={() => trackHomeCta('sticky_primary')}>
+          <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-1.5 rounded-full border border-border bg-bg-secondary/90 p-1.5 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] backdrop-blur-xl">
+            <ButtonLink
+              to="/signup"
+              className="min-w-0 flex-1 !rounded-full"
+              onClick={() => trackHomeCta('sticky_primary')}
+            >
               Start free trial
+              <ArrowRight size={18} aria-hidden="true" />
             </ButtonLink>
             <ButtonAnchor
               href={SARAH_PHONE}
               variant="secondary"
               aria-label="Call Sarah"
-              className="shrink-0 px-4"
+              className="h-12 w-12 shrink-0 !rounded-full !p-0"
               onClick={() => trackHomeCta('sticky_call')}
             >
               <Phone size={18} aria-hidden="true" />
-              <span className="sr-only sm:not-sr-only">Call</span>
             </ButtonAnchor>
           </div>
         </motion.div>
