@@ -17,7 +17,7 @@ const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then(
 const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) => ({ default: m.PlatformMap })));
 const Spotlight = lazy(() => import('@/components/home/Spotlight').then((m) => ({ default: m.Spotlight })));
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
-const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
+const LiveDemo = lazy(() => import('@/components/sections/LiveDemoStage').then((m) => ({ default: m.LiveDemoStage })));
 const StackingShowcase = lazy(() => import('@/components/home/StackingShowcase').then((m) => ({ default: m.StackingShowcase })));
 const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').then((m) => ({ default: m.FoundingProgram })));
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
