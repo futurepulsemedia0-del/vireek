@@ -21,6 +21,7 @@ import { PartnerRoute } from '@/components/PartnerRoute';
 import { AriaLiveRegion } from '@/lib/a11y/announcer';
 import { HomeTargetGate } from '@/pages/home/HomeTargetGate';
 import { QualificationGate } from '@/components/auth/QualificationGate';
+import { GoogleOneTap } from '@/components/auth/GoogleOneTap';
 import { PlanStepGate } from '@/components/onboarding/PlanStepGate';
 import { RouteProgressSignal } from '@/components/nav/RouteProgress';
 
@@ -883,6 +884,7 @@ function AppRoutes() {
   return (
     <DashboardShellSwitch enabled={shellOn} fallback={<RouteLoadingFallback />}>
     <Suspense fallback={<RouteLoadingFallback />}>
+      <GoogleOneTap />
       <Routes>
         {LoadingDemo && <Route path="/dev/loading" element={<Suspense fallback={<RouteFallback />}><LoadingDemo /></Suspense>} />}
         {DesignSystemPage && <Route path="/dev/design-system" element={<Suspense fallback={<RouteFallback />}><DesignSystemPage /></Suspense>} />}
