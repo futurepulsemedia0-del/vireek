@@ -13,6 +13,7 @@ import { ScrollWordmark, wordmarkWidth } from '@/components/brand/ScrollWordmark
 import { HeaderAccount } from '@/components/header/HeaderAccount';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
+import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -111,10 +112,12 @@ function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         </>
       )}
-       <div className="flex items-center justify-between rounded-full border border-border bg-bg-tertiary py-1.5 pe-1.5 ps-5">
-        <span className="text-sm font-medium text-text-secondary">{t('nav.appearance', { defaultValue: 'Appearance' })}</span>
-         <ThemeWaveToggle size="md" rounded="full" />
-       </div>
+      <div className="space-y-2 pt-1">
+        <p id="drawer-theme-label" className="px-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
+          {t('nav.appearance', { defaultValue: 'Appearance' })}
+        </p>
+        <ThemeSegmentedControl labelledBy="drawer-theme-label" layout="inline" />
+      </div>
       <a href={SARAH_PHONE} onClick={onNavigate} className={`${base} text-text-secondary hover:bg-bg-tertiary hover:text-text-primary`}>
         <Phone size={16} aria-hidden="true" />
         {t('cta.talkToSarah')}
@@ -394,12 +397,8 @@ export function SiteHeader() {
                   </>
               ) : (
                 <>
-                  <>
-                  <span className="hidden sm:flex">
-                  <ThemeWaveToggle size="md" rounded="full" />
-                 </span>
-                <TabletCta />
-                 </>
+                  <ThemeWaveToggle size="nav" rounded="full" />
+                  <TabletCta />
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
                 </>
               )}
