@@ -1,0 +1,24 @@
+{
+  "dialogLabel": "حساب کاربری",
+  "fallbackName": "حساب کاربری",
+  "role": { "owner": "مالک", "member": "عضو تیم" },
+  "items": {
+    "myAccount": "حساب من",
+    "settings": "تنظیمات",
+    "billing": "صورتحساب و طرح",
+    "team": "تیم و دعوت‌ها",
+    "navigationCenter": "مرکز ناوبری",
+    "accessibility": "دسترس‌پذیری",
+    "language": "زبان",
+    "help": "راهنما و منابع",
+    "helpCenter": "مرکز راهنما",
+    "shortcuts": "میان‌برهای صفحه‌کلید",
+    "whatsNew": "تازه‌ها",
+    "status": "وضعیت سامانه",
+    "signOut": "خروج"
+  },
+  "appearance": "ظاهر",
+  "back": "بازگشت به منوی حساب",
+  "language": { "title": "زبان", "beta": "آزمایشی", "changed": "زبان روی {{name}} تنظیم شد" },
+  "help": { "title": "راهنما و منابع" }
+}
