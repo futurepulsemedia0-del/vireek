@@ -307,7 +307,7 @@ export function VireekMarkClassic({
       <circle ref={nodeRef} className="vk-node" cx={end[0]} cy={end[1]} r={showNet ? 14 : 11} />
     </svg>
   );
+}
 
 /** The app-wide mark is now the hand-drawn version. The previous implementation stays above as VireekMarkClassic. */
 export { VireekMarkSketch as VireekMark } from './VireekMarkSketch';
-}
