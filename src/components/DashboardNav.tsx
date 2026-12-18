@@ -38,7 +38,7 @@ import { rememberDashboardPath } from '@/lib/helpCenter';
 import { useToast } from '@/contexts/ToastContext';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { NotificationsProvider } from '@/contexts/NotificationsContext';
-import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
+import { AccountMenu } from '@/components/nav/AccountMenu';
 import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { SecurityAlertBanner } from '@/components/security/SecurityAlertBanner';
 import { IncidentBanner } from '@/components/status/IncidentBanner';
@@ -78,7 +78,7 @@ import { navLabelKey } from '@/lib/navLabel';
 import { audienceFor, plainLabel, searchTerms, visibleToAudience } from '@/lib/surface/surface';
 import { activeArea, buildAreas, sectionFor, type AreaId } from '@/lib/surface/navAreas';
 import { AreaTabs } from '@/components/nav/AreaTabs';
-import { Accessibility as AccessibilityIcon, MessageCircle as AskDataIcon } from 'lucide-react';
+import { MessageCircle as AskDataIcon } from 'lucide-react';
 import { openAccessibilityCenter, openAskData } from '@/lib/uiEvents';
 import { useSimpleMode } from '@/hooks/useSimpleMode';
 import { filterToSimpleNav } from '@/lib/simpleMode';
@@ -891,7 +891,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   useEffect(() => {
     rememberDashboardPath(location.pathname);
   }, [location.pathname]);
-  const { user, signOut } = useAuth();
+  const { user, signOut, permissions } = useAuth();
   const { visible: allVisible, groups, label, toEntry, toSections, simpleMode, isOwner } = useNavModel();
   const { toast } = useToast();
   const { t } = useTranslation('dashboard');
@@ -1080,7 +1080,10 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     <AccountMenu
       email={user?.email ?? ''}
       displayName={typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : typeof user?.user_metadata?.name === 'string' ? user.user_metadata.name : undefined}
-      roleLabel={isOwner ? t('nav.account.owner', { defaultValue: 'Owner' }) : t('nav.account.member', { defaultValue: 'Team member' })}
+      avatarUrl={typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : undefined}
+      isOwner={isOwner}
+      canViewBilling={permissions.can_view_billing}
+      canManageTeam={permissions.can_manage_team}
       onNavigate={() => setDrawerOpen(false)}
       onShortcuts={() => setShortcutsHelpOpen(true)}
       onAccessibility={() => openAccessibilityCenter()}
