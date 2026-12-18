@@ -1,59 +1,40 @@
-type ViewTransitionLike = { ready: Promise<void>; finished: Promise<void> };
-type DocWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void) => ViewTransitionLike;
-};
+import '../styles/theme-freeze.css';
 
-let running = false;
+const ATTR = 'data-theme-switching';
+// Long enough for the forced style flush below to be committed, short enough to be invisible.
+const RELEASE_MS = 80;
+
+let releaseTimer = 0;
 
 /**
- * Runs `apply` (which must change the theme synchronously) inside a View Transition
- * and reveals the new theme as a circle growing from `origin`.
- * Falls back to a plain, instant `apply()` when the browser has no View Transitions,
- * when the user prefers reduced motion, or while another transition is running.
+ * Runs `apply` (which flips the theme synchronously) with every CSS transition suspended, so the whole page
+ * changes in a single style recalculation. Safe to nest and to call repeatedly.
+ *
+ * Why not the View Transitions API: it freezes rendering, snapshots the whole viewport (WebGL sky + canvases +
+ * blurred header) twice and animates a full-screen clip-path for 600ms. On phones and desktops alike that is what
+ * made the switch hang and arrive late.
  */
-export function runThemeTransition(origin: { x: number; y: number }, apply: () => void): void {
-  const doc = document as DocWithViewTransition;
-  const reduce =
-    typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (running || reduce || typeof doc.startViewTransition !== 'function') {
+export function withThemeFreeze(apply: () => void): void {
+  if (typeof document === 'undefined') {
     apply();
     return;
   }
-
-  const { x, y } = origin;
-  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-
-  running = true;
-  let transition: ViewTransitionLike;
+  const root = document.documentElement;
+  root.setAttribute(ATTR, '');
   try {
-    transition = doc.startViewTransition(apply);
-  } catch {
-    running = false;
     apply();
-    return;
+  } finally {
+    // Force the new styles to be computed NOW, while transitions are still disabled, so none can start later.
+    void document.body?.offsetHeight;
+    window.clearTimeout(releaseTimer);
+    releaseTimer = window.setTimeout(() => {
+      root.removeAttribute(ATTR);
+      releaseTimer = 0;
+    }, RELEASE_MS);
   }
+}
 
-  transition.ready
-    .then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        {
-          duration: 600,
-          easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
-      );
-    })
-    .catch(() => {
-      /* transition was skipped: nothing to animate */
-    });
-
-  transition.finished
-    .catch(() => {
-      /* ignore */
-    })
-    .finally(() => {
-      running = false;
-    });
+/** Kept for the existing call site / tests. `origin` is reserved (no reveal animation any more). */
+export function runThemeTransition(_origin: { x: number; y: number }, apply: () => void): void {
+  withThemeFreeze(apply);
 }
