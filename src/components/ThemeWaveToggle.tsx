@@ -1,8 +1,6 @@
 import type { MouseEvent } from 'react';
-import { flushSync } from 'react-dom';
 import { useTheme } from '@/contexts/ThemeContext';
 import { runThemeTransition } from '@/lib/themeTransition';
-import './ThemeWaveToggle.css';
 
 const SIZES = { sm: 'h-8 w-8', md: 'h-10 w-10' } as const;
 const RADII = { xl: 'rounded-xl', full: 'rounded-full' } as const;
@@ -19,11 +17,10 @@ export function ThemeWaveToggle({ size = 'md', rounded = 'xl' }: ThemeWaveToggle
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     const next = isDark ? 'light' : 'dark';
-    const rect = event.currentTarget.getBoundingClientRect();
-    runThemeTransition({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, () => {
-      // The DOM must already show the new theme when the transition takes its "after" snapshot.
+    // No layout read, no flushSync, no full-page snapshot: one synchronous class flip with transitions suspended.
+    runThemeTransition({ x: event.clientX, y: event.clientY }, () => {
       document.documentElement.classList.toggle('dark', next === 'dark');
-      flushSync(() => setThemePreference(next));
+      setThemePreference(next);
     });
   };
 
@@ -38,7 +35,8 @@ export function ThemeWaveToggle({ size = 'md', rounded = 'xl' }: ThemeWaveToggle
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className={`h-5 w-5 transition-transform duration-700 ease-out motion-reduce:transition-none ${isDark ? 'rotate-180' : ''}`}
+        data-theme-anim=""
+        className={`h-5 w-5 transition-transform duration-300 ease-out motion-reduce:transition-none ${isDark ? 'rotate-180' : ''}`}
       >
         <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
         <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
