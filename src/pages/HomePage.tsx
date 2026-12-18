@@ -18,15 +18,12 @@ const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) 
 const Spotlight = lazy(() => import('@/components/home/Spotlight').then((m) => ({ default: m.Spotlight })));
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemo').then((m) => ({ default: m.LiveDemo })));
-const ProductProof = lazy(() => import('@/components/home/ProductProof').then((m) => ({ default: m.ProductProof })));
 const StackingShowcase = lazy(() => import('@/components/home/StackingShowcase').then((m) => ({ default: m.StackingShowcase })));
 const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').then((m) => ({ default: m.FoundingProgram })));
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
 const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
-const ComparePreview = lazy(() => import('@/components/home/ComparePreview').then((m) => ({ default: m.ComparePreview })));
-const ShadowModeSection = lazy(() => import('@/components/home/ShadowModeSection').then((m) => ({ default: m.ShadowModeSection })));
 const ProofLinks = lazy(() => import('@/components/home/ProofLinks').then((m) => ({ default: m.ProofLinks })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
@@ -65,8 +62,8 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 /**
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
  * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
- * horizon globe (any field, any hour) → job anatomy → product proof → stacking showcase → founding customers →
- * founder note → scenario wall → compare (/compare) → shadow mode (zero risk) →
+ * horizon globe (any field, any hour) → job anatomy → stacking showcase → founding customers →
+ * founder note → scenario wall →
  * pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
@@ -112,13 +109,10 @@ export function HomePage() {
         <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={860} anchorId="everywhere"><HorizonGlobe /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
-        <Slot minHeight={620}><ProductProof /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
-        <Slot minHeight={620} anchorId="compare"><ComparePreview /></Slot>
-        <Slot minHeight={640} anchorId="shadow-mode"><ShadowModeSection /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
         <Slot minHeight={460} anchorId="proof"><ProofLinks /></Slot>
