@@ -1,17 +1,21 @@
 import { useState, FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { ArrowLeft, KeyRound, Mail } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { supabase } from '@/lib/supabase';
 import {
   AuthShell,
-  AuthSidePanel,
   AuthInput,
   AuthBanner,
   AuthSubmitButton,
   AuthLegalLine,
-  AuthIconBadge,
+  AuthHead,
+  AuthStep,
+  AuthStack,
+  AuthButton,
+  AuthLinkButton,
+  AuthBackLink,
+  AuthLtr,
 } from '@/components/auth/AuthParts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -88,75 +92,51 @@ export function ForgotPasswordPage() {
   };
 
   return (
-    <AuthShell side={<AuthSidePanel />}>
-      <div className="absolute right-6 top-5 sm:right-8">
-        <ThemeToggle />
-      </div>
-
+    <AuthShell variant="quiet" topEnd={<ThemeToggle />}>
       {sent ? (
-        <div className="flex flex-col items-center text-center">
-          <AuthIconBadge icon={<Mail size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Check your email</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            Check your email. We sent you a password reset link.
-          </p>
-
-          <div className="mt-6 w-full rounded-xl border border-border bg-bg-secondary/50 p-4">
-            <p className="text-sm text-text-secondary">
-              Sent to <span className="font-semibold text-text-primary">{email.trim()}</span>
-            </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-text-muted">
-              The link works even if you open it on a different device or browser than the one you
-              requested it from. It expires after a while, so use it soon.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setSent(false);
-              setSubmitError('');
-            }}
-            className="focus-ring mt-6 rounded text-sm font-medium text-accent transition-colors hover:underline"
-          >
-            Didn&rsquo;t get it? Try a different email
-          </button>
-
-          <div className="mt-8 w-full border-t border-border pt-6 text-center">
-            <Link
-              to="/login"
-              className="focus-ring inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-accent"
-            >
-              <ArrowLeft size={15} />
+        <AuthStep>
+          <AuthHead
+            badge="mail"
+            title="Check your email"
+            sub={
+              <>
+                Sent to <AuthLtr>{email.trim()}</AuthLtr>. The link works even if you open it on a different device or browser
+                than the one you requested it from. It expires after a while, so use it soon.
+              </>
+            }
+          />
+          <AuthStack>
+            <AuthButton pri to="/login">
               Back to sign in
-            </Link>
-          </div>
-        </div>
+            </AuthButton>
+            <AuthLinkButton
+              onClick={() => {
+                setSent(false);
+                setSubmitError('');
+              }}
+            >
+              Didn’t get it? Try a different email
+            </AuthLinkButton>
+          </AuthStack>
+        </AuthStep>
       ) : (
-        <>
-          <div className="mb-8 flex flex-col items-start text-left">
-            <AuthIconBadge icon={<KeyRound size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-              Forgot your password?
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-              Enter the email address on your Vireek account and we&rsquo;ll send you a link to
-              reset your password.
-            </p>
-          </div>
+        <AuthStep>
+          <AuthHead
+            badge="key"
+            title="Forgot your password?"
+            sub="Enter the email address on your Vireek account and we’ll send you a link to reset your password."
+          />
 
           <AnimatePresence>
-            {submitError && (
-              <AuthBanner type="error" message={submitError} onDismiss={() => setSubmitError('')} />
-            )}
+            {submitError && <AuthBanner type="error" message={submitError} onDismiss={() => setSubmitError('')} />}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="vk-form">
             <AuthInput
               id="email"
               type="email"
               label="Email address"
-              icon={<Mail size={18} />}
+              check
               autoComplete="email"
               autoFocus
               value={email}
@@ -173,27 +153,13 @@ export function ForgotPasswordPage() {
               touched={emailTouched}
               isValid={EMAIL_REGEX.test(email.trim())}
             />
-
-            <AuthSubmitButton
-              loading={submitting}
-              disabled={submitting}
-              label="Send reset link"
-              loadingLabel="Sending…"
-            />
+            <AuthSubmitButton loading={submitting} disabled={submitting} label="Send reset link" loadingLabel="Sending…" />
+            <AuthBackLink to="/login" label="Back to sign in" />
           </form>
-
-          <div className="mt-8 border-t border-border pt-6 text-center">
-            <Link
-              to="/login"
-              className="focus-ring inline-flex items-center gap-1.5 text-sm font-medium text-text-secondary transition-colors hover:text-accent"
-            >
-              <ArrowLeft size={15} />
-              Back to sign in
-            </Link>
+          <div className="vk-foot">
+            <AuthLegalLine />
           </div>
-
-          <AuthLegalLine />
-        </>
+        </AuthStep>
       )}
     </AuthShell>
   );
