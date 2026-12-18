@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthInput } from './AuthParts';
 
-const base = { id: 'f', label: 'Field', icon: <span />, value: '', onChange: () => undefined };
+const base = { id: 'f', label: 'Field', value: '', onChange: () => undefined };
 const stubPointer = (coarse: boolean) =>
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('coarse') ? coarse : false, media: q, addEventListener: () => undefined, removeEventListener: () => undefined }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -34,9 +34,18 @@ describe('AuthInput mobile behaviour', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Field'));
   });
 
-  it('password toggle is a 44px target', () => {
+  it('password toggle is the design 44px adornment button and flips the input type', () => {
     stubPointer(false);
     render(<AuthInput {...base} type="password" showPasswordToggle />);
-    expect(screen.getByRole('button', { name: /show password/i }).className).toMatch(/h-11/);
+    const btn = screen.getByRole('button', { name: /show password/i });
+    expect(btn.className).toMatch(/vk-adorn/);
+    expect(screen.getByLabelText('Field').getAttribute('type')).toBe('password');
+    btn.click();
+  });
+
+  it('e-mail / password / phone fields are forced LTR (readable inside RTL pages)', () => {
+    stubPointer(false);
+    render(<AuthInput {...base} type="email" />);
+    expect(screen.getByLabelText('Field').getAttribute('dir')).toBe('ltr');
   });
 });
