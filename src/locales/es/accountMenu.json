@@ -1,0 +1,24 @@
+{
+  "dialogLabel": "Cuenta",
+  "fallbackName": "Cuenta",
+  "role": { "owner": "Propietario", "member": "Miembro del equipo" },
+  "items": {
+    "myAccount": "Mi cuenta",
+    "settings": "Configuración",
+    "billing": "Facturación y plan",
+    "team": "Equipo e invitaciones",
+    "navigationCenter": "Centro de navegación",
+    "accessibility": "Accesibilidad",
+    "language": "Idioma",
+    "help": "Ayuda y recursos",
+    "helpCenter": "Centro de ayuda",
+    "shortcuts": "Atajos de teclado",
+    "whatsNew": "Novedades",
+    "status": "Estado del sistema",
+    "signOut": "Cerrar sesión"
+  },
+  "appearance": "Apariencia",
+  "back": "Volver al menú de la cuenta",
+  "language": { "title": "Idioma", "beta": "Beta", "changed": "Idioma cambiado a {{name}}" },
+  "help": { "title": "Ayuda y recursos" }
+}
