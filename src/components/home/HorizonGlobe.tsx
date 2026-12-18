@@ -810,7 +810,7 @@ export function HorizonGlobe() {
       pal = readPalette();
       family = getComputedStyle(canvas).fontFamily;
       glow = makeGlow(mix(pal.accent, [255, 255, 255], pal.dark ? 0.55 : 0.1), pal.accent, 64);
-      draw();
+      if (visible) draw();
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
     const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
