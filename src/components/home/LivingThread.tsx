@@ -39,10 +39,13 @@ export function LivingThread() {
     let ink = '';
     let warm = '';
     let cool = '';
+    let family = '';
     const running = !reduced && !paused;
 
+    // Theme colours and the font are read ONCE per theme change, never inside the per-frame draw().
     const readTones = () => {
       [ink, warm, cool] = Array.from(tones.children, (el) => getComputedStyle(el).color);
+      family = getComputedStyle(canvas).fontFamily;
     };
 
     const draw = () => {
@@ -77,6 +80,9 @@ export function LivingThread() {
       V.forEach(([x, y], i) => (i ? ctx.lineTo(ox + x * scale, oy + y * scale) : ctx.moveTo(ox + x * scale, oy + y * scale)));
       ctx.stroke();
       ctx.shadowBlur = 0;
+
+      ctx.font = `600 12px ${family}`;
+      ctx.textAlign = 'center';
 
       FIELDS.forEach((name, i) => {
         const sx = w * (0.06 + (0.88 * i) / (FIELDS.length - 1));
@@ -118,8 +124,6 @@ export function LivingThread() {
         ctx.arc(sx, sy, fresh ? 4 : 2, 0, Math.PI * 2);
         ctx.fill();
         // Narrow screens name only the newest thread, so labels never collide.
-        ctx.font = `600 12px ${getComputedStyle(canvas).fontFamily}`;
-        ctx.textAlign = 'center';
         if (!narrow) ctx.fillText(name, sx, sy + (i % 2 ? 44 : 24));
         else if (!reduced && age >= 0 && age % 11 < 0.9) ctx.fillText(name, w / 2, h - 24);
       });
@@ -150,11 +154,12 @@ export function LivingThread() {
     };
 
     readTones();
+    // Only a real theme (class) change matters. Off-screen the canvas is not redrawn: sync() redraws it on re-entry.
     const theme = new MutationObserver(() => {
       readTones();
-      draw();
+      if (visible) draw();
     });
-    theme.observe(document.documentElement, { attributes: true });
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
     size?.observe(canvas);
     const view =
