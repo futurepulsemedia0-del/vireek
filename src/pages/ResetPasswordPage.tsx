@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useRef, useState, FormEvent } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Check, Lock, ShieldAlert, ShieldCheck, X } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { supabase } from '@/lib/supabase';
 import {
   AuthShell,
-  AuthSidePanel,
   AuthInput,
   AuthBanner,
   AuthSubmitButton,
-  AuthIconBadge,
+  AuthHead,
+  AuthStep,
+  AuthStack,
+  AuthButton,
+  AuthBackLink,
+  AuthSpinner,
+  AuthStrengthMeter,
+  AuthRuleList,
 } from '@/components/auth/AuthParts';
 
 type Status = 'verifying' | 'ready' | 'submitting' | 'success' | 'invalid';
@@ -28,11 +33,7 @@ function getPasswordStrength(pw: string): Strength {
   return 'strong';
 }
 
-const STRENGTH_CONFIG: Record<Strength, { label: string; bar: string; text: string }> = {
-  weak: { label: 'Weak', bar: 'bg-danger', text: 'text-danger' },
-  medium: { label: 'Medium', bar: 'bg-warning', text: 'text-warning' },
-  strong: { label: 'Strong', bar: 'bg-success', text: 'text-success' },
-};
+const STRENGTH_LEVEL: Record<Strength, 1 | 2 | 3> = { weak: 1, medium: 2, strong: 3 };
 
 const DEFAULT_INVALID_MESSAGE =
   'This reset link is invalid, expired, or has already been used.';
@@ -209,130 +210,70 @@ export function ResetPasswordPage() {
   };
 
   return (
-    <AuthShell side={<AuthSidePanel />}>
-      <div className="absolute right-6 top-5 sm:right-8">
-        <ThemeToggle />
-      </div>
-
+    <AuthShell variant="quiet" topEnd={<ThemeToggle />}>
       {status === 'verifying' ? (
-        <div className="flex flex-col items-center text-center">
-          <div className="mb-5 h-10 w-10 animate-spin rounded-full border-2 border-border border-t-accent" />
-          <h1 className="text-xl font-bold tracking-tight text-text-primary">Verifying your link…</h1>
-          <p className="mx-auto mt-1.5 max-w-[280px] text-sm leading-relaxed text-text-secondary">
-            Hang tight while we confirm your password reset link.
-          </p>
-        </div>
+        <AuthStep role="status" ariaLive="polite">
+          <AuthHead badge="clock" title="Verifying your link…" sub="Hang tight while we confirm your password reset link." />
+          <AuthStack>
+            <AuthSpinner />
+          </AuthStack>
+        </AuthStep>
       ) : status === 'invalid' ? (
-        <div className="flex flex-col items-center text-center">
-          <AuthIconBadge icon={<ShieldAlert size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Link expired</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            {invalidMessage || DEFAULT_INVALID_MESSAGE}
-          </p>
-          <Link
-            to="/forgot-password"
-            className="focus-ring mt-6 flex h-12 w-full items-center justify-center rounded-xl bg-accent text-sm font-semibold text-on-accent shadow-sm transition-all duration-200 hover:brightness-110"
-          >
-            Request a new link
-          </Link>
-          <Link
-            to="/login"
-            className="focus-ring mt-4 text-sm font-medium text-text-secondary transition-colors hover:text-accent"
-          >
-            Back to sign in
-          </Link>
-        </div>
+        <AuthStep>
+          <AuthHead badge="alert" title="Link expired" sub={invalidMessage || DEFAULT_INVALID_MESSAGE} />
+          <AuthStack>
+            <AuthButton pri to="/forgot-password">
+              Request a new link
+            </AuthButton>
+            <AuthBackLink to="/login" label="Back to sign in" />
+          </AuthStack>
+        </AuthStep>
       ) : status === 'success' ? (
-        <div className="flex flex-col items-center text-center">
-          <AuthIconBadge icon={<ShieldCheck size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Password updated</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            You&rsquo;ve been signed out everywhere for security. Redirecting you to sign in…
-          </p>
-        </div>
+        <AuthStep role="status" ariaLive="polite">
+          <AuthHead
+            badge="check"
+            title="Password updated"
+            sub="You’ve been signed out everywhere for security. Redirecting you to sign in…"
+          />
+        </AuthStep>
       ) : (
-        <div>
-          <div className="mb-8 text-left">
-            <AuthIconBadge icon={<Lock size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">Set a new password</h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-              Choose a strong new password for your Vireek account.
-            </p>
-          </div>
+        <AuthStep>
+          <AuthHead badge="key" title="Set a new password" sub="Choose a strong new password for your Vireek account." />
 
           <AnimatePresence>
-            {formError && (
-              <AuthBanner type="error" message={formError} onDismiss={() => setFormError('')} />
-            )}
+            {formError && <AuthBanner type="error" message={formError} onDismiss={() => setFormError('')} />}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div>
-              <AuthInput
-                id="newPassword"
-                type="password"
-                label="New password"
-                icon={<Lock size={18} />}
-                autoComplete="new-password"
-                autoFocus
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onBlur={() => setPasswordTouched(true)}
-                placeholder="Create a new password"
-                showPasswordToggle
-                touched={passwordTouched}
-                isValid={passwordMeetsPolicy}
-                aria-describedby="new-password-requirements"
-              />
-              {password.length > 0 && (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex h-1.5 flex-1 gap-1">
-                    {[0, 1, 2].map((i) => (
-                      <span
-                        key={i}
-                        className={`h-full flex-1 rounded-full transition-colors ${
-                          i <= (strength === 'weak' ? 0 : strength === 'medium' ? 1 : 2)
-                            ? STRENGTH_CONFIG[strength].bar
-                            : 'bg-border'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className={`text-xs font-medium ${STRENGTH_CONFIG[strength].text}`}>
-                    {STRENGTH_CONFIG[strength].label}
-                  </span>
-                </div>
-              )}
-              <ul id="new-password-requirements" className="mt-2 space-y-1">
-                {[
-                  { met: hasMinLength, label: 'At least 8 characters' },
-                  { met: hasNumber, label: 'At least one number' },
-                  { met: hasSymbol, label: 'At least one symbol (e.g. ! @ # $ %)' },
-                ].map(({ met, label }) => (
-                  <li
-                    key={label}
-                    className={`flex items-center gap-1.5 text-xs transition-colors ${
-                      met ? 'text-success' : passwordTouched ? 'text-danger' : 'text-text-muted'
-                    }`}
-                  >
-                    {met ? (
-                      <Check size={12} className="shrink-0" />
-                    ) : passwordTouched ? (
-                      <X size={12} className="shrink-0" />
-                    ) : (
-                      <span className="ml-[1px] h-1 w-1 shrink-0 rounded-full bg-current" />
-                    )}
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <form onSubmit={handleSubmit} noValidate className="vk-form">
+            <AuthInput
+              id="newPassword"
+              type="password"
+              label="New password"
+              autoComplete="new-password"
+              autoFocus
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onBlur={() => setPasswordTouched(true)}
+              placeholder="Create a new password"
+              showPasswordToggle
+              touched={passwordTouched}
+              isValid={passwordMeetsPolicy}
+              aria-describedby="new-password-requirements"
+            />
+            <AuthStrengthMeter level={password.length > 0 ? STRENGTH_LEVEL[strength] : 0} />
+            <AuthRuleList
+              id="new-password-requirements"
+              rules={[
+                { met: hasMinLength, label: 'At least 8 characters' },
+                { met: hasNumber, label: 'At least one number' },
+                { met: hasSymbol, label: 'At least one symbol (e.g. ! @ # $ %)' },
+              ]}
+            />
 
             <AuthInput
               id="confirmNewPassword"
               type="password"
               label="Confirm new password"
-              icon={<Lock size={18} />}
               autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -351,7 +292,7 @@ export function ResetPasswordPage() {
               loadingLabel="Updating…"
             />
           </form>
-        </div>
+        </AuthStep>
       )}
     </AuthShell>
   );
