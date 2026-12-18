@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type PointerEvent, type ReactNode } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useStoriesT } from '@/i18n/homeStoriesNamespace';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
@@ -10,11 +10,28 @@ const LAYER_IDS = ['call', 'transcript', 'triage', 'order', 'dispatch', 'calenda
 type LayerId = (typeof LAYER_IDS)[number];
 
 const PERSPECTIVE = 1500;
+/** Distance between layers, in px. Phones use a tighter, smaller stack so it fits a ~320px screen and stays short. */
 const LAYER_GAP = 64;
-const DEPTH = LAYER_GAP * (LAYER_IDS.length - 1);
+const PHONE_LAYER_GAP = 52;
+const PHONE_SCALE = 0.72;
+const PHONE_QUERY = '(max-width: 639.98px)';
 const WAVE_BARS = Array.from({ length: 30 }, (_, i) => 18 + Math.round(Math.abs(Math.sin(i * 1.3)) * 82));
 
 type T = (key: string) => string;
+
+/** Live media-query flag. The server snapshot is `false`, so the desktop markup is what gets prerendered. */
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => undefined;
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    },
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
+    () => false,
+  );
+}
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -124,14 +141,29 @@ function LayerFace({ id, t }: { id: LayerId; t: T }) {
  * "One call, seven things done": an exploded 3D stack of what happens to a call. The stack is decorative
  * (aria-hidden); the list beside it carries the same information as real text, so nothing depends on the 3D.
  * Reduced motion: the stack starts spread, does not tilt and never animates.
+ *
+ * Phones: the stack comes first, right under the title, followed by its Spread/Stack button and then the list;
+ * the stack is scaled to fit the screen, and the list becomes an accordion (one description open at a time,
+ * tapping a row highlights its layer), which cuts the section's height by roughly a third.
+ * Tablets and desktops keep the full list; from lg the list sits beside the stack.
  */
 export function JobAnatomy() {
   const { t } = useStoriesT();
   const reduced = usePrefersReducedMotion();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const baseId = useId();
   const [spread, setSpread] = useState(false);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+  /** A layer the person picked by tapping (touch has no hover). On phones it also decides which description is open. */
+  const [picked, setPicked] = useState<number | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<HTMLDivElement | null>(null);
+
+  const gap = phone ? PHONE_LAYER_GAP : LAYER_GAP;
+  const depth = gap * (LAYER_IDS.length - 1);
+  const scale = phone ? PHONE_SCALE : 1;
+  const openIdx = picked ?? 0;
+  const highlightIdx = activeIdx ?? (phone ? picked : null);
 
   useEffect(() => {
     if (reduced) {
@@ -154,7 +186,8 @@ export function JobAnatomy() {
   }, [reduced]);
 
   const tilt = (e: PointerEvent<HTMLDivElement>): void => {
-    if (reduced || !sceneRef.current) return;
+    // Touch drags are page scrolls, not a request to rotate the stack.
+    if (reduced || e.pointerType === 'touch' || !sceneRef.current) return;
     const box = e.currentTarget.getBoundingClientRect();
     const dx = (e.clientX - box.left) / box.width - 0.5;
     const dy = (e.clientY - box.top) / box.height - 0.5;
@@ -168,15 +201,20 @@ export function JobAnatomy() {
 
   return (
     <section id="job-anatomy" aria-labelledby="anatomy-heading" className={`${sectionY} overflow-hidden border-t border-border`}>
-      <div className={`${container} grid items-center gap-10 lg:grid-cols-12`}>
-        <div className="lg:col-span-5">
-          <p className={eyebrow}>{t('anatomy.eyebrow')}</p>
-          <h2 id="anatomy-heading" className={h2}>{t('anatomy.title')}</h2>
-          <p className={lead}>{t('anatomy.lead')}</p>
+      <div className={`${container} grid items-center gap-y-6 lg:grid-cols-12 lg:gap-10`}>
+        {/* Below lg this wrapper disappears (`contents`) so its three parts can be ordered around the stack. */}
+        <div className="contents lg:col-span-5 lg:block">
+          <div className="order-1 lg:order-none">
+            <p className={eyebrow}>{t('anatomy.eyebrow')}</p>
+            <h2 id="anatomy-heading" className={h2}>{t('anatomy.title')}</h2>
+            <p className={`${lead} max-sm:mt-3 max-sm:text-[0.9375rem] max-sm:leading-relaxed`}>{t('anatomy.lead')}</p>
+          </div>
 
-          <ol aria-label={t('anatomy.listLabel')} className="mt-8 border-t border-border">
+          <ol aria-label={t('anatomy.listLabel')} className="order-4 border-t border-border lg:order-none lg:mt-8">
             {LAYER_IDS.map((id, i) => {
-              const on = activeIdx === i;
+              const on = highlightIdx === i;
+              const open = !phone || openIdx === i;
+              const bodyId = `${baseId}-${id}`;
               return (
                 <li key={id} className="border-b border-border">
                   <button
@@ -185,22 +223,34 @@ export function JobAnatomy() {
                     onPointerLeave={() => setActiveIdx(null)}
                     onFocus={() => setActiveIdx(i)}
                     onBlur={() => setActiveIdx(null)}
-                    className="focus-ring flex min-h-touch w-full items-start gap-4 py-3 text-start"
+                    onClick={() => setPicked(i)}
+                    aria-expanded={phone ? open : undefined}
+                    aria-controls={phone ? bodyId : undefined}
+                    className="focus-ring flex min-h-touch w-full items-start gap-3 py-2.5 text-start sm:gap-4 sm:py-3"
                   >
                     <span className="mt-1 w-6 shrink-0 text-xs font-semibold text-text-secondary">{String(i + 1).padStart(2, '0')}</span>
-                    <span>
+                    <span className="min-w-0 flex-1">
                       <span className={`block text-base font-semibold transition-colors duration-base motion-reduce:transition-none ${on ? 'text-text-primary underline decoration-border underline-offset-4' : 'text-text-primary'}`}>
                         {t(`anatomy.layers.${id}.title`)}
                       </span>
-                      <span className="mt-0.5 block text-sm leading-relaxed text-text-secondary">{t(`anatomy.layers.${id}.body`)}</span>
+                      <span id={bodyId} className={`mt-0.5 text-sm leading-relaxed text-text-secondary ${open ? 'block' : 'hidden'}`}>
+                        {t(`anatomy.layers.${id}.body`)}
+                      </span>
                     </span>
+                    {phone && (
+                      <ChevronDown
+                        aria-hidden="true"
+                        size={18}
+                        className={`mt-1 shrink-0 text-text-secondary transition-transform duration-base motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+                      />
+                    )}
                   </button>
                 </li>
               );
             })}
           </ol>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="order-3 flex flex-wrap items-center gap-3 lg:order-none lg:mt-6">
             <Button variant="secondary" size="md" aria-pressed={spread} onClick={() => setSpread((v) => !v)}>
               {spread ? t('anatomy.stack') : t('anatomy.spread')}
             </Button>
@@ -213,30 +263,32 @@ export function JobAnatomy() {
           aria-hidden="true"
           onPointerMove={tilt}
           onPointerLeave={untilt}
-          className="relative flex h-96 items-center justify-center sm:h-[34rem] lg:col-span-7"
+          className="relative order-2 flex h-[17rem] items-center justify-center sm:h-[34rem] lg:col-span-7"
           style={{ perspective: PERSPECTIVE }}
         >
           <div
             ref={sceneRef}
-            className="relative h-52 w-80 origin-center scale-90 transition-transform duration-slow motion-reduce:transition-none sm:scale-100"
+            className="relative h-52 w-80 origin-center transition-transform duration-slow motion-reduce:transition-none"
             style={{
               transformStyle: 'preserve-3d',
-              transform: `rotateX(var(--story-rx, 58deg)) rotateZ(var(--story-rz, -38deg)) translateZ(${spread ? -DEPTH / 2 : 0}px)`,
+              // scale3d last, so it scales the layers' depth as well as their size.
+              transform: `rotateX(var(--story-rx, 58deg)) rotateZ(var(--story-rz, -38deg)) translateZ(${spread ? -depth / 2 : 0}px) scale3d(${scale}, ${scale}, ${scale})`,
             }}
           >
             {LAYER_IDS.map((id, i) => {
-              const dim = activeIdx !== null && activeIdx !== i;
-              const hot = activeIdx === i;
+              const dim = highlightIdx !== null && highlightIdx !== i;
+              const hot = highlightIdx === i;
               return (
                 <div
                   key={id}
                   onPointerEnter={() => setActiveIdx(i)}
                   onPointerLeave={() => setActiveIdx(null)}
+                  onClick={() => setPicked(i)}
                   className={`absolute inset-0 overflow-hidden rounded-xl border bg-bg-secondary p-4 shadow-elevation-3 transition-[transform,opacity] duration-slow motion-reduce:transition-none ${
                     hot ? 'border-text-primary' : 'border-border'
                   } ${dim ? 'opacity-30' : 'opacity-100'}`}
                   style={{
-                    transform: `translateZ(${spread ? (LAYER_IDS.length - 1 - i) * LAYER_GAP : 0}px)`,
+                    transform: `translateZ(${spread ? (LAYER_IDS.length - 1 - i) * gap : 0}px)`,
                     transitionDelay: reduced ? undefined : `${spread ? i * 40 : (LAYER_IDS.length - 1 - i) * 30}ms`,
                   }}
                 >
