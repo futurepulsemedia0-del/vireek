@@ -31,7 +31,7 @@ describe('self-hosted fonts', () => {
       ...read('index.html').matchAll(/href="(\/fonts\/[^"]+)"/g),
       ...read('src/lib/loadSignatureFonts.ts').matchAll(/url: '(\/fonts\/[^']+)'/g),
     ].map((m) => m[1]);
-    expect(refs.length).toBeGreaterThanOrEqual(9);
+    expect(refs.length).toBeGreaterThanOrEqual(12);
     for (const ref of refs) expect(existsSync(join(root, 'public', ref)), ref).toBe(true);
     expect(refs.every((r) => r.endsWith('.woff2'))).toBe(true);
   });
@@ -39,15 +39,22 @@ describe('self-hosted fonts', () => {
   it('uses font-display: swap everywhere and has metric-compatible Latin-only fallbacks', () => {
     const css = read('src/styles/fonts.css');
     const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
-    expect(faces.length).toBe(6);
+    expect(faces.length).toBe(8);
     for (const f of faces) expect(f).toContain('font-display: swap');
     const gen = read('src/styles/fonts.fallbacks.generated.css');
-    for (const name of ['DM Sans Fallback', 'Newsreader Fallback']) {
+    for (const name of ['DM Sans Fallback', 'Newsreader Fallback', 'Vireek Sans Fallback']) {
       const face = gen.split('@font-face').find((b) => b.includes(`'${name}'`)) ?? '';
       expect(face, name).toMatch(/size-adjust:\d/);
       expect(face).toContain('ascent-override');
       expect(face).toContain('unicode-range'); // must not shadow Arabic/CJK glyphs of Arial
     }
+  });
+
+  it('ships real DM Sans italics and a metric-matched fallback for the header font', () => {
+    const css = read('src/styles/fonts.css');
+    expect((css.match(/font-style: italic/g) ?? []).length).toBe(2);
+    expect(css).toContain("'Vireek Sans', 'Vireek Sans Fallback'");
+    expect(read('index.html')).toContain('/fonts/vireek-sans-latin-normal.woff2');
   });
 
   it('ships a licence file naming every family', () => {
@@ -65,7 +72,8 @@ describe('self-hosted fonts', () => {
     expect(critical).toBeLessThanOrEqual(130 * 1024);
     const all = walk('public/fonts').filter((f) => f.endsWith('.woff2'));
     for (const f of all) expect(size(f), f).toBeLessThanOrEqual(80 * 1024);
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(340 * 1024);
+    // Budget covers on-demand files too (italics + signature fonts); only the critical pair above is preloaded.
+    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(400 * 1024);
   });
 
   it('defines a native stack and rhythm for every non-Latin locale', () => {
