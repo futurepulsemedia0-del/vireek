@@ -35,8 +35,8 @@ const T_ANSWER = 3.7; // answered ends, outcome shown
 const T_END = 7.4; // card starts fading
 const T_GONE = 8.2;
 const COOLDOWN = 30; // an example call is not repeated for this long
-const CARD_H = 46;
-const STEM = 26;
+const CARD_H = 54;
+const STEM = 28;
 
 /* ------------------------------------------------------------------ palette (read from the design tokens) */
 
@@ -55,6 +55,8 @@ interface Palette {
   successText: Rgb;
   dark: boolean;
 }
+
+const CITY_NAME = new Map(CITIES.map((c) => [c.id, c.name]));
 
 const rgba = (c: Rgb, a: number): string => `rgb(${c[0]} ${c[1]} ${c[2]} / ${a})`;
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -220,6 +222,7 @@ export function HorizonGlobe() {
     const running = !reduced && !paused;
 
     let pal = readPalette();
+    let family = getComputedStyle(canvas).fontFamily;
     let glow = makeGlow(mix(pal.accent, [255, 255, 255], pal.dark ? 0.55 : 0.1), pal.accent, 64);
     let w = 0;
     let h = 0;
@@ -367,7 +370,7 @@ export function HorizonGlobe() {
       }
 
       // 4. graticule: lines are cut exactly where they cross the horizon (z = 0), not at the last sample
-      ctx.strokeStyle = rgba(ink, pal.dark ? 0.1 : 0.075);
+      ctx.strokeStyle = rgba(ink, pal.dark ? 0.12 : 0.09);
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       type Pen = { down: boolean; vx: number; vy: number; vz: number };
@@ -419,7 +422,7 @@ export function HorizonGlobe() {
       // squeezed by cos(angle to the viewer) = z along the radial direction: round in the middle, flat at the limb
       buckets.forEach((b) => (b.length = 0));
       const d = world.dots;
-      const r0 = clamp(R / 600, 0.85, 1.3);
+      const r0 = clamp(R / 600, 0.9, 1.35);
       for (let i = 0; i < d.length; i += 3) {
         project(view, d[i], d[i + 1], d[i + 2], tmp);
         const z = tmp[2];
@@ -428,7 +431,7 @@ export function HorizonGlobe() {
         const py = cy - R * tmp[1];
         if (py < -4 || py > h + 4 || px < -4 || px > w + 4) continue;
         const day = smoothstep(-0.12, 0.32, d[i] * sun[0] + d[i + 1] * sun[1] + d[i + 2] * sun[2]);
-        const a = (0.26 + 0.5 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
+        const a = (0.34 + 0.5 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
         buckets[Math.min(NB - 1, Math.floor(a * NB))].push(px, py, r0 * Math.max(z, 0.2), Math.atan2(-tmp[1], tmp[0]));
       }
       for (let b = 0; b < NB; b += 1) {
@@ -566,7 +569,7 @@ export function HorizonGlobe() {
       }
 
       // 10. example calls: ripple at the city, a stem, a card
-      ctx.font = `600 12.5px ${getComputedStyle(canvas).fontFamily}`;
+      ctx.font = `600 13.5px ${family}`;
       ctx.textBaseline = 'middle';
       for (const ac of s.calls) {
         const age = s.t - ac.start;
@@ -607,13 +610,13 @@ export function HorizonGlobe() {
         // card
         const city = CITIES[ci].name;
         const stageLabel = stage === 'ringing' ? 'Ringing' : stage === 'answered' ? 'Answered' : call.outcome;
-        ctx.font = `600 12.5px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.font = `600 13.5px ${family}`;
         const w1 = ctx.measureText(city).width;
-        ctx.font = `500 12.5px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.font = `500 13.5px ${family}`;
         const w2 = ctx.measureText(`  ·  ${call.field}`).width;
-        ctx.font = `600 11.5px ${getComputedStyle(canvas).fontFamily}`;
-        const w3 = ctx.measureText(stageLabel).width + 16;
-        const cw = Math.max(w1 + w2, w3) + 26;
+        ctx.font = `600 12.5px ${family}`;
+        const w3 = ctx.measureText(stageLabel).width + 20;
+        const cw = Math.max(w1 + w2, w3) + 32;
         const cxl = clamp(p.x - cw / 2, 10, w - cw - 10);
         const cyt = p.y - STEM - CARD_H;
         ctx.globalAlpha = alpha;
@@ -626,7 +629,7 @@ export function HorizonGlobe() {
         ctx.shadowColor = rgba([0, 0, 0], pal.dark ? 0.55 : 0.16);
         ctx.shadowBlur = 22;
         ctx.shadowOffsetY = 8;
-        roundRect(ctx, cxl, cyt, cw, CARD_H, 12);
+        roundRect(ctx, cxl, cyt, cw, CARD_H, 14);
         ctx.fillStyle = rgba(surface, 0.97);
         ctx.fill();
         ctx.shadowColor = 'transparent';
@@ -634,22 +637,22 @@ export function HorizonGlobe() {
         ctx.shadowOffsetY = 0;
         ctx.strokeStyle = rgba(ink, 0.14);
         ctx.lineWidth = 1;
-        roundRect(ctx, cxl, cyt, cw, CARD_H, 12);
+        roundRect(ctx, cxl, cyt, cw, CARD_H, 14);
         ctx.stroke();
         ctx.textAlign = 'left';
-        ctx.font = `600 12.5px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.font = `600 13.5px ${family}`;
         ctx.fillStyle = rgba(ink, 1);
-        ctx.fillText(city, cxl + 13, cyt + 16);
-        ctx.font = `500 12.5px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.fillText(city, cxl + 15, cyt + 19);
+        ctx.font = `500 13.5px ${family}`;
         ctx.fillStyle = rgba(pal.muted, 1);
-        ctx.fillText(`  ·  ${call.field}`, cxl + 13 + w1, cyt + 16);
+        ctx.fillText(`  ·  ${call.field}`, cxl + 15 + w1, cyt + 19);
         ctx.fillStyle = rgba(tone, 1);
         ctx.beginPath();
-        ctx.arc(cxl + 17, cyt + 33, 3.2, 0, Math.PI * 2);
+        ctx.arc(cxl + 19, cyt + 39, 3.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.font = `600 11.5px ${getComputedStyle(canvas).fontFamily}`;
+        ctx.font = `600 12.5px ${family}`;
         ctx.fillStyle = rgba(toneText, 1);
-        ctx.fillText(stageLabel, cxl + 26, cyt + 33);
+        ctx.fillText(stageLabel, cxl + 30, cyt + 39);
         ctx.globalAlpha = 1;
       }
       ctx.textBaseline = 'alphabetic';
@@ -685,6 +688,7 @@ export function HorizonGlobe() {
     };
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      family = getComputedStyle(canvas).fontFamily;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = Math.round(w * dpr);
@@ -724,6 +728,7 @@ export function HorizonGlobe() {
 
     const theme = new MutationObserver(() => {
       pal = readPalette();
+      family = getComputedStyle(canvas).fontFamily;
       glow = makeGlow(mix(pal.accent, [255, 255, 255], pal.dark ? 0.55 : 0.1), pal.accent, 64);
       draw();
     });
@@ -777,27 +782,37 @@ export function HorizonGlobe() {
         aria-label="A globe slowly turning. On it, example calls from many different fields ring, get answered and end in a booking."
         className="mt-2 block h-[500px] w-full cursor-grab touch-pan-y font-sans active:cursor-grabbing sm:h-[680px]"
       />
-      <div className={`${container} relative -mt-6 sm:-mt-10`}>
-        <ul aria-label="Fields Vireek works in" className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2">
+      <ul className="sr-only" aria-label="Example calls shown on the globe">
+        {CALLS.map((c) => (
+          <li key={`${c.city}-${c.field}`}>
+            {CITY_NAME.get(c.city)}, {c.field}: {c.outcome}
+          </li>
+        ))}
+      </ul>
+      <div className={`${container} relative z-10 -mt-6 sm:-mt-10`}>
+        <ul aria-label="Fields Vireek works in" className="mx-auto flex max-w-5xl flex-wrap justify-center gap-2.5">
           {FIELDS.map((field, i) => (
             <li
               key={field}
-              className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold text-text-primary ${TONES[toneAt(i)].chip}`}
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-secondary px-4 py-1.5 text-sm font-medium text-text-primary"
             >
-              <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${TONES[toneAt(i)].dot}`} />
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${TONES[toneAt(i)].dot}`} />
               {field}
             </li>
           ))}
-          <li className="inline-flex items-center px-2 py-1 text-xs font-semibold text-text-secondary">and every field in between</li>
+          <li className="inline-flex items-center px-2 py-1.5 text-sm font-medium text-text-secondary">and every field in between</li>
         </ul>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <p className="text-xs text-text-secondary">Example calls, not live customer data. Drag the globe to turn it.</p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <p className="text-[13px] text-text-secondary">Example calls, not live customer data. Drag the globe to turn it.</p>
           {!reduced && (
             <button
               type="button"
               onClick={() => setPaused((p) => !p)}
-              className="focus-ring min-h-[44px] rounded-full border border-border px-5 text-sm font-semibold text-text-primary"
+              className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg-primary px-5 text-sm font-semibold text-text-primary transition-colors hover:border-text-primary"
             >
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current">
+                {paused ? <path d="M4 2.5v11l9-5.5z" /> : <path d="M4 2.5h3v11H4zM9 2.5h3v11H9z" />}
+              </svg>
               {paused ? 'Play animation' : 'Pause animation'}
             </button>
           )}
