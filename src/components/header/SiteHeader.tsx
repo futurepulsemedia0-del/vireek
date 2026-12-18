@@ -12,6 +12,7 @@ import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
 import { ScrollWordmark, wordmarkWidth } from '@/components/brand/ScrollWordmark';
 import { HeaderAccount } from '@/components/header/HeaderAccount';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -110,6 +111,10 @@ function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         </>
       )}
+       <div className="flex items-center justify-between rounded-full border border-border bg-bg-tertiary py-1.5 pe-1.5 ps-5">
+        <span className="text-sm font-medium text-text-secondary">{t('nav.appearance', { defaultValue: 'Appearance' })}</span>
+         <ThemeWaveToggle size="md" rounded="full" />
+       </div>
       <a href={SARAH_PHONE} onClick={onNavigate} className={`${base} text-text-secondary hover:bg-bg-tertiary hover:text-text-primary`}>
         <Phone size={16} aria-hidden="true" />
         {t('cta.talkToSarah')}
@@ -383,10 +388,18 @@ export function SiteHeader() {
                 </Tooltip>
               )}
               {desktop ? (
+                <>
+               <ThemeWaveToggle size="sm" rounded="full" />
                 <DesktopActions />
+                  </>
               ) : (
                 <>
-                  <TabletCta />
+                  <>
+                  <span className="hidden sm:flex">
+                  <ThemeWaveToggle size="md" rounded="full" />
+                 </span>
+                <TabletCta />
+                 </>
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
                 </>
               )}
