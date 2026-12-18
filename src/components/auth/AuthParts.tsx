@@ -13,7 +13,8 @@ import { VireekMark } from '@/components/brand/VireekMark';
 import { Logo } from '@/components/brand/Logo';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AuthIcon, type AuthIconName } from './AuthIcon';
-import { SkyPanel, StartList, StoryPanelMark, TidePanel, useAuthReducedMotion } from './AuthPanels';
+import { StartList, StoryPanelMark, TidePanel, useAuthReducedMotion } from './AuthPanels';
+import { TopoPanel } from './AuthTopo';
 import '@/styles/auth-design.css';
 
 /* ------------------------------------------------------------------ */
@@ -373,11 +374,16 @@ export function AuthMore({ summary, children, defaultOpen }: { summary: string; 
 /*  Auth shell — the door layout                                       */
 /* ------------------------------------------------------------------ */
 
-export type AuthVariant = 'quiet' | 'sky' | 'tide' | 'story';
+/** 'sky' is the legacy name of 'topo' (the clouds were replaced by the contour map) and is kept as an alias. */
+export type AuthVariant = 'quiet' | 'topo' | 'sky' | 'tide' | 'story';
+
+/** Phones / tablets: show the faint contour map behind the form (login only). Set to false to turn it off. */
+const AUTH_TOPO_ON_SMALL_SCREENS = true;
 
 /**
  * variant
- *   'sky'   — sign-in / SSO: volumetric clouds inside the arch (desktop)
+ *   'topo'  — sign-in / SSO: live contour map inside the arch (desktop); a faint copy behind the form on phones / tablets
+ *             ('sky' is accepted as an alias)
  *   'tide'  — sign-up: sun + water scene with the big animated mark
  *   'story' — invite: "from a missed call to a booked job" + getting-started card
  *   'quiet' — everything else (forgot / reset / verify / MFA): mark above the form
@@ -421,13 +427,17 @@ export function AuthShell({
   }, []);
 
   const lay = desk ? 'desk' : 'stack';
-  const kind = variant === 'sky' || variant === 'tide' ? 'film' : variant === 'story' ? 'story' : 'quiet';
+  const v: AuthVariant = variant === 'sky' ? 'topo' : variant;
+  const kind = v === 'topo' || v === 'tide' ? 'film' : v === 'story' ? 'story' : 'quiet';
+  const saveData = typeof navigator !== 'undefined' && !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const showSmallTopo = !desk && v === 'topo' && AUTH_TOPO_ON_SMALL_SCREENS && !saveData;
   const showMarkInColumn = !desk || kind === 'quiet';
 
   return (
     <div ref={appRef} className="vk-app" data-h={h} data-rm={rm ? '' : undefined}>
       <div className="vk-scroll">
-        <div className={`vk-shell vk-door vk-k-${kind}${variant === 'tide' ? ' vk-k-sign' : ''}`} data-lay={lay}>
+        <div className={`vk-shell vk-door vk-k-${kind}${v === 'tide' ? ' vk-k-sign' : ''}`} data-lay={lay}>
+          {showSmallTopo && <TopoPanel ambient />}
           {desk && (
             <div className="vk-doors" aria-hidden="true">
               <i />
@@ -458,7 +468,7 @@ export function AuthShell({
           </main>
           {desk && kind === 'film' && (
             <aside className="vk-panel vk-side-b only">
-              <div className="vk-arch">{variant === 'tide' ? <TidePanel /> : <SkyPanel />}</div>
+              <div className="vk-arch">{v === 'tide' ? <TidePanel /> : <TopoPanel />}</div>
             </aside>
           )}
           {desk && kind === 'story' && (
