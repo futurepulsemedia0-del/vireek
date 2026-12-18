@@ -76,7 +76,7 @@ export function ExploreShowcase() {
                   />
                   <h3
                     className="absolute inset-x-0 bottom-0 px-5 pb-5 pt-16 font-display text-xl font-semibold"
-                    style={{ color: '#fff', background: 'linear-gradient(transparent, rgb(0 0 0 / 0.72))' }}
+                    style={{ color: 'rgb(var(--static-white))', background: 'linear-gradient(transparent, rgb(var(--static-black) / 0.72))' }}
                   >
                     {item.title}
                   </h3>
