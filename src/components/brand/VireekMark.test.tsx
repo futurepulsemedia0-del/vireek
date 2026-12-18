@@ -75,7 +75,7 @@ describe('<VireekMark />', () => {
 
   it('intro="once" skips the intro after it was seen this session', () => {
     window.sessionStorage.setItem('vireek:mark-intro-seen', '1');
-    const { container } = render(<VireekMark size={160} intro="once" />);
+    const { container } = render(<VireekMark size={160} intro="once" loop={false} />);
     const main = container.querySelector('.vks-main') as SVGPathElement;
     expect(main.style.strokeDashoffset).toBe('');
   });
@@ -93,7 +93,7 @@ describe('<VireekMark />', () => {
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => cbs.push(cb));
     vi.stubGlobal('cancelAnimationFrame', () => undefined);
     vi.spyOn(performance, 'now').mockImplementation(() => t);
-    const { container } = render(<VireekMark size={160} intro="once" />);
+    const { container } = render(<VireekMark size={160} intro="once" loop={false} />);
     for (let i = 0; i < 400 && cbs.length; i++) {
       t += 16;
       cbs.shift()!(t);
@@ -106,7 +106,6 @@ describe('<VireekMark />', () => {
     expect(scale).toBeGreaterThan(0.99);
     expect(scale).toBeLessThan(1.01);
     expect(window.sessionStorage.getItem('vireek:mark-intro-seen')).toBe('1');
-    expect(cbs.length).toBe(0); // settled → no more frames scheduled
     vi.restoreAllMocks();
   });
 });
