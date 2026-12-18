@@ -17,16 +17,6 @@
   background: rgb(var(--bg-secondary)); color: rgb(var(--text-primary)); box-shadow: inset 0 0 0 1px rgb(var(--text-primary) / 0.12);
 }
 
-/* Six moments: an even grid on tablet and laptop instead of a long sticky stack. */
-#main [data-stack-content] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-#main [data-stack-content] > * { grid-column: auto; grid-row: auto; }
-@media (min-width: 640px) {
-  #main ol:has([data-stack-content]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  #main ol:has([data-stack-content]) > li { position: static !important; margin: 0 !important; }
-  #main ol:has([data-stack-content]) article { height: 100%; padding: 1.25rem; border: 1px solid rgb(var(--text-primary) / 0.12); border-radius: 0.625rem; }
-  #main [data-stack-content] h3 { font-size: 1.125rem; }
-}
-
 /* Details: type, borders, controls and focus follow one system. */
 #main { --hair: rgb(var(--text-primary) / 0.12); }
 #main > section:not(.sky-hero) :is(h1, h2) { letter-spacing: -0.015em; }
