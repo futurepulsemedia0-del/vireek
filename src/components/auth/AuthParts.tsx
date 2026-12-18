@@ -384,7 +384,7 @@ const AUTH_TOPO_ON_SMALL_SCREENS = true;
  * variant
  *   'topo'  — sign-in / SSO: live contour map inside the arch (desktop); a faint copy behind the form on phones / tablets
  *             ('sky' is accepted as an alias)
- *   'tide'  — sign-up: sun + water scene with the big animated mark
+ *   'tide'  — sign-up: water scene with the big animated mark
  *   'story' — invite: "from a missed call to a booked job" + getting-started card
  *   'quiet' — everything else (forgot / reset / verify / MFA): mark above the form
  * loop      — the mark keeps cycling (sign-in / sign-up first step only)
@@ -459,6 +459,7 @@ export function AuthShell({
                     intro="once"
                     interactive={!rm}
                     loop={loop}
+                    curl={v !== 'topo'}
                     decorative
                   />
                 </div>
