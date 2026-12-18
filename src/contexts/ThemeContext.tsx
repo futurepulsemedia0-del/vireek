@@ -1,5 +1,15 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { applyThemeColor } from '@/lib/themeColor';
-import { createContext, useContext, useEffect, useRef, useState, ReactNode, useCallback } from 'react';
+import { withThemeFreeze } from '@/lib/themeTransition';
 
 export type Theme = 'light' | 'dark';
 export type ThemePreference = Theme | 'system';
@@ -16,9 +26,14 @@ const STORAGE_KEY = 'vireek-theme';
 // Written ONLY on an explicit user choice. Legacy builds auto-saved 'system' on every
 // mount, so a stored 'system' without this marker is NOT an explicit choice.
 const EXPLICIT_KEY = 'vireek-theme-explicit';
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+// Server render / prerender: useLayoutEffect would warn there.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 function getSystemTheme(): Theme {
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return 'light';
+  return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
 }
 
 function readStoredPreference(): ThemePreference {
@@ -32,63 +47,62 @@ function readStoredPreference(): ThemePreference {
   return 'light';
 }
 
+/** The ONLY place that touches the DOM for theming: one class flip + the browser-chrome colour. */
+function applyThemeToDom(theme: Theme): void {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  applyThemeColor(theme);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreference] = useState<ThemePreference>(readStoredPreference);
-  const [theme, setTheme] = useState<Theme>(() =>
-    preference === 'system' ? getSystemTheme() : preference
-  );
-  const animateRef = useRef(false);
+  const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
 
-  useEffect(() => {
-    const resolved = preference === 'system' ? getSystemTheme() : preference;
-    const root = document.documentElement;
-    setTheme(resolved);
-    if (animateRef.current) {
-      animateRef.current = false;
-      root.classList.add('vrk-theme-transition');
-      window.setTimeout(() => root.classList.remove('vrk-theme-transition'), 220);
+  // Derived synchronously (no effect + second render): `theme` is correct in the very render that changes `preference`.
+  const theme: Theme = preference === 'system' ? systemTheme : preference;
+
+  // Initial mount and OS-driven changes. A user click has already applied the DOM below, so this is then a no-op.
+  useIsoLayoutEffect(() => {
+    const dark = document.documentElement.classList.contains('dark');
+    if (dark === (theme === 'dark')) {
+      applyThemeColor(theme);
+      return;
     }
-    root.classList.toggle('dark', resolved === 'dark');
-    applyThemeColor(resolved);
-  }, [preference]);
+    withThemeFreeze(() => applyThemeToDom(theme));
+  }, [theme]);
 
   useEffect(() => {
-    if (preference !== 'system') return;
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      const resolved = getSystemTheme();
-      setTheme(resolved);
-      document.documentElement.classList.toggle('dark', resolved === 'dark');
-      applyThemeColor(resolved);
-    };
+    if (preference !== 'system' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia(DARK_QUERY);
+    const handleChange = () => setSystemTheme(media.matches ? 'dark' : 'light');
+    handleChange();
     media.addEventListener('change', handleChange);
     return () => media.removeEventListener('change', handleChange);
   }, [preference]);
 
-  const setThemePreference = useCallback(
-    (pref: ThemePreference) => {
-      if (pref !== preference) animateRef.current = true;
-      setPreference(pref);
-      try {
-        localStorage.setItem(STORAGE_KEY, pref);
-        localStorage.setItem(EXPLICIT_KEY, '1');
-      } catch {
-        /* non-critical */
-      }
-    },
-    [preference]
-  );
+  const setThemePreference = useCallback((pref: ThemePreference) => {
+    // DOM first and synchronously: the page switches in this tick, React state follows.
+    withThemeFreeze(() => applyThemeToDom(pref === 'system' ? getSystemTheme() : pref));
+    setPreference(pref);
+    try {
+      localStorage.setItem(STORAGE_KEY, pref);
+      localStorage.setItem(EXPLICIT_KEY, '1');
+    } catch {
+      /* non-critical */
+    }
+  }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemePreference(theme === 'light' ? 'dark' : 'light');
-  }, [setThemePreference, theme]);
+    setThemePreference(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+  }, [setThemePreference]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, preference, setThemePreference, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo(
+    () => ({ theme, preference, setThemePreference, toggleTheme }),
+    [theme, preference, setThemePreference, toggleTheme],
   );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
+
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) throw new Error('useTheme must be used within a ThemeProvider');
