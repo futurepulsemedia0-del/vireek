@@ -1,9 +1,20 @@
-import { forwardRef, InputHTMLAttributes, ReactNode, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Eye, EyeOff, AlertCircle, Check, ArrowLeft } from 'lucide-react';
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+  type AnchorHTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { AuthBrandMark, type AuthMarkMotion } from './AuthBrandMark';
+import { VireekMark } from '@/components/brand/VireekMark';
 import { Logo } from '@/components/brand/Logo';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { AuthIcon, type AuthIconName } from './AuthIcon';
+import { SkyPanel, StartList, StoryPanelMark, TidePanel, useAuthReducedMotion } from './AuthPanels';
+import '@/styles/auth-design.css';
 
 /* ------------------------------------------------------------------ */
 /*  Shared logo                                                        */
@@ -11,8 +22,7 @@ import { Logo } from '@/components/brand/Logo';
 
 export function AuthLogo({ size = 22, className = '' }: { size?: number; className?: string }) {
   // Same component + variant as the dashboard header (DashboardNav). Inline SVG that follows the
-  // --text-primary / --accent-graphic tokens, so it is readable in light AND dark (the old <img>
-  // of /brand/vireek-symbol-color.svg had a fixed #141413 fill and vanished on dark backgrounds).
+  // --text-primary / --accent-graphic tokens, so it is readable in light AND dark.
   return <Logo variant="wordmark" size={size} className={className} decorative />;
 }
 
@@ -32,37 +42,190 @@ export function GoogleIcon({ className }: { className?: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Premium input field                                                */
+/*  Layout primitives                                                  */
+/* ------------------------------------------------------------------ */
+
+/** `<bdi dir="ltr">` — keeps e-mails / phone numbers readable inside RTL sentences. */
+export function AuthLtr({ children }: { children: ReactNode }) {
+  return <bdi dir="ltr">{children}</bdi>;
+}
+
+/** Heading block: optional icon badge, h1, optional sub-line. */
+export function AuthHead({ title, sub, badge }: { title: ReactNode; sub?: ReactNode; badge?: AuthIconName }) {
+  return (
+    <header className="vk-head">
+      {badge && (
+        <div className="vk-badge">
+          <AuthIcon name={badge} />
+        </div>
+      )}
+      <h1>{title}</h1>
+      {sub ? <p>{sub}</p> : null}
+    </header>
+  );
+}
+
+/** Centered single-purpose step (verify e-mail, link sent, forgot password …). */
+export function AuthStep({ children, role, ariaLive }: { children: ReactNode; role?: 'status'; ariaLive?: 'polite' }) {
+  return (
+    <div className="vk-step" role={role} aria-live={ariaLive}>
+      {children}
+    </div>
+  );
+}
+
+/** Vertically stacked, horizontally centered actions. */
+export function AuthStack({ children }: { children: ReactNode }) {
+  return <div className="vk-stack">{children}</div>;
+}
+
+export function AuthFoot({ children }: { children: ReactNode }) {
+  return <div className="vk-foot">{children}</div>;
+}
+
+export function AuthSpinner() {
+  return <AuthIcon name="spin" className="vk-spin" />;
+}
+
+/** Full-width button / link-as-button. `pri` = the one primary action on the screen. */
+export function AuthButton({
+  children,
+  to,
+  onClick,
+  icon,
+  pri = false,
+  busy = false,
+  busyLabel,
+  disabled = false,
+  type = 'button',
+  id,
+}: {
+  children: ReactNode;
+  to?: string;
+  onClick?: () => void;
+  icon?: ReactNode;
+  pri?: boolean;
+  busy?: boolean;
+  busyLabel?: ReactNode;
+  disabled?: boolean;
+  type?: 'button' | 'submit';
+  id?: string;
+}) {
+  const cls = `vk-btn${pri ? ' pri' : ''}`;
+  if (to && !disabled) {
+    return (
+      <Link to={to} className={cls} id={id}>
+        {icon}
+        <span>{children}</span>
+      </Link>
+    );
+  }
+  return (
+    <button
+      type={type}
+      id={id}
+      className={cls}
+      onClick={busy ? undefined : onClick}
+      disabled={disabled}
+      aria-busy={busy || undefined}
+      aria-disabled={busy || undefined}
+    >
+      {busy ? (
+        <>
+          <AuthSpinner />
+          <span>{busyLabel ?? children}</span>
+        </>
+      ) : (
+        <>
+          {icon}
+          <span>{children}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
+/** Text-style action. Renders a router <Link> when `to` is given, otherwise a <button>. */
+export function AuthLinkButton({
+  children,
+  to,
+  onClick,
+  icon,
+  disabled,
+  id,
+  ...rest
+}: {
+  children: ReactNode;
+  to?: string;
+  onClick?: () => void;
+  icon?: ReactNode;
+  disabled?: boolean;
+  id?: string;
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'onClick' | 'href'>) {
+  if (to) {
+    return (
+      <Link to={to} className="vk-link-btn" id={id} {...rest}>
+        {icon}
+        <span>{children}</span>
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className="vk-link-btn" id={id} onClick={onClick} disabled={disabled}>
+      {icon}
+      <span>{children}</span>
+    </button>
+  );
+}
+
+/** "← Back" action (button or link). */
+export function AuthBackLink({ onClick, to, label = 'Back' }: { onClick?: () => void; to?: string; label?: string }) {
+  return (
+    <AuthLinkButton to={to} onClick={onClick} icon={<AuthIcon name="back" className="dir" />}>
+      {label}
+    </AuthLinkButton>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Input field                                                        */
 /* ------------------------------------------------------------------ */
 
 type AuthInputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
-  icon: React.ReactNode;
+  /** Kept for call-site compatibility; the design has no leading icon. */
+  icon?: ReactNode;
   error?: string;
   touched?: boolean;
   isValid?: boolean;
   showPasswordToggle?: boolean;
   /** Localised accessible names for the show/hide-password button. */
   toggleLabels?: { show: string; hide: string };
-  hint?: React.ReactNode;
+  hint?: ReactNode;
+  /** Show the green check once `isValid` (the design uses it on e-mail fields). */
+  check?: boolean;
 };
 /** True on phones/tablets (primary pointer is a finger). Auto-focusing there pops the keyboard over the form on load. */
 const isTouchPrimary = (): boolean =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+const LTR_TYPES = new Set(['email', 'password', 'tel', 'url']);
+
 export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
   (
     {
       label,
-      icon,
+      icon: _icon,
       error,
       touched,
       isValid,
       showPasswordToggle,
       toggleLabels,
       hint,
+      check,
       type = 'text',
       id,
       className = '',
+      dir,
       'aria-describedby': describedByProp,
       autoFocus,
       ...props
@@ -70,41 +233,22 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
     ref
   ) => {
     const [showPw, setShowPw] = useState(false);
-    const describedBy = [describedByProp, error && touched ? `${id}-error` : undefined].filter(Boolean).join(' ') || undefined;
-    const inputType = showPasswordToggle ? (showPw ? 'text' : 'password') : type;
     const showError = !!error && touched;
-    const showSuccess = isValid && touched && !error;
+    const hintId = hint && !showError ? `${id}-hint` : undefined;
+    const describedBy = [describedByProp, showError ? `${id}-error` : undefined, hintId].filter(Boolean).join(' ') || undefined;
+    const inputType = showPasswordToggle ? (showPw ? 'text' : 'password') : type;
+    const checkOn = !!check && !!isValid && !showError;
 
     return (
-      <div>
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-text-primary">
-          {label}
-        </label>
-        <div className="relative">
-          <span
-            className={`pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 transition-colors duration-200 ${
-              showError
-                ? 'text-danger'
-                : showSuccess
-                  ? 'text-success'
-                  : 'text-text-muted'
-            }`}
-          >
-            {icon}
-          </span>
+      <div className="vk-field">
+        <label htmlFor={id}>{label}</label>
+        <div className="vk-input">
           <input
             ref={ref}
             id={id}
             type={inputType}
-            className={`focus-ring w-full rounded-xl border bg-bg-primary py-3 ps-11 text-base text-text-primary transition-all duration-200 placeholder:text-text-placeholder ${
-              showPasswordToggle ? 'pe-12' : 'pe-4'
-            } ${
-              showError
-                ? 'border-danger/50 focus-visible:border-danger'
-                : showSuccess
-                  ? 'border-success/50 focus-visible:border-success'
-                  : 'border-border focus-visible:border-accent focus-visible:shadow-[0_0_0_3px_rgb(var(--accent-primary)/0.08)]'
-            } ${className}`}
+            className={className || undefined}
+            dir={dir ?? (LTR_TYPES.has(type) ? 'ltr' : undefined)}
             aria-invalid={showError || undefined}
             aria-describedby={describedBy}
             autoFocus={autoFocus && !isTouchPrimary()}
@@ -114,45 +258,31 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
           {showPasswordToggle && (
             <button
               type="button"
+              className="vk-adorn"
               onClick={() => setShowPw((v) => !v)}
-               aria-label={showPw ? (toggleLabels?.hide ?? 'Hide password') : (toggleLabels?.show ?? 'Show password')}
+              aria-label={showPw ? (toggleLabels?.hide ?? 'Hide password') : (toggleLabels?.show ?? 'Show password')}
               aria-pressed={showPw}
-              className="focus-ring absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-text-secondary/60 transition-colors hover:text-text-primary"             
             >
-              {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+              <AuthIcon name={showPw ? 'eyeoff' : 'eye'} />
             </button>
           )}
-          <AnimatePresence>
-            {showSuccess && !showPasswordToggle && (
-              <motion.span
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
-                className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-success"
-              >
-                <Check size={18} />
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
-        <AnimatePresence>
-          {showError && (
-            <motion.p
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.15 }}
-              id={`${id}-error`}
-              className="mt-1.5 flex items-center gap-1.5 text-xs text-danger"
-              role="alert"
-            >
-              <AlertCircle size={12} className="shrink-0" />
-              {error}
-            </motion.p>
+          {check && !showPasswordToggle && (
+            <span className={`vk-adorn ok${checkOn ? ' on' : ''}`} aria-hidden="true">
+              <AuthIcon name="check" />
+            </span>
           )}
-        </AnimatePresence>
-        {hint && !showError && <div className="mt-1.5">{hint}</div>}
+        </div>
+        {showError && (
+          <p className="vk-err" id={`${id}-error`} role="alert">
+            <AuthIcon name="alert" />
+            <span>{error}</span>
+          </p>
+        )}
+        {hintId && (
+          <div className="vk-help" id={hintId}>
+            {hint}
+          </div>
+        )}
       </div>
     );
   }
@@ -160,147 +290,202 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
 
 AuthInput.displayName = 'AuthInput';
 
-/* ------------------------------------------------------------------ */
-/*  Auth shell — split-screen layout                                   */
-/* ------------------------------------------------------------------ */
+/** Password strength: level 0 (empty) … 3. */
+export function AuthStrengthMeter({ level, labels }: { level: 0 | 1 | 2 | 3; labels?: readonly [string, string, string] }) {
+  const l = labels ?? (['Weak', 'Medium', 'Strong'] as const);
+  return (
+    <div className="vk-meter" data-s={level}>
+      <i />
+      <i />
+      <i />
+      <b aria-live="polite">{level ? l[level - 1] : ''}</b>
+    </div>
+  );
+}
 
-export function AuthShell({
+/** Live password-rule checklist. */
+export function AuthRuleList({ rules, id }: { rules: ReadonlyArray<{ met: boolean; label: string }>; id?: string }) {
+  return (
+    <ul className="vk-list" aria-live="polite" id={id}>
+      {rules.map(({ met, label }) => (
+        <li key={label} className={met ? 'on' : ''}>
+          <AuthIcon name={met ? 'check' : 'dot'} />
+          <span>{label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Checkbox row. */
+export function AuthCheck({
+  id,
+  checked,
+  onChange,
   children,
-  side,
-  formMark = true,
+  error,
+  errorId,
 }: {
-  children: React.ReactNode;
-  side: React.ReactNode;
-  /** Quiet brand mark above the form on mobile/tablet. Login and Signup render their own animated one → pass false. */
-  formMark?: boolean;
+  id?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+  error?: string;
+  errorId?: string;
 }) {
   return (
-    <div className="relative flex min-h-screen overflow-clip bg-bg-primary">
-      {/* Left side — form */}
-      <div className="relative flex w-full flex-col lg:w-[480px] lg:shrink-0">
-        {/* Top bar */}
-        <div className="flex items-center justify-between px-6 py-5 sm:px-8">
-          <Link to="/" aria-label="Vireek" className="focus-ring -mx-1.5 flex h-10 items-center rounded-lg px-1.5">
-            <AuthLogo size={22} />
-          </Link>
-          {/* ThemeToggle is injected by the page via children to avoid circular imports */}
-        </div>
-
-        {/* Form area */}
-        <div className="flex flex-1 items-center justify-center px-6 pb-12 sm:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-[400px]"
-          >
-            {formMark && <AuthBrandMark placement="form" />}
-            {children}
-          </motion.div>
-        </div>
-      </div>
-
-      {/* Right side — visual */}
-      <div className="relative hidden lg:block lg:flex-1">
-        {side}
-      </div>
+    <div>
+      <label className="vk-check">
+        <input
+          type="checkbox"
+          id={id}
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? errorId : undefined}
+        />
+        <span>{children}</span>
+      </label>
+      {error && (
+        <p className="vk-err" id={errorId} role="alert">
+          <AuthIcon name="alert" />
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Auth side panel — the visual right column                          */
-/* ------------------------------------------------------------------ */
-
-export function AuthSidePanel({ motion: markMotion = 'still' }: { motion?: AuthMarkMotion } = {}) {
+/** "Other ways to sign in" disclosure. */
+export function AuthMore({ summary, children, defaultOpen }: { summary: string; children: ReactNode; defaultOpen?: boolean }) {
   return (
-    <div className="relative h-full overflow-hidden bg-gradient-mesh bg-noise">
-      <div className="absolute inset-0 bg-gradient-to-br from-accent-900/40 via-bg-secondary to-bg-tertiary" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 30% 20%, rgb(var(--accent-primary) / 0.12), transparent 50%), radial-gradient(circle at 70% 80%, rgb(var(--accent-secondary) / 0.08), transparent 50%)',
-        }}
-      />
-      <div className="relative flex h-full flex-col justify-center px-16">
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-          className="max-w-md"
-        >
-          <AuthBrandMark placement="panel" motion={markMotion} />
-          {/* Floating call card mockup */}
-          <div className="rounded-2xl border border-border/60 bg-bg-secondary/60 p-6 shadow-2xl backdrop-blur-md">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent-text">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-text-primary">Incoming call</p>
-                <p className="text-xs text-text-secondary">Sarah is answering…</p>
-              </div>
-              <span className="ml-auto flex h-2 w-2">
-                <span className="absolute inline-flex h-2 w-2 animate-ping rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-              </span>
-            </div>
-            <div className="mt-4 space-y-2">
-              {['Caller identified and greeted', 'Service need qualified', 'Appointment booked — confirmed via SMS'].map((step, i) => (
-                <motion.div
-                  key={step}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.5 + i * 0.15, duration: 0.4 }}
-                  className="flex items-center gap-2 rounded-lg border border-border/40 bg-bg-tertiary/50 px-3 py-2"
-                >
-                  <Check size={14} className="shrink-0 text-success" />
-                  <span className="text-xs text-text-secondary">{step}</span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
+    <details className="vk-more" open={defaultOpen}>
+      <summary>
+        {summary}
+        <AuthIcon name="down" />
+      </summary>
+      <div>{children}</div>
+    </details>
+  );
+}
 
-          {/* Trust headline */}
-          <h2 className="mt-10 text-2xl font-bold tracking-tight text-text-primary">
-            Every call answered.
-            <br />
-            <span className="text-accent-text">Every opportunity captured.</span>
-          </h2>
-          <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-            Vireek&rsquo;s AI receptionist handles your calls 24/7 — booking jobs, capturing leads,
-            and following up automatically. Start your 14-day trial in under two minutes.
-          </p>
+/* ------------------------------------------------------------------ */
+/*  Auth shell — the door layout                                       */
+/* ------------------------------------------------------------------ */
 
-          {/* Trust badges */}
-          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
-            {[
-              { icon: 'shield', label: 'Tenant data isolation' },
-              { icon: 'lock', label: 'Encrypted at rest' },
-              { icon: 'check', label: 'No card required' },
-            ].map((badge) => (
-              <div key={badge.label} className="flex items-center gap-2 text-xs font-medium text-text-muted">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent/10 text-accent-text">
-                  {badge.icon === 'shield' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>}
-                  {badge.icon === 'lock' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>}
-                  {badge.icon === 'check' && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>}
-                </span>
-                {badge.label}
-              </div>
-            ))}
-          </div>
-        </motion.div>
+export type AuthVariant = 'quiet' | 'sky' | 'tide' | 'story';
+
+/**
+ * variant
+ *   'sky'   — sign-in / SSO: volumetric clouds inside the arch (desktop)
+ *   'tide'  — sign-up: sun + water scene with the big animated mark
+ *   'story' — invite: "from a missed call to a booked job" + getting-started card
+ *   'quiet' — everything else (forgot / reset / verify / MFA): mark above the form
+ * loop      — the mark keeps cycling (sign-in / sign-up first step only)
+ * topEnd    — optional control pinned to the top-end corner (e.g. <ThemeToggle/>)
+ * side / formMark — legacy props, accepted and ignored.
+ */
+export function AuthShell({
+  children,
+  variant = 'quiet',
+  loop = false,
+  topEnd,
+}: {
+  children: ReactNode;
+  variant?: AuthVariant;
+  loop?: boolean;
+  topEnd?: ReactNode;
+  side?: ReactNode;
+  formMark?: boolean;
+}) {
+  const desk = useMediaQuery('(min-width: 1024px)');
+  const rm = useAuthReducedMotion();
+  const appRef = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState<'tiny' | 'short' | 'full'>('full');
+
+  useEffect(() => {
+    const app = appRef.current;
+    if (!app) return undefined;
+    const measure = () => {
+      const real = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const height = Math.min(app.clientHeight || real, real);
+      setH(height < 560 ? 'tiny' : height < 640 ? 'short' : 'full');
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      window.visualViewport?.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  const lay = desk ? 'desk' : 'stack';
+  const kind = variant === 'sky' || variant === 'tide' ? 'film' : variant === 'story' ? 'story' : 'quiet';
+  const showMarkInColumn = !desk || kind === 'quiet';
+
+  return (
+    <div ref={appRef} className="vk-app" data-h={h} data-rm={rm ? '' : undefined}>
+      <div className="vk-scroll">
+        <div className={`vk-shell vk-door vk-k-${kind}${variant === 'tide' ? ' vk-k-sign' : ''}`} data-lay={lay}>
+          {desk && (
+            <div className="vk-doors" aria-hidden="true">
+              <i />
+              <i />
+            </div>
+          )}
+          <main className="vk-col">
+            <Link to="/" aria-label="Vireek" className="vk-logo">
+              <AuthLogo size={24} />
+            </Link>
+            {topEnd ? <div className="vk-theme">{topEnd}</div> : null}
+            <div className="vk-center">
+              {showMarkInColumn && (
+                <div className="vk-markslot" data-hero={loop ? '' : undefined}>
+                  <VireekMark
+                    key={`${loop}-${rm}`}
+                    size={240}
+                    animated={!rm}
+                    intro="once"
+                    interactive={!rm}
+                    loop={loop}
+                    decorative
+                  />
+                </div>
+              )}
+              {children}
+            </div>
+          </main>
+          {desk && kind === 'film' && (
+            <aside className="vk-panel vk-side-b only">
+              <div className="vk-arch">{variant === 'tide' ? <TidePanel /> : <SkyPanel />}</div>
+            </aside>
+          )}
+          {desk && kind === 'story' && (
+            <>
+              <aside className="vk-panel vk-side-a">
+                <div className="vk-story">
+                  <StoryPanelMark />
+                  <h2>From a missed call to a booked job</h2>
+                </div>
+              </aside>
+              <aside className="vk-panel vk-side-b">
+                <div className="vk-story">
+                  <div className="vk-gs">
+                    <StartList />
+                  </div>
+                </div>
+              </aside>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Animated banner (error / success)                                  */
+/*  Banner (error / success / info)                                    */
 /* ------------------------------------------------------------------ */
 
 export function AuthBanner({
@@ -308,48 +493,26 @@ export function AuthBanner({
   message,
   onDismiss,
 }: {
-  type: 'error' | 'success';
-  message: string;
+  type: 'error' | 'success' | 'info';
+  message: ReactNode;
   onDismiss?: () => void;
 }) {
-  const isError = type === 'error';
+  const kind = type === 'error' ? 'bad' : type === 'success' ? 'ok' : 'info';
+  const rm = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-      animate={{ opacity: 1, height: 'auto', marginBottom: 16 }}
-      exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-      transition={{ duration: 0.2 }}
-      className="overflow-hidden"
+      initial={rm ? false : { opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={rm ? { opacity: 0 } : { opacity: 0, height: 0 }}
+      transition={{ duration: rm ? 0 : 0.2 }}
+      style={{ overflow: 'hidden' }}
     >
-      <div
-        className={`flex items-start gap-3 rounded-xl border px-4 py-3 ${
-          isError
-            ? 'border-danger/30 bg-danger/5'
-            : 'border-success/30 bg-success-subtle'
-        }`}
-      >
-        {isError ? (
-          <AlertCircle size={18} className="mt-0.5 shrink-0 text-danger" />
-        ) : (
-          <Check size={18} className="mt-0.5 shrink-0 text-success" />
-        )}
-        <p
-          className={`flex-1 text-sm leading-relaxed ${
-            isError ? 'text-danger' : 'text-success'
-          }`}
-        >
-          {message}
-        </p>
+      <div className={`vk-banner ${kind}`} role={type === 'error' ? 'alert' : 'status'}>
+        <AuthIcon name={type === 'error' ? 'alert' : type === 'success' ? 'check' : 'offline'} />
+        <span>{message}</span>
         {onDismiss && (
-          <button
-            type="button"
-            onClick={onDismiss}
-            aria-label="Dismiss"
-            className={`focus-ring shrink-0 rounded p-0.5 transition-colors ${
-              isError ? 'text-danger hover:text-danger' : 'text-success hover:text-success'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          <button type="button" className="vk-banner-x" onClick={onDismiss} aria-label="Dismiss">
+            <AuthIcon name="close" />
           </button>
         )}
       </div>
@@ -358,24 +521,12 @@ export function AuthBanner({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Divider                                                            */
+/*  Divider / Google / Submit / Legal                                  */
 /* ------------------------------------------------------------------ */
 
-export function AuthDivider() {
-  return (
-    <div className="my-6 flex items-center gap-4">
-      <span className="h-px flex-1 bg-border" />
-      <span className="text-xs font-medium uppercase tracking-wider text-text-muted">
-        or
-      </span>
-      <span className="h-px flex-1 bg-border" />
-    </div>
-  );
+export function AuthDivider({ label = 'or' }: { label?: string }) {
+  return <div className="vk-or">{label}</div>;
 }
-
-/* ------------------------------------------------------------------ */
-/*  Google button                                                      */
-/* ------------------------------------------------------------------ */
 
 export function GoogleButton({
   onClick,
@@ -391,13 +542,15 @@ export function GoogleButton({
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={loading || disabled}
-      className="focus-ring group flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-bg-primary text-sm font-semibold text-text-primary transition-all duration-200 hover:border-accent/30 hover:bg-bg-tertiary hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
+      className="vk-btn"
+      onClick={loading ? undefined : onClick}
+      disabled={disabled && !loading}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
     >
       {loading ? (
         <>
-          <svg className="animate-spin text-text-secondary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+          <AuthSpinner />
           <span>Connecting…</span>
         </>
       ) : (
@@ -409,10 +562,6 @@ export function GoogleButton({
     </button>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/*  Premium submit button                                              */
-/* ------------------------------------------------------------------ */
 
 export function AuthSubmitButton({
   loading,
@@ -428,67 +577,45 @@ export function AuthSubmitButton({
   return (
     <button
       type="submit"
-      disabled={loading || disabled}
-      className="focus-ring group relative mt-6 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-accent text-sm font-semibold text-on-accent shadow-sm transition-all duration-200 hover:brightness-110 hover:shadow-glow-accent active:brightness-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:brightness-100 disabled:hover:shadow-sm"
+      className="vk-btn pri"
+      disabled={!loading && disabled}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
     >
       {loading ? (
         <>
-          <svg className="animate-spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
-          {loadingLabel}
+          <AuthSpinner />
+          <span>{loadingLabel}</span>
         </>
       ) : (
-        <>
-          {label}
-          <svg className="transition-transform duration-200 group-hover:translate-x-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-        </>
+        <span>{label}</span>
       )}
     </button>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Legal line                                                         */
-/* ------------------------------------------------------------------ */
-
 export function AuthLegalLine() {
   return (
-    <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs leading-relaxed text-text-muted">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
-      <span>
-        By continuing, you agree to our{' '}
-        <Link to="/terms" className="font-medium text-text-secondary transition-colors hover:text-accent-text hover:underline">
-          Terms of Service
-        </Link>{' '}
-        and{' '}
-        <Link to="/privacy" className="font-medium text-text-secondary transition-colors hover:text-accent-text hover:underline">
-          Privacy Policy
-        </Link>
-        .
-      </span>
+    <p className="vk-legal">
+      By continuing, you agree to our <Link to="/terms">Terms of Service</Link> and <Link to="/privacy">Privacy Policy</Link>.
     </p>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Step transition — shared slide/fade wrapper for multi-step auth    */
-/*  flows (signup verification, forgot-password, etc.)                 */
+/*  Step transition                                                    */
 /* ------------------------------------------------------------------ */
 
-export function AuthStepTransition({
-  stepKey,
-  children,
-}: {
-  stepKey: string;
-  children: ReactNode;
-}) {
+export function AuthStepTransition({ stepKey, children }: { stepKey: string; children: ReactNode }) {
+  const rm = useReducedMotion();
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={stepKey}
-        initial={{ opacity: 0, x: 16 }}
-        animate={{ opacity: 1, x: 0 }}
-        exit={{ opacity: 0, x: -16 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+        initial={rm ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={rm ? { opacity: 0 } : { opacity: 0 }}
+        transition={{ duration: rm ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
       >
         {children}
       </motion.div>
@@ -497,35 +624,9 @@ export function AuthStepTransition({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Back link — used to step back within a multi-step auth flow        */
-/* ------------------------------------------------------------------ */
-
-export function AuthBackLink({ onClick, label = 'Back' }: { onClick: () => void; label?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="focus-ring group mb-5 flex items-center gap-1.5 rounded text-sm font-medium text-text-secondary transition-colors hover:text-accent-text"
-    >
-      <ArrowLeft size={15} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
-      {label}
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Verification icon badge — used above the OTP step heading          */
+/*  Icon badge (kept for call sites that pass their own icon node)     */
 /* ------------------------------------------------------------------ */
 
 export function AuthIconBadge({ icon }: { icon: ReactNode }) {
-  return (
-    <motion.span
-      initial={{ scale: 0.6, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 340, damping: 22 }}
-      className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-subtle-border bg-accent-subtle text-accent-strong"
-    >
-      {icon}
-    </motion.span>
-  );
+  return <div className="vk-badge">{icon}</div>;
 }
