@@ -87,6 +87,7 @@ import { PinnedShortcuts } from '@/components/nav/PinnedShortcuts';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
 import { isPinned, visiblePinned } from '@/lib/navPrefs';
 import { loadStore, normalizeHref, recordVisit, saveStore, topFrequent } from '@/lib/navFrequent';
+import { buildPageCommands } from '@/lib/featureRegistry';
 import { LayoutGrid, Pin, PinOff } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
@@ -870,6 +871,20 @@ function AreaTabsHost() {
   );
 }
 
+/** Gives the Cmd+K palette every page this person can open, so search covers the whole menu, not a short curated list. */
+function PaletteHost() {
+  const { visible, label } = useNavModel();
+  const { i18n } = useTranslation('dashboard');
+  const hrefKey = visible.map((i) => i.href).join('|');
+  // Rebuilt only when the set of reachable pages or the language changes, not on every render.
+  const menuPages = useMemo(
+    () => buildPageCommands(visible, (item) => label(plainLabel(item.href, item.label))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hrefKey, i18n.language],
+  );
+  return <GlobalSearchPalette menuPages={menuPages} />;
+}
+
 export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -1234,7 +1249,7 @@ function DashboardChrome({
             <div className="no-print">
               <TaskReminderWatcher />
               <SupportDock />
-              <GlobalSearchPalette />
+              <PaletteHost />
               <AiAssistant />
               <NpsPrompt />
               <SurveyHost />
