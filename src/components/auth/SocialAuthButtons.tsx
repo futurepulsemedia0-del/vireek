@@ -1,21 +1,10 @@
-import { Fingerprint, Smartphone } from 'lucide-react';
+import { AuthIcon, type AuthIconName } from './AuthIcon';
+import { AuthSpinner } from './AuthParts';
 
 /**
- * Sign-in buttons that sit beside <GoogleButton> in AuthParts.tsx and share
- * its look: Phone (SMS code) and Passkey (WebAuthn).
+ * Sign-in buttons that sit beside <GoogleButton> in AuthParts.tsx and share its look
+ * (.vk-btn): Phone (SMS code) and Passkey (WebAuthn).
  */
-
-const BUTTON_CLASS =
-  'focus-ring group flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-bg-primary text-sm font-semibold text-text-primary transition-all duration-200 hover:border-accent/30 hover:bg-bg-tertiary hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60';
-
-function Spinner() {
-  return (
-    <svg className="animate-spin text-text-secondary" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
-  );
-}
-
 
 interface ButtonProps {
   onClick: () => void;
@@ -24,10 +13,12 @@ interface ButtonProps {
   label: string;
 }
 
+const icon = (name: AuthIconName) => <AuthIcon name={name} />;
+
 export function PhoneButton({ onClick, disabled, label }: { onClick: () => void; disabled: boolean; label: string }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={BUTTON_CLASS}>
-      <Smartphone size={18} aria-hidden="true" />
+    <button type="button" className="vk-btn" onClick={onClick} disabled={disabled}>
+      {icon('phone')}
       <span>{label}</span>
     </button>
   );
@@ -35,15 +26,22 @@ export function PhoneButton({ onClick, disabled, label }: { onClick: () => void;
 
 export function PasskeyButton({ onClick, loading, disabled, label }: ButtonProps) {
   return (
-    <button type="button" onClick={onClick} disabled={loading || disabled} className={BUTTON_CLASS}>
+    <button
+      type="button"
+      className="vk-btn"
+      onClick={loading ? undefined : onClick}
+      disabled={disabled && !loading}
+      aria-busy={loading || undefined}
+      aria-disabled={loading || undefined}
+    >
       {loading ? (
         <>
-          <Spinner />
+          <AuthSpinner />
           <span>Waiting for your passkey…</span>
         </>
       ) : (
         <>
-          <Fingerprint size={18} aria-hidden="true" />
+          {icon('key')}
           <span>{label}</span>
         </>
       )}
