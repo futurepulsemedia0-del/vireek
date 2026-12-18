@@ -1,0 +1,24 @@
+{
+  "dialogLabel": "Konto",
+  "fallbackName": "Konto",
+  "role": { "owner": "Inhaber", "member": "Teammitglied" },
+  "items": {
+    "myAccount": "Mein Konto",
+    "settings": "Einstellungen",
+    "billing": "Abrechnung & Tarif",
+    "team": "Team & Einladungen",
+    "navigationCenter": "Navigationszentrale",
+    "accessibility": "Barrierefreiheit",
+    "language": "Sprache",
+    "help": "Hilfe & Ressourcen",
+    "helpCenter": "Hilfecenter",
+    "shortcuts": "Tastenkürzel",
+    "whatsNew": "Neuigkeiten",
+    "status": "Systemstatus",
+    "signOut": "Abmelden"
+  },
+  "appearance": "Darstellung",
+  "back": "Zurück zum Kontomenü",
+  "language": { "title": "Sprache", "beta": "Beta", "changed": "Sprache auf {{name}} eingestellt" },
+  "help": { "title": "Hilfe & Ressourcen" }
+}
