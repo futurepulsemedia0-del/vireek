@@ -4,6 +4,7 @@
 #main > section:not(.sky-hero) h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); line-height: 1.1; text-wrap: balance; }
 #main > section:not(.sky-hero) h2 { font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.125rem); line-height: 1.2; text-wrap: balance; }
 #main > section:not(.sky-hero) p { text-wrap: pretty; }
+
 /* The small label above each title stays for screen readers only. */
 #main > section p.text-sm.font-medium.text-text-primary:has(+ h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #main > section p.text-sm.font-medium.text-text-primary + h2 { margin-top: 0; }
@@ -24,4 +25,20 @@
   #main ol:has([data-stack-content]) > li { position: static !important; margin: 0 !important; }
   #main ol:has([data-stack-content]) article { height: 100%; padding: 1.25rem; border: 1px solid rgb(var(--text-primary) / 0.12); border-radius: 0.625rem; }
   #main [data-stack-content] h3 { font-size: 1.125rem; }
+}
+
+/* Details: type, borders, controls and focus follow one system. */
+#main { --hair: rgb(var(--text-primary) / 0.12); }
+#main > section:not(.sky-hero) :is(h1, h2) { letter-spacing: -0.015em; }
+#main > section:not(.sky-hero) :is(h3, h4) { letter-spacing: -0.005em; text-wrap: balance; }
+#main :is(strong, td, th, dd, [class*='font-display'], [class*='tabular']) { font-variant-numeric: tabular-nums lining-nums; }
+#main > section + section:not(.bg-surface-inverse):not([class*='bg-']) { border-top: 1px solid rgb(var(--text-primary) / 0.07); }
+#main > section:not(.sky-hero) .border:not([class*='border-t']):not([class*='border-b']):not([class*='border-l']):not([class*='border-r']) { border-color: var(--hair); }
+#main > section:not(.sky-hero) a[class*='min-h-[44px]'], #main > section:not(.sky-hero) button[class*='min-h-[44px]'] {
+  border-radius: 0.5rem; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+#main > section:not(.sky-hero) :is(a, button, summary, [tabindex]):focus-visible { outline: 2px solid rgb(var(--text-primary)); outline-offset: 3px; }
+#main > section:not(.sky-hero) :is(img, picture) { border-radius: 0.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  #main > section:not(.sky-hero) :is(a, button)[class*='border'] { transition-property: background-color, border-color, color; transition-duration: 0.15s; }
 }
