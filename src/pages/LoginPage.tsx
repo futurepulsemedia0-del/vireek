@@ -1,7 +1,6 @@
 import { useState, FormEvent, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Mail, Lock, MailCheck, KeyRound, Sparkles, Smartphone } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
@@ -15,9 +14,16 @@ import {
   AuthLegalLine,
   AuthStepTransition,
   AuthBackLink,
-  AuthIconBadge,
+  AuthHead,
+  AuthStep,
+  AuthStack,
+  AuthFoot,
+  AuthButton,
+  AuthLinkButton,
+  AuthMore,
+  AuthLtr,
 } from '@/components/auth/AuthParts';
-import { AuthShowcase } from '@/components/auth/AuthShowcase';
+import { AuthIcon } from '@/components/auth/AuthIcon';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { PlatformEndorsement } from '@/components/brand/PlatformEndorsement';
 import { PasskeyButton, PhoneButton } from '@/components/auth/SocialAuthButtons';
@@ -419,69 +425,84 @@ export function LoginPage() {
     setPhoneNoAccount(false);
   };
 
+  const isMagic = signInMode === 'magic-link';
+
   return (
-    <AuthShell formMark={false} side={<AuthShowcase variant="login" />}>
+    <AuthShell variant="sky" loop={step === 'signin'}>
       <AuthStepTransition stepKey={step}>
         {step === 'confirm-email' ? (
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={<MailCheck size={22} />} />
-            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Verify your email</h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-              Your account needs one more step. We sent a 6-digit code and a confirmation link to{' '}
-              <span className="font-semibold text-text-primary">{pendingEmail}</span>.
-            </p>
-            <div className="mt-8 w-full">
-              <OtpEntry
-                length={6}
-                onVerify={handleVerifyConfirmOtp}
-                onResend={handleResendConfirmOtp}
-                externalSuccess={!!session}
-                onSuccessSettled={() => navigate(consumePostAuthRedirect(), { replace: true })}
-              />
-            </div>
-            <div className="mt-8">
-              <AuthBackLink onClick={backToSignIn} label="Back to sign in" />
-            </div>
-          </div>
-        ) : step === 'magic-link-sent' ? (
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={<Sparkles size={22} />} />
-            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Check your email</h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-              We sent a sign-in link to{' '}
-              <span className="font-semibold text-text-primary">{pendingEmail}</span>. Open it on
-              this device to finish signing in — no password needed.
-            </p>
-            <button
-              type="button"
-              onClick={async () => {
-                const result = await handleResendMagicLink();
-                toast(
-                  result.success ? 'Link resent — check your inbox.' : (result.error ?? 'Could not resend.'),
-                  result.success ? 'success' : 'error'
-                );
-              }}
-              className="focus-ring mt-6 text-sm font-semibold text-accent-text hover:underline"
+          <AuthStep>
+            <AuthHead
+              badge="mail"
+              title="Verify your email"
+              sub={
+                <>
+                  Your account needs one more step. We sent a 6-digit code and a confirmation link to{' '}
+                  <AuthLtr>{pendingEmail}</AuthLtr>.
+                </>
+              }
+            />
+            <OtpEntry
+              length={6}
+              onVerify={handleVerifyConfirmOtp}
+              onResend={handleResendConfirmOtp}
+              externalSuccess={!!session}
+              onSuccessSettled={() => navigate(consumePostAuthRedirect(), { replace: true })}
             >
-              Resend link
-            </button>
-            <div className="mt-8">
               <AuthBackLink onClick={backToSignIn} label="Back to sign in" />
-            </div>
-          </div>
+            </OtpEntry>
+          </AuthStep>
+        ) : step === 'magic-link-sent' ? (
+          <AuthStep>
+            <AuthHead
+              badge="link"
+              title="Check your email"
+              sub={
+                <>
+                  We sent a sign-in link to <AuthLtr>{pendingEmail}</AuthLtr>. Open it on this device to finish signing in — no
+                  password needed.
+                </>
+              }
+            />
+            <AuthStack>
+              <AuthButton
+                pri
+                onClick={async () => {
+                  const result = await handleResendMagicLink();
+                  toast(
+                    result.success ? 'Link resent — check your inbox.' : (result.error ?? 'Could not resend.'),
+                    result.success ? 'success' : 'error'
+                  );
+                }}
+              >
+                Resend link
+              </AuthButton>
+              <AuthBackLink onClick={backToSignIn} label="Back to sign in" />
+            </AuthStack>
+          </AuthStep>
         ) : step === 'phone-entry' ? (
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={<Smartphone size={22} />} />
-            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Sign in with your phone</h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-              Enter the mobile number on your account. We&rsquo;ll text you a 6-digit code.
-            </p>
-            <form onSubmit={handlePhoneSubmit} noValidate className="mt-8 w-full space-y-4 text-left">
+          <AuthStep>
+            <AuthHead
+              badge="phone"
+              title="Sign in with your phone"
+              sub="Enter the mobile number on your account. We’ll text you a 6-digit code."
+            />
+            {phoneNoAccount && (
+              <AuthBanner
+                type="info"
+                message={
+                  <>
+                    Homeowner? <Link to="/home/sign-in">Continue with Vireek Home</Link>. Business owner?{' '}
+                    <Link to="/signup">Create an account</Link>.
+                  </>
+                }
+              />
+            )}
+            <form onSubmit={handlePhoneSubmit} noValidate className="vk-form">
               <AuthInput
                 id="phone"
                 type="tel"
                 label="Mobile number"
-                icon={<Smartphone size={18} />}
                 autoComplete="tel"
                 autoFocus
                 value={phoneInput}
@@ -495,50 +516,37 @@ export function LoginPage() {
                 touched={phoneError !== ''}
                 isValid={toE164(phoneInput) !== null}
               />
-              {phoneNoAccount && (
-                <p className="text-sm text-text-secondary">
-                  Homeowner?{' '}
-                  <Link to="/home/sign-in" className="font-semibold text-accent-text hover:underline">
-                    Continue with Vireek Home
-                  </Link>
-                  . Business owner?{' '}
-                  <Link to="/signup" className="font-semibold text-accent-text hover:underline">
-                    Create an account
-                  </Link>
-                  .
-                </p>
-              )}
               <AuthSubmitButton
                 loading={phoneSending}
                 disabled={toE164(phoneInput) === null}
                 label="Send code"
                 loadingLabel="Sending code…"
               />
-              <p className="text-center text-xs text-text-muted">Message and data rates may apply.</p>
-            </form>
-            <div className="mt-8">
+              <p className="vk-help" style={{ textAlign: 'center' }}>
+                Message and data rates may apply.
+              </p>
               <AuthBackLink onClick={backToSignIn} label="Back to sign in" />
-            </div>
-          </div>
+            </form>
+          </AuthStep>
         ) : step === 'phone-otp' ? (
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={<Smartphone size={22} />} />
-            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Check your phone</h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-              We texted a 6-digit code to{' '}
-              <span className="font-semibold text-text-primary">{phoneE164}</span>.
-            </p>
-            <div className="mt-8 w-full">
-              <OtpEntry
-                length={6}
-                onVerify={handleVerifyPhoneOtp}
-                onResend={handleResendPhoneOtp}
-                onSuccessSettled={() =>
-                  navigate(phoneDestinationRef.current === 'home' ? '/home' : consumePostAuthRedirect(), { replace: true })
-                }
-              />
-            </div>
-            <div className="mt-8">
+          <AuthStep>
+            <AuthHead
+              badge="phone"
+              title="Check your phone"
+              sub={
+                <>
+                  We texted a 6-digit code to <AuthLtr>{phoneE164}</AuthLtr>.
+                </>
+              }
+            />
+            <OtpEntry
+              length={6}
+              onVerify={handleVerifyPhoneOtp}
+              onResend={handleResendPhoneOtp}
+              onSuccessSettled={() =>
+                navigate(phoneDestinationRef.current === 'home' ? '/home' : consumePostAuthRedirect(), { replace: true })
+              }
+            >
               <AuthBackLink
                 onClick={() => {
                   setStep('phone-entry');
@@ -546,46 +554,32 @@ export function LoginPage() {
                 }}
                 label="Wrong number? Go back"
               />
-            </div>
-          </div>
+            </OtpEntry>
+          </AuthStep>
         ) : step === 'device-otp' ? (
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={<KeyRound size={22} />} />
-            <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">New device detected</h1>
-            <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-              We don&rsquo;t recognize this browser. Enter the 6-digit code we sent to{' '}
-              <span className="font-semibold text-text-primary">{pendingEmail}</span> to finish signing in.
-            </p>
-            <div className="mt-8 w-full">
-              <OtpEntry
-                length={6}
-                onVerify={handleVerifyDeviceOtp}
-                onResend={handleResendDeviceOtp}
-                onSuccessSettled={() => navigate(consumePostAuthRedirect(), { replace: true })}
-              />
-            </div>
-            <div className="mt-8">
+          <AuthStep>
+            <AuthHead
+              badge="device"
+              title="New device detected"
+              sub={
+                <>
+                  We don’t recognize this browser. Enter the 6-digit code we sent to <AuthLtr>{pendingEmail}</AuthLtr> to finish
+                  signing in.
+                </>
+              }
+            />
+            <OtpEntry
+              length={6}
+              onVerify={handleVerifyDeviceOtp}
+              onResend={handleResendDeviceOtp}
+              onSuccessSettled={() => navigate(consumePostAuthRedirect(), { replace: true })}
+            >
               <AuthBackLink onClick={backToSignIn} label="Back to sign in" />
-            </div>
-          </div>
+            </OtpEntry>
+          </AuthStep>
         ) : (
           <>
-            {/* Heading */}
-            <div className="mb-8">
-              <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Welcome back</h1>
-              <p className="mt-1.5 text-sm text-text-secondary">
-                Sign in to your Vireek account to manage calls, leads, and bookings.
-              </p>
-            </div>
-
-            <GoogleButton
-              onClick={handleGoogleSignIn}
-              loading={googleLoading}
-              disabled={submitting || passkeyLoading}
-              label="Continue with Google"
-            />
-
-            <AuthDivider />
+            <AuthHead title="Welcome back" sub="Sign in to your Vireek account to manage calls, leads, and bookings." />
 
             {/* Banners */}
             <AnimatePresence>
@@ -596,94 +590,88 @@ export function LoginPage() {
                   onDismiss={() => setPasswordResetBanner(false)}
                 />
               )}
-              {authError && (
-                <AuthBanner type="error" message={authError} onDismiss={() => setAuthError('')} />
-              )}
-              {showSuccess && (
-                <AuthBanner type="success" message="Signed in successfully! Redirecting…" />
-              )}
+              {authError && <AuthBanner type="error" message={authError} onDismiss={() => setAuthError('')} />}
+              {showSuccess && <AuthBanner type="success" message="Signed in successfully! Redirecting…" />}
             </AnimatePresence>
 
-            {/* Form */}
-            <form onSubmit={signInMode === 'password' ? handleSignIn : handleMagicLinkRequest} noValidate className="space-y-4">
-              <AuthInput
-                id="email"
-                type="email"
-                label="Email address"
-                icon={<Mail size={18} />}
-                autoComplete={passkeysAvailable ? 'username webauthn' : 'email'}
-                autoFocus
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (emailTouched) validateEmail();
-                }}
-                onBlur={handleEmailBlur}
-                placeholder="you@company.com"
-                error={emailError}
-                touched={emailTouched}
-                isValid={EMAIL_REGEX.test(email.trim())}
+            <div className="vk-form">
+              <GoogleButton
+                onClick={handleGoogleSignIn}
+                loading={googleLoading}
+                disabled={submitting || passkeyLoading}
+                label="Continue with Google"
               />
+              <AuthDivider />
 
-              {signInMode === 'password' && (
-                <>
-                  <AuthInput
-                    id="password"
-                    type="password"
-                    label="Password"
-                    icon={<Lock size={18} />}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setPasswordError('');
+              <form onSubmit={signInMode === 'password' ? handleSignIn : handleMagicLinkRequest} noValidate className="vk-form">
+                <AuthInput
+                  id="email"
+                  type="email"
+                  label="Email address"
+                  check
+                  autoComplete={passkeysAvailable ? 'username webauthn' : 'email'}
+                  autoFocus
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailTouched) validateEmail();
+                  }}
+                  onBlur={handleEmailBlur}
+                  placeholder="you@company.com"
+                  error={emailError}
+                  touched={emailTouched}
+                  isValid={EMAIL_REGEX.test(email.trim())}
+                />
+
+                {!isMagic && (
+                  <>
+                    <AuthInput
+                      id="password"
+                      type="password"
+                      label="Password"
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setPasswordError('');
+                      }}
+                      error={passwordError}
+                      touched={!!passwordError}
+                      placeholder="Enter your password"
+                      showPasswordToggle
+                    />
+
+                    {/* Remember + forgot */}
+                    <div className="vk-row" style={{ marginBlock: '-8px' }}>
+                      <label className="vk-check">
+                        <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+                        Remember me
+                      </label>
+                      <AuthLinkButton to="/forgot-password">Forgot password?</AuthLinkButton>
+                    </div>
+                  </>
+                )}
+
+                <AuthSubmitButton
+                  loading={isMagic ? magicLinkSending : submitting}
+                  disabled={googleLoading}
+                  label={isMagic ? 'Send Magic Link' : 'Sign In'}
+                  loadingLabel={isMagic ? 'Sending link…' : deviceChecking ? 'Checking device…' : 'Signing in…'}
+                />
+
+                {isMagic && (
+                  <AuthLinkButton
+                    onClick={() => {
+                      setSignInMode('password');
+                      setAuthError('');
                     }}
-                    error={passwordError}
-                    touched={!!passwordError}
-                    placeholder="Enter your password"
-                    showPasswordToggle
-                  />
+                  >
+                    Sign in with a password instead
+                  </AuthLinkButton>
+                )}
+              </form>
 
-                  {/* Remember + forgot */}
-                  <div className="flex items-center justify-between">
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-text-secondary select-none">
-                      <input
-                        type="checkbox"
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                        className="h-4 w-4 rounded border-border accent-accent"
-                      />
-                      Remember me
-                    </label>
-                    <Link
-                      to="/forgot-password"
-                      className="focus-ring rounded text-sm font-medium text-accent-text transition-colors hover:underline"
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                </>
-              )}
-
-              <AuthSubmitButton
-                loading={signInMode === 'password' ? submitting : magicLinkSending}
-                disabled={googleLoading}
-                label={signInMode === 'password' ? 'Sign In' : 'Send Magic Link'}
-                loadingLabel={
-                  signInMode === 'password'
-                    ? deviceChecking
-                      ? 'Checking device…'
-                      : 'Signing in…'
-                    : 'Sending link…'
-                }
-              />
-            </form>
-
-            <details className="mt-5 text-center">
-              <summary className="focus-ring cursor-pointer rounded text-sm font-medium text-text-secondary hover:text-accent-text">
-                Other ways to sign in
-              </summary>
-              <div className="mt-3 space-y-3">
+              <AuthMore summary="Other ways to sign in">
                 {passkeysAvailable && (
                   <PasskeyButton
                     onClick={handlePasskeySignIn}
@@ -700,34 +688,32 @@ export function LoginPage() {
                   disabled={submitting || passkeyLoading || googleLoading}
                   label="Sign in with phone"
                 />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSignInMode((m) => (m === 'password' ? 'magic-link' : 'password'));
-                    setAuthError('');
-                  }}
-                  className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent-text"
-                >
-                  {signInMode === 'password' ? 'Sign in with a magic link instead' : 'Sign in with a password instead'}
-                </button>
-                <Link to="/sso-login" className="focus-ring block w-full text-center text-sm font-medium text-text-secondary hover:text-accent-text">
+                {!isMagic && (
+                  <AuthButton
+                    icon={<AuthIcon name="link" />}
+                    onClick={() => {
+                      setSignInMode('magic-link');
+                      setAuthError('');
+                    }}
+                  >
+                    Sign in with a magic link instead
+                  </AuthButton>
+                )}
+                <AuthButton to="/sso-login" icon={<AuthIcon name="building" />}>
                   Sign in with company SSO
-                </Link>
-              </div>
-            </details>
-
-            {/* Footer */}
-            <div className="mt-8 border-t border-border pt-6 text-center">
-              <p className="text-sm text-text-secondary">
-                Don&rsquo;t have an account?{' '}
-                <Link to="/signup" className="font-semibold text-accent-text transition-colors hover:underline">
-                  Create account
-                </Link>
-              </p>
+                </AuthButton>
+              </AuthMore>
             </div>
 
-            <AuthLegalLine />
-            <PlatformEndorsement className="mt-3 text-center text-xs text-text-muted" />
+            <AuthFoot>
+              <p>
+                Don’t have an account? <AuthLinkButton to="/signup">Create account</AuthLinkButton>
+              </p>
+              <AuthLegalLine />
+              <div className="vk-endorse">
+                <PlatformEndorsement />
+              </div>
+            </AuthFoot>
           </>
         )}
       </AuthStepTransition>
