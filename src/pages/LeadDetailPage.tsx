@@ -29,6 +29,7 @@ import { Skeleton } from '@/components/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
 import { supabase, type Lead } from '@/lib/supabase';
+import { filledChip } from '@/lib/onFill';
 import { fetchAggregateHistory } from '@/lib/activityLedger';
 import {
   CHANNEL_OPTIONS,
@@ -526,7 +527,7 @@ export function LeadDetailPage() {
                   aria-pressed={lead.stage === s.key}
                   onClick={() => handleStage(s.key)}
                   className={`focus-ring rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                    lead.stage === s.key ? `${s.dot} text-white` : 'bg-bg-tertiary text-text-secondary hover:text-text-primary'
+                    lead.stage === s.key ? filledChip(s.dot) : 'bg-bg-tertiary text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {s.label}
