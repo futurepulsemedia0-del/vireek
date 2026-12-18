@@ -431,7 +431,8 @@ export function AuthShell({
   const kind = v === 'topo' || v === 'tide' ? 'film' : v === 'story' ? 'story' : 'quiet';
   const saveData = typeof navigator !== 'undefined' && !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const showSmallTopo = !desk && v === 'topo' && AUTH_TOPO_ON_SMALL_SCREENS && !saveData;
-  const showMarkInColumn = !desk || kind === 'quiet';
+  /* sign-in (topo): no mark above the form on phones / tablets, only the animated contour frame behind it */
+  const showMarkInColumn = (!desk || kind === 'quiet') && v !== 'topo';
 
   return (
     <div ref={appRef} className="vk-app" data-h={h} data-rm={rm ? '' : undefined}>
@@ -459,7 +460,6 @@ export function AuthShell({
                     intro="once"
                     interactive={!rm}
                     loop={loop}
-                    curl={v !== 'topo'}
                     decorative
                   />
                 </div>
