@@ -102,18 +102,18 @@ export function RegionalSettingsCard() {
           </select>
         </label>
         <label className="text-sm">
-          <span className={label}>{t('format.timeZoneLabel')}</span>
+          <span className={label}>{t('format.timeZoneLabel', { defaultValue: 'Time zone' })}</span>
           <select className={field} value={draft.timeZone ?? ''} onChange={(e) => set('timeZone', e.target.value || null)}>
-            <option value="">{t('format.timeZoneViewer')}</option>
+            <option value="">{t('format.timeZoneViewer', { defaultValue: 'Local time of whoever is viewing' })}</option>
             {TIME_ZONES.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
           </select>
         </label>
         <label className="text-sm">
-          <span className={label}>{t('format.hourCycleLabel')}</span>
+          <span className={label}>{t('format.hourCycleLabel', { defaultValue: 'Time format' })}</span>
           <select className={field} value={draft.hourCycle} onChange={(e) => set('hourCycle', e.target.value as RegionalSettings['hourCycle'])}>
-            <option value="auto">{t('format.hourCycleAuto')}</option>
-            <option value="12h">{t('format.hourCycle12')}</option>
-            <option value="24h">{t('format.hourCycle24')}</option>
+            <option value="auto">{t('format.hourCycleAuto', { defaultValue: 'Automatic (by region)' })}</option>
+            <option value="12h">{t('format.hourCycle12', { defaultValue: '12-hour (3:00 PM)' })}</option>
+            <option value="24h">{t('format.hourCycle24', { defaultValue: '24-hour (15:00)' })}</option>
           </select>
         </label>
       </fieldset>
