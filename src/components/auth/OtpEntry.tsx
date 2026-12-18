@@ -1,24 +1,18 @@
-import {
-  useCallback,
-  Fragment,
-  useEffect,
-  useRef,
-  useState,
-  ClipboardEvent,
-  KeyboardEvent,
-  ChangeEvent,
-} from 'react';
-import './otp-entry.css';
+import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type ClipboardEvent, type FormEvent, type ReactNode } from 'react';
+import { AuthIcon } from './AuthIcon';
+import '@/styles/auth-design.css';
 
+/** Kept for existing imports. 'error' covers both "wrong" and "expired" codes. */
 export type OtpStatus = 'idle' | 'verifying' | 'success' | 'error';
+type BoxState = 'idle' | 'verifying' | 'success' | 'wrong' | 'expired' | 'resent';
 
 interface OtpEntryProps {
   /** Number of digit boxes. Default 6 (matches Supabase's default email OTP length). */
   length?: number;
   /**
-   * Called once all boxes are filled. Return `{ success: true }` to play the
-   * success animation, or `{ success: false, error }` to shake and show the
-   * message. Throwing is treated the same as returning `success: false`.
+   * Called once all boxes are filled (or when the person presses Verify). Return `{ success: true }` to play
+   * the success animation, or `{ success: false, error }` to show the message. Throwing is treated the same
+   * as returning `success: false`.
    */
   onVerify: (code: string) => Promise<{ success: boolean; error?: string }>;
   /** Called when the person asks to resend the code. */
@@ -26,22 +20,30 @@ interface OtpEntryProps {
   /** Seconds before "Resend code" becomes clickable again. Default 45. */
   resendCooldownSeconds?: number;
   /**
-   * Set to true to jump straight to the success animation without the user
-   * typing anything — e.g. when a magic link was clicked in another tab on
-   * the same device and Supabase has already created a session for them.
+   * Set to true to jump straight to the success animation without the user typing anything — e.g. when a
+   * magic link was clicked in another tab on the same device and Supabase has already created a session.
    */
   externalSuccess?: boolean;
   /** Fired after the success animation has finished playing. Navigate here. */
   onSuccessSettled?: () => void;
-  /** Small status line shown under the boxes when idle (e.g. "Enter the 6-digit code"). */
+  /** Optional status line shown under the boxes while idle. The design shows none by default. */
   idleHint?: string;
   autoFocus?: boolean;
+  /** Label above the boxes. */
+  label?: string;
+  /** Extra centered actions rendered under "Resend code" (e.g. a back link). */
+  children?: ReactNode;
 }
 
-const SUCCESS_SETTLE_MS = 900;
-const ERROR_RESET_MS = 900;
-const RING_RADIUS = 7;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+const SUCCESS_SETTLE_MS = 1100;
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+const toAsciiDigits = (s: string): string =>
+  s
+    .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
+    .replace(/\D/g, '');
 
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -55,295 +57,247 @@ export function OtpEntry({
   resendCooldownSeconds = 45,
   externalSuccess = false,
   onSuccessSettled,
-  idleHint = 'Enter the 6-digit code',
+  idleHint = '',
   autoFocus = true,
+  label = '6-digit code',
+  children,
 }: OtpEntryProps) {
-  const [digits, setDigits] = useState<string[]>(() => Array(length).fill(''));
-  const [status, setStatus] = useState<OtpStatus>('idle');
-  const [message, setMessage] = useState(idleHint);
-  const [activeIndex, setActiveIndex] = useState<number | null>(autoFocus ? 0 : null);
+  const uid = useId();
+  const inputId = `${uid}-otp`;
+  const msgId = `${uid}-otp-msg`;
+  const [code, setCode] = useState('');
+  const [state, setState] = useState<BoxState>('idle');
+  const [message, setMessage] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(resendCooldownSeconds);
   const [resending, setResending] = useState(false);
 
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
   const verifyingRef = useRef(false);
   const settledRef = useRef(false);
-  const resetTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+
+  const later = (fn: () => void, ms: number) => {
+    timersRef.current.push(setTimeout(fn, ms));
+  };
+  useEffect(
+    () => () => {
+      timersRef.current.forEach(clearTimeout);
+    },
+    []
+  );
 
   // Countdown for resend.
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (secondsLeft <= 0) return undefined;
     const t = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(t);
   }, [secondsLeft]);
 
   useEffect(() => {
-    if (autoFocus) inputRefs.current[0]?.focus();
+    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-    };
-  }, []);
-
-  const clearAndRefocus = useCallback(() => {
-    setDigits(Array(length).fill(''));
-    setActiveIndex(0);
-    requestAnimationFrame(() => inputRefs.current[0]?.focus());
-  }, [length]);
-
-  const runVerify = useCallback(
-    async (code: string) => {
-      if (verifyingRef.current) return;
-      verifyingRef.current = true;
-      setStatus('verifying');
-      setActiveIndex(null);
-      try {
-        const result = await onVerify(code);
-        if (result.success) {
-          setStatus('success');
-          setMessage('Code verified');
-          settledRef.current = false;
-          setTimeout(() => {
-            if (!settledRef.current) {
-              settledRef.current = true;
-              onSuccessSettled?.();
-            }
-          }, SUCCESS_SETTLE_MS);
-        } else {
-          setStatus('error');
-          setMessage(result.error || "That code isn't right — try again.");
-          resetTimerRef.current = setTimeout(() => {
-            setStatus('idle');
-            setMessage(idleHint);
-            clearAndRefocus();
-          }, ERROR_RESET_MS);
-        }
-      } catch {
-        setStatus('error');
-        setMessage('Something went wrong verifying that code. Try again.');
-        resetTimerRef.current = setTimeout(() => {
-          setStatus('idle');
-          setMessage(idleHint);
-          clearAndRefocus();
-        }, ERROR_RESET_MS);
-      } finally {
-        verifyingRef.current = false;
-      }
-    },
-    [onVerify, onSuccessSettled, idleHint, clearAndRefocus]
-  );
-
-  // External success (e.g. same-device magic link clicked in another tab).
-  useEffect(() => {
-    if (!externalSuccess) return;
-    if (status === 'success') return;
-    setDigits((prev) => (prev.every((d) => d) ? prev : Array(length).fill('•')));
-    setStatus('success');
-    setMessage('Verified — signing you in…');
-    setActiveIndex(null);
+  const settle = useCallback(() => {
     settledRef.current = false;
-    const t = setTimeout(() => {
+    later(() => {
       if (!settledRef.current) {
         settledRef.current = true;
         onSuccessSettled?.();
       }
     }, SUCCESS_SETTLE_MS);
-    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onSuccessSettled]);
+
+  const fail = useCallback((text: string, expired: boolean) => {
+    setState(expired ? 'expired' : 'wrong');
+    setMessage(text);
+    setCode('');
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+  }, []);
+
+  const runVerify = useCallback(
+    async (value: string) => {
+      if (verifyingRef.current) return;
+      verifyingRef.current = true;
+      setState('verifying');
+      setMessage('');
+      try {
+        const result = await onVerify(value);
+        if (result.success) {
+          setState('success');
+          setMessage('Verified — signing you in…');
+          settle();
+        } else {
+          const text = result.error || "That code isn't right — try again.";
+          fail(text, /expired/i.test(text));
+        }
+      } catch {
+        fail('Something went wrong verifying that code. Try again.', false);
+      } finally {
+        verifyingRef.current = false;
+      }
+    },
+    [onVerify, settle, fail]
+  );
+
+  // External success (e.g. same-device magic link clicked in another tab).
+  useEffect(() => {
+    if (!externalSuccess || state === 'success') return undefined;
+    setCode('•'.repeat(length));
+    setState('success');
+    setMessage('Verified — signing you in…');
+    settle();
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalSuccess]);
 
-  const commit = useCallback(
-    (next: string[]) => {
-      setDigits(next);
-      if (next.every((d) => d.length === 1)) {
-        runVerify(next.join(''));
-      }
-    },
-    [runVerify]
-  );
+  const locked = state === 'verifying' || state === 'success';
 
-  const handleChange = (idx: number) => (e: ChangeEvent<HTMLInputElement>) => {
-    if (status === 'verifying' || status === 'success') return;
-    if (status === 'error') {
-      setStatus('idle');
-      setMessage(idleHint);
+  const apply = (raw: string) => {
+    if (locked) return;
+    const next = toAsciiDigits(raw).slice(0, length);
+    if (state !== 'idle') {
+      setState('idle');
+      setMessage('');
     }
-    const raw = e.target.value.replace(/[^0-9]/g, '');
-    if (!raw) {
-      const next = [...digits];
-      next[idx] = '';
-      commit(next);
-      return;
-    }
-    // Handle fast mobile autofill dropping the whole code into one box.
-    if (raw.length > 1) {
-      const chars = raw.slice(0, length).split('');
-      const next = Array(length).fill('');
-      chars.forEach((c, i) => (next[i] = c));
-      commit(next);
-      const lastFilled = Math.min(chars.length, length - 1);
-      setActiveIndex(lastFilled);
-      inputRefs.current[lastFilled]?.focus();
-      return;
-    }
-    const next = [...digits];
-    next[idx] = raw;
-    commit(next);
-    if (idx < length - 1) {
-      setActiveIndex(idx + 1);
-      inputRefs.current[idx + 1]?.focus();
-      inputRefs.current[idx + 1]?.select();
-    }
+    setCode(next);
+    if (next.length === length) void runVerify(next);
   };
 
-  const handleKeyDown = (idx: number) => (e: KeyboardEvent<HTMLInputElement>) => {
-    if (status === 'verifying' || status === 'success') return;
-    if (e.key === 'Backspace') {
-      if (!digits[idx] && idx > 0) {
-        e.preventDefault();
-        const next = [...digits];
-        next[idx - 1] = '';
-        setDigits(next);
-        setActiveIndex(idx - 1);
-        inputRefs.current[idx - 1]?.focus();
-      } else if (digits[idx]) {
-        const next = [...digits];
-        next[idx] = '';
-        setDigits(next);
-      }
-      if (status === 'error') {
-        setStatus('idle');
-        setMessage(idleHint);
-      }
-    } else if (e.key === 'ArrowLeft' && idx > 0) {
-      e.preventDefault();
-      setActiveIndex(idx - 1);
-      inputRefs.current[idx - 1]?.focus();
-    } else if (e.key === 'ArrowRight' && idx < length - 1) {
-      e.preventDefault();
-      setActiveIndex(idx + 1);
-      inputRefs.current[idx + 1]?.focus();
-    }
-  };
-
-  const handlePaste = (e: ClipboardEvent<HTMLInputElement>) => {
+  const onChange = (e: ChangeEvent<HTMLInputElement>) => apply(e.target.value);
+  const onPaste = (e: ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
-    if (status === 'verifying' || status === 'success') return;
-    const text = e.clipboardData.getData('text') || '';
-    const chars = text.replace(/[^0-9]/g, '').slice(0, length).split('');
-    if (!chars.length) return;
-    const next = Array(length).fill('');
-    chars.forEach((c, i) => (next[i] = c));
-    commit(next);
-    const lastFilled = Math.min(chars.length, length - 1);
-    setActiveIndex(lastFilled);
-    inputRefs.current[lastFilled]?.focus();
+    apply(e.clipboardData.getData('text') || '');
+  };
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (locked) return;
+    if (code.length === length) void runVerify(code);
+    else inputRef.current?.focus();
   };
 
   const handleResend = async () => {
-    if (secondsLeft > 0 || resending) return;
+    if (secondsLeft > 0 || resending || locked) return;
     setResending(true);
     try {
       const result = await onResend();
       if (result.success) {
+        setCode('');
+        setState('resent');
         setMessage('New code sent — check your inbox');
         setSecondsLeft(resendCooldownSeconds);
-        clearAndRefocus();
-        setStatus('idle');
+        requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
       } else {
+        setState('wrong');
         setMessage(result.error || "Couldn't resend the code. Try again shortly.");
       }
     } catch {
+      setState('wrong');
       setMessage("Couldn't resend the code. Try again shortly.");
     } finally {
       setResending(false);
     }
   };
 
-  const boxesFilled = status === 'success';
+  const boxState: BoxState = state;
+  const cur = Math.min(code.length, length - 1);
+  const status: OtpStatus = state === 'verifying' ? 'verifying' : state === 'success' ? 'success' : state === 'wrong' || state === 'expired' ? 'error' : 'idle';
+
+  const msgNode =
+    state === 'wrong' ? (
+      <span className="vk-err" role="alert">
+        <AuthIcon name="alert" />
+        <span>{message}</span>
+      </span>
+    ) : state === 'expired' ? (
+      <span className="vk-err" role="alert">
+        <AuthIcon name="clock" />
+        <span>{message || 'This code has expired. Send a new one below.'}</span>
+      </span>
+    ) : state === 'success' ? (
+      <span className="vk-okmsg">
+        <AuthIcon name="check" />
+        <span>{message}</span>
+      </span>
+    ) : state === 'verifying' ? (
+      <span className="vk-help">Verifying…</span>
+    ) : state === 'resent' ? (
+      <span className="vk-okmsg">
+        <AuthIcon name="check" />
+        <span>{message}</span>
+      </span>
+    ) : idleHint ? (
+      <span className="vk-help">{idleHint}</span>
+    ) : null;
 
   return (
-    <div className={`vrk-authotp vrk-authotp--${status}`}>
-      <div className="vrk-authotp-boxes" role="group" aria-label="One-time verification code">
-        <span className="vrk-authotp-ripple" aria-hidden="true" />
-        {digits.map((d, i) => (
-          <Fragment key={i}>
-          {i === Math.floor(length / 2) && <span className="vrk-authotp-divider" aria-hidden="true" />}
-          <div className="vrk-authotp-box-wrap">
-            <div
-              className={[
-                'vrk-authotp-box',
-                d && !boxesFilled ? 'vrk-authotp-box--filled' : '',
-                activeIndex === i ? 'vrk-authotp-box--active' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <span className="vrk-authotp-caret" aria-hidden="true" />
-              <input
-                ref={(el) => (inputRefs.current[i] = el)}
-                className="vrk-authotp-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                pattern="[0-9]*"
-                maxLength={1}
-                value={boxesFilled ? '' : d}
-                disabled={status === 'verifying' || status === 'success'}
-                onChange={handleChange(i)}
-                onKeyDown={handleKeyDown(i)}
-                onPaste={handlePaste}
-                onFocus={() => setActiveIndex(i)}
-                aria-label={`Digit ${i + 1} of ${length}`}
-              />
-              <svg className="vrk-authotp-check" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7" />
-              </svg>
-            </div>
+    <form className="vk-form vk-scope" data-otp-status={status} onSubmit={onSubmit} noValidate>
+      <div className="vk-field">
+        <label className="vk-lab" htmlFor={inputId}>
+          {label}
+        </label>
+        <div className="vk-otp" data-st={boxState}>
+          <input
+            ref={inputRef}
+            id={inputId}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]*"
+            maxLength={length}
+            value={code}
+            readOnly={locked}
+            onChange={onChange}
+            onPaste={onPaste}
+            aria-invalid={state === 'wrong' || state === 'expired' ? true : undefined}
+            aria-describedby={msgId}
+          />
+          <div className="vk-otp-boxes" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${length}, 1fr)` }}>
+            {Array.from({ length }, (_, i) => (
+              <span key={i} className={i === cur ? 'cur' : ''}>
+                <b style={{ ['--i' as string]: i }}>{code[i] ?? ''}</b>
+              </span>
+            ))}
           </div>
-          </Fragment>
-        ))}
+          <i className="vk-otp-dot" aria-hidden="true" />
+        </div>
+        <p className="vk-otp-msg" id={msgId} role="status" aria-live="polite">
+          {msgNode}
+        </p>
       </div>
 
-      <div className="vrk-authotp-status" role="status" aria-live="polite">
-        {status === 'verifying' && (
-          <svg className="vrk-authotp-spinner" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-          </svg>
-        )}
-        {status !== 'verifying' && <span className="vrk-authotp-status-dot" />}
-        <span>{status === 'verifying' ? 'Verifying…' : message}</span>
-      </div>
-
-      <div className="vrk-authotp-resend">
-        {secondsLeft > 0 ? (
-          <p className="vrk-authotp-resend-wait" role="timer" aria-live="off">
-            <svg className="vrk-authotp-ring" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <circle className="vrk-authotp-ring-track" cx="9" cy="9" r={RING_RADIUS} fill="none" strokeWidth="2" />
-              <circle
-                className="vrk-authotp-ring-fill"
-                cx="9"
-                cy="9"
-                r={RING_RADIUS}
-                fill="none"
-                strokeWidth="2"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={RING_CIRCUMFERENCE * (1 - secondsLeft / Math.max(1, resendCooldownSeconds))}
-              />
-            </svg>
-            <span>
-              Resend code in <strong>{formatClock(secondsLeft)}</strong>
-            </span>
-          </p>
+      <button
+        type="submit"
+        className="vk-btn pri"
+        disabled={state === 'success'}
+        aria-busy={state === 'verifying' || undefined}
+        aria-disabled={state === 'verifying' || undefined}
+      >
+        {state === 'verifying' ? (
+          <>
+            <AuthIcon name="spin" className="vk-spin" />
+            <span>Verifying…</span>
+          </>
         ) : (
-          <button type="button" onClick={handleResend} disabled={resending} className="vrk-authotp-resend-btn">
-            {resending ? 'Sending…' : 'Resend code'}
-          </button>
+          <span>Verify</span>
         )}
+      </button>
+
+      <div className="vk-stack">
+        <button
+          type="button"
+          className="vk-link-btn"
+          onClick={handleResend}
+          aria-disabled={secondsLeft > 0 || resending || undefined}
+          style={secondsLeft > 0 ? { opacity: 0.7 } : undefined}
+        >
+          <span>{resending ? 'Sending…' : 'Resend code'}</span>{' '}
+          <span className="vk-tn" dir="ltr">
+            {secondsLeft > 0 ? formatClock(secondsLeft) : ''}
+          </span>
+        </button>
+        {children}
       </div>
-    </div>
+    </form>
   );
 }
