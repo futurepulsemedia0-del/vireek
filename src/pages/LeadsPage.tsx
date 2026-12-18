@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { SavedViewsBar, type AppliedViewExtras } from '@/components/SavedViewsBar';
 import { CustomFieldsEditor, CustomFieldsPanel, CustomFieldBadgesAuto, CustomFilterBar } from '@/components/custom-fields/CustomFieldWidgets';
 import { useCustomFieldDefs, useCustomDataSync } from '@/lib/customFieldsApi';
+import { filledChip } from '@/lib/onFill';
 import { matchesCustomFilters, sanitizeCustomData, validateCustomData, type CustomData, type CustomFilters } from '@/lib/customFields';
 import { ColumnPicker } from '@/components/ColumnPicker';
 import {
@@ -1709,7 +1710,7 @@ const undoable = useUndoableActions();
                         </td>
                       )}
                       <td className="px-4 py-3">
-                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${ALL_STATUSES.find((s) => s.key === job.job_status)?.color ?? 'bg-static-black'} text-white`}>
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${filledChip(ALL_STATUSES.find((s) => s.key === job.job_status)?.color ?? 'bg-static-black')}`}>
                           {ALL_STATUSES.find((s) => s.key === job.job_status)?.label ?? job.job_status}
                         </span>
                       </td>
