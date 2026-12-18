@@ -100,7 +100,6 @@ export function SystemHealthStrip() {
           className={`text-sm ${summary ? STATE_UI[summary.overall].text : 'text-text-secondary'}`}
         >
           {status === 'loading' && 'Checking…'}
-          {status === 'error' && 'Could not run health checks'}
           {status === 'ready' && summary?.headline}
         </span>
         <span className="ml-auto flex items-center gap-2 text-xs text-text-secondary">
