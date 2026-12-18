@@ -397,7 +397,9 @@ export function SiteHeader() {
                   </>
               ) : (
                 <>
-                  <ThemeWaveToggle size="nav" rounded="full" />
+                  <span className="hidden sm:inline-flex">
+                    <ThemeWaveToggle size="nav" rounded="full" />
+                    </span>
                   <TabletCta />
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
                 </>
