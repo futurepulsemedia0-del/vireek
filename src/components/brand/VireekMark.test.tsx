@@ -46,15 +46,15 @@ describe('<VireekMark />', () => {
   it('renders the settled network when animation is off', () => {
     const svg = render(<VireekMark animated={false} size={96} />).container.querySelector('svg')!;
     expect(svg.hasAttribute('data-still')).toBe(true);
-    expect(svg.querySelectorAll('.vk-spoke')).toHaveLength(4);
-    expect(svg.querySelector('.vk-main')!.getAttribute('d')).toContain('C120 198 120 198 120 198');
+    expect(svg.querySelectorAll('.vks-spoke')).toHaveLength(4);
+    expect(svg.querySelector('.vks-main')!.getAttribute('d')).toContain('C120 198 120 198 120 198');
   });
 
   it('falls back to the plain V (no network, no motion) under 32px', () => {
     const svg = render(<VireekMark size={24} />).container.querySelector('svg')!;
     expect(svg.hasAttribute('data-still')).toBe(true);
-    expect(svg.querySelectorAll('.vk-link')).toHaveLength(0);
-    expect(svg.querySelector('.vk-main')!.getAttribute('d')).toContain('C120 196 120 196 120 196');
+    expect(svg.querySelectorAll('.vks-link')).toHaveLength(0);
+    expect(svg.querySelector('.vks-main')!.getAttribute('d')).toContain('C120 196 120 196 120 196');
   });
 
   it('respects prefers-reduced-motion', () => {
@@ -69,14 +69,14 @@ describe('<VireekMark />', () => {
     const { container, unmount } = render(<VireekMark size={160} />);
     const svg = container.querySelector('svg')!;
     expect(svg.hasAttribute('data-still')).toBe(false);
-    expect((svg.querySelector('.vk-main') as SVGPathElement).style.strokeDashoffset).toBe('1');
+    expect((svg.querySelector('.vks-main') as SVGPathElement).style.strokeDashoffset).toBe('1');
     expect(() => unmount()).not.toThrow();
   });
 
   it('intro="once" skips the intro after it was seen this session', () => {
     window.sessionStorage.setItem('vireek:mark-intro-seen', '1');
     const { container } = render(<VireekMark size={160} intro="once" />);
-    const main = container.querySelector('.vk-main') as SVGPathElement;
+    const main = container.querySelector('.vks-main') as SVGPathElement;
     expect(main.style.strokeDashoffset).toBe('');
   });
 
@@ -99,10 +99,10 @@ describe('<VireekMark />', () => {
       cbs.shift()!(t);
     }
     const svg = container.querySelector('svg')!;
-    const main = svg.querySelector('.vk-main') as SVGPathElement;
+    const main = svg.querySelector('.vks-main') as SVGPathElement;
     expect(main.style.strokeDasharray).toBe('none');
-    expect(svg.querySelector('g')!.hasAttribute('display')).toBe(false);
-    const scale = Number(/scale\(([\d.]+)\)/.exec(svg.querySelector('g')!.getAttribute('transform') ?? '')?.[1]);
+    expect(svg.querySelector('.vks-net')!.hasAttribute('display')).toBe(false);
+    const scale = Number(/scale\(([\d.]+)\)/.exec(svg.querySelector('.vks-net')!.getAttribute('transform') ?? '')?.[1]);
     expect(scale).toBeGreaterThan(0.99);
     expect(scale).toBeLessThan(1.01);
     expect(window.sessionStorage.getItem('vireek:mark-intro-seen')).toBe('1');
