@@ -145,6 +145,8 @@ function AccordionRow({
   );
 }
 
+const FAQ_TAB_ON = "border-border bg-bg-tertiary text-text-primary before:absolute before:inset-y-3 before:start-0 before:w-[3px] before:rounded-full before:bg-surface-inverse before:content-['']"; // surface-ok: before: is an empty 3px indicator bar (content-''), it carries no text
+
 /** Desktop: vertical tabs (WAI-ARIA tabs pattern, arrow keys + Home/End) and one fixed-height answer panel. */
 function FaqSplit({
   faqs,
@@ -209,7 +211,7 @@ function FaqSplit({
               onClick={() => onSelect(i)}
               className={`focus-ring group relative flex min-h-[52px] w-full items-center justify-between gap-4 rounded-xl border px-5 py-2.5 text-start transition-colors duration-200 motion-reduce:transition-none ${
                 on
-                  ? "border-border bg-bg-tertiary text-text-primary before:absolute before:inset-y-3 before:start-0 before:w-[3px] before:rounded-full before:bg-surface-inverse before:content-['']"
+                  ? FAQ_TAB_ON
                   : 'border-transparent text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
               }`}
             >
