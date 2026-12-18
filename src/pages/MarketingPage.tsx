@@ -21,6 +21,7 @@ import { useDateRange } from '@/hooks/useDateRange';
 import { DateRangeFilter } from '@/components/DateRangeFilter';
 import { DeltaBadge } from '@/components/DeltaBadge';
 import { KpiStatCard, KpiStatCardSkeleton } from '@/components/KpiStatCard';
+import { Button } from '@/components/ui/Button';
 import { buildMarketingKpis, fetchMarketingCounts, type MarketingPeriodCounts } from '@/lib/marketingMetrics';
 
 type Tab = 'overview' | 'segments' | 'campaigns' | 'referrals';
@@ -179,7 +180,9 @@ export default function MarketingPage() {
         </div>
 
         {loading ? (
-          <div className="text-text-secondary py-12 text-center">Loading…</div>
+          <div role="status" aria-busy="true" aria-label="Loading marketing data" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => <KpiStatCardSkeleton key={i} />)}
+          </div>
         ) : (
           <>
             {tab === 'overview' && (
@@ -187,6 +190,18 @@ export default function MarketingPage() {
                 <div className="sm:col-span-3">
                   <DateRangeFilter controller={dateRange} />
                 </div>
+                {segments.length === 0 && campaigns.length === 0 && (
+  <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-bg-secondary p-5 sm:col-span-3">
+    <div className="min-w-0">
+      <h2 className="font-semibold text-text-primary">Start with an audience</h2>
+      <p className="mt-1 text-sm text-text-secondary">Create a segment, then send a campaign to it. The numbers below fill in as people enter.</p>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      <Button type="button" onClick={() => setTab('segments')}>Create a segment</Button>
+      <Button type="button" variant="secondary" onClick={() => setTab('campaigns')}>Plan a campaign</Button>
+    </div>
+  </div>
+)}
                 {countsStatus === 'error' && kpis.length === 0 ? (
                   <div
                     role="alert"
@@ -228,7 +243,7 @@ export default function MarketingPage() {
                   </div>
                   {scores.length === 0 ? (
                     <p className="text-sm text-text-secondary">
-                      No scores yet — they populate after <code>marketing-engine-tick</code> runs its first scheduled pass.
+                      No scores yet. They appear automatically after your leads and customers are scored in the next scheduled update.
                     </p>
                   ) : (
                     <div className="space-y-2">
