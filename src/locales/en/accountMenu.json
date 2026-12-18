@@ -1,0 +1,24 @@
+{
+  "dialogLabel": "Account",
+  "fallbackName": "Account",
+  "role": { "owner": "Owner", "member": "Team member" },
+  "items": {
+    "myAccount": "My account",
+    "settings": "Settings",
+    "billing": "Billing & plan",
+    "team": "Team & invites",
+    "navigationCenter": "Navigation center",
+    "accessibility": "Accessibility",
+    "language": "Language",
+    "help": "Help & resources",
+    "helpCenter": "Help center",
+    "shortcuts": "Keyboard shortcuts",
+    "whatsNew": "What’s new",
+    "status": "System status",
+    "signOut": "Sign out"
+  },
+  "appearance": "Appearance",
+  "back": "Back to account menu",
+  "language": { "title": "Language", "beta": "Beta", "changed": "Language set to {{name}}" },
+  "help": { "title": "Help & resources" }
+}
