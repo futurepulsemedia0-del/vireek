@@ -1,0 +1,11 @@
+/* Theme switch = ONE instant style change.
+   While <html data-theme-switching> is set (src/lib/themeTransition.ts, ~80ms), nothing may start a CSS transition,
+   so thousands of `transition-colors` elements do not all begin animating at once (that was the freeze).
+   The toggle's own icon is exempt via data-theme-anim so it can still rotate. */
+html[data-theme-switching],
+html[data-theme-switching] *:not([data-theme-anim]),
+html[data-theme-switching] *:not([data-theme-anim])::before,
+html[data-theme-switching] *:not([data-theme-anim])::after {
+  -webkit-transition: none !important;
+  transition: none !important;
+}
