@@ -34,7 +34,7 @@ export function FounderNote() {
               <Link to="/founder" className="focus-ring group inline-flex items-center gap-3 rounded-lg">
                 <span className="relative grid h-16 w-16 shrink-0 place-items-center sm:h-[68px] sm:w-[68px]" aria-hidden="true">
                   <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full animate-[spin_20s_linear_infinite] motion-reduce:animate-none">
-                    <circle cx="50" cy="50" r="47" pathLength="16" fill="#fff" stroke="#0D99FF" strokeWidth="5" strokeDasharray="0.65 0.35" />
+                    <circle cx="50" cy="50" r="47" pathLength="16" strokeWidth="5" style={{ fill: 'rgb(var(--static-white))', stroke: 'rgb(var(--info-graphic))' }} strokeDasharray="0.65 0.35" />
                   </svg>
                   <span className="relative h-[80%] w-[80%] overflow-hidden rounded-full">
                     <Img
