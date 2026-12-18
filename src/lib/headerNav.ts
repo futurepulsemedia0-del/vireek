@@ -45,6 +45,8 @@ export interface NavItem {
   activePrefixes?: string[];
   /** Leading icon of the top-level rows of the mobile menu (unchanged). Sub-menu links use `glyph` instead. */
   icon?: LucideIcon;
+  /** Top-level mobile row icon, drawn by <NavGlyph> so it matches the sub-menu icons. Falls back to `icon`. */
+  glyph?: NavGlyphName;
   panel?: MegaPanel;
 }
 
@@ -88,6 +90,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/features',
     labelKey: 'nav.features',
     icon: Sparkles,
+    glyph: 'spark',
     panel: {
       overview: { label: 'See all features', href: '/features' },
       groups: [
@@ -124,6 +127,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/platform',
     labelKey: 'nav.platform',
     icon: Layers,
+    glyph: 'layers',
     activePrefixes: ['/integrations', '/marketplace', '/docs', '/sdks', '/sandbox', '/developers', '/security', '/trust', '/enterprise', '/onboarding-guide'],
     panel: {
       overview: { label: 'See how it works', href: '/platform' },
@@ -163,6 +167,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/industries',
     labelKey: 'nav.industries',
     icon: Briefcase,
+    glyph: 'hardhat',
     panel: {
       overview: { label: 'See all industries', href: '/industries' },
       groups: [
@@ -179,12 +184,13 @@ export const NAV_ITEMS: NavItem[] = [
       },
     },
   },
-  { id: 'pricing', href: '/pricing', labelKey: 'nav.pricing', icon: Tag },
+  { id: 'pricing', href: '/pricing', labelKey: 'nav.pricing', icon: Tag, glyph: 'tag' },
   {
     id: 'compare',
     href: '/compare',
     labelKey: 'nav.compare',
     icon: Scale,
+    glyph: 'scales',
     activePrefixes: ['/switch'],
     panel: {
       overview: { label: 'Compare all tools', href: '/compare' },
@@ -233,6 +239,7 @@ export const NAV_ITEMS: NavItem[] = [
     href: '/resources',
     labelKey: 'footer.resources',
     icon: BookOpen,
+    glyph: 'book-open',
     activePrefixes: ['/blog', '/faq', '/customers', '/case-studies', '/academy', '/podcast', '/glossary', '/webinars', '/help', '/community', '/changelog', '/report', '/roi', '/testimonials', '/status'],
     panel: {
       overview: { label: 'Browse all resources', href: '/resources' },
