@@ -52,7 +52,7 @@ export function PlayButton({ playing, onToggle, className = 'vk-amb-pp' }: { pla
 }
 
 /* ------------------------------------------------------------------ */
-/*  Tide — ambient canvas scene + the big animated mark. Sign-up panel. */
+/*  Tide — ambient water canvas scene + the big animated mark. Sign-up panel. */
 /* ------------------------------------------------------------------ */
 
 const TOK = ['bg-page', 'bg-card', 'bg-well', 'border', 'border-strong', 'clay-graphic', 'clay-tint', 'clay-tint-border', 'text-muted'] as const;
@@ -69,44 +69,6 @@ function drawTide(ctx: CanvasRenderingContext2D, tk: TideTokens, w: number, h: n
   ctx.fillRect(0, 0, w, h);
   const hz = h * 0.6;
   const K = 26;
-  const sx = w * 0.5;
-  const sy = h * 0.17 + 3 * Math.sin(t * 0.2);
-  const sr = Math.min(w, h) * 0.045;
-  /* soft sun: wide glow, slowly turning rays, breathing rings, lit core */
-  const glow = ctx.createRadialGradient(sx, sy, sr * 0.4, sx, sy, sr * 6);
-  glow.addColorStop(0, TC('clay-tint-border', 0.85));
-  glow.addColorStop(0.35, TC('clay-tint', 0.55));
-  glow.addColorStop(1, TC('clay-tint', 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(sx - sr * 6, sy - sr * 6, sr * 12, sr * 12);
-  ctx.lineCap = 'round';
-  ctx.lineWidth = 1.5;
-  for (let r = 0; r < 16; r++) {
-    const a = (r * Math.PI) / 8 + t * 0.06;
-    const long = r % 2 === 0;
-    const r0 = sr * 1.55;
-    const r1 = sr * (long ? 2.35 : 1.95);
-    ctx.strokeStyle = TC('clay-graphic', long ? 0.55 : 0.3);
-    ctx.beginPath();
-    ctx.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
-    ctx.lineTo(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1);
-    ctx.stroke();
-  }
-  [3.1, 4.2].forEach((k, i) => {
-    ctx.strokeStyle = TC('clay-tint-border', i ? 0.35 : 0.6);
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr * (k + 0.08 * Math.sin(t * 0.6 + i * 1.7)), 0, 7);
-    ctx.stroke();
-  });
-  const core = ctx.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr);
-  core.addColorStop(0, TC('clay-tint', 1));
-  core.addColorStop(0.35, TC('clay-graphic', 0.9));
-  core.addColorStop(1, TC('clay-graphic', 1));
-  ctx.fillStyle = core;
-  ctx.beginPath();
-  ctx.arc(sx, sy, sr, 0, 7);
-  ctx.fill();
   /* quiet pad behind the mark so its line reads cleanly against the water */
   const mw = Math.max(240, Math.min(window.innerWidth * 0.32, w * 0.92, h * 0.62, 440));
   const pad = ctx.createRadialGradient(w / 2, h / 2, mw * 0.2, w / 2, h / 2, mw * 0.62);
@@ -139,13 +101,6 @@ function drawTide(ctx: CanvasRenderingContext2D, tk: TideTokens, w: number, h: n
       }
       prev = [x, y];
     }
-    const wd = sr * (1.7 - f) * (0.7 + 0.5 * Math.sin(t * 1.1 + k * 2));
-    ctx.strokeStyle = TC('clay-graphic', 0.75 * (1 - f * 0.6));
-    ctx.lineWidth = 2 + f * 1.5;
-    ctx.beginPath();
-    ctx.moveTo(sx - wd, y0 + 2);
-    ctx.lineTo(sx + wd, y0 + 2);
-    ctx.stroke();
   }
 }
 
