@@ -12,7 +12,7 @@ export function LogoConstruction({ mode }: { mode: 'grid' | 'clearspace' }) {
   const pad = mode === 'clearspace' ? x : 60;
   const vb = mode === 'grid' ? `-60 -60 ${s.w + 60 + 760} ${s.h + 120}` : `${-pad} ${-pad} ${s.w + pad * 2} ${s.h + pad * 2}`;
   const line = { stroke: 'rgb(var(--accent-graphic, 217 90 46))', strokeWidth: 5, strokeDasharray: '14 10', opacity: 0.9 } as const;
-  const label = { fontSize: 96, fill: 'rgb(var(--text-secondary, 93 91 85))', fontFamily: 'Inter, system-ui, sans-serif' } as const;
+  const label = { fontSize: 96, fill: 'rgb(var(--text-secondary, 93 91 85))', fontFamily: 'var(--font-sans)' } as const;
   return (
     <svg viewBox={vb} className="h-auto w-full" aria-hidden="true">
       {mode === 'clearspace' && (
