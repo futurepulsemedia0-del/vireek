@@ -1,0 +1,13 @@
+/* Circular theme reveal: the new theme is drawn on top and clipped by a growing circle
+   (the clip-path animation itself is started from src/lib/themeTransition.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
