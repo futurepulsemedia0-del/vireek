@@ -26,8 +26,10 @@ import { container, eyebrow, h2, lead, sectionY, TONES, toneAt } from './section
 const TILT = -24; // latitude at the middle of the disc: we look down on the northern half, like from orbit
 const START_LON = 12; // longitude facing us at load (Europe / Africa / Middle East)
 const SPIN_DEG_PER_S = 3.4; // one full turn in ~106 s, slow enough to read the cards
-const DOT_STEP = 0.86; // spacing of the land dots, in degrees
-const NB = 8; // alpha buckets for the land dots (one path per bucket)
+const DOT_STEP = 0.74; // spacing of the land dots on wide screens, in degrees
+const DOT_STEP_NARROW = 0.95; // coarser on phones: fewer dots to draw, still reads as continents
+const NA = 6; // alpha buckets for the land dots
+const ND = 3; // day / twilight / night tint buckets (one path per alpha x tint bucket)
 const SPAWN_EVERY = 1.7; // seconds between new example calls
 const MAX_ACTIVE = 4;
 const T_RING = 1.8; // ringing ends
@@ -92,7 +94,6 @@ function readPalette(): Palette {
 /* ------------------------------------------------------------------ static world (built once per page view) */
 
 interface World {
-  dots: Float32Array;
   cityVec: Vec3[];
   /** Faint "metro glow" specks around each city, on land only: xyz + weight. */
   specks: Float32Array;
@@ -101,17 +102,41 @@ interface World {
 }
 
 let worldCache: World | null = null;
+let maskCache: Uint8Array | null = null;
+const dotCache = new Map<number, Float32Array>();
+
+function getMask(): Uint8Array {
+  if (!maskCache) maskCache = decodeLandMask(LAND_MASK_B64);
+  return maskCache;
+}
+
+function landDots(step: number): Float32Array {
+  let d = dotCache.get(step);
+  if (!d) {
+    d = buildLandDots(getMask(), step);
+    dotCache.set(step, d);
+  }
+  return d;
+}
+
+/** A fixed field of stars (unit coordinates) for the dark theme: x, y, radius, twinkle phase. */
+const STARS: number[] = (() => {
+  const r = mulberry32(424242);
+  const out: number[] = [];
+  for (let i = 0; i < 120; i += 1) out.push(r(), r() * 0.82, 0.4 + r() * 0.9, r() * 6.28);
+  return out;
+})();
 
 function buildWorld(): World {
   if (worldCache) return worldCache;
-  const mask = decodeLandMask(LAND_MASK_B64);
+  const mask = getMask();
   const rng = mulberry32(20260617);
   const cityVec = CITIES.map((c) => lonLatToVec(c.lon, c.lat));
   const specks: number[] = [];
   CITIES.forEach((c) => {
-    const n = c.size * 9;
+    const n = c.size * 5;
     for (let i = 0; i < n; i += 1) {
-      const r = (0.25 + rng() * 2.1) * (0.6 + c.size * 0.35);
+      const r = (0.2 + rng() * 1.5) * (0.6 + c.size * 0.3);
       const a = rng() * Math.PI * 2;
       const lon = c.lon + (r * Math.cos(a)) / Math.max(0.35, Math.cos((c.lat * Math.PI) / 180));
       const lat = c.lat + r * Math.sin(a);
@@ -121,7 +146,6 @@ function buildWorld(): World {
   const index = new Map(CITIES.map((c, i) => [c.id, i]));
   const sunPt = subsolarPoint(new Date());
   worldCache = {
-    dots: buildLandDots(mask, DOT_STEP),
     cityVec,
     specks: Float32Array.from(specks),
     callCity: CALLS.map((c) => index.get(c.city) ?? 0),
@@ -234,7 +258,15 @@ export function HorizonGlobe() {
     let dragT = 0;
 
     const tmp = new Float64Array(3);
-    const buckets: number[][] = Array.from({ length: NB }, () => []);
+    const buckets: number[][] = Array.from({ length: NA * ND }, () => []);
+    let dotStep = 0;
+    let dots: Float32Array = new Float32Array(0);
+    const ensureDots = () => {
+      const step = w < 640 ? DOT_STEP_NARROW : DOT_STEP;
+      if (step === dotStep) return;
+      dotStep = step;
+      dots = landDots(step);
+    };
 
     const geo = () => {
       const narrow = w < 640;
@@ -335,42 +367,75 @@ export function HorizonGlobe() {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
+      // 0. stars (dark theme only), kept outside the planet
+      if (pal.dark) {
+        for (let i = 0; i < STARS.length; i += 4) {
+          const px = STARS[i] * w;
+          const py = STARS[i + 1] * h;
+          if (Math.hypot(px - cx, py - cy) < R * 1.03) continue;
+          const tw = reduced ? 0.7 : 0.55 + 0.45 * Math.sin(s.t * 0.9 + STARS[i + 3]);
+          ctx.fillStyle = rgba(mix(ink, accent, 0.25), 0.55 * tw);
+          ctx.beginPath();
+          ctx.arc(px, py, STARS[i + 2], 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
       // 1. atmosphere: a warm halo hugging the horizon
       // the halo must fade out before the top edge of the canvas, or it shows as a hard line
-      const reach = Math.min(R * 0.17, Math.max(24, top - 6));
+      const reach = Math.min(R * 0.2, Math.max(24, top - 6));
       const halo = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R + reach);
-      halo.addColorStop(0, rgba(accent, pal.dark ? 0.5 : 0.34));
-      halo.addColorStop(0.3, rgba(accent, pal.dark ? 0.16 : 0.1));
+      halo.addColorStop(0, rgba(accent, pal.dark ? 0.6 : 0.4));
+      halo.addColorStop(0.14, rgba(accent, pal.dark ? 0.3 : 0.2));
+      halo.addColorStop(0.45, rgba(accent, pal.dark ? 0.1 : 0.07));
       halo.addColorStop(1, rgba(accent, 0));
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. the planet body
+      // 2. the planet body: shaded like a sphere lit from the sun's side (round, not a flat disc)
+      project(view, sun[0], sun[1], sun[2], tmp);
+      const sunZ = tmp[2];
+      let sx = cx + R * tmp[0];
+      let sy = cy - R * tmp[1];
+      const off = Math.hypot(sx - cx, sy - cy);
+      if (off > R * 0.9) {
+        sx = cx + ((sx - cx) * R * 0.9) / off;
+        sy = cy + ((sy - cy) * R * 0.9) / off;
+      }
+      const litAmt = smoothstep(-0.35, 0.5, sunZ);
+      const bodyLit: Rgb = pal.dark ? mix(surface, accent, 0.16) : mix(surface, [255, 255, 255], 0.65);
+      const bodyShade: Rgb = pal.dark ? mix(surface, bg, 0.6) : mix(mix(surface, ink, 0.1), info, 0.04);
+      const body = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.75);
+      body.addColorStop(0, rgba(mix(bodyShade, bodyLit, litAmt), 1));
+      body.addColorStop(1, rgba(bodyShade, 1));
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = rgba(surface, 1);
+      ctx.fillStyle = body;
       ctx.fill();
 
-      // 3. day side: a soft warm light where the sun is overhead
-      project(view, sun[0], sun[1], sun[2], tmp);
-      if (tmp[2] > -0.2) {
-        const sx = cx + R * tmp[0];
-        const sy = cy - R * tmp[1];
+      // 3. day side glow and night side shade, clipped to the planet
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+      if (sunZ > -0.2) {
         const lit = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.05);
-        lit.addColorStop(0, rgba(accent, pal.dark ? 0.2 : 0.16));
-        lit.addColorStop(0.55, rgba(accent, pal.dark ? 0.06 : 0.04));
+        lit.addColorStop(0, rgba(accent, pal.dark ? 0.26 : 0.2));
+        lit.addColorStop(0.5, rgba(accent, pal.dark ? 0.08 : 0.06));
         lit.addColorStop(1, rgba(accent, 0));
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.clip();
         ctx.fillStyle = lit;
         ctx.fillRect(0, 0, w, h);
-        ctx.restore();
       }
+      const nightTint: Rgb = pal.dark ? mix(bg, [0, 0, 0], 0.55) : mix(info, [0, 0, 0], 0.5);
+      const nightShade = ctx.createRadialGradient(sx, sy, R * 0.5, sx, sy, R * 1.9);
+      nightShade.addColorStop(0, rgba(nightTint, 0));
+      nightShade.addColorStop(1, rgba(nightTint, (pal.dark ? 0.46 : 0.17) * (0.65 + 0.35 * (1 - litAmt))));
+      ctx.fillStyle = nightShade;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
 
       // 4. graticule: lines are cut exactly where they cross the horizon (z = 0), not at the last sample
-      ctx.strokeStyle = rgba(ink, pal.dark ? 0.12 : 0.09);
+      ctx.strokeStyle = rgba(ink, pal.dark ? 0.1 : 0.07);
       ctx.lineWidth = 0.7;
       ctx.beginPath();
       type Pen = { down: boolean; vx: number; vy: number; vz: number };
@@ -419,10 +484,14 @@ export function HorizonGlobe() {
       ctx.stroke();
 
       // 5. land: a hex grid of dots. Each dot is a tiny disc lying on the sphere, so it is drawn as an ellipse
-      // squeezed by cos(angle to the viewer) = z along the radial direction: round in the middle, flat at the limb
+      // squeezed by cos(angle to the viewer) = z along the radial direction: round in the middle, flat at the limb.
+      // Day-side land is warm, night-side land is cool; light mode keeps the dots softer so they never read as noise.
       buckets.forEach((b) => (b.length = 0));
-      const d = world.dots;
-      const r0 = clamp(R / 600, 0.9, 1.35);
+      const d = dots;
+      const r0 = clamp(R / 600, 0.9, 1.4);
+      const dayCol: Rgb = mix(ink, accent, pal.dark ? 0.4 : 0.55);
+      const nightCol: Rgb = mix(ink, info, pal.dark ? 0.3 : 0.4);
+      const baseA = pal.dark ? 0.34 : 0.3;
       for (let i = 0; i < d.length; i += 3) {
         project(view, d[i], d[i + 1], d[i + 2], tmp);
         const z = tmp[2];
@@ -431,13 +500,17 @@ export function HorizonGlobe() {
         const py = cy - R * tmp[1];
         if (py < -4 || py > h + 4 || px < -4 || px > w + 4) continue;
         const day = smoothstep(-0.12, 0.32, d[i] * sun[0] + d[i + 1] * sun[1] + d[i + 2] * sun[2]);
-        const a = (0.34 + 0.5 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
-        buckets[Math.min(NB - 1, Math.floor(a * NB))].push(px, py, r0 * Math.max(z, 0.2), Math.atan2(-tmp[1], tmp[0]));
+        const a = (baseA + 0.52 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
+        const ab = Math.min(NA - 1, Math.floor(a * NA));
+        const db = Math.min(ND - 1, Math.floor(day * ND));
+        buckets[ab * ND + db].push(px, py, r0 * Math.max(z, 0.2), Math.atan2(-tmp[1], tmp[0]));
       }
-      for (let b = 0; b < NB; b += 1) {
+      for (let b = 0; b < NA * ND; b += 1) {
         const pts = buckets[b];
         if (!pts.length) continue;
-        ctx.fillStyle = rgba(ink, (b + 0.5) / NB);
+        const ab = Math.floor(b / ND);
+        const db = b % ND;
+        ctx.fillStyle = rgba(mix(nightCol, dayCol, db / (ND - 1)), (ab + 0.5) / NA);
         ctx.beginPath();
         for (let i = 0; i < pts.length; i += 4) {
           const rot = pts[i + 3];
@@ -457,12 +530,18 @@ export function HorizonGlobe() {
       ctx.clip();
       ctx.fillStyle = limb;
       ctx.fillRect(0, 0, w, h);
+      // fresnel: a thin band of atmosphere seen through the edge of the planet
+      const fres = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R);
+      fres.addColorStop(0, rgba(accent, 0));
+      fres.addColorStop(1, rgba(accent, pal.dark ? 0.24 : 0.14));
+      ctx.fillStyle = fres;
+      ctx.fillRect(0, 0, w, h);
       ctx.restore();
 
       // 7. the line of light along the horizon
       const rim = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
       rim.addColorStop(0, rgba(accent, 0));
-      rim.addColorStop(0.5, rgba(accent, 0.95));
+      rim.addColorStop(0.5, rgba(accent, pal.dark ? 1 : 0.9));
       rim.addColorStop(1, rgba(accent, 0));
       ctx.strokeStyle = rim;
       ctx.lineWidth = 1.6;
@@ -479,7 +558,7 @@ export function HorizonGlobe() {
       ctx.save();
       if (pal.dark) ctx.globalCompositeOperation = 'lighter';
       const sp = world.specks;
-      const sr = clamp(R / 560, 0.8, 1.2);
+      const sr = clamp(R / 620, 0.7, 1.05);
       for (let i = 0; i < sp.length; i += 4) {
         project(view, sp[i], sp[i + 1], sp[i + 2], tmp);
         if (tmp[2] < 0.08) continue;
@@ -488,7 +567,7 @@ export function HorizonGlobe() {
         if (py < top - 8 || py > h || px < 0 || px > w) continue;
         const night = 1 - smoothstep(-0.1, 0.3, sp[i] * sun[0] + sp[i + 1] * sun[1] + sp[i + 2] * sun[2]);
         const a = (0.22 + 0.7 * night) * sp[i + 3] * smoothstep(0.05, 0.5, tmp[2]);
-        ctx.fillStyle = rgba(accent, a * (pal.dark ? 0.85 : 0.7));
+        ctx.fillStyle = rgba(accent, a * (pal.dark ? 0.8 : 0.6));
         ctx.beginPath();
         ctx.arc(px, py, sr, 0, Math.PI * 2);
         ctx.fill();
@@ -694,6 +773,7 @@ export function HorizonGlobe() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ensureDots();
       if (reduced) settleStatic();
       draw();
     };
