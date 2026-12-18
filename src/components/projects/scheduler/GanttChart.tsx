@@ -68,10 +68,10 @@ interface Drag {
 }
 
 const BAR_TONE: Record<ProjectPhase['status'], string> = {
-  completed: 'bg-success',
-  in_progress: 'bg-accent',
-  blocked: 'bg-danger',
-  not_started: 'bg-accent/40',
+  completed: 'bg-success text-on-success',
+  in_progress: 'bg-accent text-on-accent',
+  blocked: 'bg-danger text-on-danger',
+  not_started: 'border border-accent-graphic bg-accent-subtle text-accent-strong',
 };
 const MARKER_TONE: Record<GanttMarker['tone'], string> = {
   done: 'bg-success',
