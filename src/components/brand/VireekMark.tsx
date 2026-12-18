@@ -69,7 +69,7 @@ const prefersReducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function VireekMark({
+export function VireekMarkClassic({
   size = 160,
   animated = true,
   intro = 'always',
@@ -307,4 +307,7 @@ export function VireekMark({
       <circle ref={nodeRef} className="vk-node" cx={end[0]} cy={end[1]} r={showNet ? 14 : 11} />
     </svg>
   );
+
+/** The app-wide mark is now the hand-drawn version. The previous implementation stays above as VireekMarkClassic. */
+export { VireekMarkSketch as VireekMark } from './VireekMarkSketch';
 }
