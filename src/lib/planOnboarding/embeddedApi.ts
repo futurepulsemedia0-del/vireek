@@ -7,13 +7,18 @@ import type { BillingCycle } from '@/lib/pricing';
 import { invalidatePlanState } from './api';
 import { parseEmbeddedBody, type EmbeddedResult, type PurchasablePlanId } from './embedded';
 
+/** The failed response, if there is one: parsed JSON, else the raw text, else null. Never throws. */
 async function readInvokeBody(error: unknown): Promise<unknown> {
   const ctx = (error as { context?: unknown } | null)?.context;
-  if (ctx && typeof (ctx as Response).json === 'function') {
+  if (ctx && typeof (ctx as Response).clone === 'function') {
     try {
       return await (ctx as Response).clone().json();
     } catch {
-      return null;
+      try {
+        return await (ctx as Response).clone().text();
+      } catch {
+        return null;
+      }
     }
   }
   return null;
@@ -27,7 +32,13 @@ export async function startEmbeddedCheckout(args: { plan: PurchasablePlanId; bil
   invalidatePlanState();
   if (error) {
     const body = await readInvokeBody(error);
-    console.error('[embedded-checkout] create-checkout-session failed', body ?? error);
+    const status = (error as { context?: Response } | null)?.context?.status;
+    // Plain text (not a collapsed Object) so the real reason is readable straight in the console.
+    console.error(
+      '[embedded-checkout] create-checkout-session failed',
+      status ?? 'no-status',
+      typeof body === 'string' ? body : JSON.stringify(body ?? String(error)),
+    );
     return parseEmbeddedBody(body);
   }
   return parseEmbeddedBody(data);
