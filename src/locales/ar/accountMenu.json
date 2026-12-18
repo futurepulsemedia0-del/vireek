@@ -1,0 +1,24 @@
+{
+  "dialogLabel": "الحساب",
+  "fallbackName": "الحساب",
+  "role": { "owner": "المالك", "member": "عضو الفريق" },
+  "items": {
+    "myAccount": "حسابي",
+    "settings": "الإعدادات",
+    "billing": "الفوترة والخطة",
+    "team": "الفريق والدعوات",
+    "navigationCenter": "مركز التنقل",
+    "accessibility": "إمكانية الوصول",
+    "language": "اللغة",
+    "help": "المساعدة والموارد",
+    "helpCenter": "مركز المساعدة",
+    "shortcuts": "اختصارات لوحة المفاتيح",
+    "whatsNew": "الجديد",
+    "status": "حالة النظام",
+    "signOut": "تسجيل الخروج"
+  },
+  "appearance": "المظهر",
+  "back": "العودة إلى قائمة الحساب",
+  "language": { "title": "اللغة", "beta": "تجريبي", "changed": "تم ضبط اللغة على {{name}}" },
+  "help": { "title": "المساعدة والموارد" }
+}
