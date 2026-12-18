@@ -52,6 +52,8 @@ import {
   type RecentItem,
   type SearchEntityType,
 } from '@/lib/globalSearch';
+import { buildPageIndex, rankPages } from '@/lib/featureRegistry';
+import { loadStore, topFrequent } from '@/lib/navFrequent';
 
 /** Fire this from any button to open the palette: window.dispatchEvent(new Event(OPEN_PALETTE_EVENT)). */
 export const OPEN_PALETTE_EVENT = 'vireek:open-command-palette';
@@ -150,6 +152,8 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 const NO_RESULTS: GlobalSearchResult[] = [];
+/** Stable empty default so the page index is not rebuilt on every render when no menu pages are passed. */
+const NO_MENU_PAGES: readonly PaletteCommand[] = [];
 
 const SCOPE_LABELS: Record<Exclude<PaletteScope, 'all'>, string> = { actions: 'Actions', people: 'People', jobs: 'Jobs' };
 
@@ -173,7 +177,7 @@ const looksLikeInstruction = (q: string) => q.split(' ').filter(Boolean).length 
  *  - Opened by the registry shortcut `palette.toggle` (default Cmd/Ctrl+K), not by its own key listener.
  *    Deliberately not bound to "/" (several pages own it).
  */
-export function GlobalSearchPalette() {
+export function GlobalSearchPalette({ menuPages = NO_MENU_PAGES }: { menuPages?: readonly PaletteCommand[] } = {}) {
   const { t } = useTranslation(PRODUCTIVITY_NS);
   const { t: tNav } = useTranslation('dashboard');
   const reduceMotion = useReducedMotion();
@@ -212,9 +216,16 @@ export function GlobalSearchPalette() {
   );
 
   // Labels are translated BEFORE ranking so matching works in the user's language.
-  const pages = useMemo(
-    () => PAGES.map((c) => ({ ...c, label: tNav(navLabelKey(c.label), { defaultValue: c.label }) })),
-    [tNav],
+  // Curated pages keep their order and shortcut hints; `menuPages` (every page the person can open, from the sidebar
+  // model) makes the rest of the menu searchable too. See src/lib/featureRegistry.ts.
+  const pageIndex = useMemo(
+    () => buildPageIndex(PAGES.map((c) => ({ ...c, label: tNav(navLabelKey(c.label), { defaultValue: c.label }) })), menuPages),
+    [tNav, menuPages],
+  );
+  // The few pages this person opens most. Only breaks ties between equally good matches; recomputed on open.
+  const frequentHrefs = useMemo(
+    () => (open ? topFrequent(loadStore(user?.id), new Set(pageIndex.map((e) => e.key)), Date.now()) : []),
+    [open, user?.id, pageIndex],
   );
   const actions = useMemo(
     () => QUICK_ACTIONS.map((c) => ({ ...c, label: c.labelKey ? t(c.labelKey, { defaultValue: c.label }) : c.label })),
@@ -346,7 +357,7 @@ export function GlobalSearchPalette() {
     if (scope === 'people' || scope === 'jobs') return resultSections;
 
     const rankedActions = rankCommands(q, actions, perms, 3);
-    const rankedPages = rankCommands(q, pages, perms, q ? 5 : 8);
+    const rankedPages = rankPages(q, pageIndex, perms, { limit: q ? 5 : 8, frequent: frequentHrefs });
     const actionSection: Section = { id: 'actions', label: sectionLabel('actions', 'Quick actions'), items: toItems(rankedActions) };
     const pageSection: Section = { id: 'pages', label: sectionLabel('pages', 'Pages'), items: toItems(rankedPages) };
 
@@ -366,7 +377,7 @@ export function GlobalSearchPalette() {
     // Nothing matched and it reads like an instruction: offer Operator as the fallback.
     if (out.length === 0 && status === 'done' && looksLikeInstruction(q)) out.push(operatorSection(q));
     return out;
-  }, [q, scope, results, recents, perms, actions, pages, status, t]);
+  }, [q, scope, results, recents, perms, actions, pageIndex, frequentHrefs, status, t]);
 
   const flat = useMemo(() => sections.flatMap((s) => s.items), [sections]);
 
