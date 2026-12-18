@@ -19,6 +19,7 @@ const Spotlight = lazy(() => import('@/components/home/Spotlight').then((m) => (
 const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemoStage').then((m) => ({ default: m.LiveDemoStage })));
 const StackingShowcase = lazy(() => import('@/components/home/StackingShowcase').then((m) => ({ default: m.StackingShowcase })));
+const MoreInside = lazy(() => import('@/components/home/MoreInside').then((m) => ({ default: m.MoreInside })));
 const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').then((m) => ({ default: m.FoundingProgram })));
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
@@ -62,8 +63,8 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 /**
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
  * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
- * horizon globe (any field, any hour) → job anatomy → stacking showcase → founding customers →
- * founder note → scenario wall →
+ * horizon globe (any field, any hour) → job anatomy → stacking showcase → more inside (extra capabilities,
+ * use-case links) → founding customers → founder note → scenario wall →
  * pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
@@ -110,6 +111,7 @@ export function HomePage() {
         <Slot minHeight={860} anchorId="everywhere"><HorizonGlobe /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
+        <Slot minHeight={360}><MoreInside /></Slot>
         <Slot minHeight={360}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
