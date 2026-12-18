@@ -112,7 +112,7 @@ export function HomePage() {
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
         <Slot minHeight={360}><MoreInside /></Slot>
-        <Slot minHeight={360}><FoundingProgram /></Slot>
+        <Slot minHeight={480}><FoundingProgram /></Slot>
         <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
