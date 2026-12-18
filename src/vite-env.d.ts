@@ -6,6 +6,7 @@ interface ImportMetaEnv {
   readonly VITE_APP_HOSTS?: string;
   readonly VITE_LANDING_CNAME_TARGET?: string;
   readonly VITE_MAP_STYLE_URL?: string;
+  readonly VITE_GOOGLE_CLIENT_ID?: string;
 }
 
 interface ImportMeta {
