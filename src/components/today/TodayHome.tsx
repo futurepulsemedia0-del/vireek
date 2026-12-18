@@ -8,6 +8,7 @@ import { SarahOrb } from '@/components/sarah/SarahOrb';
 import { SarahKnowledgeCard } from '@/components/sarah/SarahKnowledgeCard';
 import { RecoveredHero } from './RecoveredHero';
 import { useToday } from './useToday';
+import { formatNumber } from '@/lib/format';
 import type { AttentionItem } from '@/lib/todayHome.logic';
 import type { TodayData } from '@/lib/todayHomeApi';
 
@@ -46,7 +47,7 @@ function Tile({ icon: Icon, label, value, to, tv, alert }: { icon: typeof Phone;
   const body = (
     <div className={`${CARD} h-full ${tv ? 'p-8' : 'p-3 sm:p-5'}`}>
       <Icon size={tv ? 32 : 18} aria-hidden="true" className={alert ? 'text-danger' : 'text-text-secondary'} />
-      <p className={`mt-2 font-display font-semibold tabular-nums text-text-primary ${tv ? 'text-7xl' : 'text-3xl sm:text-4xl'}`}>{value.toLocaleString()}</p>
+      <p className={`mt-2 font-display font-semibold tabular-nums text-text-primary ${tv ? 'text-7xl' : 'text-3xl sm:text-4xl'}`}>{formatNumber(value)}</p>
       <p className={`text-text-secondary ${tv ? 'mt-1 text-2xl' : 'mt-0.5 text-xs sm:text-sm'}`}>{label}</p>
     </div>
   );
