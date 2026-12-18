@@ -224,6 +224,16 @@ button.vk-adorn { cursor: pointer; }
 .vk-amb-mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .vk-amb-mark .vk-mark { width: clamp(240px, min(32vw, 92cqw, 62cqh), 440px); height: auto; pointer-events: auto; }
 .vk-amb-pp { position: absolute; bottom: 20px; inset-inline-start: 50%; margin-inline-start: -22px; }
+
+/* ---------- topographic contour panel (login / SSO) ---------- */
+.vk-topo { background: rgb(var(--bg-page)); overflow: hidden; }
+.vk-topo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* no WebGL → still a calm, on-brand panel (static copper glow), never an empty box */
+.vk-topo[data-fallback] { background: radial-gradient(70% 55% at 50% 48%, rgb(var(--clay-tint)), rgb(var(--bg-page)) 75%); }
+.vk-topo[data-fallback] canvas { display: none; }
+/* phones / tablets: the same arch frame, drawn faintly behind the form */
+.vk-topo-ambient { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); width: min(94%, 520px); height: min(62%, 680px); border: 1px solid rgb(var(--border)); border-bottom: 0; border-radius: 999px 999px 0 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
+.vk-topo-pp { position: absolute; top: 64px; inset-inline-end: max(12px, 4%); z-index: 7; }
 .vk-door .vk-cols.one { grid-template-columns: 1fr; max-width: 340px; }
 .vk-door .vk-side-a .vk-story { padding: 56px 16px 24px; }
 .vk-door .vk-side-b .vk-story { padding: 24px; }
