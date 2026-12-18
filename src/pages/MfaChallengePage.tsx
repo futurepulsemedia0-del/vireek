@@ -1,18 +1,22 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { CheckCircle2, KeyRound, LifeBuoy, ShieldCheck, Smartphone } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   AuthShell,
-  AuthSidePanel,
   AuthInput,
   AuthBanner,
   AuthSubmitButton,
-  AuthIconBadge,
   AuthBackLink,
   AuthStepTransition,
+  AuthHead,
+  AuthStep,
+  AuthStack,
+  AuthButton,
+  AuthLinkButton,
+  AuthSpinner,
 } from '@/components/auth/AuthParts';
+import { AuthOtpField } from '@/components/auth/AuthOtpField';
 import { consumePostAuthRedirect } from '@/lib/inviteRedirect';
 import {
   LOCKOUT_SECONDS,
@@ -195,89 +199,79 @@ export function MfaChallengePage() {
   const body = (() => {
     if (phase === 'checking') {
       return (
-        <div className="flex flex-col items-center py-16 text-center" role="status" aria-live="polite">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent" />
-          <p className="mt-4 text-sm text-text-secondary">Checking your security settings…</p>
-        </div>
+        <AuthStep role="status" ariaLive="polite">
+          <AuthHead badge="shield" title="Checking your security settings…" />
+          <AuthStack>
+            <AuthSpinner />
+          </AuthStack>
+        </AuthStep>
       );
     }
 
     if (phase === 'load-error') {
       return (
-        <div className="flex flex-col items-center text-center">
-          <AuthIconBadge icon={<ShieldCheck size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">Couldn't verify your session</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            We couldn't load your two-factor settings. Check your connection and try again.
-          </p>
-          <button
-            type="button"
-            onClick={check}
-            className="focus-ring mt-6 h-12 w-full rounded-xl bg-accent text-sm font-semibold text-on-accent transition-all hover:brightness-110"
-          >
-            Try again
-          </button>
-          <div className="mt-6">
+        <AuthStep>
+          <AuthHead
+            badge="alert"
+            title="Couldn't verify your session"
+            sub="We couldn't load your two-factor settings. Check your connection and try again."
+          />
+          <AuthStack>
+            <AuthButton pri onClick={check}>
+              Try again
+            </AuthButton>
             <AuthBackLink onClick={leave} label="Sign out" />
-          </div>
-        </div>
+          </AuthStack>
+        </AuthStep>
       );
     }
 
     if (phase === 'success') {
       return (
-        <div className="flex flex-col items-center text-center" role="status" aria-live="polite">
-          <AuthIconBadge icon={<CheckCircle2 size={22} />} />
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary">{recovered ? 'Recovery code accepted' : "You're verified"}</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            {recovered
-              ? 'Two-factor authentication has been turned off for your account. Taking you to Security settings so you can set it up again.'
-              : 'Taking you to your dashboard…'}
-          </p>
-        </div>
+        <AuthStep role="status" ariaLive="polite">
+          <AuthHead
+            badge="check"
+            title={recovered ? 'Recovery code accepted' : "You're verified"}
+            sub={
+              recovered
+                ? 'Two-factor authentication has been turned off for your account. Taking you to Security settings so you can set it up again.'
+                : 'Taking you to your dashboard…'
+            }
+          />
+        </AuthStep>
       );
     }
 
     const isTotp = mode === 'totp';
     return (
       <AuthStepTransition stepKey={mode}>
-        <div>
-          <div className="flex flex-col items-center text-center">
-            <AuthIconBadge icon={isTotp ? <Smartphone size={22} /> : <LifeBuoy size={22} />} />
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary">
-              {isTotp ? 'Two-factor authentication' : 'Use a recovery code'}
-            </h1>
-            <p className="mx-auto mt-1.5 max-w-[340px] text-sm leading-relaxed text-text-secondary">
-              {isTotp
+        <AuthStep>
+          <AuthHead
+            badge={isTotp ? 'shield' : 'key'}
+            title={isTotp ? 'Two-factor authentication' : 'Use a recovery code'}
+            sub={
+              isTotp
                 ? 'Open your authenticator app and enter the 6-digit code for Vireek.'
-                : 'Enter one of the recovery codes you saved when you turned on 2FA. Each code works once, and using one turns 2FA off so you can set it up again.'}
-            </p>
-          </div>
+                : 'Enter one of the recovery codes you saved when you turned on 2FA. Each code works once, and using one turns 2FA off so you can set it up again.'
+            }
+          />
 
-          <form onSubmit={submit} className="mt-8" noValidate>
-            <AnimatePresence>
-              {error && <AuthBanner type="error" message={error} onDismiss={() => setError('')} />}
-              {locked && (
-                <AuthBanner type="error" message={`Too many attempts. You can try again in ${lockLeft}s.`} />
-              )}
-            </AnimatePresence>
+          <AnimatePresence>
+            {error && <AuthBanner type="error" message={error} onDismiss={() => setError('')} />}
+            {locked && <AuthBanner type="error" message={`Too many attempts. You can try again in ${lockLeft}s.`} />}
+          </AnimatePresence>
 
+          <form onSubmit={submit} className="vk-form" noValidate>
             {isTotp ? (
-              <AuthInput
+              <AuthOtpField
                 ref={inputRef}
                 id="mfa-totp"
                 name="totp"
                 label="Authentication code"
-                icon={<KeyRound size={18} />}
                 value={totp}
-                onChange={(e) => setTotp(sanitizeTotp(e.target.value))}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]*"
-                maxLength={7}
-                placeholder="123456"
+                onChange={(v) => setTotp(sanitizeTotp(v))}
                 disabled={submitting || locked}
-                className="text-center font-mono !text-xl tracking-[0.35em]"
+                busy={submitting}
               />
             ) : (
               <AuthInput
@@ -285,7 +279,7 @@ export function MfaChallengePage() {
                 id="mfa-recovery"
                 name="recovery"
                 label="Recovery code"
-                icon={<LifeBuoy size={18} />}
+                dir="ltr"
                 value={recovery}
                 onChange={(e) => setRecovery(formatRecoveryInput(e.target.value))}
                 autoComplete="off"
@@ -294,7 +288,6 @@ export function MfaChallengePage() {
                 maxLength={11}
                 placeholder="ABCDE-FGHJK"
                 disabled={submitting || locked}
-                className="font-mono tracking-widest"
               />
             )}
 
@@ -304,36 +297,24 @@ export function MfaChallengePage() {
               label={isTotp ? 'Verify' : 'Use recovery code'}
               loadingLabel="Verifying…"
             />
+
+            <AuthLinkButton onClick={() => switchMode(isTotp ? 'recovery' : 'totp')} disabled={submitting}>
+              {isTotp ? "Can't use your authenticator? Use a recovery code" : 'Use your authenticator app instead'}
+            </AuthLinkButton>
           </form>
 
-          <div className="mt-6 flex flex-col items-center gap-3 text-sm">
-            <button
-              type="button"
-              onClick={() => switchMode(isTotp ? 'recovery' : 'totp')}
-              disabled={submitting}
-              className="focus-ring rounded font-semibold text-accent hover:underline disabled:opacity-50"
-            >
-              {isTotp ? "Can't use your authenticator? Use a recovery code" : 'Use your authenticator app instead'}
-            </button>
-            <button
-              type="button"
-              onClick={leave}
-              disabled={submitting}
-              className="focus-ring rounded text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
-            >
+          <AuthStack>
+            <AuthLinkButton onClick={leave} disabled={submitting}>
               Sign in with a different account
-            </button>
-          </div>
-        </div>
+            </AuthLinkButton>
+          </AuthStack>
+        </AuthStep>
       </AuthStepTransition>
     );
   })();
 
   return (
-    <AuthShell side={<AuthSidePanel />}>
-      <div className="absolute right-6 top-5 sm:right-8">
-        <ThemeToggle />
-      </div>
+    <AuthShell variant="quiet" topEnd={<ThemeToggle />}>
       {body}
     </AuthShell>
   );
