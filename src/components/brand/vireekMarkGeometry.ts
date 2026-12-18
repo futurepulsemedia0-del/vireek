@@ -49,15 +49,6 @@ export const SHAPES: Readonly<Record<ShapeName, readonly Pt[]>> = {
   v: buildV(),
 };
 
-/**
- * Home shape without the curl (the "P"): the six curl anchors collapse onto the V's left-arm top,
- * so the line starts straight at the V. Same anchor count, so it still morphs like any other shape.
- */
-export const THREAD_NO_CURL: readonly Pt[] = [
-  [50, 62], [50, 62], [50, 62], [50, 62], [50, 62], [50, 62],
-  ...SHAPES.thread.slice(6),
-];
-
 /** Network around the node at home: [dx, dy, radius, tone]. */
 export const NET: readonly (readonly [number, number, number, 'k' | 'i' | 'o'])[] = [
   [-34, -20, 5, 'k'],
