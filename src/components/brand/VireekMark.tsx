@@ -5,7 +5,6 @@ import {
   NET_LINKS,
   SEQUENCE,
   SHAPES,
-  THREAD_NO_CURL,
   VIEW_H,
   VIEW_W,
   copyPts,
@@ -41,8 +40,6 @@ export interface VireekMarkProps {
   /** Repeat the morph cycle automatically (default true). Still stops under reduced motion and while off-screen. */
   loop?: boolean;
   decorative?: boolean;
-  /** false → draw the home shape without the curl (the "P"): just the V and its network. Default true. */
-  curl?: boolean;
   label?: string;
   className?: string;
 }
@@ -79,7 +76,6 @@ export function VireekMark({
   interactive = false,
   loop = true,
   decorative = false,
-  curl = true,
   label = 'Vireek',
   className,
 }: VireekMarkProps) {
@@ -87,8 +83,7 @@ export function VireekMark({
   const tiny = size < 32;
   const still = !animated || reduced || tiny;
   const shape = tiny ? 'v' : 'thread';
-  const shapeOf = (n: keyof typeof SHAPES): readonly Pt[] => (n === 'thread' && !curl ? THREAD_NO_CURL : SHAPES[n]);
-  const pts = shapeOf(shape);
+  const pts = SHAPES[shape];
   const end = pts[9];
   const showNet = shape === 'thread';
   const canMorph = interactive && !still;
@@ -110,7 +105,7 @@ export function VireekMark({
     const node = nodeRef.current;
     if (!svg || !echo || !main || !net || !ring || !node) return undefined;
 
-    const home = shapeOf('thread');
+    const home = SHAPES.thread;
     const cur: Pt[] = copyPts(home);
     const lag: Pt[] = copyPts(home);
     let from: Pt[] = copyPts(cur);
@@ -160,7 +155,7 @@ export function VireekMark({
     const start = (): void => {
       k = (k + 1) % SEQUENCE.length;
       from = copyPts(cur);
-      to = shapeOf(SEQUENCE[k]);
+      to = SHAPES[SEQUENCE[k]];
       t0 = clock;
       moving = true;
     };
@@ -265,8 +260,7 @@ export function VireekMark({
       svg.removeEventListener('vk-play', play);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [still, intro, canMorph, loop, curl]);
+  }, [still, intro, canMorph, loop]);
 
   const onKeyDown = (ev: KeyboardEvent<SVGSVGElement>): void => {
     if (!canMorph || (ev.key !== 'Enter' && ev.key !== ' ')) return;
