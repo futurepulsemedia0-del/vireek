@@ -1,7 +1,6 @@
 import { useState, FormEvent, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Mail, Lock, User, MailCheck } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { useToast } from '@/contexts/ToastContext';
@@ -17,10 +16,14 @@ import {
   AuthLegalLine,
   AuthStepTransition,
   AuthBackLink,
-  AuthIconBadge,
+  AuthHead,
+  AuthStep,
+  AuthFoot,
+  AuthLinkButton,
+  AuthStrengthMeter,
+  AuthCheck,
+  AuthLtr,
 } from '@/components/auth/AuthParts';
-import { AuthShowcase } from '@/components/auth/AuthShowcase';
-import { AuthBrandMark } from '@/components/auth/AuthBrandMark';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
@@ -43,11 +46,7 @@ function getPasswordStrength(pw: string): Strength {
   return 'strong';
 }
 
-const STRENGTH_CONFIG: Record<Strength, { label: string; bar: string; text: string }> = {
-  weak: { label: 'Weak', bar: 'bg-danger', text: 'text-danger' },
-  medium: { label: 'Medium', bar: 'bg-warning', text: 'text-warning' },
-  strong: { label: 'Strong', bar: 'bg-success', text: 'text-success' },
-};
+const STRENGTH_LEVEL: Record<Strength, 1 | 2 | 3> = { weak: 1, medium: 2, strong: 3 };
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -259,213 +258,139 @@ useEffect(() => {
   };
 
   return (
-      <AuthShell formMark={false} side={<AuthShowcase variant="signup" />}>
-      {/* Phone/tablet only; desktop shows the same mark in the side panel. */}
-      <AuthBrandMark placement="form" motion="animated" />
+    <AuthShell variant="tide" loop={step === 'form'}>
       <AuthStepTransition stepKey={step}>
-      {step === 'verify' ? (
-        <div className="flex flex-col items-center text-center">
-          <AuthIconBadge icon={<MailCheck size={22} />} />
-          <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Verify your email</h1>
-          <p className="mx-auto mt-1.5 max-w-[320px] text-sm leading-relaxed text-text-secondary">
-            We sent a 6-digit code and a confirmation link to{' '}
-            <span className="font-semibold text-text-primary">{pendingEmail}</span>. Enter the
-            code below — or open the link on this device and we&rsquo;ll sign you in
-            automatically.
-          </p>
-
-          <div className="mt-8 w-full">
+        {step === 'verify' ? (
+          <AuthStep>
+            <AuthHead
+              badge="mail"
+              title="Verify your email"
+              sub={
+                <>
+                  We sent a 6-digit code and a confirmation link to <AuthLtr>{pendingEmail}</AuthLtr>. Enter the code below — or
+                  open the link on this device and we’ll sign you in automatically.
+                </>
+              }
+            />
             <OtpEntry
               length={6}
               onVerify={handleVerifyOtp}
               onResend={handleResendOtp}
               externalSuccess={!!session}
               onSuccessSettled={handleOtpSuccess}
-            />
-          </div>
+            >
+              <AuthBackLink onClick={() => setStep('form')} label="Wrong email? Go back" />
+            </OtpEntry>
+          </AuthStep>
+        ) : (
+          <>
+            <AuthHead title="Create your account" sub="Start your free trial — no credit card required. Set up in under two minutes." />
 
-          <div className="mt-8">
-            <AuthBackLink onClick={() => setStep('form')} label="Wrong email? Go back" />
-          </div>
-        </div>
-      ) : (
-        <>
-      {/* Heading */}
-      <div className="mb-8">
-        <h1 className="font-display text-3xl font-semibold leading-tight text-text-primary">Create your account</h1>
-        <p className="mt-1.5 text-sm text-text-secondary">
-          Start your free trial — no credit card required. Set up in under two minutes.
-        </p>
-      </div>
+            {/* Banners */}
+            <AnimatePresence>
+              {authError && <AuthBanner type="error" message={authError} onDismiss={() => setAuthError('')} />}
+              {showSuccess && (
+                <AuthBanner type="success" message="Account created! Check your inbox for a verification link to continue." />
+              )}
+            </AnimatePresence>
 
-      <GoogleButton onClick={handleGoogleSignUp} loading={googleLoading} disabled={submitting} label="Continue with Google" />
-      <AuthDivider />
+            <div className="vk-form vk-signup">
+              <GoogleButton onClick={handleGoogleSignUp} loading={googleLoading} disabled={submitting} label="Continue with Google" />
+              <AuthDivider />
 
-      {/* Banners */}
-      <AnimatePresence>
-        {authError && (
-          <AuthBanner type="error" message={authError} onDismiss={() => setAuthError('')} />
-        )}
-        {showSuccess && (
-          <AuthBanner
-            type="success"
-            message="Account created! Check your inbox for a verification link to continue."
-          />
-        )}
-      </AnimatePresence>
+              <form onSubmit={handleSignUp} noValidate className="vk-form vk-signup">
+                <AuthInput
+                  id="fullName"
+                  type="text"
+                  label="Full name"
+                  autoComplete="name"
+                  autoFocus
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    if (nameTouched) validateName();
+                  }}
+                  onBlur={handleNameBlur}
+                  placeholder="Jane Smith"
+                  error={nameError}
+                  touched={nameTouched}
+                  isValid={fullName.trim().length >= 2}
+                />
 
-      {/* Form */}
-      <form onSubmit={handleSignUp} noValidate className="space-y-4">
-        <AuthInput
-          id="fullName"
-          type="text"
-          label="Full name"
-          icon={<User size={18} />}
-          autoComplete="name"
-          autoFocus
-          value={fullName}
-          onChange={(e) => {
-            setFullName(e.target.value);
-            if (nameTouched) validateName();
-          }}
-          onBlur={handleNameBlur}
-          placeholder="Jane Smith"
-          error={nameError}
-          touched={nameTouched}
-          isValid={fullName.trim().length >= 2}
-        />
+                <AuthInput
+                  id="email"
+                  type="email"
+                  label="Email address"
+                  check
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (emailTouched) validateEmail();
+                  }}
+                  onBlur={handleEmailBlur}
+                  placeholder="you@company.com"
+                  error={emailError}
+                  touched={emailTouched}
+                  isValid={EMAIL_REGEX.test(email.trim())}
+                />
 
-        <AuthInput
-          id="email"
-          type="email"
-          label="Email address"
-          icon={<Mail size={18} />}
-          autoComplete="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            if (emailTouched) validateEmail();
-          }}
-          onBlur={handleEmailBlur}
-          placeholder="you@company.com"
-          error={emailError}
-          touched={emailTouched}
-          isValid={EMAIL_REGEX.test(email.trim())}
-        />
-
-        {/* Password with strength meter */}
-        <div>
-          <AuthInput
-            id="password"
-            type="password"
-            label="Password"
-            icon={<Lock size={18} />}
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onBlur={() => password && setPasswordTouched(true)}
-            placeholder="Create a password"
-            showPasswordToggle
-            error={passwordTouched && !passwordMeetsPolicy ? 'Use at least 8 characters' : ''}
-            touched={passwordTouched}
-            isValid={passwordMeetsPolicy}
-            aria-describedby="password-requirements"
-          />
-          {password.length > 0 && (
-            <div className="mt-2 flex items-center gap-2">
-              <div className="flex h-1.5 flex-1 gap-1">
-                {[0, 1, 2].map((i) => (
-                  <motion.span
-                    key={i}
-                    initial={false}
-                    animate={{
-                      backgroundColor:
-                        i <= (strength === 'weak' ? 0 : strength === 'medium' ? 1 : 2)
-                          ? 'rgb(var(--accent-primary))'
-                          : 'rgb(var(--border-default))',
-                    }}
-                    className={`h-full flex-1 rounded-full transition-colors ${
-                      i <= (strength === 'weak' ? 0 : strength === 'medium' ? 1 : 2)
-                        ? STRENGTH_CONFIG[strength].bar
-                        : 'bg-border'
-                    }`}
+                {/* Password with strength meter */}
+                <div className="vk-field">
+                  <AuthInput
+                    id="password"
+                    type="password"
+                    label="Password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onBlur={() => password && setPasswordTouched(true)}
+                    placeholder="Create a password"
+                    showPasswordToggle
+                    error={passwordTouched && !passwordMeetsPolicy ? 'Use at least 8 characters' : ''}
+                    touched={passwordTouched}
+                    isValid={passwordMeetsPolicy}
+                    aria-describedby="password-requirements"
                   />
-                ))}
-              </div>
-              <span className={`text-xs font-medium ${STRENGTH_CONFIG[strength].text}`}>
-                {STRENGTH_CONFIG[strength].label}
-              </span>
+                  <AuthStrengthMeter level={password.length > 0 ? STRENGTH_LEVEL[strength] : 0} />
+                  <p id="password-requirements" className="vk-help">
+                    At least 8 characters. A longer passphrase is stronger.
+                  </p>
+                </div>
+
+                {/* Terms checkbox */}
+                <AuthCheck
+                  checked={agreeTerms}
+                  onChange={(checked) => {
+                    setAgreeTerms(checked);
+                    setTermsError('');
+                  }}
+                  error={termsError}
+                  errorId="terms-error"
+                >
+                  I agree to the{' '}
+                  <Link to="/terms" target="_blank" rel="noopener noreferrer">
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+                    Privacy Policy
+                  </Link>
+                  .
+                </AuthCheck>
+
+                <AuthSubmitButton loading={submitting} disabled={googleLoading} label="Create account" loadingLabel="Creating account…" />
+              </form>
             </div>
-          )}
-          <p id="password-requirements" className="mt-2 text-xs text-text-muted">
-            At least 8 characters. A longer passphrase is stronger.
-          </p>
-        </div>
 
-        {/* Terms checkbox */}
-        <div>
-          <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-text-secondary select-none">
-            <input
-              type="checkbox"
-              checked={agreeTerms}
-              onChange={(e) => {
-                setAgreeTerms(e.target.checked);
-                setTermsError('');
-              }}
-              aria-invalid={!!termsError || undefined}
-              aria-describedby={termsError ? 'terms-error' : undefined}
-              className="focus-ring mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent"
-            />
-            <span>
-              I agree to the{' '}
-              <Link
-                to="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-accent-text transition-colors hover:underline"
-              >
-                Terms of Service
-              </Link>{' '}
-              and{' '}
-              <Link
-                to="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-accent-text transition-colors hover:underline"
-              >
-                Privacy Policy
-              </Link>
-              .
-            </span>
-          </label>
-          {termsError && (
-            <p id="terms-error" role="alert" className="mt-1.5 text-xs text-danger">
-              {termsError}
-            </p>
-          )}
-        </div>
-
-        <AuthSubmitButton
-          loading={submitting}
-          disabled={googleLoading}
-          label="Create account"
-          loadingLabel="Creating account…"
-        />
-      </form>
-
-      {/* Footer */}
-      <div className="mt-8 border-t border-border pt-6 text-center">
-        <p className="text-sm text-text-secondary">
-          Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-accent-text transition-colors hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </div>
-
-      <AuthLegalLine />
-        </>
-      )}
+            <AuthFoot>
+              <p>
+                Already have an account? <AuthLinkButton to="/login">Sign in</AuthLinkButton>
+              </p>
+              <AuthLegalLine />
+            </AuthFoot>
+          </>
+        )}
       </AuthStepTransition>
     </AuthShell>
   );
