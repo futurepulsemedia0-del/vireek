@@ -19,7 +19,10 @@ export type HomeCtaId =
   | 'founding_primary'
   | 'final_primary'
   | 'final_call'
-  | 'tour_cta';
+  | 'tour_cta'
+  | 'demo_tab'
+  | 'demo_call'
+  | 'demo_primary';
 
 /** Optional, registered refinements of a CTA click. Keys are written out in trackHomeCta so the analytics lint can verify them. */
 export interface HomeCtaExtra {
