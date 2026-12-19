@@ -321,7 +321,7 @@ export function DesktopMegaNav() {
             transition={{ duration: reduce ? 0 : 0.16, ease: EASE }}
             className="absolute top-full z-dropdown w-max max-w-[calc(100vw-2rem)] pt-3"
           >
-            <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary shadow-elevation-4">
+            <div className="max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-bg-secondary shadow-elevation-4">
               <PanelContent key={openItem.id} panel={openItem.panel} onNavigate={close} />
             </div>
           </motion.div>
