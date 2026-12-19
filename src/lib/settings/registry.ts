@@ -81,6 +81,7 @@ export const SETTINGS_REGISTRY: readonly SettingsEntry[] = [
   // My account
   e({ id: 'account', label: 'Profile, language and notifications', description: 'Your name, language, regional formats and how Vireek notifies you.', group: 'account', keywords: ['profile', 'language', 'locale', 'timezone', 'notifications', 'alerts', 'push', 'email alerts', 'quiet hours', 'briefing'], route: '/dashboard/settings/account', scope: 'user', permission: 'any', risk: 'low' }),
   e({ id: 'sessions', label: 'My sessions', description: 'See where you are signed in and sign out other devices.', group: 'account', keywords: ['devices', 'logout', 'sign out', 'signed in'], route: '/dashboard/settings/sessions', scope: 'user', permission: 'any', risk: 'medium' }),
+  e({ id: 'account-activity', label: 'Sign-in activity', description: 'Recent sign-ins and security events on your own account.', group: 'account', keywords: ['login history', 'sign in', 'recent activity', 'devices', 'security events'], route: '/dashboard/settings/activity', scope: 'user', permission: 'any', risk: 'low' }),
   e({ id: 'assistant', label: 'Assistant persona', description: 'The name and tone Sarah uses with your callers.', group: 'account', keywords: ['sarah', 'persona', 'tone', 'greeting', 'name'], route: '/dashboard/settings/assistant', scope: 'user', permission: 'any', risk: 'low' }),
   e({ id: 'dashboard-builder', label: 'Dashboard layout', description: 'Choose which tiles appear on your dashboard.', group: 'account', keywords: ['widgets', 'tiles', 'home', 'layout'], route: '/dashboard/dashboard-builder', scope: 'user', permission: 'can_manage_team', risk: 'low' }),
   // Business
@@ -89,6 +90,7 @@ export const SETTINGS_REGISTRY: readonly SettingsEntry[] = [
   e({ id: 'locations', label: 'Locations', description: 'The branches and service areas your business operates from.', group: 'business', keywords: ['branches', 'offices', 'sites', 'dallas'], route: '/dashboard/settings/locations', scope: 'organization', permission: BP, risk: 'medium' }),
   e({ id: 'regional-packs', label: 'Regional and compliance packs', description: 'Rules and wording for the countries and regions you serve.', group: 'business', keywords: ['region', 'country', 'compliance', 'tcpa', 'gdpr', 'tax'], route: '/dashboard/settings/regional-packs', scope: 'organization', permission: BP, risk: 'medium' }),
   e({ id: 'trust-badge', label: 'Trust badge', description: 'The verified badge you can show on your website.', group: 'business', keywords: ['badge', 'verified', 'reviews'], route: '/dashboard/settings/trust-badge', scope: 'organization', permission: BP, risk: 'low' }),
+  e({ id: 'trade-packs', label: 'Trade packs', description: 'Trade-specific templates, checklists and vocabulary for your business.', group: 'business', keywords: ['hvac', 'plumbing', 'electrical', 'trade', 'templates', 'vocabulary'], route: '/dashboard/trade-packs', scope: 'organization', permission: BP, risk: 'low' }),
   // Team and access
   e({ id: 'team', label: 'Team members and roles', description: 'Invite people and choose what each role can do.', group: 'team', keywords: ['members', 'invite', 'roles', 'permissions', 'technicians', 'users', 'staff'], route: '/dashboard/team', scope: 'organization', permission: 'can_manage_team', risk: 'high' }),
   // Calls and AI
@@ -97,7 +99,7 @@ export const SETTINGS_REGISTRY: readonly SettingsEntry[] = [
   e({ id: 'call-tracking', label: 'Call tracking numbers', description: 'Numbers that show which ad or page a call came from.', group: 'calls', keywords: ['dynamic numbers', 'tracking', 'phone numbers', 'attribution', 'forwarding'], route: '/dashboard/settings/call-tracking', scope: 'organization', permission: BP, risk: 'high' }),
   // Booking
   e({ id: 'booking', label: 'Booking', description: 'Booking rules, arrival windows and availability.', group: 'booking', keywords: ['arrival window', 'capacity', 'scheduling', 'availability', 'online booking'], route: '/dashboard/booking-settings', scope: 'organization', permission: BP, risk: 'medium' }),
-  e({ id: 'job-quality-gate', label: 'Job quality gate', description: 'Checks a job must pass before it can be closed.', group: 'booking', keywords: ['checklist', 'closeout', 'quality'], route: '/dashboard/job-quality-gate', scope: 'organization', permission: BP, risk: 'low' }),
+  e({ id: 'job-quality-gate', label: 'Job quality gate', description: 'Checks a job must pass before it can be closed.', group: 'booking', keywords: ['checklist', 'closeout', 'quality'], route: '/dashboard/job-quality-gate', scope: 'organization', permission: 'owner', risk: 'low' }),
   // Communication
   e({ id: 'email', label: 'Email', description: 'Sender domains, signature and email delivery.', group: 'communication', keywords: ['smtp', 'domain', 'signature', 'dkim', 'sender', 'billing contact'], route: '/dashboard/settings/email', scope: 'organization', permission: BP, risk: 'medium' }),
   e({ id: 'sms-compliance', label: 'SMS compliance', description: 'Registration and opt-out rules for text messages.', group: 'communication', keywords: ['10dlc', 'opt out', 'stop', 'text messages', 'registration'], route: '/dashboard/settings/sms-compliance', scope: 'organization', permission: 'owner', risk: 'high' }),
@@ -109,17 +111,18 @@ export const SETTINGS_REGISTRY: readonly SettingsEntry[] = [
   // Integrations
   e({ id: 'api-keys', label: 'API keys', description: 'Create and revoke keys for your own integrations.', group: 'integrations', keywords: ['token', 'developer', 'secret', 'api'], route: '/dashboard/settings/api-keys', scope: 'organization', permission: 'owner', risk: 'high' }),
   e({ id: 'oauth-apps', label: 'Connected apps', description: 'Apps that can sign in with your Vireek account.', group: 'integrations', keywords: ['oauth', 'authorize', 'third party'], route: '/dashboard/settings/oauth-apps', scope: 'organization', permission: 'owner', risk: 'high' }),
-  e({ id: 'api-usage', label: 'API usage', description: 'How many API requests your keys have made.', group: 'integrations', keywords: ['requests', 'limits', 'quota'], route: '/dashboard/settings/api-usage', scope: 'organization', permission: 'any', risk: 'low' }),
+  e({ id: 'api-usage', label: 'API usage', description: 'How many API requests your keys have made.', group: 'integrations', keywords: ['requests', 'limits', 'quota'], route: '/dashboard/settings/api-usage', scope: 'organization', permission: 'owner', risk: 'low' }),
   // Security
   e({ id: 'security', label: 'Security', description: 'Password, two-step sign-in and passkeys.', group: 'security', keywords: ['password', 'mfa', '2fa', 'two factor', 'passkey', 'login'], route: '/dashboard/settings/security', scope: 'organization', permission: 'owner', risk: 'high' }),
   e({ id: 'enterprise-security', label: 'Enterprise security', description: 'Single sign-on, IP allowlist and session limits.', group: 'security', keywords: ['sso', 'saml', 'ip allowlist', 'idle timeout', 'session policy'], route: '/dashboard/settings/enterprise-security', scope: 'organization', permission: 'owner', risk: 'high' }),
   e({ id: 'audit-log', label: 'Audit log', description: 'A record of who changed what and when.', group: 'security', keywords: ['history', 'changes', 'activity', 'who changed'], route: '/dashboard/settings/audit-log', scope: 'organization', permission: 'owner', risk: 'low' }),
   e({ id: 'access-history', label: 'Sensitive access history', description: 'Who viewed sensitive customer data, and when.', group: 'security', keywords: ['sensitive access', 'data access', 'who viewed'], route: '/dashboard/settings/access-history', scope: 'organization', permission: 'owner', risk: 'low' }),
   e({ id: 'job-statuses', label: 'Job statuses', description: 'Choose which job statuses your team uses.', group: 'booking', keywords: ['statuses', 'job stages', 'workflow stages'], route: '/dashboard/settings/statuses', scope: 'organization', permission: 'owner', risk: 'low' }),
-  e({ id: 'settings-center', label: 'Settings search', description: 'Search every setting you can open.', group: 'account', keywords: ['find setting', 'settings search'], route: '/dashboard/settings/center', scope: 'user', permission: 'any', risk: 'low' }),
+  e({ id: 'custom-fields', label: 'Custom fields', description: 'Extra fields to capture on jobs, customers and quotes.', group: 'booking', keywords: ['fields', 'custom data', 'extra fields', 'form fields'], route: '/dashboard/custom-fields', scope: 'organization', permission: BP, risk: 'low' }),
   e({ id: 'siem-streaming', label: 'Security log streaming', description: 'Send audit events to your security monitoring tool.', group: 'security', keywords: ['siem', 'splunk', 'datadog', 'stream', 'logs'], route: '/dashboard/settings/siem-streaming', scope: 'organization', permission: 'owner', risk: 'high' }),
   // Data
   e({ id: 'data-governance', label: 'Data governance', description: 'Retention, export and deletion of your data.', group: 'data', keywords: ['retention', 'export', 'delete', 'privacy', 'gdpr', 'erase'], route: '/dashboard/settings/data-governance', scope: 'organization', permission: 'owner', risk: 'high' }),
+  e({ id: 'insights', label: 'Vireek Insights', description: 'Choose whether to share anonymous numbers and see industry benchmarks.', group: 'data', keywords: ['benchmarks', 'consent', 'share data', 'industry index', 'opt in'], route: '/dashboard/settings/insights', scope: 'organization', permission: 'can_view_billing', risk: 'medium' }),
   // Billing
   e({ id: 'billing', label: 'Billing', description: 'Plan, invoices and payment method.', group: 'billing', keywords: ['invoice', 'payment method', 'subscription', 'plan', 'card', 'billing contact'], route: '/dashboard/billing', scope: 'organization', permission: 'can_view_billing', risk: 'high' }),
   e({ id: 'payment-pricing', label: 'Customer payment options', description: 'Fees, discounts and payment methods offered to your customers.', group: 'billing', keywords: ['surcharge', 'discount', 'cash', 'card fees', 'pricing'], route: '/dashboard/payment-pricing', scope: 'organization', permission: BP, risk: 'medium' }),
@@ -128,7 +131,9 @@ export const SETTINGS_REGISTRY: readonly SettingsEntry[] = [
 export const SETTINGS_HUB_ROUTE = '/dashboard/settings';
 
 /** Legacy URL -> canonical URL. Kept so old links never break. */
-export const SETTINGS_REDIRECTS: Readonly<Record<string, string>> = {};
+export const SETTINGS_REDIRECTS: Readonly<Record<string, string>> = {
+  '/dashboard/settings/center': SETTINGS_HUB_ROUTE,
+};
 
 export function getEntry(id: string): SettingsEntry | undefined {
   return SETTINGS_REGISTRY.find((x) => x.id === id);
