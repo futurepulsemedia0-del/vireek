@@ -34,7 +34,11 @@ export function HeaderAccount() {
         aria-label={label}
         className="focus-ring hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-bg-tertiary text-[0.6875rem] font-semibold text-text-primary transition-shadow duration-150 hover:ring-2 hover:ring-accent/40 lg:flex"
       >
-        <span aria-hidden="true">{getInitials(label)}</span>
+        {profile?.avatar_url ? (
+          <img src={profile.avatar_url} alt="" width={32} height={32} decoding="async" referrerPolicy="no-referrer" className="h-full w-full rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true">{getInitials(label)}</span>
+        )}
       </Link>
     </Tooltip>
   );
