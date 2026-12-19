@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Settings as SettingsIcon, ShieldCheck, AppWindow, MessageSquareText, ShieldAlert, ChevronRight, PhoneCall, Gauge, Lightbulb, Wrench, Mic, UserPlus, PhoneMissed, Bell, BellOff, KeyRound, Building2, DatabaseBackup, Mail, ScrollText, AtSign } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { useAuth } from '@/contexts/AuthContext';
@@ -171,12 +171,16 @@ export function SettingsPage() {
 
   return (
     <DashboardLayout activeLabel="Settings">
+      <Link to="/dashboard/settings" className="focus-ring mb-4 inline-flex items-center gap-1 rounded text-sm font-medium text-text-secondary hover:text-text-primary">
+        <ChevronRight size={14} className="rotate-180" aria-hidden="true" />
+        All settings
+      </Link>
       <div className="mb-6 flex items-center gap-3">
         <span className="flex h-8 w-8 items-center justify-center text-text-muted">
           <SettingsIcon size={24} />
         </span>
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-text-primary md:text-2xl">Settings</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-text-primary md:text-2xl">My account settings</h1>
           <p className="mt-1 text-sm text-text-secondary">Notification preferences and account security.</p>
         </div>
       </div>
