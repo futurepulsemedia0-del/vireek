@@ -16,10 +16,13 @@ beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', Obs);
   vi.stubGlobal('ResizeObserver', Obs);
   vi.stubGlobal('requestAnimationFrame', () => 0);
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
 });
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 // Regression: a prop named `motion` once shadowed framer-motion's `motion`, crashing every auth page (React #130).
@@ -40,20 +43,17 @@ describe('AuthShell', () => {
     }
   });
 
-  it('desktop login (topo) mounts the contour panel (static fallback when WebGL is missing, as in jsdom), not the sign-up scene', () => {
+  it('desktop login (topo) mounts the login video panel, not the sign-up scene', () => {
     mq.desktop = true;
-    const { container, queryByLabelText } = render(
+    const { container } = render(
       <MemoryRouter>
         <AuthShell variant="topo">
           <p>form</p>
         </AuthShell>
       </MemoryRouter>,
     );
-    expect(container.querySelector('[data-testid="auth-topo"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-video"] video')).not.toBeNull();
     expect(container.querySelector('[data-testid="auth-tide"]')).toBeNull();
-    // jsdom has no WebGL → the panel degrades to the static glow and shows no pause control (nothing moves)
-    expect(container.querySelector('[data-testid="auth-topo"]')?.hasAttribute('data-fallback')).toBe(true);
-    expect(queryByLabelText(/pause|play/i)).toBeNull();
   });
 
   it("the legacy 'sky' variant is an alias of 'topo' (no clouds anymore)", () => {
@@ -65,11 +65,11 @@ describe('AuthShell', () => {
         </AuthShell>
       </MemoryRouter>,
     );
-    expect(container.querySelector('[data-testid="auth-topo"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-video"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="auth-sky"]')).toBeNull();
   });
 
-  it('desktop sign-up keeps its own scene and never gets the contour panel', () => {
+  it('desktop sign-up keeps its own scene and never gets the login video panel', () => {
     mq.desktop = true;
     const { container } = render(
       <MemoryRouter>
@@ -79,10 +79,10 @@ describe('AuthShell', () => {
       </MemoryRouter>,
     );
     expect(container.querySelector('[data-testid="auth-tide"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid^="auth-topo"]')).toBeNull();
+    expect(container.querySelector('[data-testid^="auth-video"]')).toBeNull();
   });
 
-  it('phones / tablets: login gets the faint contour map behind the form, sign-up does not', () => {
+  it('phones / tablets: login gets the faint video behind the form, sign-up does not', () => {
     mq.desktop = false;
     const login = render(
       <MemoryRouter>
@@ -91,7 +91,7 @@ describe('AuthShell', () => {
         </AuthShell>
       </MemoryRouter>,
     );
-    expect(login.container.querySelector('[data-testid="auth-topo-ambient"]')).not.toBeNull();
+    expect(login.container.querySelector('[data-testid="auth-video-ambient"]')).not.toBeNull();
     expect(login.container.querySelector('.vk-panel')).toBeNull();
     login.unmount();
     const signup = render(
@@ -101,7 +101,7 @@ describe('AuthShell', () => {
         </AuthShell>
       </MemoryRouter>,
     );
-    expect(signup.container.querySelector('[data-testid^="auth-topo"]')).toBeNull();
+    expect(signup.container.querySelector('[data-testid^="auth-video"]')).toBeNull();
   });
 
   it('mobile layout has no side panel and shows the mark above the form', () => {
