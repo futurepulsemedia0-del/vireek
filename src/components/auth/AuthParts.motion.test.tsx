@@ -82,7 +82,7 @@ describe('AuthShell', () => {
     expect(container.querySelector('[data-testid^="auth-video"]')).toBeNull();
   });
 
-  it('phones / tablets: login gets the faint video behind the form, sign-up does not', () => {
+  it('phones / tablets: login gets the video banner above the form, sign-up does not', () => {
     mq.desktop = false;
     const login = render(
       <MemoryRouter>
@@ -91,7 +91,7 @@ describe('AuthShell', () => {
         </AuthShell>
       </MemoryRouter>,
     );
-    expect(login.container.querySelector('[data-testid="auth-video-ambient"]')).not.toBeNull();
+    expect(login.container.querySelector('[data-testid="auth-video-banner"]')).not.toBeNull();
     expect(login.container.querySelector('.vk-panel')).toBeNull();
     login.unmount();
     const signup = render(
