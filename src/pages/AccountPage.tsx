@@ -13,6 +13,7 @@ import { AccountCard, LinkRow, StatusPill, inputClass, primaryBtn, secondaryBtn 
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { isValidEmail, isValidPhone } from '@/lib/accountHelpers';
+import { isReauthInvalid, isReauthNeeded, normalizeReauthCode } from '@/lib/passwordReauth';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -41,6 +42,18 @@ export function AccountPage() {
 
   const profileDirty = fullName.trim() !== (profile?.full_name ?? '') || phone.trim() !== (profile?.phone ?? '');
   const phoneInvalid = !isValidPhone(phone);
+
+
+  // Warn before closing/reloading the tab while the profile form has unsaved edits.
+  useEffect(() => {
+    if (!profileDirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [profileDirty]);
 
   const saveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -102,11 +115,27 @@ export function AccountPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [signOutOthers, setSignOutOthers] = useState(true);
   const [savingPassword, setSavingPassword] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
+  const [reauthCode, setReauthCode] = useState('');
+  const [sendingCode, setSendingCode] = useState(false);
   const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
+
+  const sendReauthCode = async () => {
+    setSendingCode(true);
+    const { error } = await supabase.auth.reauthenticate();
+    setSendingCode(false);
+    if (error) {
+      toast(t('account.password.reauth.sendFailed', { defaultValue: 'Could not send the confirmation code: {{message}}', message: error.message }), 'error');
+      return;
+    }
+    setNeedsCode(true);
+    setReauthCode('');
+    toast(t('account.password.reauth.sent', { defaultValue: 'We emailed you a confirmation code.' }), 'info');
+  };
 
   const handleChangePassword = async (e: FormEvent) => {
     e.preventDefault();
-    if (savingPassword) return;
+    if (savingPassword || sendingCode) return;
     if (newPassword.length < 8) {
       toast(t('account.toast.passwordShort'), 'error');
       return;
@@ -115,10 +144,23 @@ export function AccountPage() {
       toast(t('account.toast.passwordMismatch'), 'error');
       return;
     }
+    const nonce = normalizeReauthCode(reauthCode);
+    if (needsCode && !nonce) {
+      toast(t('account.password.reauth.invalid', { defaultValue: 'Enter the code from your email.' }), 'error');
+      return;
+    }
     setSavingPassword(true);
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    const { error } = await supabase.auth.updateUser(nonce ? { password: newPassword, nonce } : { password: newPassword });
     if (error) {
       setSavingPassword(false);
+      if (isReauthNeeded(error)) {
+        await sendReauthCode();
+        return;
+      }
+      if (isReauthInvalid(error)) {
+        toast(t('account.password.reauth.invalid', { defaultValue: 'That code is wrong or has expired. Request a new one.' }), 'error');
+        return;
+      }
       toast(t('account.toast.passwordFailed', { message: error.message }), 'error');
       return;
     }
@@ -133,6 +175,8 @@ export function AccountPage() {
     setNewPassword('');
     setConfirmPassword('');
     setShowPassword(false);
+    setNeedsCode(false);
+    setReauthCode('');
   };
 
   const handleSignOut = async () => {
@@ -346,6 +390,35 @@ export function AccountPage() {
 
               <PasswordStrength password={newPassword} email={user?.email} />
 
+              {needsCode && (
+                <div className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4">
+                  <label className="block text-sm font-medium text-text-primary" htmlFor="account-reauth-code">
+                    {t('account.password.reauth.title', { defaultValue: 'Confirm it’s you' })}
+                  </label>
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    {t('account.password.reauth.hint', { defaultValue: 'For your security, enter the code we just emailed to {{email}}.', email: user?.email ?? '' })}
+                  </p>
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="account-reauth-code"
+                      type="text"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={12}
+                      value={reauthCode}
+                      onChange={(e) => setReauthCode(e.target.value)}
+                      placeholder={t('account.password.reauth.placeholder', { defaultValue: '6-digit code' })}
+                      className={`${inputClass} sm:max-w-[12rem]`}
+                    />
+                    <button type="button" onClick={() => void sendReauthCode()} disabled={sendingCode || savingPassword} className={secondaryBtn}>
+                      {sendingCode && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+                      {t('account.password.reauth.resend', { defaultValue: 'Send a new code' })}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm text-text-primary">
                 <input
                   type="checkbox"
@@ -361,7 +434,7 @@ export function AccountPage() {
                 </span>
               </label>
 
-              <button type="submit" disabled={savingPassword || !newPassword || !confirmPassword} className={`${primaryBtn} mt-5`}>
+              <button type="submit" disabled={savingPassword || sendingCode || !newPassword || !confirmPassword || (needsCode && !normalizeReauthCode(reauthCode))} className={`${primaryBtn} mt-5`}>
                 {savingPassword && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
                 {savingPassword ? t('account.password.updating') : t('account.password.update')}
               </button>
