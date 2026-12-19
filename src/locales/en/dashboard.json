@@ -1,3 +1,4 @@
+{
   "account": {
     "subtitle": "Your profile, sign-in email, and password.",
     "profile": {
@@ -176,3 +177,5 @@
       "signOut": "Sign out"
     }
   }
+
+}
