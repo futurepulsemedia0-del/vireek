@@ -190,3 +190,9 @@ verify_jwt = false
 
 [functions.login-alert]
 verify_jwt = false
+
+[functions.demo-voice-gate]
+verify_jwt = false
+
+[functions.demo-chat]
+verify_jwt = false
