@@ -403,7 +403,7 @@ export function AccountPage() {
             <div className="space-y-2">
               <LinkRow to="/dashboard/business-profile" icon={Building2} title={t('account.data.business', { defaultValue: 'Business profile' })} description={t('account.data.businessHint', { defaultValue: 'Company details, branding and service info.' })} />
               <LinkRow to="/dashboard/settings" icon={SettingsIcon} title={t('account.workspace.title')} description={t('account.workspace.description')} />
-              <LinkRow to="/dashboard/settings/security" icon={Download} title={t('account.data.export', { defaultValue: 'Export your data' })} description={t('account.data.exportHint', { defaultValue: 'Download a copy of everything stored for your account.' })} />
+              <LinkRow to="/dashboard/settings/security#your-data icon={Download} title={t('account.data.export', { defaultValue: 'Export your data' })} description={t('account.data.exportHint', { defaultValue: 'Download a copy of everything stored for your account.' })} />
               <LinkRow to="/dashboard/settings/security" icon={Trash2} title={t('account.data.delete', { defaultValue: 'Delete account' })} description={t('account.data.deleteHint', { defaultValue: 'Permanently remove your account and data.' })} />
             </div>
             <div className="mt-5 border-t border-border/70 pt-4">
