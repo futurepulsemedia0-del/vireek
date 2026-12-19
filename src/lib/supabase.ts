@@ -49,6 +49,7 @@ export interface Profile {
   full_name: string | null;
   company_name: string | null;
   phone: string | null;
+  avatar_url?: string | null;
   plan: PlanId;
   minutes_used_this_month: number;
   minutes_included: number;
