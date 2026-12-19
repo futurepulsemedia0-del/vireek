@@ -377,7 +377,7 @@ export function AuthMore({ summary, children, defaultOpen }: { summary: string; 
 /** 'sky' is the legacy name of 'topo' (the clouds were replaced by the contour map) and is kept as an alias. */
 export type AuthVariant = 'quiet' | 'topo' | 'sky' | 'tide' | 'story';
 
-/** Phones / tablets: show the faint contour map behind the form (login only). Set to false to turn it off. */
+/** Phones / tablets: show the video banner above the login form (login only). Set to false to turn it off. */
 const AUTH_TOPO_ON_SMALL_SCREENS = true;
 
 /**
@@ -431,14 +431,13 @@ export function AuthShell({
   const kind = v === 'topo' || v === 'tide' ? 'film' : v === 'story' ? 'story' : 'quiet';
   const saveData = typeof navigator !== 'undefined' && !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   const showSmallTopo = !desk && v === 'topo' && AUTH_TOPO_ON_SMALL_SCREENS && !saveData;
-  /* sign-in (topo): no mark above the form on phones / tablets, only the animated contour frame behind it */
+  /* sign-in (topo): no mark above the form on phones / tablets, only the video banner above the heading */
   const showMarkInColumn = (!desk || kind === 'quiet') && v !== 'topo';
 
   return (
     <div ref={appRef} className="vk-app" data-h={h} data-rm={rm ? '' : undefined}>
       <div className="vk-scroll">
         <div className={`vk-shell vk-door vk-k-${kind}${v === 'tide' ? ' vk-k-sign' : ''}`} data-lay={lay}>
-          {showSmallTopo && <LoginVideoPanel ambient />}
           {desk && (
             <div className="vk-doors" aria-hidden="true">
               <i />
@@ -451,6 +450,7 @@ export function AuthShell({
             </Link>
             {topEnd ? <div className="vk-theme">{topEnd}</div> : null}
             <div className="vk-center">
+              {showSmallTopo && <LoginVideoPanel banner />}
               {showMarkInColumn && (
                 <div className="vk-markslot" data-hero={loop ? '' : undefined}>
                   <VireekMark
