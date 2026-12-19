@@ -332,7 +332,7 @@ export function PrivacyContent() {
   return (
     <section className="py-28 md:py-32">
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
           {/* Desktop sticky TOC */}
           <aside className="hidden lg:block">
             <div className="sticky top-28">
