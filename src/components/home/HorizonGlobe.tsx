@@ -258,7 +258,16 @@ export function HorizonGlobe() {
     let dragT = 0;
 
     const tmp = new Float64Array(3);
-    const buckets: number[][] = Array.from({ length: NA * ND }, () => []);
+        /* land-dot scratch buffers: typed arrays reused every frame (no per-frame array growth, so no GC hitches) */
+    const NB = NA * ND;
+    const bCount = new Int32Array(NB);
+    const bStart = new Int32Array(NB + 1);
+    let dX = new Float32Array(0);
+    let dY = new Float32Array(0);
+    let dR = new Float32Array(0);
+    let dRot = new Float32Array(0);
+    let dB = new Uint8Array(0);
+    let dOrder = new Int32Array(0);
     let dotStep = 0;
     let dots: Float32Array = new Float32Array(0);
     const ensureDots = () => {
@@ -266,6 +275,13 @@ export function HorizonGlobe() {
       if (step === dotStep) return;
       dotStep = step;
       dots = landDots(step);
+      const n = dots.length / 3;
+      dX = new Float32Array(n);
+      dY = new Float32Array(n);
+      dR = new Float32Array(n);
+      dRot = new Float32Array(n);
+      dB = new Uint8Array(n);
+      dOrder = new Int32Array(n);
     };
 
     const geo = () => {
@@ -486,12 +502,13 @@ export function HorizonGlobe() {
       // 5. land: a hex grid of dots. Each dot is a tiny disc lying on the sphere, so it is drawn as an ellipse
       // squeezed by cos(angle to the viewer) = z along the radial direction: round in the middle, flat at the limb.
       // Day-side land is warm, night-side land is cool; light mode keeps the dots softer so they never read as noise.
-      buckets.forEach((b) => (b.length = 0));
       const d = dots;
       const r0 = clamp(R / 600, 0.9, 1.4);
       const dayCol: Rgb = mix(ink, accent, pal.dark ? 0.4 : 0.55);
       const nightCol: Rgb = mix(ink, info, pal.dark ? 0.3 : 0.4);
       const baseA = pal.dark ? 0.34 : 0.3;
+      bCount.fill(0);
+      let nd = 0;
       for (let i = 0; i < d.length; i += 3) {
         project(view, d[i], d[i + 1], d[i + 2], tmp);
         const z = tmp[2];
@@ -503,19 +520,46 @@ export function HorizonGlobe() {
         const a = (baseA + 0.52 * day) * (0.45 + 0.55 * smoothstep(0, 0.55, z));
         const ab = Math.min(NA - 1, Math.floor(a * NA));
         const db = Math.min(ND - 1, Math.floor(day * ND));
-        buckets[ab * ND + db].push(px, py, r0 * Math.max(z, 0.2), Math.atan2(-tmp[1], tmp[0]));
+        const bk = ab * ND + db;
+        dX[nd] = px;
+        dY[nd] = py;
+        dR[nd] = Math.max(z, 0.2);
+        // only dots near the limb are squeezed enough to need the angle; the rest are drawn as small squares
+        dRot[nd] = z > 0.55 ? 0 : Math.atan2(-tmp[1], tmp[0]);
+        dB[nd] = bk;
+        bCount[bk] += 1;
+        nd += 1;
       }
-      for (let b = 0; b < NA * ND; b += 1) {
-        const pts = buckets[b];
-        if (!pts.length) continue;
+      // counting sort by bucket, so each alpha/tint bucket is still one path and one fill
+      bStart[0] = 0;
+      for (let b = 0; b < NB; b += 1) bStart[b + 1] = bStart[b] + bCount[b];
+      bCount.fill(0);
+      for (let k = 0; k < nd; k += 1) {
+        const bk = dB[k];
+        dOrder[bStart[bk] + bCount[bk]] = k;
+        bCount[bk] += 1;
+      }
+      for (let b = 0; b < NB; b += 1) {
+        const from = bStart[b];
+        const to = bStart[b + 1];
+        if (from === to) continue;
         const ab = Math.floor(b / ND);
         const db = b % ND;
         ctx.fillStyle = rgba(mix(nightCol, dayCol, db / (ND - 1)), (ab + 0.5) / NA);
         ctx.beginPath();
-        for (let i = 0; i < pts.length; i += 4) {
-          const rot = pts[i + 3];
-          ctx.moveTo(pts[i] + pts[i + 2] * Math.cos(rot), pts[i + 1] + pts[i + 2] * Math.sin(rot));
-          ctx.ellipse(pts[i], pts[i + 1], pts[i + 2], r0, rot, 0, Math.PI * 2);
+        for (let j = from; j < to; j += 1) {
+          const k = dOrder[j];
+          const zr = dR[k];
+          if (zr > 0.55) {
+            // a square of the same area as the ellipse (about 2 px): same look, far cheaper than an ellipse path
+            const half = 0.886 * r0 * Math.sqrt(zr);
+            ctx.rect(dX[k] - half, dY[k] - half, half * 2, half * 2);
+          } else {
+            const rot = dRot[k];
+            const ra = r0 * zr;
+            ctx.moveTo(dX[k] + ra * Math.cos(rot), dY[k] + ra * Math.sin(rot));
+            ctx.ellipse(dX[k], dY[k], ra, r0, rot, 0, Math.PI * 2);
+          }
         }
         ctx.fill();
       }
