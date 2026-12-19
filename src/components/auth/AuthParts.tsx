@@ -14,7 +14,7 @@ import { Logo } from '@/components/brand/Logo';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AuthIcon, type AuthIconName } from './AuthIcon';
 import { StartList, StoryPanelMark, TidePanel, useAuthReducedMotion } from './AuthPanels';
-import { LoginVideoPanel } from './AuthVideo';
+import { LoginVideoPanel } from './AuthKaleidoscope';
 import '@/styles/auth-design.css';
 
 /* ------------------------------------------------------------------ */
