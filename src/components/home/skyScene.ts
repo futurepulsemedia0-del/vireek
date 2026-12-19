@@ -16,9 +16,9 @@ const SKY_SPEED = 6; //             cloud drift at rest (the previous release us
 const SCROLL_BOOST = 0.0022; //     extra drift per px/s of scroll velocity: clouds "rush" when you scroll
 const MAX_BOOST = 3.5; //           cap for that boost (x multiplier on top of SKY_SPEED)
 const PARALLAX = 0.6; //            clouds move this fraction of the scrolled distance (depth)
-const MAX_DPR = 2; //               start resolution cap (the cloud pass is resolution independent, so this is cheap)
+const MAX_DPR = 1.25; //               start resolution cap (the cloud pass is resolution independent, so this is cheap)
 const MIN_DPR = 0.75; //            the governor never goes below this
-const CLOUD_TEXELS = 0.75; //       cloud texture resolution, texels per CSS px
+const CLOUD_TEXELS = 0.5; //       cloud texture resolution, texels per CSS px
 const GROW_DIST = 0.5; //           the frame is fully open after scrolling this fraction of its own height
 // Entrance, in seconds: flat grid, then it sinks into a tunnel, then the card rises out of it.
 const DRAW_FOR = 0.9; //            the grid lines draw themselves in
@@ -45,7 +45,7 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 const FS_CLOUD = `${HEAD}
 uniform vec2 R,S;uniform float D,T,Z,Y;
 float fbm3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v*1.107;}
-float fbm5(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+float fbm5(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
 void main(){
  vec2 P=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
  vec2 u=(P-S*.5+vec2(0.,Y))/640.*Z;u.y*=1.35;
@@ -293,7 +293,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const isStill = () => Boolean(media?.matches) || /^(reduce|stop)$/.test(document.documentElement.dataset.motion ?? '');
 
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'default'' });
   let scene = gl ? createScene(gl) : null;
   if (!scene) root.classList.add('sky-static'); // CSS fallback: flat paper + grid, the card still works
 
@@ -307,6 +307,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   let lastY = window.scrollY, scrollSpeed = 0, drawnY = NaN, drawnK = NaN;
   let raf = 0, last = 0, visible = false, sizeDirty = true, dirty = true, wasStill = false;
   let ema = 16.7, slowFrames = 0;
+  let halfRate = false;
   let lastClip = '', lastBtn = '', lastBar = -1, lastWho = '';
   const placed: Placed[] = [];
   const timers = new Set<number>();
@@ -551,6 +552,11 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     const needsDraw = still ? dirty || !wasStill : !paused || dirty || moved;
     wasStill = still;
     if (!needsDraw) return;
+    // وقتی اسکرول نمی‌شود، آسمان با ۳۰fps کافی است (نصف بار GPU)
+    if (!still && !dirty && !moved && intro > RISE_AT + RISE_FOR) {
+      halfRate = !halfRate;
+      if (halfRate) return;
+    }
     dirty = false;
     drawnY = sy;
     drawnK = k;
@@ -559,9 +565,9 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     // ── resolution governor: if frames are consistently slow, render fewer pixels (never visible as a jump)
     if (!still && !paused && rawDt < 120) {
       ema += (rawDt - ema) * 0.1;
-      slowFrames = ema > 22 ? slowFrames + 1 : 0;
-      if (slowFrames > 40 && D > MIN_DPR + 0.01) {
-        D = Math.max(MIN_DPR, D - 0.15);
+      slowFrames = ema > 19 ? slowFrames + 1 : 0;
+      if (slowFrames > 20 && D > MIN_DPR + 0.01) {
+        D = Math.max(MIN_DPR, D - 0.2);
         resizeCanvas();
         slowFrames = 0;
         ema = 16.7;
