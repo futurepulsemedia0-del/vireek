@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Building2, Check, Copy } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { formatDate, initialsFor, timeAgo } from '@/lib/accountHelpers';
+import { formatDate, timeAgo } from '@/lib/accountHelpers';
 import { StatusPill } from '@/components/account/ui';
+import { AvatarUploader } from '@/components/account/AvatarUploader';
 
 export function AccountHero() {
   const { t, i18n } = useTranslation('dashboard');
@@ -42,12 +43,7 @@ export function AccountHero() {
         style={{ background: 'radial-gradient(circle at 0% 0%, rgb(var(--accent-primary) / 0.10), transparent 55%)' }}
       />
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-        <span
-          aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xl font-semibold text-accent border border-accent/20"
-        >
-          {initialsFor(profile?.full_name, user?.email)}
-        </span>
+        <AvatarUploader />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="truncate text-lg font-semibold tracking-tight text-text-primary">{displayName}</h2>
