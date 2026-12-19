@@ -61,7 +61,7 @@ export function VoicePlatformPage() {
           <h2 id="vp-current" className="text-base font-semibold text-text-primary">Current industry</h2>
           <p className="mt-2 text-sm font-medium text-text-primary">{current.label}</p>
           <p className="mt-1 text-sm text-text-secondary">{current.description}</p>
-          <p className="mt-3 text-xs text-text-secondary">You can pick your industry during setup. <Link to="/dashboard/settings/center" className="focus-ring font-semibold text-accent underline">Open the Settings Center</Link> for everything else.</p>
+          <p className="mt-3 text-xs text-text-secondary">You can pick your industry during setup. <Link to="/dashboard/settings" className="focus-ring font-semibold text-accent underline">Open Settings</Link> for everything else.</p>
         </section>
       )}
 
