@@ -39,6 +39,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { NotificationsProvider } from '@/contexts/NotificationsContext';
 import { AccountMenu } from '@/components/nav/AccountMenu';
+import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { SecurityAlertBanner } from '@/components/security/SecurityAlertBanner';
 import { IncidentBanner } from '@/components/status/IncidentBanner';
