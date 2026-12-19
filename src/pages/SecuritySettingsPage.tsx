@@ -68,6 +68,22 @@ function AuditLogSkeleton() {
  */
 export function SecuritySettingsPage() {
   const { isOwner, profile, user } = useAuth();
+  // Deep link from My Account ("#your-data"): the section can render after data loads, so retry briefly.
+  useEffect(() => {
+    if (window.location.hash !== '#your-data') return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      tries += 1;
+      const el = document.getElementById('your-data');
+      if (el) {
+        el.scrollIntoView({ block: 'start' });
+        window.clearInterval(timer);
+      } else if (tries >= 20) {
+        window.clearInterval(timer);
+      }
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, []);
   const { toast } = useToast();
 
   const [factors, setFactors] = useState<MfaFactor[]>([]);
@@ -582,7 +598,7 @@ export function SecuritySettingsPage() {
 <EnterpriseDataExportPanel />
 
       {/* Data export + account deletion */}
-      <div className="mt-4 rounded-2xl border border-danger/30 bg-bg-secondary p-6 shadow-card dark:shadow-card-dark">
+      <div id="your-data" className="mt-4 scroll-mt-24 rounded-2xl border border-danger/30 bg-bg-secondary p-6 shadow-card dark:shadow-card-dark">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger/10 text-danger">
             <UserX size={18} />
