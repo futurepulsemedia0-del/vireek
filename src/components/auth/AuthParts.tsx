@@ -14,7 +14,7 @@ import { Logo } from '@/components/brand/Logo';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { AuthIcon, type AuthIconName } from './AuthIcon';
 import { StartList, StoryPanelMark, TidePanel, useAuthReducedMotion } from './AuthPanels';
-import { TopoPanel } from './AuthTopo';
+import { LoginVideoPanel } from './AuthVideo';
 import '@/styles/auth-design.css';
 
 /* ------------------------------------------------------------------ */
@@ -438,7 +438,7 @@ export function AuthShell({
     <div ref={appRef} className="vk-app" data-h={h} data-rm={rm ? '' : undefined}>
       <div className="vk-scroll">
         <div className={`vk-shell vk-door vk-k-${kind}${v === 'tide' ? ' vk-k-sign' : ''}`} data-lay={lay}>
-          {showSmallTopo && <TopoPanel ambient />}
+          {showSmallTopo && <LoginVideoPanel ambient />}
           {desk && (
             <div className="vk-doors" aria-hidden="true">
               <i />
@@ -469,7 +469,7 @@ export function AuthShell({
           </main>
           {desk && kind === 'film' && (
             <aside className="vk-panel vk-side-b only">
-              <div className="vk-arch">{v === 'tide' ? <TidePanel /> : <TopoPanel />}</div>
+              <div className="vk-arch">{v === 'tide' ? <TidePanel /> : <LoginVideoPanel />}</div>
             </aside>
           )}
           {desk && kind === 'story' && (
