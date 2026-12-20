@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, PhoneForwarded, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { LEVELS, OUTCOME_KEY, effectiveLevelFor, levelTone, type Level, type TFn, type Tone, type VoiceStatus } from '@/lib/voiceResilience';
+import { LEVELS, OUTCOME_KEY, effectiveLevelFor, frontDoorOptInMismatch, levelTone, reasonKeyFor, type Level, type TFn, type Tone, type VoiceStatus } from '@/lib/voiceResilience';
 
 const TONE_CLASS: Record<Tone, string> = {
   ok: 'border-success/30 bg-success-subtle text-success',
@@ -87,6 +87,11 @@ export function LadderStatusPanel({ t, status, now, refreshing = false, onRefres
         <h2 className="flex items-center gap-2 text-base font-semibold text-text-primary">
           <PhoneForwarded size={18} aria-hidden="true" className="text-accent" /> {t('status.recentTitle')}
         </h2>
+        {frontDoorOptInMismatch(status) && (
+          <p role="note" className="mt-3 rounded-xl border border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-text-primary">
+            <span className="font-semibold">{t('status.mismatch.title')}</span> {t('status.mismatch.body')}
+          </p>
+        )}
         {calls.length === 0 ? (
           <div className="mt-3 rounded-xl border border-dashed border-border px-4 py-6 text-center">
             <p className="text-sm font-medium text-text-primary">{t('status.recentEmpty.title')}</p>
@@ -111,6 +116,7 @@ export function LadderStatusPanel({ t, status, now, refreshing = false, onRefres
                     <td className="py-2 text-text-primary">
                       {t(OUTCOME_KEY[c.outcome])}
                       {c.is_emergency && <span className="ms-2 rounded-full border border-danger/30 bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">{t('status.emergency')}</span>}
+                      {c.decision_reason && <span className="block text-xs text-text-secondary">{t('status.reasonLine', { reason: t(reasonKeyFor(c.decision_reason)) })}</span>}
                     </td>
                   </tr>
                 ))}
