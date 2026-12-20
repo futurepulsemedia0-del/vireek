@@ -13,6 +13,10 @@ import { RoutingFlow, RULE_ICONS } from '@/components/call-routing/RoutingFlow';
 import { RuleEditor, FallbackEditor } from '@/components/call-routing/RuleEditor';
 import { RoutingSimulator } from '@/components/call-routing/RoutingSimulator';
 import { FlowSettings } from '@/components/call-routing/FlowSettings';
+import { RoutingRuntimeStatus } from '@/components/call-routing/RoutingRuntimeStatus';
+import { useCallRoutingRuntimeT } from '@/i18n/callRoutingRuntimeNamespace';
+import { useFeatureFlags } from '@/hooks/useFeatureFlag';
+import { deriveRuntimeMode } from '@/lib/callRoutingRuntime';
 import { LiveRoutingPanel } from '@/components/call-routing/LiveRoutingPanel';
 import {
   COMMON_LANGUAGES,
@@ -47,6 +51,9 @@ export function CallRoutingPage() {
   const navigate = useNavigate();
   const { user, profile, teamMember, isOwner, permissions, profileLoading } = useAuth();
   const { toast } = useToast();
+  const { t: tr } = useCallRoutingRuntimeT();
+  const { isEnabled } = useFeatureFlags();
+  const runtimeMode = deriveRuntimeMode(isEnabled('call_routing_runtime'), isEnabled('call_routing_live'));
 
   // Calls, jobs and team data are keyed by the ACCOUNT OWNER's id, never by the
   // logged-in user's id — a team member's own id would silently scope to nothing.
@@ -299,7 +306,16 @@ export function CallRoutingPage() {
           </Button>
         </div>
       )}
-
+      <RoutingRuntimeStatus
+        accountOwnerId={accountOwnerId}
+        publishedVersion={record?.publishedVersion ?? 0}
+        onRolledBack={(r) => {
+          setRecord(r);
+          setConfig(r.draft);
+          setSelectedId(null);
+          setConflict(false);
+        }}
+      />
       {issues.length > 0 && (
         <Card className="mb-4 p-4 hover:translate-y-0">
           <p className="text-sm font-semibold text-text-primary">
