@@ -27,6 +27,20 @@
     "recentEmpty": { "title": "No backup-handled calls", "description": "Calls that skip the AI assistant will appear here with what happened to each one." },
     "columns": { "when": "When", "level": "Level", "outcome": "Outcome" },
     "emergency": "Emergency",
+    "reasonLine": "Reason: {{reason}}",
+    "reason": {
+      "engine": "Sent to the AI assistant",
+      "engineNoAnswer": "The assistant did not answer, so backup took over",
+      "engineSipUnset": "The assistant connection is not set up, so backup answered",
+      "engineChaos": "Planned failure test",
+      "ladderLevel": "The platform was running at a backup level",
+      "orgForcedLevel": "Your account was set to a backup level",
+      "unknown": "Not recorded"
+    },
+    "mismatch": {
+      "title": "Calls are arriving but the setting is off.",
+      "body": "Recent calls came through the backup front door while \"Route this account's numbers through the backup front door\" is off. Callers are still being answered. Turn the setting on, or ask support to point the numbers back at the assistant."
+    },
     "outcome": {
       "entered": "Sent to the assistant",
       "voicemail": "Voicemail taken",
