@@ -1,0 +1,50 @@
+{
+  "status": {
+    "title": "Estado en vivo",
+    "loading": "Comprobando el estado en vivo…",
+    "off": "Aún no se aplica a las llamadas en vivo. Al publicar se guardan este flujo y su historial, pero quienes llaman siguen llegando a su número de reenvío y a sus reglas de escalamiento.",
+    "shadow": "Prueba en modo sombra. Cada solicitud para transferir una llamada a una persona se evalúa con este flujo y se registra. Quienes llaman no se ven afectados.",
+    "live": "Activo. Cuando su recepcionista con IA transfiere una llamada a una persona, este flujo decide a quién. Los destinos de guardia para emergencias mantienen la prioridad.",
+    "stats": "{{total}} decisiones de transferencia en los últimos 7 días · {{percent}} % coinciden con el comportamiento actual",
+    "statsEmpty": "No se registraron decisiones de transferencia en los últimos 7 días.",
+    "statsErrors": "{{count}} no se pudieron evaluar.",
+    "statsError": "No se pudieron cargar las estadísticas de decisiones.",
+    "livePreai": "Activo también antes de que conteste la IA. Durante los horarios y festivos que defina, este flujo puede desviar una llamada directamente a una persona; en caso contrario contesta su recepcionista con IA. Los destinos de guardia para emergencias mantienen la prioridad en las transferencias."
+  },
+  "history": {
+    "title": "Historial de versiones",
+    "empty": "Aún no hay versiones publicadas.",
+    "error": "No se pudo cargar el historial de versiones.",
+    "retry": "Reintentar",
+    "current": "Actual",
+    "version": "Versión {{version}}",
+    "published": "Publicada",
+    "restoredFrom": "Restaurada desde la versión {{from}}",
+    "restore": "Restaurar"
+  },
+  "rollback": {
+    "title": "¿Restaurar la versión {{version}}?",
+    "description": "La versión {{version}} se publicará de nuevo como una versión nueva. El flujo actual permanece en el historial.",
+    "confirm": "Restaurar versión",
+    "working": "Restaurando…",
+    "done": "Versión {{version}} restaurada.",
+    "conflict": "Otra persona cambió este flujo. Recargue e inténtelo de nuevo.",
+    "invalid": "Esta versión ya no encaja con su equipo y configuración actuales, por lo que no se puede restaurar.",
+    "forbidden": "No tiene permiso para cambiar el enrutamiento de llamadas.",
+    "failed": "No se pudo restaurar esta versión. No se cambió nada."
+  },
+  "publish": {
+    "dialog": {
+      "off": "El enrutamiento de llamadas en vivo aún no está habilitado para su cuenta. Al publicar se guarda esta versión y se conserva su historial. Las llamadas siguen su número de reenvío y sus reglas de escalamiento.",
+      "shadow": "Su cuenta está probando el enrutamiento de llamadas. Al publicar se guarda esta versión; las decisiones se registran, pero quienes llaman no se ven afectados.",
+      "live": "Cuando su recepcionista con IA transfiere una llamada a una persona, este flujo decide a quién, desde ahora. Las llamadas en curso no se ven afectadas.",
+      "livePreai": "Desde ahora, este flujo puede desviar llamadas directamente a una persona antes de que conteste su recepcionista con IA, y decide a quién cuando la IA transfiere una llamada. Las llamadas en curso no se ven afectadas."
+    },
+    "done": {
+      "off": "Publicado y guardado. Aún no se aplica a las llamadas en vivo.",
+      "shadow": "Publicado. Las decisiones se registran en modo sombra; quienes llaman no se ven afectados.",
+      "live": "Publicado. Las nuevas transferencias siguen este flujo.",
+      "livePreai": "Publicado. Las nuevas llamadas y transferencias siguen este flujo."
+    }
+  }
+}
