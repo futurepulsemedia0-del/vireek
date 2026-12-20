@@ -16,6 +16,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { toolSearchKnowledge } from "../_shared/knowledge/search.ts";
 import { safeEqual, verifyMetaSignature } from "../_shared/dmChannels/protocol.ts";
+import { dbReplayStore } from "../_shared/http/rateLimit.ts";
 
 Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
@@ -75,6 +76,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const customerNumber = message.from as string;
+    // Meta redelivers webhooks; claim the message id so a retry never produces a second reply.
+    if (typeof message.id === "string" && message.id) {
+      let firstDelivery = true;
+      try {
+        firstDelivery = await dbReplayStore(admin).claim("whatsapp", message.id);
+      } catch {
+        // Replay store unavailable: process the message (a rare duplicate beats a lost customer message).
+      }
+      if (!firstDelivery) {
+        return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
+      }
+    }
     const customerName = value?.contacts?.[0]?.profile?.name ?? null;
     const inboundBody = message.text?.body ?? "";
 
