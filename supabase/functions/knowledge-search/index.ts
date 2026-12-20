@@ -5,6 +5,8 @@ import {
 } from "../_shared/knowledge/search.ts";
 import { classifyEpistemicBoundary, recordEpistemicBoundary } from "../_shared/ai-core/epistemicBoundary.ts";
 import { searchBrandKnowledge } from "../_shared/ai-core/ragKnowledge.ts";
+import { dbRateLimiter } from "../_shared/http/rateLimit.ts";
+import { guardPublicRequest } from "../_shared/http/publicGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,6 +64,17 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      // Unauthenticated and each call can spend an embedding request: bound it per client, fail closed.
+      const publicUrl = Deno.env.get("SUPABASE_URL") ?? "";
+      const publicServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+      if (!publicUrl || !publicServiceKey) return json({ error: "Server is not configured." }, 500);
+      const limited = await guardPublicRequest(
+        req,
+        createClient(publicUrl, publicServiceKey, { auth: { persistSession: false } }),
+        { endpoint: "knowledge-brand", limit: 30, windowSeconds: 60, failClosed: true, headers: corsHeaders },
+      );
+      if (limited) return limited;
+
       const matches = await searchBrandKnowledge(query, matchCount);
 
       return json({ matches });
@@ -115,6 +128,19 @@ Deno.serve(async (req: Request) => {
 
     if (ownerError || !ownerId) {
       return json({ error: "Could not resolve the account." }, 403);
+    }
+
+    // Each call can spend an embedding request; bound it per account. The limiter throws if it is
+    // unavailable, which the catch below turns into a 500 (fail closed).
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!serviceRoleKey) return json({ error: "Server is not configured." }, 500);
+    const limiter = dbRateLimiter(createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } }));
+    const hit = await limiter.hit(`knowledge-search:${ownerId as string}`, 60, 60);
+    if (!hit.allowed) {
+      return new Response(JSON.stringify({ error: "Too many requests." }), {
+        status: 429,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": String(hit.retryAfter) },
+      });
     }
 
     const result = await searchKnowledge(
