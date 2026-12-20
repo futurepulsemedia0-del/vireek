@@ -15,6 +15,7 @@ import { CSR_DESK_NS } from '@/i18n/csrDeskNamespace';
 import { isLockedByOther } from '@/lib/csrClaims';
 import { useCsrScreenPop } from '@/hooks/useCsrScreenPop';
 import { elapsedLabel, formatPhone, type DeskCall } from '@/lib/csrScreenPop';
+import { useHumanTransferT } from '@/i18n/humanTransferNamespace';
 
 function useNow(intervalMs: number): number {
   const [now, setNow] = useState(() => Date.now());
