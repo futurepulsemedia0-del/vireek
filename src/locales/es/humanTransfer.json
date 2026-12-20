@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "Quiere hablar con una persona"
+  },
+  "rules": {
+    "invalidPhone": "Introduce un número de teléfono válido, por ejemplo {{example}}.",
+    "invalidEmail": "Introduce un correo electrónico válido.",
+    "onlyTransferUsed": "Para este disparador solo se usa «Transferir la llamada». Las acciones de SMS y correo no tienen efecto aquí.",
+    "duplicateHumanTransfer": "Solo se usa la primera regla de transferencia a una persona.",
+    "fixBeforeSaving": "Corrige las reglas de enrutamiento marcadas antes de guardar."
+  },
+  "forwarding": {
+    "invalid": "Introduce un número de teléfono válido para el desvío de llamadas."
+  }
+}
