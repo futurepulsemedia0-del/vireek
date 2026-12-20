@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "担当者との会話を希望"
+  },
+  "rules": {
+    "invalidPhone": "有効な電話番号を入力してください（例: {{example}}）。",
+    "invalidEmail": "有効なメールアドレスを入力してください。",
+    "onlyTransferUsed": "このトリガーでは「通話を転送」のみが使われます。SMS とメールのアクションはここでは効果がありません。",
+    "duplicateHumanTransfer": "有人転送ルールは最初の1件のみ使われます。",
+    "fixBeforeSaving": "保存する前に、強調表示されたルーティングルールを修正してください。"
+  },
+  "forwarding": {
+    "invalid": "通話転送用の有効な電話番号を入力してください。"
+  }
+}
