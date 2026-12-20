@@ -20,6 +20,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isValidE164, maskNumber, type HandoffMode } from "../_shared/live-calls/logic.ts";
+import { isSameNumber, pickTransferDestination } from "../_shared/voice-hardening/humanTransfer.ts";
 import { findEscalationTarget, type EscalationRuleLite } from "../_shared/voice-hardening/escalation.ts";
 import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
 import type { LegacyOnCallEntry } from "../_shared/on-call-transfer/plan.ts";
@@ -100,7 +101,7 @@ Deno.serve(async (req: Request) => {
     // RLS-scoped read: proves this call belongs to the caller's account.
     const { data: live, error: liveErr } = await authClient
       .from("live_calls")
-      .select("id, user_id, status, handoff_status")
+      .select("id, user_id, status, handoff_status, caller_phone")
       .eq("vapi_call_id", body.vapi_call_id)
       .maybeSingle();
     if (liveErr) throw liveErr;
@@ -129,7 +130,14 @@ Deno.serve(async (req: Request) => {
       ]);
       const rules = (bp?.escalation_rules ?? []) as EscalationRule[];
       const rule = rules.find((r) => r.trigger === "human_request" && r.action === "transfer" && isValidE164(r.target));
-      destination = rule?.target ?? owner?.forwarding_number ?? null;
+      const { pick } = pickTransferDestination(
+        [
+          { kind: "human_rule", number: rule?.target },
+          { kind: "forwarding_number", number: owner?.forwarding_number as string | null },
+        ],
+        live.caller_phone,
+      );
+      destination = pick?.number ?? null;
 
       // Same resolver as the AI transfer path (on-call rotation, Settings number, rules). Cold transfer only.
       const rollout = await resolveRollout(live.user_id, Deno.env.get("WARM_TRANSFER_ON_CALL"), (key, tenantId) =>
