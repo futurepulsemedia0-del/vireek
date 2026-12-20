@@ -28,6 +28,11 @@ values
 
 ## Tuning
 Thresholds: `SLI_THRESHOLDS` in `_shared/synthetic/metrics.ts`. Objectives: `update slo_definitions set objective = 0.999 where key = 'voice_availability';`. Burn-rate rules: `DEFAULT_RULES` in `_shared/synthetic/slo.ts`.
-
+## Probe dead-man switch
+Migration `20290411000000_synthetic_probe_heartbeats.sql` registers four monitor-only rows in `job_heartbeats`: `synthetic-probe-dispatch`, `synthetic-probe-verify`, `slo-evaluate`, `synthetic-probe-health`. The edge functions beat them; `job_heartbeat_evaluate()` opens SEV2 alerts (Slack / PagerDuty, never the public status page).
+- Dispatch or verify silent for about 4 minutes, or `slo-evaluate` silent for about 15 minutes: cron is not scheduled, `app.settings.edge_function_base_url` / `push_dispatch_secret` is missing (`synthetic_cron_tick` returns silently), or the function returns 401/500 (check `VAPI_PRIVATE_KEY`, `PUSH_DISPATCH_SECRET`).
+- `synthetic-probe-health` fails 3 evaluations in a row (about 15 minutes after a target is overdue): `select * from synthetic_probe_health();` shows each active target as `stale` (no run started) or `probe_errors` (runs started, none reached a product verdict). Overdue means no passed/failed run for max(3 x interval_minutes, 20 minutes).
+- Pause on purpose: `supabase secrets set SYNTHETIC_PROBE_ENABLED=false` stops new probe calls (verify still closes open runs) and silences the health alert. Remove the secret or set it to `true` to resume.
+- Environment without probes (staging, local): `update job_heartbeats set enabled = false where job_name in ('synthetic-probe-dispatch','synthetic-probe-verify','slo-evaluate','synthetic-probe-health');`
 ## Load and soak (k6)
 `load/k6/api-v1.load.js` and `load/k6/webhook.soak.js`, staging only (production hosts are refused). Run from GitHub Actions: **k6 load and soak**, or locally, see the header of each file.
