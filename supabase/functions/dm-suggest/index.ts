@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const { data: profile } = await admin.from("profiles").select("company_name").eq("id", userId).maybeSingle();
     const businessName = (profile?.company_name as string | null)?.trim() || "our team";
 
-    const kb = await searchKnowledge(admin, userId, lastInbound.body, { audience: "ai", limit: 3 });
+    const kb = await searchKnowledge(admin, userId, lastInbound.body, { audience: "customer", limit: 3 });
     const boundary = classifyEpistemicBoundary(kb, kb.semantic);
     await recordEpistemicBoundary(admin, userId, lastInbound.body, boundary, "chat", null);
     const grounded = boundary.tier === "confident";
