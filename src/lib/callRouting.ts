@@ -397,6 +397,7 @@ function resolveTarget(target: RoutingTarget, config: CallRoutingConfig, ctx: Ro
       const m = ctx.members.find((x) => x.id === target.memberId);
       if (!m) return { label: 'Removed team member', reachable: false, note: 'Team member no longer exists' };
       if (!m.phone) return { label: m.name, reachable: false, note: 'No phone number on file' };
+      if (!E164_PATTERN.test(m.phone.trim())) return { label: m.name, reachable: false, note: 'Phone number is not in international format (+15125550123)' };
       if (!isDialableNumber(m.phone)) return { label: m.name, reachable: false, note: 'Phone number is not in international format' };
       return { label: `${m.name} · ${m.phone}`, reachable: true };
     }
@@ -684,24 +685,24 @@ export async function saveRoutingDraft(accountOwnerId: string, userId: string, d
   return toRecord(data[0] as Record<string, unknown>, draft.timezone) as RoutingRecord;
 }
 
-export async function publishRouting(accountOwnerId: string, userId: string, config: CallRoutingConfig, currentVersion: number, expectedUpdatedAt: string): Promise<RoutingRecord> {
-  const { data, error } = await supabase
-    .from('call_routing_configs')
-    .update({
-      draft: config,
-      published: config,
-      published_version: currentVersion + 1,
-      published_at: new Date().toISOString(),
-      published_by: userId,
-      updated_by: userId,
-    })
-    .eq('account_owner_id', accountOwnerId)
-    .eq('published_version', currentVersion)
-    .eq('updated_at', expectedUpdatedAt)
-    .select('*');
-  if (error) throw error;
-  if (!data || data.length === 0) throw new RoutingConflictError();
-  return toRecord(data[0] as Record<string, unknown>, config.timezone) as RoutingRecord;
+/**
+ * Publishes through the `call_routing_publish` RPC: the server validates the flow, takes a row lock, bumps the version,
+ * appends to the version history and writes the audit log. `accountOwnerId` / `userId` are kept for call-site compatibility;
+ * the server derives both from the session and ignores anything else.
+ */
+export async function publishRouting(_accountOwnerId: string, _userId: string, config: CallRoutingConfig, currentVersion: number, expectedUpdatedAt: string): Promise<RoutingRecord> {
+  const { data, error } = await supabase.rpc('call_routing_publish', {
+    p_config: config,
+    p_expected_version: currentVersion,
+    p_expected_updated_at: expectedUpdatedAt,
+  });
+  if (error) {
+    if ((error as { code?: string }).code === '40001') throw new RoutingConflictError();
+    throw error;
+  }
+  const row = data as Record<string, unknown> | null;
+  if (!row) throw new RoutingConflictError();
+  return toRecord(row, config.timezone) as RoutingRecord;
 }
 
 // ============================================================
