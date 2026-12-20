@@ -14,7 +14,7 @@
 // against a live test message before going to real customers.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
-import { toolSearchKnowledge } from "../_shared/knowledge/search.ts";
+import { answerKnowledgeForWritten } from "../_shared/knowledge/answer.ts";
 import { safeEqual, verifyMetaSignature } from "../_shared/dmChannels/protocol.ts";
 import { dbReplayStore } from "../_shared/http/rateLimit.ts";
 
@@ -104,7 +104,13 @@ Deno.serve(async (req: Request) => {
 
     await admin.from("dm_messages").insert({ conversation_id: conversation.id, direction: "inbound", body: inboundBody });
 
-    const replyBody = await toolSearchKnowledge(admin, { userId: connection.user_id }, { question: inboundBody }, null);
+    const answer = await answerKnowledgeForWritten(admin, connection.user_id, inboundBody, { source: "chat" });
+    if (answer.text === null) {
+      // No confident answer in the business's own knowledge base: never auto-send a guess.
+      // The inbound message is already stored as unread for a human to answer.
+      return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
+    }
+    const replyBody = answer.text;
 
     const sendRes = await fetch(`https://graph.facebook.com/v20.0/${phoneNumberId}/messages`, {
       method: "POST",
