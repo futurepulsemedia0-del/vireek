@@ -123,6 +123,9 @@ Deno.serve(async (req: Request) => {
       if (!isValidE164(destination)) {
         return json({ error: "Add your own mobile number in Account settings (international format, e.g. +15551234567) to take over calls." }, 422);
       }
+      if (isSameNumber(destination, live.caller_phone)) {
+        return json({ error: "Your own number is the caller's number, so the call cannot be taken over from it." }, 422);
+      }
     } else {
       const [{ data: owner }, { data: bp }] = await Promise.all([
         admin.from("profiles").select("forwarding_number").eq("id", live.user_id).maybeSingle(),
@@ -167,7 +170,10 @@ Deno.serve(async (req: Request) => {
           initiatedBy: "operator",
           allowWarm: false,
         });
-        if (planned && !planned.shadow) destination = planned.candidate.phone;
+        // The on-call plan must never send the call back to the caller's own number (it would loop into the assistant).
+        if (planned && !planned.shadow && !isSameNumber(planned.candidate.phone, live.caller_phone)) {
+          destination = planned.candidate.phone;
+        }
       }
       if (!isValidE164(destination)) {
         return json({ error: "No team transfer number is set. Add a forwarding number in your business settings." }, 422);
