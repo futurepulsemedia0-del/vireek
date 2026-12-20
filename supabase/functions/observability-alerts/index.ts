@@ -14,13 +14,14 @@
 //   ALERT_RUNBOOK_BASE_URL          e.g. https://github.com/<org>/<repo>/blob/main (links in pages)  [recommended]
 //   ALERT_SOURCE_NAME               PagerDuty "source" (default vireek-voice)
 // With NO destination secret set the function still evaluates and records state + alert_log (delivered=false).
-
+// Scheduled by public.cron_dispatch('observability-alerts') and watched by public.job_heartbeats (migration 20290411000000).
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isAuthorizedCaller, json } from "../_shared/synthetic/auth.ts";
 import { runAlertCycle, type MetricRow, type RunnerPorts, type SliCountRow } from "../_shared/observability/alertRunner.ts";
 import type { AlertState, RoutedNotification } from "../_shared/observability/alertRules.ts";
 import { buildRequests, parseRoutingOverride } from "../_shared/observability/alertRouting.ts";
-
+const LEASE_NAME = "observability-alerts";
+const LEASE_TTL_SECONDS = 110; // shorter than the 2-minute schedule: a crashed run frees the lease before the tick after next
 async function post(url: string, body: unknown, timeoutMs = 4000): Promise<boolean> {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), timeoutMs);
@@ -60,19 +61,25 @@ Deno.serve(async (req: Request) => {
       return (data ?? []) as SliCountRow[];
     },
     async loadStates() {
-      const { data } = await admin.from("observability_alert_state").select("fingerprint, state").limit(2000);
+         // Fail closed: an empty map after a failed read would re-open every firing alert (page storm).
+      const { data, error } = await admin.from("observability_alert_state").select("fingerprint, state").limit(2000);
+      if (error) throw new Error(`observability_alert_state read: ${error.message}`);
+      if ((data ?? []).length >= 2000) console.warn(JSON.stringify({ event: "alert_state_limit_reached", limit: 2000 }));
       return new Map(((data ?? []) as Array<{ fingerprint: string; state: AlertState }>).map((r) => [r.fingerprint, r.state]));
     },
     async saveState(fingerprint, ruleKey, scopeKey, state) {
-      await admin.from("observability_alert_state").upsert({ fingerprint, rule_key: ruleKey, scope_key: scopeKey, state, updated_at: new Date().toISOString() }, { onConflict: "fingerprint" });
+      const { error } = await admin.from("observability_alert_state").upsert({ fingerprint, rule_key: ruleKey, scope_key: scopeKey, state, updated_at: new Date().toISOString() }, { onConflict: "fingerprint" });
+      if (error) { console.error(JSON.stringify({ event: "alert_state_save_failed", fingerprint, error: error.message })); throw new Error(error.message); }
     },
     async loadMaintenance() {
-      const { data } = await admin.from("observability_maintenance").select("scope_key, rule_key").lte("starts_at", new Date().toISOString()).gte("ends_at", new Date().toISOString());
+      const { data, error } = await admin.from("observability_maintenance").select("scope_key, rule_key").lte("starts_at", new Date().toISOString()).gte("ends_at", new Date().toISOString());
+      if (error) throw new Error(`observability_maintenance read: ${error.message}`);
       return (data ?? []) as Array<{ scope_key: string; rule_key: string | null }>;
     },
     async pagesLastHour() {
-      const { count } = await admin.from("observability_alert_log").select("id", { count: "exact", head: true })
+      const { count, error } = await admin.from("observability_alert_log").select("id", { count: "exact", head: true })
         .eq("channel", "pagerduty").eq("kind", "trigger").eq("delivered", true).gte("created_at", new Date(Date.now() - 3_600_000).toISOString());
+      if (error) throw new Error(`observability_alert_log read: ${error.message}`); // a silent 0 would bypass the page budget
       return count ?? 0;
     },
     async deliver(n: RoutedNotification) {
@@ -83,21 +90,40 @@ Deno.serve(async (req: Request) => {
       return n.channel === "pagerduty" ? results.some((x) => x.r.paging && x.ok) : results.some((x) => x.ok);
     },
     async logDelivery(n, delivered) {
-      await admin.from("observability_alert_log").insert({ fingerprint: n.dedupKey, kind: n.kind, severity: n.severity, channel: n.channel, delivered, detail: n.summary.slice(0, 300) });
+      const { error } = await admin.from("observability_alert_log").insert({ fingerprint: n.dedupKey, kind: n.kind, severity: n.severity, channel: n.channel, delivered, detail: n.summary.slice(0, 300) });
+      if (error) console.error(JSON.stringify({ event: "alert_log_insert_failed", fingerprint: n.dedupKey, error: error.message }));
     },
     async openIncident(a) {
-      await admin.rpc("synthetic_open_incident", { p_dedupe_key: a.dedupeKey, p_title: a.title, p_impact: a.impact, p_component_id: a.component, p_region: a.region, p_message: a.message });
+      const { error } = await admin.rpc("synthetic_open_incident", { p_dedupe_key: a.dedupeKey, p_title: a.title, p_impact: a.impact, p_component_id: a.component, p_region: a.region, p_message: a.message });
+      if (error) throw new Error(`synthetic_open_incident: ${error.message}`);
     },
     async resolveIncident(a) {
-      await admin.rpc("synthetic_resolve_incident", { p_dedupe_key: a.dedupeKey, p_message: a.message });
+      const { error } = await admin.rpc("synthetic_resolve_incident", { p_dedupe_key: a.dedupeKey, p_message: a.message });
+      if (error) throw new Error(`synthetic_resolve_incident: ${error.message}`);
     },
   };
 
+  // Single-flight lease: two overlapping runs would read the same state and notify twice. Fails OPEN when the lease
+  // RPC itself is unavailable (migration not applied yet, DB hiccup): an unprotected cycle beats a blind alerter.
+  const holder = crypto.randomUUID();
+  let leased = false;
+  const lease = await admin.rpc("obs_alert_lease_acquire", { p_name: LEASE_NAME, p_holder: holder, p_ttl_seconds: LEASE_TTL_SECONDS });
+  if (lease.error) console.warn(JSON.stringify({ event: "alert_lease_unavailable", code: lease.error.code ?? null }));
+  else if (lease.data === false) {
+    console.warn(JSON.stringify({ event: "alert_cycle_skipped", reason: "lease_held" }));
+    return json({ ok: true, skipped: "lease_held" });
+  } else leased = true;
+
   try {
     const r = await runAlertCycle(ports);
-    return json({ ok: true, evaluated: r.evaluated, opened: r.opened, resolved: r.resolved, renotified: r.renotified, delivered: r.delivered, delivery_failures: r.deliveryFailures });
+    const healthy = r.stateSaveFailures === 0;
+    console.log(JSON.stringify({ event: "alert_cycle", evaluated: r.evaluated, opened: r.opened, resolved: r.resolved, renotified: r.renotified, delivered: r.delivered, delivery_failures: r.deliveryFailures, state_save_failures: r.stateSaveFailures, incident_failures: r.incidentFailures }));
+    // Non-2xx when state could not be saved: the job heartbeat counts it as a failure and escalates.
+    return json({ ok: healthy, evaluated: r.evaluated, opened: r.opened, resolved: r.resolved, renotified: r.renotified, delivered: r.delivered, delivery_failures: r.deliveryFailures, state_save_failures: r.stateSaveFailures, incident_failures: r.incidentFailures }, healthy ? 200 : 500);
   } catch (e) {
     console.error(JSON.stringify({ event: "observability_alerts_failed", error: e instanceof Error ? e.message : String(e) }));
     return json({ ok: false, error: "evaluation_failed" }, 500);
+  } finally {
+    if (leased) await admin.rpc("obs_alert_lease_release", { p_name: LEASE_NAME, p_holder: holder }).then(() => undefined, () => undefined);
   }
 });
