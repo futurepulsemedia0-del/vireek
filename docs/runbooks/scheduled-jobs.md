@@ -12,6 +12,7 @@ Checks: `npm run cron:check` (CI), `supabase/tests/database/job_heartbeats.test.
 | `vireek-agent-readiness-cron` | `agent-readiness-cron` | daily 05:10 | `X-Cron-Secret` <- `agent_readiness_cron_secret` |
 | `vireek-growth-weekly-digest` | `growth-weekly-digest` | Mondays 07:00 | `x-growth-cron-secret` <- `growth_cron_secret` (>= 16 chars) |
 | `vireek-automation-vip-customer-tag` | `automation-vip-customer-tag` | daily 03:50 | `X-Cron-Secret` <- `vip_tag_cron_secret` (>= 16 chars) |
+| `vireek-obs-alerts` | `observability-alerts` | every 2 min | `x-push-dispatch-secret` <- `push_dispatch_secret` |
 | `vireek-job-heartbeat-evaluate` | SQL `job_heartbeat_evaluate()` | every 5 min | none |
 
 Deliberately not scheduled (`docs/governance/cron-exemptions.json`): `failure-genome-refresh` (SQL job already does the work),
