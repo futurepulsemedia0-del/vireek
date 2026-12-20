@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "Souhaite parler à une personne"
+  },
+  "rules": {
+    "invalidPhone": "Saisissez un numéro de téléphone valide, par exemple {{example}}.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "onlyTransferUsed": "Pour ce déclencheur, seule l’action « Transférer l’appel » est utilisée. Les actions SMS et e-mail n’ont aucun effet ici.",
+    "duplicateHumanTransfer": "Seule la première règle de transfert vers une personne est utilisée.",
+    "fixBeforeSaving": "Corrigez les règles de routage signalées avant d’enregistrer."
+  },
+  "forwarding": {
+    "invalid": "Saisissez un numéro de téléphone valide pour le renvoi d’appel."
+  }
+}
