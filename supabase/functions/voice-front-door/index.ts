@@ -25,11 +25,12 @@ import { activeChaos, effectiveLevel, loadOrgContact, notifyInApp, recordOutcome
 import { ensureMissedCallRecord, type MissedCallReason } from "../_shared/voice-resilience/missedCallGuard.ts";
 import { SEALED_UNAVAILABLE, getSealPolicy, sealField } from "../_shared/trust/vault.ts";
 import { normalizeTranscript, ownerAlertText, voicemailSummary } from "../_shared/voicemail/transcript.ts";
-
+import { decideRoute, rejectReasonFor, type DecisionReason } from "../_shared/voice-resilience/frontDoorDecision.ts";
 const xml = (body: string) => new Response(body, { status: 200, headers: { "Content-Type": "text/xml; charset=utf-8" } });
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  if (Number(req.headers.get("content-length") ?? "0") > 100_000) return new Response("Payload too large", { status: 413 });
   const url = new URL(req.url);
   const action = url.searchParams.get("action") ?? "inbound";
   const params: Record<string, string> = {};
@@ -63,10 +64,11 @@ Deno.serve(async (req: Request) => {
         const st = params.DialCallStatus ?? "";
         const ok = st === "completed";
         void recordOutcome(admin, { providerId: "vapi", capability: "voice_engine", ok, errorCode: ok ? undefined : st || "unknown", userId: owner });
+        await admin.from("voice_fallback_calls").update({ engine_status: (st || "unknown").slice(0, 32), updated_at: new Date().toISOString() }).eq("call_sid", sid).eq("user_id", owner).then(() => undefined, () => undefined);
         if (ok) return xml(wrap("<Hangup/>"));
         // Engine did not answer THIS call: degrade just this call, regardless of the org-wide level.
         const next = degradeFrom(1, ALL_HEALTHY);
-        await markFallback(admin, owner, sid, next, params.From);
+        await markFallback(admin, owner, sid, next, params.From, { decision_reason: "engine_no_answer" });
         await recordMissedCall(admin, owner, sid, params.From, "engine_no_answer");
         return xml(twimlForLevel(next, ctx));
       }
@@ -138,17 +140,24 @@ type HookFor = (owner: string, extra?: Record<string, string>) => (a: string, p?
 
 async function inbound(admin: ReturnType<typeof createClient>, params: Record<string, string>, hookFor: HookFor): Promise<Response> {
   const to = params.To ?? "", from = params.From ?? "", sid = params.CallSid ?? "";
-  const { data: pn } = await admin.from("phone_numbers").select("account_id").eq("phone_number", to).maybeSingle();
-  if (!pn?.account_id) {
+  const { data: pn, error: pnErr } = await admin.from("phone_numbers").select("account_id, status").eq("phone_number", to).maybeSingle();
+  const rejected = rejectReasonFor(pn?.account_id ? { status: String(pn.status ?? "") } : null, !!pnErr);
+  if (rejected) {
+    console.error(JSON.stringify({ event: "voice_front_door_rejected", reason: rejected }));
     return xml(wrap(`<Say>We are unable to connect your call. If this is an emergency, hang up and call 9 1 1.</Say><Hangup/>`));
   }
-  const owner = pn.account_id as string;
+  const owner = pn?.account_id as string;
 
   // Carrier-forwarding wizard: does this inbound match a pending test? Then confirm audibly and finish.
   const matched = await recordWizardArrival(admin, owner, { to, from, forwardedFrom: params.ForwardedFrom ?? null });
   if (matched) return xml(wrap(`<Say>Vireek forwarding test successful. You can hang up now.</Say><Hangup/>`));
 
-  const [{ level }, contact, chaos] = await Promise.all([effectiveLevel(admin, owner), loadOrgContact(admin, owner), activeChaos(admin)]);
+  const [{ level, source }, contact, chaos, optedIn] = await Promise.all([
+    effectiveLevel(admin, owner), loadOrgContact(admin, owner), activeChaos(admin),
+    // The opt-in flag never blocks a call (a number pointed here must always get a defined outcome); it is recorded so a mismatch is visible.
+    admin.from("voice_org_resilience").select("front_door_enabled").eq("user_id", owner).maybeSingle()
+      .then((r) => (r.error ? null : r.data?.front_door_enabled === true), () => null),
+  ]);
   const ctx: FallbackCtx = { ...contact, hook: hookFor(owner), callerId: to };
     // One global SIP URI reaches ONE engine phone number and vapi-webhook resolves the tenant from that number, so any other
   // account would be answered as the wrong business. Until per-account SIP targets exist, the engine leg is used only for the account in VOICE_ENGINE_SIP_OWNER_ID.
