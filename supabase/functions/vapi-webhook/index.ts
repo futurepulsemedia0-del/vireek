@@ -28,6 +28,7 @@ import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
 import { evaluateRoutedTransfer, type RuntimeInput } from "../_shared/call-routing/runtime.ts";
+import { isAfterHoursInZone } from "../_shared/call-routing/afterHours.ts";
 import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 import { isAfterHoursInZone, wallClockAsUtc } from "../_shared/call-routing/hours.ts";
 import { routeTransfer, type RoutingSources } from "../_shared/call-routing/live.ts";
@@ -442,6 +443,7 @@ async function resolveTenant(
     surgeModePriority: resolvedBusiness.surge_mode_priority ?? null,
     surgeMaxBookingsPerDay: resolvedBusiness.surge_max_bookings_per_day ?? null,
     businessHours: (resolvedBusiness.business_hours as BusinessHoursMap | null) ?? null,
+    timezone: typeof resolvedBusiness.timezone === "string" && resolvedBusiness.timezone.trim() !== "" ? resolvedBusiness.timezone.trim() : null,
     holidays: (resolvedBusiness.holidays as HolidayEntry[] | null) ?? null,
     timezone: typeof resolvedBusiness.timezone === "string" && resolvedBusiness.timezone !== "" ? resolvedBusiness.timezone : null,
     afterHoursFee: resolvedBusiness.after_hours_fee ?? null,
@@ -1072,8 +1074,6 @@ interface HolidayEntry {
   label?: string;
   message?: string;
 }
-
-const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 function isAfterHoursAt(
   businessHours: BusinessHoursMap | null,
