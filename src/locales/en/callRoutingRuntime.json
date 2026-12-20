@@ -1,0 +1,50 @@
+{
+  "status": {
+    "title": "Live status",
+    "loading": "Checking live status…",
+    "off": "Not applied to live calls yet. Publishing saves this flow and its history, but callers still reach your forwarding number and escalation rules.",
+    "shadow": "Testing in shadow mode. Each request to transfer a call to a person is checked against this flow and logged. Callers are not affected.",
+    "live": "Active. When your AI receptionist transfers a call to a person, this flow chooses who. Emergency on-call targets keep priority.",
+    "stats": "{{total}} transfer decisions in the last 7 days · {{percent}}% match current behavior",
+    "statsEmpty": "No transfer decisions recorded in the last 7 days.",
+    "statsErrors": "{{count}} could not be evaluated.",
+    "statsError": "Could not load decision statistics.",
+    "livePreai": "Active before the AI answers too. During the hours and holidays you set, this flow can forward a call straight to a person; otherwise your AI receptionist answers. Emergency on-call targets keep priority for transfers."
+  },
+  "history": {
+    "title": "Version history",
+    "empty": "No published versions yet.",
+    "error": "Could not load version history.",
+    "retry": "Retry",
+    "current": "Current",
+    "version": "Version {{version}}",
+    "published": "Published",
+    "restoredFrom": "Restored from version {{from}}",
+    "restore": "Restore"
+  },
+  "rollback": {
+    "title": "Restore version {{version}}?",
+    "description": "Version {{version}} will be published again as a new version. The current flow stays in the history.",
+    "confirm": "Restore version",
+    "working": "Restoring…",
+    "done": "Version {{version}} restored.",
+    "conflict": "Someone else changed this flow. Reload and try again.",
+    "invalid": "This version no longer fits your current team and settings, so it can't be restored.",
+    "forbidden": "You don't have permission to change call routing.",
+    "failed": "Could not restore this version. Nothing was changed."
+  },
+  "publish": {
+    "dialog": {
+      "off": "Live call routing isn't enabled for your account yet. Publishing saves this version and keeps its history. Calls keep following your forwarding number and escalation rules.",
+      "shadow": "Your account is testing call routing. Publishing saves this version; decisions are logged but callers are not affected.",
+      "live": "When your AI receptionist transfers a call to a person, this flow decides who, starting now. Calls already in progress are not affected.",
+      "livePreai": "Starting now, this flow can forward calls straight to a person before your AI receptionist answers, and it chooses who when the AI transfers a call. Calls already in progress are not affected."
+    },
+    "done": {
+      "off": "Published and saved. It isn't applied to live calls yet.",
+      "shadow": "Published. Decisions are logged in shadow mode; callers are not affected.",
+      "live": "Published. New transfers follow this flow.",
+      "livePreai": "Published. New calls and transfers follow this flow."
+    }
+  }
+}
