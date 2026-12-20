@@ -27,6 +27,20 @@
     "recentEmpty": { "title": "Sin llamadas atendidas por el respaldo", "description": "Las llamadas que no pasen por el asistente de IA aparecerán aquí con lo que ocurrió con cada una." },
     "columns": { "when": "Cuándo", "level": "Nivel", "outcome": "Resultado" },
     "emergency": "Emergencia",
+    "reasonLine": "Motivo: {{reason}}",
+    "reason": {
+      "engine": "Enviada al asistente de IA",
+      "engineNoAnswer": "El asistente no respondió y tomó la llamada el respaldo",
+      "engineSipUnset": "La conexión con el asistente no está configurada, así que respondió el respaldo",
+      "engineChaos": "Prueba de fallo programada",
+      "ladderLevel": "La plataforma funcionaba en un nivel de respaldo",
+      "orgForcedLevel": "Su cuenta estaba fijada en un nivel de respaldo",
+      "unknown": "Sin registrar"
+    },
+    "mismatch": {
+      "title": "Llegan llamadas, pero el ajuste está desactivado.",
+      "body": "Llamadas recientes pasaron por la entrada de respaldo mientras \"Dirigir los números de esta cuenta por la entrada de respaldo\" está desactivado. Las personas que llaman siguen siendo atendidas. Active el ajuste o pida a soporte que vuelva a apuntar los números al asistente."
+    },
     "outcome": {
       "entered": "Enviada al asistente",
       "voicemail": "Mensaje de voz recibido",
