@@ -150,7 +150,10 @@ async function inbound(admin: ReturnType<typeof createClient>, params: Record<st
 
   const [{ level }, contact, chaos] = await Promise.all([effectiveLevel(admin, owner), loadOrgContact(admin, owner), activeChaos(admin)]);
   const ctx: FallbackCtx = { ...contact, hook: hookFor(owner), callerId: to };
-  const sip = Deno.env.get("VOICE_ENGINE_SIP_URI");
+    // One global SIP URI reaches ONE engine phone number and vapi-webhook resolves the tenant from that number, so any other
+  // account would be answered as the wrong business. Until per-account SIP targets exist, the engine leg is used only for the account in VOICE_ENGINE_SIP_OWNER_ID.
+  const sipEnv = Deno.env.get("VOICE_ENGINE_SIP_URI");
+  const sip = sipEnv && Deno.env.get("VOICE_ENGINE_SIP_OWNER_ID") === owner ? sipEnv : undefined;
 
   if (level <= 1 && sip && !chaos.has("engine_down")) {
     await admin.from("voice_fallback_calls").upsert({ user_id: owner, call_sid: sid, level, caller_phone: from, outcome: "entered" }, { onConflict: "call_sid", ignoreDuplicates: true });
