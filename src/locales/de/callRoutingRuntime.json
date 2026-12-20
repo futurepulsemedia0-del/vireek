@@ -1,0 +1,50 @@
+{
+  "status": {
+    "title": "Live-Status",
+    "loading": "Live-Status wird geprüft …",
+    "off": "Noch nicht auf Live-Anrufe angewendet. Beim Veröffentlichen werden dieser Ablauf und sein Verlauf gespeichert, Anrufer erreichen aber weiterhin Ihre Weiterleitungsnummer und Eskalationsregeln.",
+    "shadow": "Test im Schattenmodus. Jede Anfrage, einen Anruf an eine Person zu übergeben, wird mit diesem Ablauf geprüft und protokolliert. Anrufer sind nicht betroffen.",
+    "live": "Aktiv. Wenn Ihre KI-Rezeption einen Anruf an eine Person übergibt, bestimmt dieser Ablauf, an wen. Notfall-Bereitschaftsziele haben weiterhin Vorrang.",
+    "stats": "{{total}} Übergabeentscheidungen in den letzten 7 Tagen · {{percent}} % stimmen mit dem aktuellen Verhalten überein",
+    "statsEmpty": "In den letzten 7 Tagen wurden keine Übergabeentscheidungen aufgezeichnet.",
+    "statsErrors": "{{count}} konnten nicht ausgewertet werden.",
+    "statsError": "Die Entscheidungsstatistik konnte nicht geladen werden.",
+    "livePreai": "Auch vor der KI-Annahme aktiv. In den von Ihnen festgelegten Zeiten und an Feiertagen kann dieser Ablauf einen Anruf direkt an eine Person weiterleiten; sonst nimmt Ihre KI-Rezeption ab. Notfall-Bereitschaftsziele behalten bei Übergaben den Vorrang."
+  },
+  "history": {
+    "title": "Versionsverlauf",
+    "empty": "Noch keine veröffentlichten Versionen.",
+    "error": "Der Versionsverlauf konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "current": "Aktuell",
+    "version": "Version {{version}}",
+    "published": "Veröffentlicht",
+    "restoredFrom": "Wiederhergestellt aus Version {{from}}",
+    "restore": "Wiederherstellen"
+  },
+  "rollback": {
+    "title": "Version {{version}} wiederherstellen?",
+    "description": "Version {{version}} wird erneut als neue Version veröffentlicht. Der aktuelle Ablauf bleibt im Verlauf erhalten.",
+    "confirm": "Version wiederherstellen",
+    "working": "Wird wiederhergestellt …",
+    "done": "Version {{version}} wiederhergestellt.",
+    "conflict": "Jemand anderes hat diesen Ablauf geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "invalid": "Diese Version passt nicht mehr zu Ihrem aktuellen Team und Ihren Einstellungen und kann daher nicht wiederhergestellt werden.",
+    "forbidden": "Sie haben keine Berechtigung, die Anrufweiterleitung zu ändern.",
+    "failed": "Diese Version konnte nicht wiederhergestellt werden. Es wurde nichts geändert."
+  },
+  "publish": {
+    "dialog": {
+      "off": "Die Live-Anrufweiterleitung ist für Ihr Konto noch nicht aktiviert. Beim Veröffentlichen wird diese Version gespeichert und ihr Verlauf erhalten. Anrufe folgen weiterhin Ihrer Weiterleitungsnummer und Ihren Eskalationsregeln.",
+      "shadow": "Ihr Konto testet die Anrufweiterleitung. Beim Veröffentlichen wird diese Version gespeichert; Entscheidungen werden protokolliert, Anrufer sind nicht betroffen.",
+      "live": "Wenn Ihre KI-Rezeption einen Anruf an eine Person übergibt, entscheidet ab sofort dieser Ablauf, an wen. Laufende Anrufe sind nicht betroffen.",
+      "livePreai": "Ab sofort kann dieser Ablauf Anrufe direkt an eine Person weiterleiten, bevor Ihre KI-Rezeption abnimmt, und bestimmt, an wen übergeben wird, wenn die KI einen Anruf weitergibt. Laufende Anrufe sind nicht betroffen."
+    },
+    "done": {
+      "off": "Veröffentlicht und gespeichert. Noch nicht auf Live-Anrufe angewendet.",
+      "shadow": "Veröffentlicht. Entscheidungen werden im Schattenmodus protokolliert; Anrufer sind nicht betroffen.",
+      "live": "Veröffentlicht. Neue Übergaben folgen diesem Ablauf.",
+      "livePreai": "Veröffentlicht. Neue Anrufe und Übergaben folgen diesem Ablauf."
+    }
+  }
+}
