@@ -231,7 +231,7 @@ function createDeps(admin: SupabaseClient): AutoReplyDeps {
 
     async searchKnowledge(userId, question, channel, meta) {
       // audience "ai": articles marked 'team' (internal notes) can never be quoted to a customer.
-      const result = await searchKnowledge(admin, userId, question, { audience: "ai", limit: 3 });
+      const result = await searchKnowledge(admin, userId, question, { audience: "customer", limit: 3 });
       const classification = classifyEpistemicBoundary(result, result.semantic);
       // knowledge_gaps.source has no 'email' value → email gaps are filed under 'chat'.
       await recordEpistemicBoundary(admin, userId, question, classification, channel === "sms" ? "sms" : "chat", null);
