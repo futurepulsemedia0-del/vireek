@@ -61,10 +61,12 @@ export function classifyEpistemicBoundary(
   const best = result.hits[0];
   const bestScore = best.semantic_similarity ?? 0;
 
+  // A hit found only by the loose (any-word) lexical query is a lead, never a stated fact.
+  const loose = best.match_mode === "lexical_loose";
   const confident =
     bestScore >= CONFIDENT_SIMILARITY ||
-    (best.lexical_rank === 1 && best.semantic_rank !== null) ||
-    (!semanticAvailable && best.lexical_rank === 1);
+    (!loose && best.lexical_rank === 1 && best.semantic_rank !== null) ||
+    (!loose && !semanticAvailable && best.lexical_rank === 1);
 
   return { tier: confident ? "confident" : "weak_match", bestScore };
 }
