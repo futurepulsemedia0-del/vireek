@@ -40,6 +40,11 @@ Deno.serve(async (req: Request) => {
   let body: Record<string, unknown>;
   try { body = (await req.json()) as Record<string, unknown>; } catch { return json({ error: "Invalid JSON" }, 400); }
   const action = String(body.action ?? "");
+  // Owner-level mutations (they change where calls go or place outbound test calls) need can_manage_numbers, same key the Voice Platform nav item uses.
+  if (["set_org", "drill_set", "drill_log", "wizard_start"].includes(action)) {
+    const { data: allowed } = await asUser.rpc("authz_has_permission", { p_key: "can_manage_numbers" });
+    if (allowed !== true) return json({ error: "Forbidden" }, 403);
+  }
 
   switch (action) {
     case "status": {
@@ -85,6 +90,13 @@ Deno.serve(async (req: Request) => {
         if (!okArr) return json({ error: "provider_overrides invalid" }, 400);
         patch.provider_overrides = arr!.map((o) => ({ capability: String(o.capability), mode: String(o.mode), providerId: String(o.providerId) }));
       }
+      // Audit BEFORE the write and fail closed: forward_numbers / forced_level decide where emergency calls ring. Values stay out of the log (phone numbers are PII); only the changed keys are recorded.
+      const changed = Object.keys(patch).filter((k) => k !== "user_id" && k !== "updated_at");
+      const { error: auditErr } = await admin.rpc("log_audit_event", {
+        p_user_id: owner, p_action: "voice_org_resilience_updated", p_target_table: "voice_org_resilience", p_target_id: owner,
+        p_metadata: { actor_id: u.user.id, changed, front_door_enabled: patch.front_door_enabled ?? null },
+      });
+      if (auditErr) return json({ error: "Could not save" }, 500);
       const { error } = await admin.from("voice_org_resilience").upsert(patch, { onConflict: "user_id" });
       return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
     }
