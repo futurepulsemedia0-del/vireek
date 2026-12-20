@@ -1,0 +1,50 @@
+{
+  "status": {
+    "title": "État en direct",
+    "loading": "Vérification de l’état en direct…",
+    "off": "Pas encore appliqué aux appels en direct. La publication enregistre ce parcours et son historique, mais les appelants continuent d’atteindre votre numéro de renvoi et vos règles d’escalade.",
+    "shadow": "Test en mode fantôme. Chaque demande de transfert d’un appel vers une personne est évaluée avec ce parcours et consignée. Les appelants ne sont pas affectés.",
+    "live": "Actif. Lorsque votre réceptionniste IA transfère un appel vers une personne, ce parcours choisit laquelle. Les destinataires d’astreinte pour les urgences restent prioritaires.",
+    "stats": "{{total}} décisions de transfert au cours des 7 derniers jours · {{percent}} % correspondent au comportement actuel",
+    "statsEmpty": "Aucune décision de transfert enregistrée au cours des 7 derniers jours.",
+    "statsErrors": "{{count}} n’ont pas pu être évaluées.",
+    "statsError": "Impossible de charger les statistiques de décision.",
+    "livePreai": "Actif aussi avant la réponse de l’IA. Pendant les horaires et jours fériés que vous définissez, ce parcours peut transférer un appel directement à une personne ; sinon, votre réceptionniste IA répond. Les destinataires d’astreinte pour les urgences restent prioritaires lors des transferts."
+  },
+  "history": {
+    "title": "Historique des versions",
+    "empty": "Aucune version publiée pour le moment.",
+    "error": "Impossible de charger l’historique des versions.",
+    "retry": "Réessayer",
+    "current": "Actuelle",
+    "version": "Version {{version}}",
+    "published": "Publiée",
+    "restoredFrom": "Restaurée depuis la version {{from}}",
+    "restore": "Restaurer"
+  },
+  "rollback": {
+    "title": "Restaurer la version {{version}} ?",
+    "description": "La version {{version}} sera publiée à nouveau comme une nouvelle version. Le parcours actuel reste dans l’historique.",
+    "confirm": "Restaurer la version",
+    "working": "Restauration…",
+    "done": "Version {{version}} restaurée.",
+    "conflict": "Quelqu’un d’autre a modifié ce parcours. Rechargez la page et réessayez.",
+    "invalid": "Cette version ne correspond plus à votre équipe et à vos paramètres actuels ; elle ne peut pas être restaurée.",
+    "forbidden": "Vous n’avez pas l’autorisation de modifier le routage des appels.",
+    "failed": "Impossible de restaurer cette version. Rien n’a été modifié."
+  },
+  "publish": {
+    "dialog": {
+      "off": "Le routage d’appels en direct n’est pas encore activé pour votre compte. La publication enregistre cette version et conserve son historique. Les appels continuent de suivre votre numéro de renvoi et vos règles d’escalade.",
+      "shadow": "Votre compte teste le routage d’appels. La publication enregistre cette version ; les décisions sont consignées, mais les appelants ne sont pas affectés.",
+      "live": "Lorsque votre réceptionniste IA transfère un appel vers une personne, ce parcours décide laquelle, dès maintenant. Les appels en cours ne sont pas affectés.",
+      "livePreai": "Dès maintenant, ce parcours peut transférer des appels directement à une personne avant que votre réceptionniste IA réponde, et il choisit qui lorsque l’IA transfère un appel. Les appels en cours ne sont pas affectés."
+    },
+    "done": {
+      "off": "Publié et enregistré. Pas encore appliqué aux appels en direct.",
+      "shadow": "Publié. Les décisions sont consignées en mode fantôme ; les appelants ne sont pas affectés.",
+      "live": "Publié. Les nouveaux transferts suivent ce parcours.",
+      "livePreai": "Publié. Les nouveaux appels et transferts suivent ce parcours."
+    }
+  }
+}
