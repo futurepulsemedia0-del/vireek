@@ -27,6 +27,7 @@ import { detectEmergencyText } from "../_shared/voice-resilience/emergencyFastPa
 import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
+import { buildHumanTransferPatch, humanTransferToolReply, pickTransferDestination } from "../_shared/voice-hardening/humanTransfer.ts";
 import { evaluateRoutedTransfer, type RuntimeInput } from "../_shared/call-routing/runtime.ts";
 import { isAfterHoursInZone } from "../_shared/call-routing/afterHours.ts";
 import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
