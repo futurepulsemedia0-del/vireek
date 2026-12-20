@@ -17,6 +17,7 @@ import {
   isVerificationFinal,
   type ProbeCallReport,
 } from "../_shared/synthetic/metrics.ts";
+import { isProbePaused } from "../_shared/synthetic/health.ts";
 
 const VAPI_CALL_URL = "https://api.vapi.ai/call";
 const MAX_VERIFY_ATTEMPTS = 15;
@@ -60,8 +61,25 @@ async function vapiFetch(url: string, key: string, init?: RequestInit): Promise<
   }
 }
 
+// Dead-man switch: tell job_heartbeats this job ran (registered by 20290411000000_synthetic_probe_heartbeats.sql).
+// Never throws and never blocks the probe: a missing registry row only produces a log line.
+async function beat(admin: Admin, job: string, ok: boolean, detail: string | null) {
+  try {
+    const { error } = await admin.rpc("job_heartbeat_beat", { p_job: job, p_ok: ok, p_error: detail });
+    if (error) console.error("synthetic_heartbeat_failed", job, error.message);
+  } catch (err) {
+    console.error("synthetic_heartbeat_failed", job, err instanceof Error ? err.message : String(err));
+  }
+}
+
 async function dispatch(admin: Admin, vapiKey: string) {
+  // Kill switch: `supabase secrets set SYNTHETIC_PROBE_ENABLED=false` stops new probe calls; verify keeps draining open runs.
+  if (isProbePaused(Deno.env.get("SYNTHETIC_PROBE_ENABLED"))) {
+    await beat(admin, "synthetic-probe-dispatch", true, null);
+    return json({ dialed: 0, failed: 0, paused: true });
+  }
   const { data: targets, error } = await admin.rpc("synthetic_claim_due_targets", { p_limit: 10 });
+  if (error) await beat(admin, "synthetic-probe-dispatch", false, error.message.slice(0, 200));
   if (error) return json({ error: error.message }, 500);
   let dialed = 0;
   let failed = 0;
@@ -108,6 +126,7 @@ async function dispatch(admin: Admin, vapiKey: string) {
       failed += 1;
     }
   }
+  await beat(admin, "synthetic-probe-dispatch", true, null);
   return json({ dialed, failed });
 }
 
@@ -236,6 +255,7 @@ async function verify(admin: Admin, vapiKey: string) {
     .in("status", ["dialing", "verifying"])
     .order("started_at", { ascending: true })
     .limit(25);
+  if (error) await beat(admin, "synthetic-probe-verify", false, error.message.slice(0, 200));
   if (error) return json({ error: error.message }, 500);
   const now = Date.now();
   let done = 0;
@@ -248,6 +268,7 @@ async function verify(admin: Admin, vapiKey: string) {
       waiting += 1;
     }
   }
+  await beat(admin, "synthetic-probe-verify", true, null);
   return json({ done, waiting });
 }
 
