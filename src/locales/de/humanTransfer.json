@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "Möchte einen Menschen sprechen"
+  },
+  "rules": {
+    "invalidPhone": "Geben Sie eine gültige Telefonnummer ein, z. B. {{example}}.",
+    "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
+    "onlyTransferUsed": "Für diesen Auslöser wird nur „Anruf weiterleiten“ verwendet. SMS- und E-Mail-Aktionen haben hier keine Wirkung.",
+    "duplicateHumanTransfer": "Nur die erste Weiterleitungsregel für Anrufer, die eine Person sprechen möchten, wird verwendet.",
+    "fixBeforeSaving": "Korrigieren Sie die markierten Routing-Regeln vor dem Speichern."
+  },
+  "forwarding": {
+    "invalid": "Geben Sie eine gültige Telefonnummer für die Anrufweiterleitung ein."
+  }
+}
