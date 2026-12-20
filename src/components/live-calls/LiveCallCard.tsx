@@ -4,6 +4,7 @@ import {
   formatElapsed,
   type LiveCallRow,
 } from '@/lib/liveCalls';
+import { useHumanTransferT } from '@/i18n/humanTransferNamespace';
 
 const sentimentStyle: Record<string, { label: string; cls: string }> = {
   positive: { label: 'Positive', cls: 'bg-success-subtle text-success' },
@@ -12,6 +13,7 @@ const sentimentStyle: Record<string, { label: string; cls: string }> = {
 };
 
 export function LiveCallBadges({ call }: { call: LiveCallRow }) {
+  const { t } = useHumanTransferT();
   const sentiment = sentimentStyle[call.sentiment] ?? sentimentStyle.neutral;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -24,7 +26,7 @@ export function LiveCallBadges({ call }: { call: LiveCallRow }) {
       {(call.wants_human || call.human_transfer_requested) && (
         <span className="inline-flex items-center gap-1 rounded-full bg-warning-subtle px-2 py-0.5 text-[11px] font-semibold text-warning">
           <UserRound size={11} />
-          Wants a person
+          {t('badge.wantsPerson')}
         </span>
       )}
       {call.intent && (
