@@ -24,7 +24,7 @@
    - `ALERT_TICKET_WEBHOOK_URL` - SEV4 digest target; falls back to Slack.
    - `ALERT_RUNBOOK_BASE_URL` - e.g. `https://github.com/<org>/<repo>/blob/main` so pages link to runbooks.
    - `OTEL_EXPORTER_OTLP_ENDPOINT` (https only), `OTEL_EXPORTER_OTLP_HEADERS` (`Authorization=Basic ...`), `OTEL_TRACES_SAMPLE_RATIO` (default `0.1`), `OTEL_SERVICE_NAME`, `OTEL_ENVIRONMENT`.
-4. No pg_cron? Schedule `select public.synthetic_cron_tick('observability-alerts','{}')` every 2 min and `select public.obs_purge(14,30,90)` daily.
+4. No pg_cron? Schedule `select public.cron_dispatch('observability-alerts')` every 2 min (migration `20290411000000_observability_alerts_hardening.sql` registers the job; on a database that has not run it yet use `select public.synthetic_cron_tick('observability-alerts','{}')`) and `select public.obs_purge(14,30,90)` daily.
 5. Verify: open `/staff/voice-observability` as staff; place a test call; the call appears within a minute of the end-of-call report.
 ## Call Inspector controls (staff only)
 Migration `20290404000000_call_inspector_hardening.sql` puts every inspector path (search, open, transcript, replay) behind `inspector_log_access()`. In order it checks: staff, kill switch, step-up, per-staff hourly cap, then writes the audit row. Any failure returns before data is read.
@@ -47,6 +47,13 @@ Tenant visibility: opening a transcript also writes a `sensitive_read_log` row (
 Review who looked at what: `select created_at, actor_id, action, vapi_call_id, target_user_id, reason from public.call_inspector_audit order by created_at desc limit 100;`
 
 Rollout tip: if the staff page is not yet updated to explain `step_up_required`, set `require_stepup = false` until it is, then switch it back on.
+## Is the alerter itself alive?
+`observability-alerts` is registered in `public.job_heartbeats` (every 2 min, 6 min grace, SEV2) and scheduled through `public.cron_dispatch`, so a missed window or repeated non-2xx answers raise a job-heartbeat alert (see `scheduled-jobs.md`). Check it: `select job_name, status, last_status_code, last_error from public.job_heartbeats_overview() where job_name = 'observability-alerts';` (as staff).
+- The function answers 500 when it could not read alert state, maintenance windows or the page budget (it fails closed: nothing is sent or saved) or when state could not be saved. Function log events: `observability_alerts_failed`, `alert_state_save_failed`, `alert_log_insert_failed`.
+- Single-flight: a 110 s lease in `observability_alert_lease` stops two overlapping runs from notifying twice; a skipped run answers `{ok:true, skipped:"lease_held"}`. If the lease RPC is unavailable the function runs anyway and logs `alert_lease_unavailable`.
+- Every cycle logs one `alert_cycle` line (counts only, no customer data).
+- Burn-rate SLO alerts (`obs:burn:answer`, `obs:burn:booking`) re-notify while still burning (SEV2 every 120 min, SEV3 every 720 min), escalate SEV3 to SEV2 immediately, and are muted by a maintenance row with `scope_key = '*'` or `rule_key = 'burn:answer'` / `'burn:booking'`.
+- A resolve that could not be delivered keeps the alert firing and is retried next cycle.
 ## Maintenance windows
 `insert into observability_maintenance (scope_key, rule_key, starts_at, ends_at, reason) values ('*', null, now(), now() + interval '2 hours', 'planned provider migration');` (max 24 h; state keeps tracking, nothing is sent).
 
