@@ -6,7 +6,7 @@
 
 import { evaluateBurnAlerts, shouldResolve, type BurnRule, type Counts } from "../synthetic/slo.ts";
 import {
-  DEFAULT_RULES, EMPTY_STATE, buildNotifications, evaluateRule, fingerprintOf, statusCopy,
+  DEFAULT_RULES, EMPTY_STATE, RENOTIFY, buildNotifications, evaluateRule, fingerprintOf, statusCopy,
   type AlertRule, type AlertState, type Decision, type MetricKey, type RoutedNotification, type Severity,
 } from "./alertRules.ts";
 
@@ -40,7 +40,7 @@ export const REAL_BURN_RULES: BurnRule[] = [
   { impact: "minor", longWindowMinutes: 360, shortWindowMinutes: 60, burn: 6, minBadLong: 15, minTotalShort: 50 },
 ];
 
-export interface CycleResult { evaluated: number; opened: number; resolved: number; renotified: number; delivered: number; deliveryFailures: number; notifications: RoutedNotification[] }
+export interface CycleResult { evaluated: number; opened: number; resolved: number; renotified: number; delivered: number; deliveryFailures: number; stateSaveFailures: number; incidentFailures: number; notifications: RoutedNotification[] }
 
 function scopesFor(rule: AlertRule, rows: MetricRow[], states: Map<string, AlertState>): string[] {
   const fromRows = rows.filter((r) => r.metric === rule.metric).map((r) => r.scope_key).filter((k) => (rule.scope === "global" ? k === "global" : rule.scope === "region" ? k !== "global" : true));
@@ -49,7 +49,14 @@ function scopesFor(rule: AlertRule, rows: MetricRow[], states: Map<string, Alert
   return [...new Set([...fromRows, ...fromState])];
 }
 
-export async function runAlertCycle(ports: RunnerPorts, rules: AlertRule[] = DEFAULT_RULES): Promise<CycleResult> {
+export async function runAlertCycle(rawPorts: RunnerPorts, rules: AlertRule[] = DEFAULT_RULES): Promise<CycleResult> {
+  // A status-page failure must never abort the cycle: state would not be persisted and the same alert would fire again.
+  let incidentFailures = 0;
+  const ports: RunnerPorts = {
+    ...rawPorts,
+    openIncident: async (a) => { try { await rawPorts.openIncident(a); } catch { incidentFailures++; } },
+    resolveIncident: async (a) => { try { await rawPorts.resolveIncident(a); } catch { incidentFailures++; } },
+  };
   const now = ports.now();
   const [states, maint, pages] = await Promise.all([ports.loadStates(), ports.loadMaintenance(), ports.pagesLastHour()]);
   const maintenance = maint.flatMap((m) => (m.rule_key ? [m.rule_key] : [m.scope_key]));
@@ -91,31 +98,57 @@ export async function runAlertCycle(ports: RunnerPorts, rules: AlertRule[] = DEF
   const maintAll = maintenance.includes("*");
 
   for (const b of burnDecisions) {
+  const burnNext = new Map<string, AlertState>();
+  const burnKind = new Map<string, "open" | "renotify">();
+  const nowIso = now.toISOString();
+  for (const b of burnDecisions) {
     const sev: Severity = b.impact === "major" ? "SEV2" : "SEV3";
     const synth = (kind: "trigger" | "resolve", summary: string): RoutedNotification => ({
       channel: sev === "SEV2" && pagesUsed < 6 ? "pagerduty" : "slack", kind, severity: sev, dedupKey: b.fingerprint, summary, runbook: b.slo.runbook, decisions: [],
     });
-    if (b.firing && b.prev.phase !== "firing" && !maintAll) {
-      const n = synth("trigger", `Error budget burning fast: ${b.slo.label} (${b.shortBurn === null ? "n/a" : b.shortBurn.toFixed(1)}x allowed rate)`);
-      if (n.channel === "pagerduty") pagesUsed++;
-      burnNotifications.push(n);
-      if (b.impact === "major") await ports.openIncident({ dedupeKey: b.fingerprint, title: "Voice AI degraded", impact: "minor", component: b.slo.component, region: null, message: "Some calls may be affected. We are investigating and will post an update shortly." });
-    } else if (b.resolve && !maintAll) {
-      burnNotifications.push(synth("resolve", `Recovered: ${b.slo.label}`));
-      await ports.resolveIncident({ dedupeKey: b.fingerprint, message: "Service has recovered." });
+    // Maintenance: "*", the fingerprint, or `burn:<slo key>` as rule_key. A muted SLO is not evaluated at all, so it opens fresh when the window ends.
+    const muted = maintAll || maintenance.includes(b.fingerprint) || maintenance.includes(`burn:${b.slo.key}`);
+    let next: AlertState = { ...EMPTY_STATE, ...b.prev };
+    if (!muted) {
+      const burnText = `${b.slo.label} (${b.shortBurn === null ? "n/a" : b.shortBurn.toFixed(1)}x allowed rate)`;
+      const escalated = b.firing && b.prev.phase === "firing" && b.prev.lastSeverity === "SEV3" && sev === "SEV2";
+      if (b.firing && (b.prev.phase !== "firing" || escalated)) {
+        const n = synth("trigger", `Error budget burning fast: ${burnText}`);
+        if (n.channel === "pagerduty") pagesUsed++;
+        burnNotifications.push(n);
+        burnKind.set(b.fingerprint, "open");
+        if (b.impact === "major") await ports.openIncident({ dedupeKey: b.fingerprint, title: "Voice AI degraded", impact: "minor", component: b.slo.component, region: null, message: "Some calls may be affected. We are investigating and will post an update shortly." });
+        next = { ...EMPTY_STATE, phase: "firing", openedAt: b.prev.openedAt ?? nowIso, lastNotifiedAt: nowIso, lastSeverity: sev, notifications: b.prev.notifications + 1 };
+      } else if (b.firing) {
+        const last = b.prev.lastNotifiedAt ? Date.parse(b.prev.lastNotifiedAt) : Number.NaN;
+        if (Number.isNaN(last)) {
+          next = { ...next, lastNotifiedAt: nowIso, lastSeverity: sev }; // state written before re-notify existed: adopt silently
+        } else if (now.getTime() - last >= RENOTIFY[sev] * 60_000) {
+          const n = synth("trigger", `Still burning: ${burnText}`);
+          if (n.channel === "pagerduty") pagesUsed++;
+          burnNotifications.push(n);
+          burnKind.set(b.fingerprint, "renotify");
+          next = { ...next, lastNotifiedAt: nowIso, lastSeverity: sev, notifications: b.prev.notifications + 1 };
+        }
+      } else if (b.resolve) {
+        burnNotifications.push(synth("resolve", `Recovered: ${b.slo.label}`));
+        await ports.resolveIncident({ dedupeKey: b.fingerprint, message: "Service has recovered." });
+        next = { ...EMPTY_STATE };
+      }
     }
+    burnNext.set(b.fingerprint, next);
   }
 
   // Deliver. A failed delivery rewinds lastNotifiedAt so the next cycle retries instead of staying silent.
   const all = [...regular, ...burnNotifications];
   const failed = new Set<string>();
+  const failedResolves = new Set<string>();
   let delivered = 0;
   for (const n of all) {
     const ok = await ports.deliver(n).catch(() => false);
     await ports.logDelivery(n, ok).catch(() => undefined);
-    if (ok) delivered++; else if (n.kind !== "resolve") failed.add(n.dedupKey);
+    if (ok) delivered++; else if (n.kind === "resolve") failedResolves.add(n.dedupKey); else failed.add(n.dedupKey);
   }
-
   // Status page: only SEV1/SEV2 rules with a public component, customer-safe copy.
   for (const d of decisions) {
     if (d.muted || !d.rule.publicComponent || (d.rule.severity !== "SEV1" && d.rule.severity !== "SEV2")) continue;
@@ -127,22 +160,30 @@ export async function runAlertCycle(ports: RunnerPorts, rules: AlertRule[] = DEF
     }
   }
 
-  // Persist state last. Retry delivery on the next cycle for failed triggers.
+  // Persist state last. One failed save must not skip the others; the count is returned so the caller can fail the cycle.
+  // Failed trigger -> retry next cycle. Failed resolve -> keep the alert firing so the resolve is retried.
+  let stateSaveFailures = 0;
+  const save = async (fp: string, ruleKey: string, scopeKey: string, st: AlertState): Promise<void> => {
+    try { await ports.saveState(fp, ruleKey, scopeKey, st); } catch { stateSaveFailures++; }
+  };
   for (const d of decisions) {
-    const next = failed.has(`obs:${d.rule.key}`) && d.next.phase === "firing" ? { ...d.next, lastNotifiedAt: null } : d.next;
-    await ports.saveState(d.fingerprint, d.rule.key, d.scopeKey, next);
+    const dedup = `obs:${d.rule.key}`;
+    let next = d.next;
+    if (failed.has(dedup) && d.next.phase === "firing") next = { ...d.next, lastNotifiedAt: null };
+    else if (failedResolves.has(dedup) && d.action === "resolve") next = { ...(states.get(d.fingerprint) ?? EMPTY_STATE), healthy: Math.max(0, d.rule.recoveryConfirmations - 1) };
+    await save(d.fingerprint, d.rule.key, d.scopeKey, next);
   }
   for (const b of burnDecisions) {
-    const phase: AlertState["phase"] = b.firing ? "firing" : b.resolve ? "ok" : b.prev.phase;
-    const lost = failed.has(b.fingerprint);
-    await ports.saveState(b.fingerprint, "burn", b.slo.key, { ...EMPTY_STATE, ...b.prev, phase: lost ? "ok" : phase });
+    let next = burnNext.get(b.fingerprint) ?? b.prev;
+    if (failed.has(b.fingerprint)) next = burnKind.get(b.fingerprint) === "open" ? { ...EMPTY_STATE } : { ...next, lastNotifiedAt: b.prev.lastNotifiedAt, notifications: b.prev.notifications };
+    else if (failedResolves.has(b.fingerprint)) next = b.prev;
+    await save(b.fingerprint, "burn", b.slo.key, next);
   }
-
   return {
     evaluated: decisions.length + burnDecisions.length,
     opened: decisions.filter((d) => d.action === "open").length,
     resolved: decisions.filter((d) => d.action === "resolve").length,
     renotified: decisions.filter((d) => d.action === "renotify").length,
-    delivered, deliveryFailures: failed.size, notifications: all,
+    delivered, deliveryFailures: failed.size + failedResolves.size, stateSaveFailures, incidentFailures, notifications: all,
   };
 }
