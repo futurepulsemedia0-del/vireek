@@ -835,6 +835,34 @@ async function handleAssistantRequest(admin: SupabaseClient, message: VapiMessag
       return jsonResponse(gate.response);
     }
   }
+
+  // Published call-routing flow BEFORE the AI answers (flags call_routing_runtime + call_routing_live + call_routing_preai,
+  // all off by default). Only a human destination changes anything: the call is forwarded and the AI is skipped (Vapi
+  // assistant-request `destination`; Vapi allows 7.5 s, evaluation is capped at 800 ms). Time-based rules only: nothing is
+  // known about the caller yet. Account suspension, caller blocks and the inbound allowance above always run first.
+  {
+    const preAiFlags = createFlagEvaluator({ rpc: admin.rpc.bind(admin) });
+    const routed = await evaluatePreAiRouting(
+      {
+        admin,
+        isOn: (key, tenantId) => preAiFlags.isOn(key, tenantId, false),
+        log: (event, data) => logEvent(event, requestId, data),
+      },
+      {
+        tenantId: tenant.userId,
+        vapiCallId: message.call?.id ?? null,
+        businessHours: (tenant.businessHours ?? null) as RuntimeInput["businessHours"],
+        holidays: tenant.holidays,
+        emergency: false,
+        language: "",
+        legacy: { source: "none", number: null },
+      },
+    );
+    if (routed.applied && routed.destination) {
+      logEvent("assistant_request_routed_to_human", requestId, { user_id: tenant.userId, routing_mode: routed.mode });
+      return jsonResponse({ destination: { type: "number", number: routed.destination.number, message: routed.destination.message } });
+    }
+  }
   try {
     const { level } = await effectiveLevel(admin, tenant.userId);
     const ladderRoute = level > 0 ? ladderResponse(level, await loadLadderRouting(admin, tenant.userId)) : null;
