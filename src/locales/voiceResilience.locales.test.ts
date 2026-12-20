@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import en from './en/voiceResilience.json';
 import es from './es/voiceResilience.json';
 import fa from './fa/voiceResilience.json';
-import { OUTCOME_KEY, wizardView, type CheckKind, type CheckStatus } from '@/lib/voiceResilience';
+import { DECISION_REASON_KEY, OUTCOME_KEY, wizardView, type CheckKind, type CheckStatus } from '@/lib/voiceResilience';
 
 type Tree = { [k: string]: string | Tree };
 const flat = (o: Tree, p = ''): Record<string, string> =>
@@ -30,6 +30,7 @@ describe('voiceResilience locales', () => {
         const v = wizardView(s, k); keys.add(v.titleKey); keys.add(v.bodyKey);
       }
     for (const l of [0, 1, 2, 3, 4]) { keys.add(`status.levels.${l}.name`); keys.add(`status.levels.${l}.desc`); }
+    for (const k of [...Object.values(DECISION_REASON_KEY), 'status.reason.unknown', 'status.reasonLine', 'status.mismatch.title', 'status.mismatch.body']) keys.add(k);
     for (const k of ['ok', 'warn', 'critical']) keys.add(`status.tone.${k}`);
     for (const f of ['gsm_standard', 'verizon', 'landline_voip_pbx']) keys.add(`wizard.family.${f}`);
     for (const f of ['no_answer', 'unreachable', 'busy']) keys.add(`wizard.kind.${f}`);
