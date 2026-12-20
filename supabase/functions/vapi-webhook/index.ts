@@ -2517,7 +2517,7 @@ async function handleToolCalls(admin: SupabaseClient, message: VapiMessage, requ
             result = await toolCollectCardPayment(admin, tenant, args, vapiCallId, callerNumber);
             break;
           case "search_knowledge":
-            result = await toolSearchKnowledge(admin, tenant, args);
+            result = await toolSearchKnowledge(admin, tenant, args, null, vapiCallId ?? null);
             break;
           case "identify_caller_type":
           case "agent_quote":
