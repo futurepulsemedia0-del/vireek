@@ -147,7 +147,23 @@
       "expires": "2027-02-22",
       "cleanup": "Delete src/lib/onDevice/, src/hooks/useOnDeviceSpike.ts, the flag row (migration 20290312000000_on_device_inference_spike_flag.sql rollback note) and docs/mobile/on-device-inference.md, or promote the findings into a proper ADR first."
     },
-    {"key":"field_experiments","kind":"release","owner":"platform-oncall","created":"2026-11-24","expires":"2027-05-20","cleanup":"Remove the isEnabled('field_experiments') gates in the experiment-assign edge function, ExperimentsPage and the technician job flow, then delete the flag row. The per-account experiment_settings.enabled switch stays."}
+    {"key":"field_experiments","kind":"release","owner":"platform-oncall","created":"2026-11-24","expires":"2027-05-20","cleanup":"Remove the isEnabled('field_experiments') gates in the experiment-assign edge function, ExperimentsPage and the technician job flow, then delete the flag row. The per-account experiment_settings.enabled switch stays."},
+    {
+      "key": "call_routing_runtime",
+      "kind": "release",
+      "owner": "platform-oncall",
+      "created": "2026-12-12",
+      "expires": "2027-06-01",
+      "cleanup": "Remove the flag_evaluate check in _shared/call-routing/runtime.ts (resolveRoutingMode), the isEnabled('call_routing_runtime') reads in CallRoutingPage and RoutingRuntimeStatus, and the feature_flags row (migration 20290404000000_call_routing_runtime.sql rollback note). Keep the version history and decision tables."
+    },
+    {
+      "key": "call_routing_live",
+      "kind": "release",
+      "owner": "platform-oncall",
+      "created": "2026-12-12",
+      "expires": "2027-06-01",
+      "cleanup": "Make live routing unconditional once shadow agreement is >= 99% for 14 days: delete the flag_evaluate check in _shared/call-routing/runtime.ts, the isEnabled('call_routing_live') reads in CallRoutingPage and RoutingRuntimeStatus, and the feature_flags row. This flag is the kill switch until then."
+    }
   ]
 },
     {"key":"instant_alert_ring","kind":"release","owner":"platform-oncall","created":"2026-12-10","expires":"2027-05-31","cleanup":"Remove the useFeatureFlag('instant_alert_ring') gates in NotificationsContext.tsx and InstantAlertBanner.tsx (keep the banner always on), then delete the flag row (rollback note in 20290403000001_instant_alerts.sql)."}
