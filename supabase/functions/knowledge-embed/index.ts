@@ -19,8 +19,8 @@
 // quality, never availability.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { constantTimeEqual } from "../_shared/http/core.ts";
 import { allocateTokens, recordUsageEvent } from "../_shared/billing/usageEvents.ts";
-import { recordGeminiUsage } from "../_shared/billing/usageEvents.ts";
 import {
   embedTexts,
   embeddingModelName,
@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
 
   // Auth: service-role key (scheduler) همه‌ی tenantها؛ کاربر فقط حساب خودش.
   const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (bearer !== serviceRoleKey) {
+  if (!constantTimeEqual(bearer, serviceRoleKey)) {
     const caller = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
       global: { headers: { Authorization: `Bearer ${bearer}` } },
       auth: { persistSession: false },
@@ -105,13 +105,19 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
   const model = embeddingModelName();
 
+  // Vectors written by a different embedding model are not comparable with this model's query
+  // vectors (search ignores them). Re-queue a bounded number per run so a model change heals itself.
+  const requeue = await admin.rpc("knowledge_requeue_model_mismatch", { p_model: model, p_user_id: body.user_id ?? null, p_limit: 200 });
+  if (requeue.error) console.error(JSON.stringify({ event: "knowledge_requeue_failed", error: requeue.error.message }));
+
   let embedded = 0;
+  let skipped = 0;
   let failed = 0;
 
   for (let batch = 0; batch < MAX_BATCHES_PER_RUN; batch++) {
     let query = admin
       .from("knowledge_articles")
-      .select("id, title, summary, body, keywords, category")
+      .select("id, user_id, version, title, summary, body, keywords, category")
       .eq("embedding_stale", true)
       .neq("status", "archived")
       .order("updated_at", { ascending: true })
@@ -157,18 +163,21 @@ Deno.serve(async (req: Request) => {
             embedded_at: new Date().toISOString(),
             embedding_stale: false,
           })
-          .eq("id", article.id),
+          .eq("id", article.id)
+          .eq("version", article.version)
+          .select("id"),
       ),
     );
 
     for (const r of results) {
       if (r.error) failed++;
+      else if (!r.data || r.data.length === 0) skipped++; // edited while embedding: stays stale for the next run
       else embedded++;
     }
 
     if (articles.length < BATCH_SIZE) break;
   }
 
-  console.log(JSON.stringify({ event: "knowledge_embed_done", embedded, failed, model }));
-  return json({ embedded, failed, model });
+  console.log(JSON.stringify({ event: "knowledge_embed_done", embedded, failed, skipped, model }));
+  return json({ embedded, failed, skipped, model });
 });
