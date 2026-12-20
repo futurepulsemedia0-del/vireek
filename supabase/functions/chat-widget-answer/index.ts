@@ -139,7 +139,7 @@ Deno.serve(async (req: Request) => {
       },
 
       async retrieve(ownerId, message) {
-        const result = await searchKnowledge(admin, ownerId, message, { audience: "ai", limit: 3 });
+        const result = await searchKnowledge(admin, ownerId, message, { audience: "customer", limit: 3 });
         if (result.hits.length === 0) return { tier: "no_coverage", passages: [] };
         const { tier } = classifyEpistemicBoundary(result, result.semantic);
         return {
