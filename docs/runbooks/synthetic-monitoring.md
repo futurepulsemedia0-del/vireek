@@ -28,6 +28,11 @@ values
 
 ## Tuning
 Thresholds: `SLI_THRESHOLDS` in `_shared/synthetic/metrics.ts`. Objectives: `update slo_definitions set objective = 0.999 where key = 'voice_availability';`. Burn-rate rules: `DEFAULT_RULES` in `_shared/synthetic/slo.ts`.
+## Operating targets (staff, audited)
+Run as a Vireek staff user or with the service role. Each real change writes a row to the probe tenant's audit trail (`synthetic_target.activated`, `.deactivated`, `.interval_changed`); a call that changes nothing writes nothing.
+- Pause or resume: `select public.staff_synthetic_target_set_active('<target uuid>', false);` (resume sets `next_run_at = now()`).
+- Change cadence (5 to 1440 minutes): `select public.staff_synthetic_target_set_interval('<target uuid>', 30);`
+- Rotating `sink_token` has no RPC on purpose: the sink URL is registered on the probe tenant's webhook endpoint, and rotating without updating it silently breaks the webhook-delivery SLI.
 ## Probe dead-man switch
 Migration `20290411000000_synthetic_probe_heartbeats.sql` registers four monitor-only rows in `job_heartbeats`: `synthetic-probe-dispatch`, `synthetic-probe-verify`, `slo-evaluate`, `synthetic-probe-health`. The edge functions beat them; `job_heartbeat_evaluate()` opens SEV2 alerts (Slack / PagerDuty, never the public status page).
 - Dispatch or verify silent for about 4 minutes, or `slo-evaluate` silent for about 15 minutes: cron is not scheduled, `app.settings.edge_function_base_url` / `push_dispatch_secret` is missing (`synthetic_cron_tick` returns silently), or the function returns 401/500 (check `VAPI_PRIVATE_KEY`, `PUSH_DISPATCH_SECRET`).
