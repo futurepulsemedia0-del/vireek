@@ -1081,11 +1081,8 @@ function isAfterHoursAt(
   checkTime: Date,
   timezone?: string | null,
 ): boolean {
-  const dateStr = checkTime.toISOString().slice(0, 10);
-  if (timezone) return isAfterHoursInZone(businessHours, holidays, checkTime, timezone);
-  if (holidays?.some((h) => h.date === dateStr)) {
-    return true; // a configured holiday closure counts as after-hours
-  }
+  return isAfterHoursInZone(businessHours, holidays, checkTime, timezone);
+}
 
   if (!businessHours) return false; // no hours configured — don't guess a fee applies
 
