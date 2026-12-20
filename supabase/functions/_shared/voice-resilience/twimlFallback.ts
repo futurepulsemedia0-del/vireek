@@ -63,14 +63,15 @@ export function voicemailTwiml(c: FallbackCtx, opts: { skipPrompt?: boolean; noO
     `<Record maxLength="180" playBeep="true" timeout="6" finishOnKey="#" transcribe="true" ` +
     `transcribeCallback="${xmlEsc(c.hook("vm-transcript"))}" action="${xmlEsc(c.hook("vm-done"))}" ` +
     `recordingStatusCallback="${xmlEsc(c.hook("vm-recording"))}" recordingStatusCallbackEvent="completed"/>`;
-  if (opts.skipPrompt) return wrap(say(t.leaveMessage, t.lang) + record);
-  if (opts.noOneAvailable) return wrap(say(t.noOneAvailable, t.lang) + record);
+  const notice = say(t.recordNotice, t.lang); // caller must hear the recording notice BEFORE <Record> starts
+  if (opts.skipPrompt) return wrap(say(t.leaveMessage, t.lang) + notice + record);
+    if (opts.noOneAvailable) return wrap(say(t.noOneAvailable, t.lang) + notice + record);
   const gather =
     `<Gather input="dtmf speech" numDigits="1" timeout="4" speechTimeout="2" language="${t.lang}" ` +
     `hints="emergency,gas,fire,flood,smoke,emergencia" action="${xmlEsc(c.hook("emergency-check"))}" method="POST">` +
     say(`${t.unavailable(c.businessName)} ${t.pressForEmergency}`, t.lang) +
     `</Gather>`;
-  return wrap(gather + say(t.leaveMessage, t.lang) + record);
+    return wrap(gather + say(t.leaveMessage, t.lang) + notice + record);
 }
 
 /** Dial target `index`; on failure the action URL advances to the next target, then to voicemail. */
