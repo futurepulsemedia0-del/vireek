@@ -22,6 +22,10 @@ export interface FallbackCall {
   level: Level;
   outcome: FallbackOutcome;
   is_emergency: boolean;
+  /** Optional: absent on rows written before the per-call decision record existed. */
+  decision_reason?: string | null;
+  org_opted_in?: boolean | null;
+  engine_status?: string | null;
   created_at: string;
 }
 
@@ -207,7 +211,28 @@ export const OUTCOME_KEY: Record<FallbackOutcome, string> = {
   emergency_forwarded: 'status.outcome.emergencyForwarded',
   abandoned: 'status.outcome.abandoned',
 };
+export type DecisionReasonKey = 'engine' | 'engine_no_answer' | 'engine_sip_unset' | 'engine_chaos' | 'ladder_level' | 'org_forced_level';
+export const DECISION_REASON_KEY: Record<DecisionReasonKey, string> = {
+  engine: 'status.reason.engine',
+  engine_no_answer: 'status.reason.engineNoAnswer',
+  engine_sip_unset: 'status.reason.engineSipUnset',
+  engine_chaos: 'status.reason.engineChaos',
+  ladder_level: 'status.reason.ladderLevel',
+  org_forced_level: 'status.reason.orgForcedLevel',
+};
 
+/** Unknown server strings map to a generic key; raw server text is never shown. */
+export function reasonKeyFor(reason: string | null | undefined): string {
+  return reason && Object.prototype.hasOwnProperty.call(DECISION_REASON_KEY, reason)
+    ? DECISION_REASON_KEY[reason as DecisionReasonKey]
+    : 'status.reason.unknown';
+}
+
+/** Calls reached the backup front door while this account's opt-in setting is off (numbers pointed here, setting never enabled). */
+export function frontDoorOptInMismatch(status: Pick<VoiceStatus, 'org' | 'recent_fallback_calls'>): boolean {
+  if (status.org?.front_door_enabled === true) return false;
+  return status.recent_fallback_calls.some((c) => c.org_opted_in === false);
+}
 /** Maps server error text to a stable key; unknown errors never leak raw server text into the UI. */
 export function errorKeyFor(message: string | undefined, status?: number): string {
   if (status === 429 || /too many/i.test(message ?? '')) return 'errors.tooMany';
