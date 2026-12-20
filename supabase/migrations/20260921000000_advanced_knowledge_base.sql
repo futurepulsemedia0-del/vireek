@@ -53,7 +53,14 @@
 -- =============================================================
 -- 1. ARTICLES
 -- =============================================================
-
+-- array_to_string() is only STABLE; Postgres rejects it inside a GENERATED column, which made
+-- this whole migration fail. This wrapper is declared IMMUTABLE (its result depends only on its input).
+CREATE OR REPLACE FUNCTION public.knowledge_keywords_text(p_keywords text[])
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+AS $$ SELECT array_to_string(COALESCE(p_keywords, '{}'::text[]), ' ') $$;
 CREATE TABLE IF NOT EXISTS knowledge_articles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL DEFAULT auth.uid(),
@@ -101,7 +108,7 @@ CREATE TABLE IF NOT EXISTS knowledge_articles (
 
   search_vector tsvector GENERATED ALWAYS AS (
     setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
-    setweight(to_tsvector('english', array_to_string(coalesce(keywords, '{}'), ' ')), 'A') ||
+    setweight(to_tsvector('english', public.knowledge_keywords_text(keywords)), 'A') ||
     setweight(to_tsvector('english', coalesce(summary, '')), 'B') ||
     setweight(to_tsvector('english', coalesce(body, '')), 'C')
   ) STORED
