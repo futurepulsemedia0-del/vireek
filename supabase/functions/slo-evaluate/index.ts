@@ -22,6 +22,7 @@ import {
   type SloDefinition,
   type WindowCountRow,
 } from "../_shared/synthetic/slo.ts";
+import { isProbePaused, summarizeProbeHealth, type ProbeHealthRow } from "../_shared/synthetic/health.ts";
 
 type Admin = ReturnType<typeof createClient>;
 
@@ -51,7 +52,26 @@ async function notify(title: string, impact: "minor" | "major", status: "investi
   }
   await Promise.all(jobs);
 }
-
+// Dead-man switch for the probe pipeline (see 20290411000000_synthetic_probe_heartbeats.sql). Alerts go through
+// job_heartbeat_evaluate() to Slack / PagerDuty only, never to the public status feed. Never throws.
+async function recordHeartbeats(admin: Admin, evaluated: boolean) {
+  const beat = async (job: string, ok: boolean, detail: string | null) => {
+    const { error } = await admin.rpc("job_heartbeat_beat", { p_job: job, p_ok: ok, p_error: detail });
+    if (error) console.error("synthetic_heartbeat_failed", job, error.message);
+  };
+  try {
+    await beat("slo-evaluate", evaluated, evaluated ? null : "SLO evaluation failed");
+    const { data, error } = await admin.rpc("synthetic_probe_health");
+    if (error) {
+      await beat("synthetic-probe-health", false, `health check failed: ${error.message}`.slice(0, 200));
+      return;
+    }
+    const summary = summarizeProbeHealth(data as ProbeHealthRow[] | null, isProbePaused(Deno.env.get("SYNTHETIC_PROBE_ENABLED")));
+    await beat("synthetic-probe-health", summary.ok, summary.detail);
+  } catch (err) {
+    console.error("synthetic_heartbeat_failed", err instanceof Error ? err.message : String(err));
+  }
+}
 async function evaluate(admin: Admin) {
   const { data: defs, error: defErr } = await admin.from("slo_definitions").select("*").eq("active", true);
   if (defErr) return json({ error: defErr.message }, 500);
@@ -111,5 +131,7 @@ Deno.serve(async (req: Request) => {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !key) return json({ error: "Server not configured" }, 500);
   const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  return await evaluate(admin);
+  const res = await evaluate(admin);
+  await recordHeartbeats(admin, res.ok);
+  return res;
 });
