@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "希望与真人通话"
+  },
+  "rules": {
+    "invalidPhone": "请输入有效的电话号码，例如 {{example}}。",
+    "invalidEmail": "请输入有效的电子邮件地址。",
+    "onlyTransferUsed": "此触发条件只使用“转接通话”。短信和邮件操作在这里不会生效。",
+    "duplicateHumanTransfer": "仅使用第一条转接真人的规则。",
+    "fixBeforeSaving": "保存前请先修正标出的路由规则。"
+  },
+  "forwarding": {
+    "invalid": "请输入有效的呼叫转接电话号码。"
+  }
+}
