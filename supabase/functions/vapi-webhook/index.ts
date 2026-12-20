@@ -27,6 +27,8 @@ import { detectEmergencyText } from "../_shared/voice-resilience/emergencyFastPa
 import { ladderResponse } from "../_shared/voice-resilience/vapiRouting.ts";
 import { effectiveLevel, loadLadderRouting, loadReducedAssistantId, recordOutcome } from "../_shared/voice-resilience/runtime.ts";
 import { findEscalationTarget, isValidE164 } from "../_shared/voice-hardening/escalation.ts";
+import { evaluateRoutedTransfer, type RuntimeInput } from "../_shared/call-routing/runtime.ts";
+import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 import { isAfterHoursInZone, wallClockAsUtc } from "../_shared/call-routing/hours.ts";
 import { routeTransfer, type RoutingSources } from "../_shared/call-routing/live.ts";
 import { planTransfer, resolveRollout } from "../_shared/on-call-transfer/runtime.ts";
@@ -1155,6 +1157,8 @@ function routingSources(admin: SupabaseClient): RoutingSources {
   let emergencyTarget: string | null = null;
 
   let humanTransferTarget: string | null = null;
+  let callIsEmergency = false;
+  let callLanguage = "";
   let isEmergencyCall = false;
   let planned: Awaited<ReturnType<typeof planTransfer>> = null;
   let isEmergencyCall = false;
@@ -1167,7 +1171,8 @@ function routingSources(admin: SupabaseClient): RoutingSources {
       .eq("vapi_call_id", vapiCallId)
       .eq("user_id", tenant.userId)
       .maybeSingle();
-
+    callIsEmergency = Boolean(callRow?.is_emergency);
+    callLanguage = typeof callRow?.detected_language === "string" ? callRow.detected_language : "";
     if (callRow?.is_emergency) {
     isEmergencyCall = Boolean(callRow?.is_emergency);
       isEmergencyCall = true;
@@ -1274,6 +1279,8 @@ function routingSources(admin: SupabaseClient): RoutingSources {
     user_id: tenant.userId,
     used_emergency_target: Boolean(emergencyTarget),
     used_human_transfer_target: Boolean(humanTransferTarget),
+    routing_mode: routed.mode,
+    routing_applied: routed.applied,
     routing_mode: routing.mode,
     used_routing_flow: Boolean(routedNumber),
   });
