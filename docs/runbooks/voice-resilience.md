@@ -63,7 +63,22 @@ Customer caveats shown to the user: turn off carrier voicemail on that line (or 
 - Existing: `voice_webhook_events` ledger (idempotent claim, attempts, dead-letter, `replay_dead_voice_events()`), unique `calls.vapi_call_id`.
 - New: `voice-reconcile` lists inbound engine calls for the last N hours, ignores calls < 10 min old, replays each missing call through the **normal** `vapi-webhook` with a rebuilt `end-of-call-report` (so tenant resolution, ledger, PCI redaction apply), confirms the row exists, then replays dead ledger rows (minimal data). Carrier side: Twilio inbound calls on front-door numbers with no door record become "call back" rows. Severity: any unrecovered call, ≥5 missing, or ≥5 % missing pages (`SLO_ALERT_WEBHOOK_URL`); a reconcile that cannot run also pages.
 - Limits: the rebuilt report shape is NOT LIVE-VERIFIED; calls the webhook cannot attribute to a tenant count as unrecovered (expect noise from non-tenant test calls until filtered); `next_attempt_at` column exists but no worker drains `failed` rows on a timer (reconcile covers them via the engine log instead).
+## 5a. Per-call decision record (voice-front-door)
 
+Every inbound call ends in exactly one route: reject, engine (L0/L1) or degraded (L2-L4). The reason is stored on `voice_fallback_calls.decision_reason`:
+
+| reason | meaning |
+|---|---|
+| `engine` | sent to the AI engine |
+| `engine_no_answer` | engine leg did not complete; backup took over (`engine_status` holds Twilio's DialCallStatus) |
+| `engine_sip_unset` | `VOICE_ENGINE_SIP_URI` not set; served as L2 |
+| `engine_chaos` | game-day `engine_down` injection; served as L2 |
+| `ladder_level` / `org_forced_level` | platform ladder / account pin put the call at L2 or lower |
+
+- `org_opted_in` is a snapshot of `voice_org_resilience.front_door_enabled`. It never blocks a call: a number pointed at the front door always gets a defined outcome. The status page warns when calls arrive while it is off.
+- Rejected calls (unknown number, `status = 'released'`, or a failed number lookup) hear the 9-1-1 message. The log line `voice_front_door_rejected` carries the reason only, never the number.
+- `set_org`, `drill_set`, `drill_log` and `wizard_start` need `can_manage_numbers`. Each `set_org` writes audit action `voice_org_resilience_updated` (changed keys only) before saving; if the audit write fails, the save is refused.
+- Inspect: `select decision_reason, org_opted_in, engine_status, level, outcome from voice_fallback_calls where user_id = '<owner>' order by created_at desc limit 20;`
 ## 6. Setup checklist (order matters)
 
 1. Apply `20281101000000_voice_resilience.sql`. `pg_cron` present ⇒ jobs are scheduled; otherwise call `select public.voice_cron_tick('voice-health-tick','{}')` every minute and `('voice-reconcile','{"hours":6}')` every 15 min from your external cron; daily `select public.voice_purge_outcomes(48)`.
