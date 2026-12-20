@@ -1283,15 +1283,58 @@ function routingSources(admin: SupabaseClient): RoutingSources {
       decision: routing.summary,
     });
   }
-  const destinationNumber =
-    emergencyTarget ?? (routing.mode === "live" ? routing.number : null) ?? humanTransferTarget ?? tenant.forwardingNumber;
-  if (!isValidE164(destinationNumber)) {
+
+  const { pick, skippedSelf } = pickTransferDestination(
+    [
+      { kind: "emergency", number: emergencyTarget },
+      { kind: "human_rule", number: humanTransferTarget },
+      { kind: "forwarding_number", number: tenant.forwardingNumber },
+    ],
+    message.call?.customer?.number ?? null,
+  );
+  if (skippedSelf) logEvent("transfer_skipped_caller_number", requestId, { user_id: tenant.userId });
+
+  if (vapiCallId) {
+    // Best effort and time-boxed: recording which target was used must never delay or block a transfer.
+    try {
+      await Promise.race([
+        admin
+          .from("calls")
+          .update({ transfer_destination_kind: pick?.kind ?? "unavailable", transfer_destination_resolved_at: new Date().toISOString() })
+          .eq("vapi_call_id", vapiCallId)
+          .eq("user_id", tenant.userId),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+    } catch { /* never block a transfer */ }
+  }
+
+  if (!pick) {
     logEvent("transfer_no_valid_number", requestId, { user_id: tenant.userId });
     return jsonResponse(
       { error: "This business has not configured a valid forwarding number yet." },
       200,
     );
   }
+
+  logEvent("transfer_resolved", requestId, {
+    user_id: tenant.userId,
+    kind: pick.kind,
+    used_emergency_target: pick.kind === "emergency",
+    used_human_transfer_target: pick.kind === "human_rule",
+  });
+
+  return jsonResponse({
+    destination: {
+      type: "number",
+      number: pick.number,
+      message: pick.kind === "emergency"
+        ? "This is an emergency — connecting you now, please hold."
+        : pick.kind === "human_rule"
+          ? "Connecting you with a team member now, please hold."
+          : "One moment, connecting you now.",
+    },
+  });
+}
   if (planned && !planned.shadow) {
     logEvent("transfer_resolved", requestId, {
       user_id: tenant.userId,
@@ -2226,14 +2269,30 @@ async function toolRequestHumanTransfer(
 
   const escalationTarget = findEscalationTarget(tenant.escalationRules, "human_request");
 
-  const patch: Record<string, unknown> = {
-    human_transfer_requested: true,
-    caller_phone: callerNumber,
-    caller_name: callerName,
-  };
-  if (reason) {
-    patch.summary = reason;
+  const { pick } = pickTransferDestination(
+    [
+      { kind: "human_rule", number: findEscalationTarget(tenant.escalationRules, "human_request") },
+      { kind: "forwarding_number", number: tenant.forwardingNumber },
+    ],
+    callerNumber,
+  );
+
+  const callRow = await upsertCallRow(
+    admin,
+    tenant,
+    vapiCallId,
+    buildHumanTransferPatch({ reason: args.reason, callerNumber, callerName }),
+    "tool-request-human-transfer",
+  );
+
+  if (!callRow) {
+    return pick
+      ? "Understood — please connect the caller to a live person now regardless of system status."
+      : humanTransferToolReply(null);
   }
+
+  return humanTransferToolReply(pick);
+}
   // Optional routing hints from the voice agent. Untrusted: cleaned and capped here, capped again by the DB CHECK, and
   // only ever used to select among the account's own languages and departments. Absent args leave the patch unchanged.
   const routingHint = (v: unknown, max: number): string | null => {
