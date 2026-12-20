@@ -15,6 +15,8 @@ import {
   estimateWaitSeconds, isOpenNow, orderCandidates, parseDialString, queueAnnouncement,
   shouldRecord, toE164, xml, type Destination, type Schedule, type Strategy,
 } from "../_shared/pbx/logic.ts";
+import { resolvePbxRoutingDestination } from "../_shared/call-routing/pbxBridge.ts";
+import { createFlagEvaluator } from "../_shared/flags/flagEval.ts";
 import { LEG_STATUS, twiml, validTwilioSignature } from "../_shared/pbx/twilio.ts";
 import { asFraudDb, settleCall } from "../_shared/fraud/outboundGate.ts";
 import { SEALED_UNAVAILABLE, getSealPolicy, sealField } from "../_shared/trust/vault.ts";
@@ -65,6 +67,17 @@ async function route(a: Admin, call: Row, dest: Destination, depth = 0): Promise
   const owner = call.account_owner_id as string;
   if (depth > 3) return { people: false, dest: { type: "voicemail" } };
 
+  // `routing` = follow the account's published call-routing flow. Resolves to external / voicemail / ai (never to
+  // `routing` again) and falls back to the AI receptionist when the flags are off or anything fails.
+  if (dest.type === "routing") {
+    const flags = createFlagEvaluator({ rpc: a.rpc.bind(a) });
+    const resolved = await resolvePbxRoutingDestination(
+      { admin: a, isOn: (key, tenantId) => flags.isOn(key, tenantId, false), log: (event, data) => console.log(JSON.stringify({ event, ...data })) },
+      owner,
+      String(call.id),
+    );
+    return route(a, call, resolved, depth + 1);
+  }
   if (dest.type === "extension") {
     const { data: ext } = await a.from("pbx_extensions").select("id").eq("id", dest.id!).eq("account_owner_id", owner).maybeSingle();
     if (!ext) return { people: false, dest: { type: "voicemail" } };
