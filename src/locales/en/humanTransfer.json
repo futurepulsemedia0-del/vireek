@@ -1,0 +1,15 @@
+{
+  "badge": {
+    "wantsPerson": "Wants a person"
+  },
+  "rules": {
+    "invalidPhone": "Enter a valid phone number, for example {{example}}.",
+    "invalidEmail": "Enter a valid email address.",
+    "onlyTransferUsed": "Only “Warm-transfer the call” is used for this trigger. SMS and email actions have no effect here.",
+    "duplicateHumanTransfer": "Only the first live-person transfer rule is used.",
+    "fixBeforeSaving": "Fix the highlighted routing rules before saving."
+  },
+  "forwarding": {
+    "invalid": "Enter a valid phone number for call forwarding."
+  }
+}
