@@ -19,6 +19,9 @@ import { BookingLinkCard } from '@/components/settings/BookingLinkCard';
 import { SkeletonCardList } from '@/components/Skeleton';
 import { EmptyState } from '@/components/EmptyState';
 import { isTollFreeNumber, TOLL_FREE_STATUS_LABELS, TOLL_FREE_STATUS_STYLES, TollFreeVerificationStatus } from '@/lib/telephony';
+import { cleanEscalationRules as normalizeEscalationRules, hasBlockingIssues, normalizeForwardingInput, type EscalationRuleIssue } from '@/lib/escalationRules';
+import { phoneMask, resolveDefaultCountry } from '@/lib/forms/phone';
+import { useHumanTransferT } from '@/i18n/humanTransferNamespace';
 
 // ============================================================
 // CONSTANTS
@@ -170,6 +173,17 @@ export function BusinessProfilePage() {
   const [assistantVoice, setAssistantVoice] = useState<string>(DEFAULT_ASSISTANT_VOICE);
   const [holidays, setHolidays] = useState<BusinessProfileHoliday[]>([]);
   const [escalationRules, setEscalationRules] = useState<BusinessProfileEscalationRule[]>([]);
+  const { t: tHt, language: uiLanguage } = useHumanTransferT();
+  const phoneCountry = resolveDefaultCountry({ accountCountry: profile?.business_country ?? null, locale: uiLanguage });
+  const [ruleIssues, setRuleIssues] = useState<EscalationRuleIssue[]>([]);
+  const issueText = (i: EscalationRuleIssue) =>
+    i.code === 'invalid_phone'
+      ? tHt('rules.invalidPhone', { example: phoneMask(phoneCountry).example })
+      : i.code === 'invalid_email'
+        ? tHt('rules.invalidEmail')
+        : i.code === 'only_transfer_used_for_human_request'
+          ? tHt('rules.onlyTransferUsed')
+          : tHt('rules.duplicateHumanTransfer');
   const [financingPartnerName, setFinancingPartnerName] = useState('');
   const [financingNote, setFinancingNote] = useState('');
   const [allowSelfReschedule, setAllowSelfReschedule] = useState(false);
@@ -309,6 +323,7 @@ export function BusinessProfilePage() {
     value: string
   ) => {
     setEscalationRules((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
+    setRuleIssues((prev) => prev.filter((i) => i.ruleId !== id));
   };
 
   const removeEscalationRule = (id: string) => {
@@ -323,9 +338,13 @@ export function BusinessProfilePage() {
       const cleanHolidays = holidays
         .filter((h) => h.date.trim() && h.label.trim())
         .map((h) => ({ id: h.id, date: h.date, label: h.label.trim(), message: h.message?.trim() || undefined }));
-      const cleanEscalationRules = escalationRules
-        .filter((r) => r.target.trim())
-        .map((r) => ({ id: r.id, trigger: r.trigger, action: r.action, target: r.target.trim(), note: r.note?.trim() || undefined }));
+      const escalation = normalizeEscalationRules(escalationRules, phoneCountry);
+      setRuleIssues(escalation.issues);
+      if (hasBlockingIssues(escalation.issues)) {
+        toast(tHt('rules.fixBeforeSaving'), 'error');
+        return;
+      }
+      const cleanEscalationRules = escalation.rules;
       const payload = {
         user_id: user.id,
         services_offered: services.length > 0 ? services : null,
@@ -361,7 +380,7 @@ export function BusinessProfilePage() {
         if (error) throw error;
         if (data) setProfileId(data.id);
       }
-
+      setEscalationRules(cleanEscalationRules.map((r) => ({ ...r, note: r.note ?? '' })));
       toast(`Business profile saved. ${assistantName.trim() || DEFAULT_ASSISTANT_NAME} is updated.`, 'success');
     } catch {
       toast('Could not save business profile. Please try again.', 'error');
@@ -371,9 +390,13 @@ export function BusinessProfilePage() {
   };
 
   const numberIsTollFree = isTollFreeNumber(forwardingNumber);
-
   const handleSaveNumber = async () => {
     if (!user) return;
+    const fwd = normalizeForwardingInput(forwardingNumber, phoneCountry);
+    if (!fwd.ok) {
+      toast(tHt('forwarding.invalid'), 'error');
+      return;
+    }
     setSavingNumber(true);
     try {
       // If the number just changed and is now toll-free but was never
@@ -387,11 +410,11 @@ export function BusinessProfilePage() {
 
       const { error } = await supabase
         .from('profiles')
-        .update({ forwarding_number: forwardingNumber.trim() || null, toll_free_verification_status: nextStatus })
+        .update({ forwarding_number: fwd.value, toll_free_verification_status: nextStatus })
         .eq('id', user.id);
       if (error) throw error;
 
-      setTollFreeStatus(nextStatus);
+      setForwardingNumber(fwd.value ?? '');
       await refreshProfile();
       toast('Forwarding number updated.', 'success');
     } catch {
@@ -976,6 +999,7 @@ export function BusinessProfilePage() {
                           value={rule.target}
                           onChange={(e) => updateEscalationRule(rule.id, 'target', e.target.value)}
                           placeholder={ACTION_TARGET_PLACEHOLDER[rule.action]}
+                          aria-invalid={ruleIssues.some((i) => i.ruleId === rule.id && i.blocking) || undefined}
                           className={inputClass}
                         />
                         <input
@@ -986,6 +1010,13 @@ export function BusinessProfilePage() {
                           className={inputClass}
                         />
                       </div>
+                      {ruleIssues
+                        .filter((i) => i.ruleId === rule.id)
+                        .map((i) => (
+                          <p key={i.code} role={i.blocking ? 'alert' : undefined} className={`mt-2 text-xs ${i.blocking ? 'text-danger' : 'text-text-secondary'}`}>
+                            {issueText(i)}
+                          </p>
+                        ))}
                     </div>
                   ))}
                 </div>
