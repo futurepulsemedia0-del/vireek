@@ -18,6 +18,8 @@ import { useCallRoutingRuntimeT } from '@/i18n/callRoutingRuntimeNamespace';
 import { useFeatureFlags } from '@/hooks/useFeatureFlag';
 import { deriveRuntimeMode } from '@/lib/callRoutingRuntime';
 import { LiveRoutingPanel } from '@/components/call-routing/LiveRoutingPanel';
+import { PhoneTabs } from '@/components/call-routing/PhoneTabs';
+import { RoutingInsights } from '@/components/call-routing/RoutingInsights';
 import {
   COMMON_LANGUAGES,
   MAX_RULES,
@@ -297,7 +299,7 @@ export function CallRoutingPage() {
   return (
     <DashboardLayout activeLabel={PAGE_LABEL}>
       {header}
-
+      <PhoneTabs />
       {conflict && (
         <div role="alert" className="mb-4 flex flex-col gap-3 rounded-2xl border border-warning/40 bg-warning-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-text-primary">Someone else changed this flow. Reload to see the latest version — your unsaved edits here will be replaced.</p>
@@ -377,7 +379,13 @@ export function CallRoutingPage() {
           )}
         </div>
       </div>
-
+      <RoutingInsights
+        config={config}
+        published={record?.published ?? null}
+        ctx={ctx}
+        input={simInput}
+        onPickTime={(time) => setSimInput((prev) => ({ ...prev, at: { ...prev.at, time } }))}
+      />
       <ConfirmDialog
         open={confirmPublish}
         title="Publish this call flow?"
