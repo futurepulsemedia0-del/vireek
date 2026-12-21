@@ -16,8 +16,10 @@ const LATIN =
 const FILES = [
   ['@fontsource-variable/dm-sans', 'dm-sans-latin-wght-normal.woff2'],
   ['@fontsource-variable/dm-sans', 'dm-sans-latin-ext-wght-normal.woff2'],
-  ['@fontsource-variable/dm-sans', 'dm-sans-latin-wght-italic.woff2'],
-  ['@fontsource-variable/dm-sans', 'dm-sans-latin-ext-wght-italic.woff2'],
+  ['@fontsource-variable/source-serif-4', 'source-serif-4-latin-wght-normal.woff2'],
+  ['@fontsource-variable/source-serif-4', 'source-serif-4-latin-ext-wght-normal.woff2'],
+  ['@fontsource-variable/source-serif-4', 'source-serif-4-latin-wght-italic.woff2'],
+  ['@fontsource-variable/source-serif-4', 'source-serif-4-latin-ext-wght-italic.woff2'],
   ['@fontsource-variable/newsreader', 'newsreader-latin-wght-normal.woff2'],
   ['@fontsource-variable/newsreader', 'newsreader-latin-ext-wght-normal.woff2'],
   ['@fontsource/dancing-script', 'dancing-script-latin-400-normal.woff2'],
@@ -27,6 +29,7 @@ const FILES = [
 const LICENSES = [
   ['@fontsource-variable/dm-sans', 'DM Sans'],
   ['@fontsource-variable/newsreader', 'Newsreader'],
+  ['@fontsource-variable/source-serif-4', 'Source Serif 4'],
   ['@fontsource/dancing-script', 'Dancing Script'],
   ['@fontsource/caveat', 'Caveat'],
   ['@fontsource/great-vibes', 'Great Vibes'],
@@ -34,6 +37,7 @@ const LICENSES = [
 // Metrics are measured on static files at the weight each family is mostly used at.
 // [family, path relative to the project root]. Vireek Sans is measured at its default (400) instance.
 const METRIC_SOURCES = [
+  ['Source Serif 4', join(NM, '@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff2')],
   ['DM Sans', join(NM, '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2')],
   ['Newsreader', join(NM, '@fontsource/newsreader/files/newsreader-latin-500-normal.woff2')],
   ['Vireek Sans', 'brand/fonts/VireekSans.ttf'],
