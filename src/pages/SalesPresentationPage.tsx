@@ -33,7 +33,7 @@ import {
   type PresentationPayload,
 } from '@/lib/inHomeSales';
 import { closeSalesLost, getSalesPresentation, markSalesPresented, signJobPhotoUrls } from '@/lib/inHomeSalesApi';
-
+import { FAIR_SALE_CHECKS, FairSaleChecklist } from '@/components/sales/FairSaleChecklist';
 type Tab = 'options' | 'compare' | 'home';
 
 function LostDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: (reason: string) => Promise<void> }) {
@@ -64,6 +64,7 @@ export function SalesPresentationPage() {
   const { toast } = useToast();
 
   const [payload, setPayload] = useState<PresentationPayload | null>(null);
+  const [fairChecks, setFairChecks] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>('options');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -213,6 +214,7 @@ export function SalesPresentationPage() {
           </>
         )}
         {tab === 'compare' && <RepairReplacePanel ladder={ladder} equipment={payload.equipment} onChoose={(optionId) => { setSelectedId(optionId); setTab('options'); toast('Option selected.', 'info'); }} />}
+        {!closed && entry && <FairSaleChecklist checked={fairChecks} onChange={setFairChecks} />}
         {tab === 'home' && <HomeHistoryPanel equipment={payload.equipment} history={payload.history} estimatePhotos={payload.quote.photos} jobPhotos={payload.job_photos} signedUrls={signedUrls} />}
       </main>
 
@@ -233,7 +235,7 @@ export function SalesPresentationPage() {
             ) : (
               <>
                 <Button variant="secondary" onClick={() => setLostOpen(true)}>Not today</Button>
-                <Button disabled={!entry || Boolean(depositError)} onClick={() => setSheetOpen(true)}>Choose this option</Button>
+                <Button disabled={!entry || Boolean(depositError) || fairChecks.length < FAIR_SALE_CHECKS.length} onClick={() => setSheetOpen(true)}>Choose this option</Button>
               </>
             )}
           </div>
