@@ -228,7 +228,7 @@ export function BlogPage() {
                         Featured &middot; {featuredCategory?.name ?? 'Resources'}
                       </span>
                     </div>
-                    <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">
+                    <h2 className="mt-5 font-heading text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">
                       {featuredPost.title}
                     </h2>
                     <p className="mt-4 max-w-2xl text-base leading-7 text-text-secondary">{featuredPost.excerpt}</p>
