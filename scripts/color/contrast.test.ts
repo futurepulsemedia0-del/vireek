@@ -22,17 +22,14 @@ describe.each(THEMES)('contrast gate — %s', (theme) => {
   });
 });
 
-describe('brand anchors stay put (the change must stay near-invisible)', () => {
+describe('brand anchors', () => {
   const L = buildTheme('light').tok, D = buildTheme('dark').tok;
-  it('clay accent fill is Anthropic Clay, exactly (light + dark)', () => { expect(toHex(L['accent-fill'])).toBe('#D97757'); expect(toHex(D['accent-fill'])).toBe('#D97757'); });
-  it('Stripe blurple cta fill/graphic (light)', () => { expect(toHex(L['cta-graphic'])).toBe('#533AFD'); expect(toHex(L['cta-fill'])).toBe('#533AFD'); });
-  it('Apple status fills are the published values (light + dark)', () => {
-    const want = { success: ['#34C759', '#30D158'], danger: ['#FF383C', '#FF4245'], warning: ['#FFCC00', '#FFD600'], info: ['#0071E3', '#0091FF'] };
-    for (const [f, [l, d]] of Object.entries(want)) { expect(toHex(L[`${f}-fill`])).toBe(l); expect(toHex(D[`${f}-fill`])).toBe(d); }
-  });
-  it('Anthropic neutrals are the published values', () => {
-    expect(toHex(L['bg-primary'])).toBe('#FAF9F5'); expect(toHex(D['bg-primary'])).toBe('#141413');
-    expect(toHex(L['border-default'])).toBe('#E8E6DC'); expect(contrast(D['text-secondary'], D['bg-primary'])).toBeGreaterThanOrEqual(5.6); // brand Mid Gray #B0AEA5 is the seed; the solver lightens it (same warm hue) so it also clears AA on the lifted dark surfaces
+  it('brand hue is Vireek Teal and stays far from danger', () => {
+    for (const t of ['light', 'dark']) {
+      const k = buildTheme(t).tok;
+      expect(Math.abs(rgbToOklch(k['accent-fill'])[2] - 195)).toBeLessThan(8);
+      for (const role of ['fill', 'text', 'graphic']) expect(deltaE(k[`accent-${role}`], k[`danger-${role}`])).toBeGreaterThanOrEqual(0.15);
+    }
   });
   it('control borders are >= 3:1 on every surface', () => {
     for (const k of ['bg-primary', 'bg-secondary', 'bg-tertiary']) {
@@ -115,7 +112,7 @@ describe('data-viz', () => {
         for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) expect(deltaE(s[i], s[j]), `${kind ?? 'normal'} ${i + 1}/${j + 1}`).toBeGreaterThanOrEqual(0.09);
       }
     });
-    it(`${t}: categorical set stays calm — no near-black / neon series, series 1 is brand Clay`, () => {
+    it(`${t}: categorical set stays calm — no near-black / neon series, series 1 is the brand hue`, () => {
       const [lo, hi] = t === 'light' ? [0.4, 0.68] : [0.6, 0.9];
       cols.forEach((c, i) => {
         const [L, C] = rgbToOklch(c);
@@ -124,7 +121,7 @@ describe('data-viz', () => {
         expect(C, `viz-${i + 1} chroma`).toBeLessThanOrEqual(0.2);
       });
       const h1 = rgbToOklch(cols[0])[2];
-      expect(Math.abs(h1 - 38.76), 'viz-1 hue = Clay').toBeLessThan(1.5);
+      expect(Math.abs(h1 - 195), 'series 1 is the brand hue').toBeLessThan(1.5);
     });
     it(`${t}: sequential scale is monotonic in lightness (grayscale-safe)`, () => {
       const Ls = [...Array(9)].map((_, i) => rgbToOklab(tok[`viz-seq-${i + 1}`])[0]);
