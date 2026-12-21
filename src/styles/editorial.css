@@ -1,0 +1,47 @@
+/*
+ * Editorial typography: one serif for headings and reading text, a quiet sans for small UI text.
+ * Imported in main.tsx right after index.css. Colours come from the generated tokens only.
+ */
+
+/* Headings */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+
+/* Heavy utility weights on headings are softened to the same medium weight. */
+html main :is(h1, h2, h3, h4):is(.font-semibold, .font-bold, .font-extrabold) {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+/* Small text and data: sans. :where() keeps specificity at zero, so .font-mono / .font-display still win. */
+:where(.text-xs, .text-sm, .text-note, input, select, textarea, table) {
+  font-family: var(--font-title-sans);
+}
+
+/* Labels above titles are written in sentence case. */
+.text-eyebrow.uppercase {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Reading text on public pages (the pages that carry the site footer). */
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ footer[data-site-footer]) .text-base.leading-relaxed {
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  letter-spacing: -0.004em;
+}
+
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ footer[data-site-footer]) .text-base.leading-relaxed.text-text-secondary {
+  color: rgb(var(--text-primary));
+}
+
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ footer[data-site-footer]) :is(p, .leading-relaxed) a:not([class*='bg-']) {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
