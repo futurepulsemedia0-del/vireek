@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { DashboardPage } from '@/pages/DashboardPage';
+import { OverviewPage as DashboardPage } from '@/pages/OverviewPage';
 import { GettingStartedCard } from '@/components/GettingStartedCard';
 import { TodayHome } from '@/components/today/TodayHome';
 import { Button } from '@/components/ui/Button';
