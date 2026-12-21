@@ -162,6 +162,8 @@ export const DOCS_PAGES = [
   { path: '/developers/api-reference', title: 'API reference' },
   { path: '/sandbox', title: 'Sandbox' },
   { path: '/developers/changelog', title: 'Changelog' },
+    { path: '/developers/api-basics', title: 'API basics' },
+  { path: '/developers/webhooks', title: 'Webhooks' },
 ] as const;
 
 export function pagerFor(pathname: string): {
