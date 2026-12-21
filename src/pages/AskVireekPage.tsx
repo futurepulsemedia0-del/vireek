@@ -282,7 +282,7 @@ export function AskVireekPage() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState<string>(() => window.history.state?.usr?.q ?? '');
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
