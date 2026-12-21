@@ -115,7 +115,7 @@ export function LegalDocument({ doc }: { doc: LegalDoc }) {
                     <span aria-hidden="true" className="ml-1 text-base font-normal text-text-secondary/0 transition-colors group-hover:text-graphic-muted">#</span>
                   </a>
                 </h2>
-                <div className="mt-4 space-y-4 text-base leading-relaxed text-text-secondary">
+                <div className="mt-4 space-y-[1.2em] text-[1.0625rem] leading-[1.58] text-text-primary">
                   {s.paragraphs?.map((p, j) => <p key={j}>{renderInline(p)}</p>)}
                   {s.bullets && (
                     <ul className="ml-1 space-y-2">
