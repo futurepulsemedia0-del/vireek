@@ -32,6 +32,11 @@ export function OrgKnowledgePage() {
   }, [ownerId]);
 
   useEffect(() => void load(), [load]);
+  useEffect(() => {
+    const href = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:wght@500&family=Vazirmatn:wght@400;500;600&display=swap';
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+  }, []);
 
   useEffect(() => {
     const el = host.current;
