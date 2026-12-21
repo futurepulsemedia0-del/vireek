@@ -416,6 +416,7 @@ const GeoGridPage = lazy(() => import('@/pages/GeoGridPage').then((m) => ({ defa
 const UniversalIdentityPage = lazy(() => import('@/pages/UniversalIdentityPage').then((m) => ({ default: m.UniversalIdentityPage })));
 const FieldIntelligencePage = lazy(() => import('@/pages/FieldIntelligencePage').then((m) => ({ default: m.FieldIntelligencePage })));
 const HomeHealthPage = lazy(() => import('@/pages/HomeHealthPage').then((m) => ({ default: m.HomeHealthPage })));
+const HomeRecordPage = lazy(() => import('@/pages/HomeRecordPage').then((m) => ({ default: m.HomeRecordPage })));
 const FleetEconomicsPage = lazy(() => import('@/pages/FleetEconomicsPage').then((m) => ({ default: m.FleetEconomicsPage })));
 const TelematicsOSPage = lazy(() => import('@/pages/TelematicsOSPage').then((m) => ({ default: m.TelematicsOSPage })));
 const FleetIntelligencePage = lazy(() => import('@/pages/FleetIntelligencePage').then((m) => ({ default: m.FleetIntelligencePage })));
@@ -4570,6 +4571,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <FieldIntelligencePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/home-record"
+          element={
+            <ProtectedRoute>
+              <HomeRecordPage />
             </ProtectedRoute>
           }
         />
