@@ -74,7 +74,7 @@ export function SupportDock() {
 
   return (
     <>
-      <div className="no-print fixed bottom-4 left-4 z-30 flex items-center gap-1 rounded-full border border-border bg-bg-secondary px-1 py-1 text-xs shadow-sm lg:left-64">
+      <div className="no-print fixed bottom-4 left-4 z-30 flex items-center gap-1 rounded-full border border-border bg-bg-secondary px-1 py-1 text-xs shadow-sm lg:start-[calc(var(--vk-sidebar-w,15rem)+1rem)]">
         <Link to="/dashboard/help" className="focus-ring rounded-full px-3 py-1.5 text-text-secondary hover:text-text-primary">
           {label ? `Help: ${label}` : 'Help'}
         </Link>
