@@ -125,7 +125,7 @@ export const ENDORSEMENT_EXACT_PATHS: readonly string[] = [
   '/services', '/features', '/features/lead-qualification', '/features/sms-text-back',
   '/features/whatsapp-instagram-dm', '/features/live-escalation', '/platform', '/compare',
   '/compare/matrix', '/switch', '/ai-receptionist-vs-human-receptionist', '/open-voice-benchmark',
-  '/industries', '/pricing', '/enterprise', '/marketplace', '/sdks', '/developers/changelog', '/demo',
+  '/industries', '/pricing', '/enterprise', '/marketplace', '/sdks', '/developers', '/developers/changelog', '/demo',
   '/calculator', '/security', '/trust', '/integrations', '/status', '/case-studies', '/changelog',
   '/roadmap', '/accessibility', '/accessibility/conformance', '/careers', '/talent', '/culture',
   '/press', '/brand', '/partners', '/affiliate', '/referral', '/beta', '/webinars', '/roi',
