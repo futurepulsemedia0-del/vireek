@@ -1,7 +1,5 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
 import {
-  ArrowRight,
-  ShieldCheck,
   PhoneCall,
   Brain,
   PhoneForwarded,
@@ -20,9 +18,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/Button';
 import { BackButton } from '@/components/ui/BackButton';
-import { Card } from '@/components/ui/Card';
 import { CookieConsent } from '@/components/CookieConsent';
-import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
 import { DeepContent } from '@/components/marketing/DeepContent';
 import { FEATURES_DEEP } from '@/lib/deepContent/features';
@@ -126,6 +122,87 @@ const CATEGORIES: Category[] = [
   },
 ];
 
+const H2 = 'font-display text-3xl tracking-tight text-text-primary md:text-4xl';
+
+/** The categories follow one call from first ring to follow-up, so they are shown as stages. */
+function CallJourney() {
+  const [active, setActive] = useState(0);
+  const category = CATEGORIES[active];
+  const next = (active + 1) % CATEGORIES.length;
+
+  return (
+    <section aria-labelledby="journey-title" className="px-6 py-16">
+      <div className="mx-auto max-w-5xl">
+        <h2 id="journey-title" className={H2}>Pick a stage of the call</h2>
+        <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+          {CATEGORIES.map((cat, i) => (
+            <button
+              key={cat.label} type="button" aria-pressed={i === active} onClick={() => setActive(i)}
+              className={`focus-ring min-h-20 border-t-4 pt-3 text-left text-sm font-semibold ${i <= active ? 'border-accent' : 'border-border'} ${i === active ? 'text-text-primary' : 'text-text-secondary'}`}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+        <div aria-live="polite" className="mt-6 min-h-80">
+          <p className="text-lg text-text-secondary">{category.tagline}</p>
+          <ul className="mt-5 grid gap-4 md:grid-cols-2">
+            {category.features.map((f) => (
+              <li key={f.title} className="rounded-xl border border-border bg-bg-secondary p-6">
+                <f.icon aria-hidden="true" className="h-5 w-5 text-accent" />
+                <h3 className="mt-3 font-display text-xl text-text-primary">{f.title}</h3>
+                <p className="mt-2 leading-7 text-text-secondary">{f.body}</p>
+                {f.href && (
+                  <Link to={f.href} className="focus-ring mt-3 inline-block py-2 text-accent underline">
+                    Learn more<span className="sr-only"> about {f.title}</span>
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <Button variant="secondary" size="lg" className="mt-6" onClick={() => setActive(next)}>
+          {next ? `Next: ${CATEGORIES[next].label}` : 'Start over'}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+function FeatureSearch() {
+  const [query, setQuery] = useState('');
+  const all = CATEGORIES.flatMap((c) => c.features);
+  const q = query.trim().toLowerCase();
+  const found = all.filter((f) => `${f.title} ${f.body}`.toLowerCase().includes(q));
+
+  return (
+    <section aria-labelledby="search-title" className="px-6 py-16">
+      <div className="mx-auto max-w-4xl">
+        <h2 id="search-title" className={H2}>Every feature, searchable</h2>
+        <label htmlFor="feature-search" className="mt-6 block text-text-secondary">What do you need help with?</label>
+        <input
+          id="feature-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
+          placeholder="Try “text”, “calendar” or “dispatch”"
+          className="focus-ring mt-2 min-h-12 w-full rounded-lg border border-border bg-bg-secondary px-4 text-text-primary"
+        />
+        <p aria-live="polite" className="mt-3 text-sm text-text-secondary">
+          {found.length ? `Showing ${found.length} of ${all.length}` : 'Nothing matches. Try a shorter word.'}
+        </p>
+        <ul className="mt-4">
+          {found.map((f) => (
+            <li key={f.title} className="grid gap-2 border-t border-border py-5 md:grid-cols-3 md:gap-6">
+              <h3 className="font-display text-lg text-text-primary">
+                {f.href ? <Link to={f.href} className="focus-ring text-accent underline">{f.title}</Link> : f.title}
+              </h3>
+              <p className="leading-7 text-text-secondary md:col-span-2">{f.body}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function FeaturesPage() {
   useSEO({
     title: 'Features — AI Call Intelligence, Booking, CRM & More | Vireek',
@@ -136,144 +213,32 @@ export function FeaturesPage() {
   return (
     <>
       <Header />
-      <main className="min-h-screen overflow-hidden bg-bg-primary pt-24">
-        {/* Hero */}
-        <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24 lg:py-28">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-8">
-              <BackButton />
+      <main className="min-h-screen bg-bg-primary pt-24">
+        <section className="px-6 py-14">
+          <div className="mx-auto max-w-5xl">
+            <BackButton />
+            <h1 className="mt-10 max-w-3xl text-balance font-display text-5xl tracking-tight text-text-primary md:text-7xl">
+              Follow one call, from first ring to paid job.
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-text-secondary">
+              Everything Sarah handles so you don’t have to, across eight capability areas.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <Link to="/login"><Button variant="primary" size="lg">Start Free Trial</Button></Link>
+              <Link to="/platform" className="focus-ring text-accent underline">Explore the platform</Link>
             </div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="text-center"
-            >
-              <p className={eyebrowClass()}>Features</p>
-              <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-                Everything Sarah Handles So You Don&rsquo;t Have To
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
-                Eight capability areas covering the full customer call — from the first ring
-                to the booked job and beyond.
-              </p>
-              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <Link to="/login">
-                  <Button variant="primary" size="lg">Start Free Trial</Button>
-                </Link>
-                <Link
-                  to="/platform"
-                  className="focus-ring inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:text-accent"
-                >
-                  Explore the platform
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </motion.div>
           </div>
         </section>
 
-        {/* Feature categories */}
-        {CATEGORIES.map((cat, catIndex) => (
-          <section
-            key={cat.label}
-            className={catIndex % 2 === 1 ? 'px-6 py-20 sm:py-24 bg-bg-tertiary/50' : 'px-6 py-20 sm:py-24'}
-          >
-            <div className="mx-auto max-w-7xl">
-              <motion.div
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={viewport}
-                transition={{ duration: 0.5, ease: EASE }}
-                className="max-w-2xl"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
-                  <cat.icon size={24} />
-                </span>
-                <h2 className={`${sectionHeadingClass()} mt-5`}>{cat.label}</h2>
-                <p className={`${bodyClass()}`}>{cat.tagline}</p>
-              </motion.div>
-
-              <motion.div
-                variants={staggerContainer}
-                initial="initial"
-                whileInView="whileInView"
-                viewport={viewport}
-                className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-              >
-                {cat.features.map((feature) => {
-                  const cardContent = (
-                    <Card className="h-full transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-accent/25">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                        <feature.icon size={19} />
-                      </span>
-                      <h3 className="mt-4 text-base font-semibold text-text-primary">{feature.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-text-secondary">{feature.body}</p>
-                      {feature.href && (
-                        <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent">
-                          Learn more <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                      )}
-                    </Card>
-                  );
-
-                  return (
-                    <motion.div key={feature.title} variants={fadeUpItem} transition={{ duration: 0.4, ease: EASE }}>
-                      {feature.href ? (
-                        <Link to={feature.href} className="focus-ring group block h-full rounded-2xl">
-                          {cardContent}
-                        </Link>
-                      ) : (
-                        cardContent
-                      )}
-                    </motion.div>
-                  );
-                })}
-              </motion.div>
-            </div>
-          </section>
-        ))}
-
+        <CallJourney />
+        <FeatureSearch />
         <DeepContent data={FEATURES_DEEP} idPrefix="features" />
-        {/* Final CTA */}
-        <section className="px-6 py-16 md:py-20">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={viewport}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="bg-noise relative mx-auto flex max-w-6xl flex-col items-center overflow-hidden rounded-3xl bg-gradient-to-br from-accent-800 via-accent-700 to-cta-800 px-6 py-16 text-center shadow-glow-accent md:px-16 md:py-24"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle at 20% 20%, rgb(var(--static-white) / 0.14), transparent 45%), radial-gradient(circle at 85% 80%, rgb(var(--accent-secondary) / 0.20), transparent 45%)',
-              }}
-            />
-            <div className="relative">
-              <h2 className="text-3xl font-bold leading-[1.15] tracking-tight text-white text-balance md:text-5xl">
-                Vireek doesn&rsquo;t just answer your phone
-              </h2>
-              <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg text-pretty">
-                It turns every customer call into a handled business opportunity.
-              </p>
-              <div className="mt-9 flex justify-center">
-                <Link to="/login">
-                  <Button variant="primary" size="lg" className="shadow-glow-cta">
-                    Start Free Trial
-                    <ArrowRight size={18} />
-                  </Button>
-                </Link>
-              </div>
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-white/70">
-                <ShieldCheck size={13} className="shrink-0" />
-                Cancel anytime. No contracts.
-              </p>
-            </div>
-          </motion.div>
+
+        <section className="px-6 py-20 text-center">
+          <h2 className={H2}>Vireek doesn’t just answer your phone</h2>
+          <p className="mx-auto mt-4 max-w-xl text-text-secondary">It turns every customer call into a handled business opportunity.</p>
+          <Link to="/login" className="mt-8 inline-block"><Button variant="primary" size="lg">Start Free Trial</Button></Link>
+          <p className="mt-4 text-sm text-text-secondary">Cancel anytime. No contracts.</p>
         </section>
       </main>
       <Footer />
