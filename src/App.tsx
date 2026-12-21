@@ -686,6 +686,13 @@ const IndustriesPage = lazy(() => import('@/pages/IndustriesPage').then((m) => (
 const IndustryPage = lazy(() => import('@/pages/IndustryPage').then((m) => ({ default: m.IndustryPage })));
 const UseCasePage = lazy(() => import('@/pages/UseCasePage').then((m) => ({ default: m.UseCasePage })));
 const InfoPage = lazy(() => import('@/pages/InfoPage').then((m) => ({ default: m.InfoPage })));
+const extra = () => import('@/pages/ExtraPages');
+const NewsletterPage = lazy(() => extra().then((m) => ({ default: m.NewsletterPage })));
+const WebinarDetailPage = lazy(() => extra().then((m) => ({ default: m.WebinarDetailPage })));
+const EventDetailPage = lazy(() => extra().then((m) => ({ default: m.EventDetailPage })));
+const CaseStudyDetailPage = lazy(() => extra().then((m) => ({ default: m.CaseStudyDetailPage })));
+const PersianHomePage = lazy(() => extra().then((m) => ({ default: m.PersianHomePage })));
+const AppearancePage = lazy(() => extra().then((m) => ({ default: m.AppearancePage })));
 import { INFO_PAGES } from '@/lib/infoPages';
 const LocationsPage = lazy(() => import('@/pages/LocationsPage').then((m) => ({ default: m.LocationsPage })));
 const LocationCityPage = lazy(() => import('@/pages/LocationCityPage').then((m) => ({ default: m.LocationCityPage })));
@@ -1344,6 +1351,12 @@ function AppRoutes() {
         <Route path="/winback/unsubscribe/:token" element={<WinbackUnsubscribePage />} />
         <Route path="/maintenance" element={<MaintenancePage />} />
         <Route path="/case-studies" element={<CaseStudiesPage />} />
+        <Route path="/case-studies/:slug" element={<CaseStudyDetailPage />} />
+        <Route path="/newsletter" element={<NewsletterPage />} />
+        <Route path="/webinars/:slug" element={<WebinarDetailPage />} />
+        <Route path="/events/:slug" element={<EventDetailPage />} />
+        <Route path="/fa" element={<PersianHomePage />} />
+        <Route path="/dashboard/appearance" element={<ProtectedRoute><AppearancePage /></ProtectedRoute>} />
         <Route path="/customers" element={<CustomersPage />} />
         <Route path="/customers" element={<CustomerStoriesPage />} />
         <Route path="/changelog" element={<ChangelogPage />} />
