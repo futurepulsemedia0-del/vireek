@@ -556,7 +556,7 @@ export function InspectionReportDetail({
 
       {/* ---------- Sticky save bar (draft) ---------- */}
       {isDraft && (
-        <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg-secondary/95 px-4 py-3 backdrop-blur transition-transform duration-200 lg:left-60 print:hidden ${dirty ? 'translate-y-0' : 'translate-y-full'}`} aria-hidden={!dirty}>
+        <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg-secondary/95 px-4 py-3 backdrop-blur transition-transform duration-200 lg:start-[var(--vk-sidebar-w,15rem)] print:hidden ${dirty ? 'translate-y-0' : 'translate-y-full'}`} aria-hidden={!dirty}>
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
             <p className="text-sm text-text-secondary">You have unsaved changes.</p>
             <div className="flex gap-2">
