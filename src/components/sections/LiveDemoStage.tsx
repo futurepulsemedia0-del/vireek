@@ -184,7 +184,7 @@ export function LiveDemoStage() {
               role="tablist"
               aria-label={t('stage.tabsLabel')}
               onKeyDown={onTabKeyDown}
-              className="grid grid-cols-3 gap-1 rounded-surface border border-border bg-bg-tertiary p-1"
+              className="grid grid-cols-3 gap-1.5"
             >
               {TABS.map((tab, i) => {
                 const selected = tab.id === active;
@@ -202,11 +202,13 @@ export function LiveDemoStage() {
                     aria-controls={panelId(tab.id)}
                     tabIndex={selected ? 0 : -1}
                     onClick={() => select(tab.id)}
-                    className={`focus-ring flex min-h-touch min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-1.5 py-1.5 text-xs font-semibold transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-sm ${
-                      selected ? 'bg-bg-secondary text-text-primary shadow-elevation-1' : 'text-text-secondary hover:text-text-primary'
+                    className={`focus-ring flex min-h-touch min-w-0 flex-col items-center justify-center gap-0.5 rounded-full border px-1.5 py-1.5 font-display text-xs transition-colors sm:flex-row sm:gap-2 sm:px-3 sm:text-lg ${
+                      selected
+                        ? 'border-transparent bg-surface-inverse text-on-inverse'
+                        : 'border-border bg-bg-tertiary text-text-primary hover:border-border-strong'
                     }`}
                   >
-                    <Icon size={16} aria-hidden="true" className={`shrink-0 ${selected ? 'text-accent' : ''}`} />
+                    <Icon size={16} aria-hidden="true" className="shrink-0" />
                     <span className="max-w-full truncate">{t(tab.labelKey)}</span>
                   </button>
                 );
