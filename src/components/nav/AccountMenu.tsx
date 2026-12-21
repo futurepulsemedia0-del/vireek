@@ -55,6 +55,8 @@ type View = 'main' | 'language' | 'help';
 type DrillId = 'language' | 'help';
 
 export interface AccountMenuProps {
+  /** Avatar-only trigger, for the collapsed sidebar. */
+  compact?: boolean;
   email: string;
   displayName?: string;
   avatarUrl?: string;
@@ -148,6 +150,7 @@ function Row({ id, icon, label, to, onClick, trailing, danger }: RowProps) {
 const Chevron = () => <Icon icon={ChevronRight} size="micro" className="text-text-muted rtl:rotate-180" />;
 
 export function AccountMenu({
+  compact = false,
   email,
   displayName,
   avatarUrl,
@@ -330,6 +333,8 @@ export function AccountMenu({
         ref={triggerRef}
         type="button"
         data-testid="account-menu-trigger"
+        aria-label={compact ? name : undefined}
+        title={compact ? name : undefined}
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-controls={open ? panelId : undefined}
@@ -343,15 +348,19 @@ export function AccountMenu({
         className="focus-ring flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-bg-tertiary motion-reduce:transition-none"
       >
         <Avatar src={avatarUrl} initial={getInitial(name)} size="md" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium leading-4 text-text-primary">{name}</span>
-          <span className="block truncate text-xs leading-4 text-text-muted">{roleLabel}</span>
-        </span>
-        <Icon
-          icon={ChevronUp}
-          size="micro"
-          className={`text-text-muted transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
-        />
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-medium leading-4 text-text-primary">{name}</span>
+              <span className="block truncate text-xs leading-4 text-text-muted">{roleLabel}</span>
+            </span>
+            <Icon
+              icon={ChevronUp}
+              size="micro"
+              className={`text-text-muted transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+            />
+          </>
+        )}
       </button>
 
       <p role="status" className="sr-only">
@@ -374,7 +383,7 @@ export function AccountMenu({
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: reduceMotion ? 0 : 0.14, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'bottom' }}
-            className="absolute inset-x-0 bottom-full z-50 mb-2 flex max-h-[min(36rem,calc(100dvh-5.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-bg-secondary shadow-elevation-3 outline-none"
+            className={`absolute ${compact ? 'start-0 w-64' : 'inset-x-0'} bottom-full z-50 mb-2 flex max-h-[min(36rem,calc(100dvh-5.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-bg-secondary shadow-elevation-3 outline-none`}
           >
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
               {view === 'main' && (
