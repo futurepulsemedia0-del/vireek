@@ -209,7 +209,7 @@ function Blocks({ blocks, slug }: { blocks: Block[]; slug: string }) {
 
 export function ArticleBody({ blocks, slug }: { blocks: Block[]; slug: string }) {
   return (
-    <div className="space-y-6 text-base leading-8 text-text-secondary">
+    <div className="space-y-[1.2em] text-[1.0625rem] leading-[1.58] text-text-primary">
       <Blocks blocks={blocks} slug={slug} />
     </div>
   );
