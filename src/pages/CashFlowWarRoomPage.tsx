@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { supabase, CashFlowWarRoomPlan, CashFlowWarRoomActionLog } from '@/lib/supabase';
+import { CashDelayScenario } from '@/components/cashflow/CashDelayScenario';
 
 function money(n: number) {
   return n.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -111,7 +112,7 @@ export function CashFlowWarRoomPage() {
           <RefreshCw size={16} className={running ? 'animate-spin' : ''} /> {plan ? 'Refresh Battle Plan' : 'Generate Battle Plan'}
         </button>
       </div>
-
+      {user && <CashDelayScenario userId={user.id} />}
       {loading ? (
         <p className="text-sm text-text-secondary">Loading…</p>
       ) : !plan ? (
