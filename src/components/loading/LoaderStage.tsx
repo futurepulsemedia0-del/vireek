@@ -21,7 +21,7 @@ export function LoaderInsetProvider({ children }: { children: ReactNode }) {
 export function LoaderStage({ className = '', children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const inShell = useContext(InShellContext);
   const box = inShell
-    ? 'inset-x-0 top-[calc(3.5rem+1px)] bottom-[calc(var(--vk-bottom-nav-h,0px)+var(--vk-bottom-bar-h,0px))] lg:left-60 lg:top-0'
+    ? 'inset-x-0 top-[calc(3.5rem+1px)] bottom-[calc(var(--vk-bottom-nav-h,0px)+var(--vk-bottom-bar-h,0px))] lg:start-[var(--vk-sidebar-w,15rem)] lg:top-0'
     : 'inset-0 pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]';
   return (
     <div
