@@ -1,4 +1,45 @@
 {
+  "nav": {
+    "search": "Search",
+    "askData": "Ask your data",
+    "areas": {
+      "calls": "Calls",
+      "schedule": "Schedule",
+      "customers": "Customers",
+      "money": "Money",
+      "reports": "Reports",
+      "marketing": "Marketing",
+      "equipment": "Equipment",
+      "team": "Team",
+      "ai": "AI",
+      "settings": "Settings",
+      "labs": "Labs"
+    },
+    "all": {
+      "title": "All features"
+    },
+    "shortcuts": {
+      "title": "Shortcuts",
+      "edit": "Edit shortcuts"
+    },
+    "mainNavigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "appearance": "Appearance",
+    "signOut": "Log out",
+    "signedOut": "You have been signed out.",
+    "sidebar": {
+      "collapse": "Collapse sidebar",
+      "expand": "Expand sidebar"
+    },
+    "live": {
+      "title": "Live call"
+    },
+    "group": {
+      "show": "Show {{name}} pages",
+      "hide": "Hide {{name}} pages"
+    }
+  },
   "account": {
     "subtitle": "Your profile, sign-in email, and password.",
     "profile": {
