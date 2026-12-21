@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
@@ -39,7 +39,6 @@ import { useToast } from '@/contexts/ToastContext';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { NotificationsProvider } from '@/contexts/NotificationsContext';
 import { AccountMenu } from '@/components/nav/AccountMenu';
-import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 import { UpgradeBanner } from '@/components/UpgradeBanner';
 import { SecurityAlertBanner } from '@/components/security/SecurityAlertBanner';
 import { IncidentBanner } from '@/components/status/IncidentBanner';
@@ -97,6 +96,12 @@ import { navIcon } from '@/lib/surface/navIcons';
 import { AllFeaturesDialog, type FeatureCategory, type FeatureEntry } from '@/components/nav/AllFeaturesDialog';
 import { RouteAccessGuard } from '@/components/nav/RouteAccessGuard';
 import { PwaInstallBanner } from '@/components/mobile/PwaInstallBanner';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { SidebarAreas, arrowKeys, type SidebarArea } from '@/components/nav/sidebar/SidebarAreas';
+import { LiveCallCard } from '@/components/nav/sidebar/LiveCallCard';
+import { useSidebarCollapsed } from '@/hooks/useSidebarCollapsed';
+import { useLiveCallNow } from '@/hooks/useLiveCallNow';
+import { useChatUnread } from '@/contexts/ChatUnreadContext';
 
 interface NavItem {
   label: string;
@@ -626,161 +631,6 @@ function SidebarSearchButton() {
   );
 }
 
-const MENU_ITEM =
-  'focus-ring flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary';
-
-/**
- * Account switcher at the foot of the sidebar: who is signed in, appearance, account links, sign out.
- * Disclosure pattern (button + panel), not role="menu": the panel holds a radio group (theme) next to links,
- * which a menu role cannot contain. Closes on Escape (focus returns to the trigger), outside pointer and focus leaving.
- */
-function AccountMenu({
-  email,
-  displayName,
-  roleLabel,
-  onNavigate,
-  onShortcuts,
-  onAccessibility,
-  onSignOut,
-}: {
-  email: string;
-  displayName?: string;
-  roleLabel: string;
-  onNavigate: () => void;
-  onShortcuts: () => void;
-  onAccessibility: () => void;
-  onSignOut: () => void;
-}) {
-  const { t } = useTranslation('dashboard');
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const panelId = useId();
-  const themeLabelId = `${panelId}-theme`;
-  const name = displayName?.trim() || email || t('nav.account.fallback', { defaultValue: 'Account' });
-  const initial = (name.trim()[0] ?? 'V').toUpperCase();
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
-
-  const close = () => setOpen(false);
-
-  return (
-    <div
-      ref={rootRef}
-      className="relative"
-      onBlur={(e) => {
-        const next = e.relatedTarget as Node | null;
-        if (next && !rootRef.current?.contains(next)) setOpen(false);
-      }}
-    >
-      {open && (
-        <div
-          id={panelId}
-          role="group"
-          aria-label={t('nav.account.label', { defaultValue: 'Account' })}
-          className="absolute inset-x-0 bottom-full mb-1.5 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-bg-secondary p-1.5 shadow-elevation-3"
-        >
-          <div className="px-2.5 pb-2 pt-1.5">
-            <p className="truncate text-[13px] font-medium text-text-primary">{name}</p>
-            {email && name !== email && <p className="truncate text-xs text-text-muted">{email}</p>}
-            <p className="text-xs text-text-muted">{roleLabel}</p>
-          </div>
-          <div className="border-t border-border pt-1.5">
-            <p id={themeLabelId} className="px-2.5 pb-1.5 text-xs text-text-muted">
-              {t('nav.appearance')}
-            </p>
-            <div className="px-1 pb-1.5">
-              <ThemeSegmentedControl labelledBy={themeLabelId} />
-            </div>
-          </div>
-          <div className="border-t border-border pt-1.5">
-            <Link to="/dashboard/account" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={User} size="sm" className="text-text-muted" />
-              {t('nav.account.myAccount', { defaultValue: 'My account' })}
-            </Link>
-            <Link to="/dashboard/settings" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={Settings} size="sm" className="text-text-muted" />
-              {t('nav.account.settings', { defaultValue: 'Settings' })}
-            </Link>
-            <Link to="/dashboard/navigation" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={LayoutGrid} size="sm" className="text-text-muted" />
-              {t('nav.menu.navigationCenter', { defaultValue: 'Navigation center' })}
-            </Link>
-            <button type="button" onClick={() => { close(); onShortcuts(); }} className={MENU_ITEM}>
-              <Icon icon={Keyboard} size="sm" className="text-text-muted" />
-              <span className="flex-1">{t('nav.account.shortcuts', { defaultValue: 'Keyboard shortcuts' })}</span>
-              <kbd className="rounded border border-border px-1.5 text-[11px] font-medium text-text-muted">?</kbd>
-            </button>
-            <button type="button" onClick={() => { close(); onAccessibility(); }} className={MENU_ITEM}>
-              <Icon icon={AccessibilityIcon} size="sm" className="text-text-muted" />
-              {t('nav.accessibility', { defaultValue: 'Accessibility' })}
-            </button>
-            <button type="button" onClick={() => { close(); onAccessibility(); }} className={MENU_ITEM}>
-              <Icon icon={Languages} size="sm" className="text-text-muted" />
-              {t('nav.menu.language', { defaultValue: 'Language' })}
-            </button>
-          </div>
-          <div className="mt-1.5 border-t border-border pt-1.5">
-            <Link to="/dashboard/help" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={BookOpen} size="sm" className="text-text-muted" />
-              {t('nav.menu.help', { defaultValue: 'Help center' })}
-            </Link>
-            <Link to="/dashboard/whats-new" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={FileClock} size="sm" className="text-text-muted" />
-              {t('nav.menu.whatsNew', { defaultValue: 'What’s new' })}
-            </Link>
-            <Link to="/status" onClick={() => { close(); onNavigate(); }} className={MENU_ITEM}>
-              <Icon icon={Activity} size="sm" className="text-text-muted" />
-              {t('nav.menu.status', { defaultValue: 'System status' })}
-            </Link>
-          </div>
-          <div className="mt-1.5 border-t border-border pt-1.5">
-            <button type="button" onClick={() => { close(); onSignOut(); }} className={MENU_ITEM}>
-              <Icon icon={LogOut} size="sm" className="text-danger" />
-              {t('nav.signOut')}
-            </button>
-          </div>
-        </div>
-      )}
-      <button
-        ref={triggerRef}
-        type="button"
-        data-testid="account-menu-trigger"
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((v) => !v)}
-        className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start transition-colors hover:bg-bg-tertiary"
-      >
-        <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg-tertiary text-xs font-semibold text-text-primary">
-          {initial}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium leading-4 text-text-primary">{name}</span>
-          <span className="block truncate text-xs leading-4 text-text-muted">{roleLabel}</span>
-        </span>
-        <Icon icon={ChevronsUpDown} size="micro" className="text-text-muted" />
-      </button>
-    </div>
-  );
-}
-
 export function filterItems(
   items: NavItem[],
   isOwner: boolean,
@@ -898,6 +748,9 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   const navPrefs = useNavPrefs(user?.id);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
+  const { collapsed, toggle: toggleCollapsed } = useSidebarCollapsed();
+  const liveCall = useLiveCallNow();
+  const { total: unreadChat } = useChatUnread();
 
   // Power-user keyboard shortcuts (e.g. "g" then "o" for Overview, "?" for
   // this help panel) — wired once here so they work from anywhere in the
@@ -1012,46 +865,72 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       })
     : [];
 
-  const navContent = (
-    <nav aria-label={t('nav.mainNavigation')} className="flex flex-col gap-0.5">
-      {overview && <NavLink item={overview} pinnable={false} />}
-      {groups
-        // Labs stays out of the way until the person is actually on a Labs page; it is listed in "All features".
-        .filter(({ area }) => area.id !== 'labs' || current?.group.area.id === 'labs')
-        .map(({ area, home }) => {
-          const active = current?.group.area.id === area.id;
-          return (
-            <Link
-              key={area.id}
-              to={home}
-              onClick={() => setDrawerOpen(false)}
-              aria-current={active ? 'true' : undefined}
-              className={`focus-ring relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] leading-5 transition-colors ${
-                active ? 'bg-bg-tertiary font-medium text-text-primary' : 'text-text-secondary hover:bg-bg-tertiary/70 hover:text-text-primary'
-              }`}
-            >
-              {active && <span aria-hidden="true" className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-accent" />}
-              <Icon icon={AREA_ICONS[area.id]} size="sm" className={active ? 'text-accent' : 'text-text-muted'} />
-              <span className="min-w-0 flex-1 truncate">{areaTitle(area.id, area.label)}</span>
-            </Link>
-          );
-        })}
-      <PinnedShortcuts items={pinnedItems} renderItem={(item) => <NavLink item={item} />} />
+  const sidebarAreas: SidebarArea[] = groups
+    // Labs stays out of the way until the person is actually on a Labs page; it is listed in "All features".
+    .filter(({ area }) => area.id !== 'labs' || current?.group.area.id === 'labs')
+    .map(({ area, home, tabs, rest }) => {
+      const isCurrent = current?.group.area.id === area.id;
+      // A page that lives under "More" is still listed while you are on it, so the menu shows where you are.
+      const extra = isCurrent ? rest.filter((i) => i.href === current?.item.href) : [];
+      const chat = [...tabs, ...rest].some((i) => i.href === '/dashboard/team-chat');
+      return {
+        id: area.id,
+        title: areaTitle(area.id, area.label),
+        icon: AREA_ICONS[area.id],
+        home,
+        current: isCurrent,
+        pages: [...tabs, ...extra].map((i) => ({
+          href: i.href,
+          name: toEntry(i).name,
+          active: current?.item.href === i.href,
+          badge: i.href === '/dashboard/team-chat' ? <ChatNavBadge /> : undefined,
+        })),
+        badge: chat ? <ChatNavBadge /> : undefined,
+        alert: (area.id === 'calls' && !!liveCall) || (collapsed && chat && unreadChat > 0),
+      };
+    });
+
+  const closeDrawer = () => setDrawerOpen(false);
+  const overviewName = overview ? label(plainLabel(overview.href, overview.label)) : '';
+
+  // `rail` is the icon-only desktop state; the phone drawer is always full.
+  const renderNav = (rail: boolean) => (
+    <nav aria-label={t('nav.mainNavigation')} onKeyDown={arrowKeys} className="flex flex-col gap-0.5">
+      {overview && !rail && <NavLink item={overview} pinnable={false} />}
+      {overview && rail && (
+        <Link
+          to={overview.href}
+          aria-label={overviewName}
+          title={overviewName}
+          aria-current={isActive(overview.href) ? 'page' : undefined}
+          className={`focus-ring flex min-h-9 items-center justify-center rounded-lg hover:bg-bg-tertiary ${isActive(overview.href) ? 'bg-accent/10 text-accent' : 'text-text-muted'}`}
+        >
+          <Icon icon={LayoutDashboard} size="sm" />
+        </Link>
+      )}
+      {!rail && pinnedItems.length > 0 && (
+        <div className="mb-2">
+          <PinnedShortcuts items={pinnedItems} renderItem={(item) => <NavLink item={item} />} />
+        </div>
+      )}
+      <SidebarAreas areas={sidebarAreas} rail={rail} onNavigate={closeDrawer} />
       {!simpleMode.active && (
         <button
           type="button"
           aria-haspopup="dialog"
+          aria-label={rail ? t('nav.all.title', { defaultValue: 'All features' }) : undefined}
+          title={rail ? t('nav.all.title', { defaultValue: 'All features' }) : undefined}
           onClick={() => {
-            setDrawerOpen(false);
+            closeDrawer();
             setDirectoryOpen(true);
           }}
-          className="focus-ring mt-3 flex items-center gap-2.5 rounded-lg border-t border-border px-2.5 py-2 text-start text-[13px] leading-5 text-text-secondary transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary"
+          className={`focus-ring mt-2 flex min-h-9 items-center gap-2.5 rounded-lg text-start text-[13px] text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary ${rail ? 'justify-center' : 'px-2.5'}`}
         >
           <Icon icon={LayoutGrid} size="sm" className="text-text-muted" />
-          <span className="min-w-0 flex-1 truncate">{t('nav.all.title', { defaultValue: 'All features' })}</span>
+          {!rail && <span className="min-w-0 flex-1 truncate">{t('nav.all.title', { defaultValue: 'All features' })}</span>}
         </button>
       )}
-      {simpleMode.eligible && (
+      {simpleMode.eligible && !rail && (
         <button
           type="button"
           onClick={() => simpleMode.setShowEverything(!simpleMode.showEverything)}
@@ -1075,8 +954,9 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     </button>
   );
 
-  const accountMenu = (
+  const renderAccountMenu = (compact: boolean) => (
     <AccountMenu
+      compact={compact}
       email={user?.email ?? ''}
       displayName={typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : typeof user?.user_metadata?.name === 'string' ? user.user_metadata.name : undefined}
       avatarUrl={typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : undefined}
@@ -1089,6 +969,11 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       onSignOut={() => setSignOutConfirmOpen(true)}
     />
   );
+
+  const collapseLabel = collapsed
+    ? t('nav.sidebar.expand', { defaultValue: 'Expand sidebar' })
+    : t('nav.sidebar.collapse', { defaultValue: 'Collapse sidebar' });
+  const canManageLocations = isOwner || !!permissions.can_edit_business_profile;
 
   return (
     <>
@@ -1108,28 +993,51 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       <AllFeaturesDialog open={directoryOpen} categories={directory} frequent={frequentEntries} onClose={closeDirectory} onTogglePin={togglePin} />
       {/* Desktop sidebar */}
       <aside
+        data-tour="sidebar"
         data-active-label={activeLabel}
-        className="fixed left-0 top-0 z-30 hidden h-full w-60 flex-col border-r border-border bg-bg-secondary [--icon-stroke:1.5] lg:flex print:hidden"
+        data-collapsed={collapsed}
+        className="fixed start-0 top-0 z-30 hidden h-full w-[var(--vk-sidebar-w,15rem)] flex-col border-e border-border bg-bg-secondary transition-[width] duration-200 [--icon-stroke:1.5] motion-reduce:transition-none lg:flex print:hidden"
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-1 px-3">
-          <Link to="/dashboard" aria-label="Vireek" className="focus-ring flex shrink-0 items-center rounded-lg px-1.5 py-1">
-            <Logo variant="symbol" size={22} decorative />
-          </Link>
+        <div className={`flex h-14 shrink-0 items-center gap-1 px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+          {!collapsed && (
+            <Link to="/dashboard" aria-label="Vireek" className="focus-ring flex shrink-0 items-center rounded-lg px-1.5 py-1">
+              <Logo variant="symbol" size={22} decorative />
+            </Link>
+          )}
           <div className="flex items-center">
-            <ReplayTourMenu align="start" />
-            <FeedbackButton />
-            <WhatsNewButton />
+            {!collapsed && (
+              <>
+                <ReplayTourMenu align="start" />
+                <FeedbackButton />
+                <WhatsNewButton />
+              </>
+            )}
             <NotificationBell />
           </div>
         </div>
         <div className="shrink-0 px-3 pb-2">
-          <SidebarSearchButton />
-          {askDataButton}
+          {!collapsed && canManageLocations && <LocationSwitcher />}
+          {collapsed ? (
+            <div className="flex flex-col gap-0.5">
+              <IconButton label={t('nav.search', { defaultValue: 'Search' })} icon={Search} variant="secondary" size="sm" onClick={() => openPalette()} className="mx-auto" />
+              <IconButton label={t('nav.askData', { defaultValue: 'Ask your data' })} icon={AskDataIcon} variant="secondary" size="sm" onClick={openAskData} data-tour="ask-data" className="mx-auto" />
+            </div>
+          ) : (
+            <>
+              <SidebarSearchButton />
+              {askDataButton}
+            </>
+          )}
         </div>
-        <div className="flex-1 overflow-y-auto px-3 pb-4 pt-1">{navContent}</div>
-        <div className="shrink-0 border-t border-border p-3">{accountMenu}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 pt-1">{renderNav(collapsed)}</div>
+        <div className="shrink-0 border-t border-border p-2">
+          {liveCall && <LiveCallCard startedAt={liveCall.started_at} rail={collapsed} />}
+          <div className={`flex items-center gap-1 ${collapsed ? 'flex-col' : ''}`}>
+            <div className={collapsed ? '' : 'min-w-0 flex-1'}>{renderAccountMenu(collapsed)}</div>
+            <IconButton label={`${collapseLabel} ([)`} icon={collapsed ? PanelLeftOpen : PanelLeftClose} variant="secondary" size="sm" onClick={toggleCollapsed} className="rtl:-scale-x-100" />
+          </div>
+        </div>
       </aside>
-
       {/* Mobile header */}
       <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary lg:hidden print:hidden">
         <div className="flex h-14 items-center justify-between px-4">
@@ -1170,7 +1078,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
               animate={{ x: 0 }}
               exit={{ x: isRtl ? '100%' : '-100%' }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed left-0 top-0 z-50 flex h-full w-72 max-w-[85vw] flex-col border-r border-border bg-bg-secondary [--icon-stroke:1.5] lg:hidden"
+              className="fixed start-0 top-0 z-50 flex h-full w-72 max-w-[85vw] flex-col border-e border-border bg-bg-secondary [--icon-stroke:1.5] lg:hidden"
             >
               <div className="flex h-14 shrink-0 items-center justify-between px-4">
                 <Logo variant="wordmark" size={18} />
@@ -1183,11 +1091,15 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
                 />
               </div>
               <div className="shrink-0 px-3 pb-2">
+                {canManageLocations && <LocationSwitcher onNavigate={closeDrawer} />}
                 <SidebarSearchButton />
                 {askDataButton}
               </div>
-              <div className="flex-1 overflow-y-auto px-3 pb-4 pt-1">{navContent}</div>
-              <div className="shrink-0 border-t border-border p-3">{accountMenu}</div>
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-1">{renderNav(false)}</div>
+              <div className="shrink-0 border-t border-border p-3">
+                {liveCall && <LiveCallCard startedAt={liveCall.started_at} onNavigate={closeDrawer} />}
+                {renderAccountMenu(false)}
+              </div>
             </motion.aside>
           </>
         )}
@@ -1222,7 +1134,7 @@ function DashboardChrome({
           <div className="min-h-screen bg-bg-primary [&_svg.lucide]:[stroke-width:1.5]">
             <DashboardNav activeLabel={activeLabel} />
             <ImpersonationBanner />
-            <div className="lg:pl-60 print:pl-0">
+            <div className="transition-[padding] duration-200 motion-reduce:transition-none lg:ps-[var(--vk-sidebar-w,15rem)] print:ps-0">
               <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 pb-[calc(var(--vk-bottom-nav-h,0px)+var(--vk-bottom-bar-h,0px)+2rem)] lg:px-8 lg:py-8 print:max-w-none print:p-0">
                 <PageNavBar />
                 <AreaTabsHost />
