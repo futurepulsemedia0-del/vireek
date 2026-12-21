@@ -176,7 +176,7 @@ function Listing({ category }: { category?: BlogCategory }) {
               <Link to={`/blog/${featured.slug}`} className="focus-ring block rounded-[2rem]">
                 <div className="group relative overflow-hidden rounded-[2rem] border border-border bg-bg-secondary p-8 shadow-card transition-all hover:-translate-y-0.5 hover:border-accent/25 hover:shadow-card-hover dark:shadow-card-dark sm:p-10">
                   <p className="text-xs font-semibold uppercase tracking-wider text-accent">Featured · {getCategoryBySlug(featured.category)?.name ?? 'Resources'}</p>
-                  <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">{featured.title}</h2>
+                  <h2 className="mt-5 font-heading text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl">{featured.title}</h2>
                   <p className="mt-4 max-w-2xl text-base leading-7 text-text-secondary">{featured.description}</p>
                   <div className="mt-6 flex flex-wrap items-center gap-5 text-sm text-text-secondary">
                     <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" aria-hidden="true" />{formatDate(featured.publishedAt)}</span>
