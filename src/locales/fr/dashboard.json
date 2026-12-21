@@ -1,5 +1,16 @@
 {
   "nav": {
+    "sidebar": {
+      "collapse": "Réduire la barre latérale",
+      "expand": "Développer la barre latérale"
+    },
+    "live": {
+      "title": "Appel en cours"
+    },
+    "group": {
+      "show": "Afficher les pages {{name}}",
+      "hide": "Masquer les pages {{name}}"
+    },
     "items": {
       "overview": "Vue d'ensemble",
       "calendar": "Calendrier",
