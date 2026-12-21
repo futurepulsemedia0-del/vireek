@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, LayoutDashboard, LogIn, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -184,8 +184,6 @@ export function SiteHeader() {
   const drawerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 280, damping: 40, mass: 0.3 });
   const signedIn = useIsSignedIn();
 
   // Desktop vs. menu-button layout. The full desktop header is used whenever it really fits; when the page is
@@ -352,13 +350,6 @@ export function SiteHeader() {
           scrolled ? 'border-border bg-bg-primary/85 backdrop-blur-md' : 'border-border/50 bg-transparent'
         }`}
       >
-        {/* Scroll progress */}
-        <motion.div
-          aria-hidden="true"
-          style={{ scaleX: progress }}
-          className="scroll-progress pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left bg-accent"
-        />
-
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div ref={rowRef} className="relative flex items-center justify-between gap-4 py-3">
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
