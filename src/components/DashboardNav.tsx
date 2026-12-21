@@ -474,6 +474,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Receivables Intelligence', href: '/dashboard/receivables', icon: Landmark, requiresPermission: 'can_view_billing' },
   { label: 'Revenue Radar', href: '/dashboard/revenue-radar', icon: Radar, requiresPermission: 'can_view_billing' },
   { label: 'Money front', href: '/dashboard/money-front', icon: Banknote, requiresPermission: 'can_view_billing' },
+  { label: 'AI control room', href: '/dashboard/ai-control', icon: ShieldCheck, requiresPermission: 'can_view_billing' },
   { label: 'Collections', href: '/dashboard/collections', icon: PhoneCall, requiresPermission: 'can_view_billing' },
   { label: 'Customer Statements', href: '/dashboard/statements', icon: ScrollText, requiresPermission: 'can_view_billing' },
   { label: 'Community', href: '/dashboard/community', icon: MessageCircle },
