@@ -745,6 +745,8 @@ const AgentReadinessPage = lazy(() => import('@/pages/AgentReadinessPage').then(
 const AgentReadinessPublicPage = lazy(() => import('@/pages/AgentReadinessPublicPage').then((m) => ({ default: m.AgentReadinessPublicPage })));
 const ConsumerAgentPage = lazy(() => import('@/pages/ConsumerAgentPage').then((m) => ({ default: m.ConsumerAgentPage })));
 const RoadmapPage = lazy(() => import('@/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })));
+const DeveloperWebhooksPage = lazy(() => import('@/pages/DeveloperWebhooksPage').then((m) => ({ default: m.DeveloperWebhooksPage })));
+const ApiBasicsPage = lazy(() => import('@/pages/ApiBasicsPage').then((m) => ({ default: m.ApiBasicsPage })));
 const DevelopersPage = lazy(() => import('@/pages/DevelopersPage').then((m) => ({ default: m.DevelopersPage })));
 const DeveloperChangelogPage = lazy(() => import('@/pages/DeveloperChangelogPage').then((m) => ({ default: m.DeveloperChangelogPage })));
 const AccessibilityPage = lazy(() => import('@/pages/AccessibilityPage').then((m) => ({ default: m.AccessibilityPage })));
@@ -1242,6 +1244,8 @@ function AppRoutes() {
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/sdks" element={<SdksPage />} />
         <Route path="/sandbox" element={<SandboxPage />} />
+        <Route path="/developers/webhooks" element={<DeveloperWebhooksPage />} />
+        <Route path="/developers/api-basics" element={<ApiBasicsPage />} />
         <Route path="/developers" element={<DevelopersPage />} />
         <Route path="/developers/api-reference" element={<ApiReferencePage />} />
         <Route path="/developers/quickstarts" element={<QuickstartsPage />} />
