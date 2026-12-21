@@ -5,7 +5,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { ArticleBody, CtaCard } from '@/components/blog/ArticleBody';
-import { AuthorCard, FaqAccordion, ReadingProgress, ShareBar, SourcesList, TableOfContents, useScrollDepth } from '@/components/blog/ArticleChrome';
+import { AuthorCard, FaqAccordion, ShareBar, SourcesList, TableOfContents, useScrollDepth } from '@/components/blog/ArticleChrome';
 import { BlogCard } from '@/components/blog/BlogCard';
 import { NewsletterSignup } from '@/components/blog/NewsletterSignup';
 import {
@@ -82,7 +82,6 @@ export function BlogArticlePage() {
   return (
     <>
       <Header />
-      {post && <ReadingProgress target={articleRef} />}
       <main className="min-h-screen bg-bg-primary pt-24">
         {state.status === 'error' ? (
           <section className="px-6 py-24 text-center">
