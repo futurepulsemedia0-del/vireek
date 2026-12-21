@@ -1,5 +1,16 @@
 {
   "nav": {
+    "sidebar": {
+      "collapse": "Seitenleiste einklappen",
+      "expand": "Seitenleiste ausklappen"
+    },
+    "live": {
+      "title": "Laufender Anruf"
+    },
+    "group": {
+      "show": "Seiten von {{name}} anzeigen",
+      "hide": "Seiten von {{name}} ausblenden"
+    },
     "items": {
       "overview": "Übersicht",
       "calendar": "Kalender",
