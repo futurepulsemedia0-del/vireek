@@ -745,6 +745,7 @@ const AgentReadinessPage = lazy(() => import('@/pages/AgentReadinessPage').then(
 const AgentReadinessPublicPage = lazy(() => import('@/pages/AgentReadinessPublicPage').then((m) => ({ default: m.AgentReadinessPublicPage })));
 const ConsumerAgentPage = lazy(() => import('@/pages/ConsumerAgentPage').then((m) => ({ default: m.ConsumerAgentPage })));
 const RoadmapPage = lazy(() => import('@/pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage })));
+const DevelopersPage = lazy(() => import('@/pages/DevelopersPage').then((m) => ({ default: m.DevelopersPage })));
 const DeveloperChangelogPage = lazy(() => import('@/pages/DeveloperChangelogPage').then((m) => ({ default: m.DeveloperChangelogPage })));
 const AccessibilityPage = lazy(() => import('@/pages/AccessibilityPage').then((m) => ({ default: m.AccessibilityPage })));
 const AccessibilityConformancePage = lazy(() => import('@/pages/AccessibilityConformancePage').then((m) => ({ default: m.AccessibilityConformancePage })));
@@ -1241,6 +1242,7 @@ function AppRoutes() {
         <Route path="/marketplace" element={<MarketplacePage />} />
         <Route path="/sdks" element={<SdksPage />} />
         <Route path="/sandbox" element={<SandboxPage />} />
+        <Route path="/developers" element={<DevelopersPage />} />
         <Route path="/developers/api-reference" element={<ApiReferencePage />} />
         <Route path="/developers/quickstarts" element={<QuickstartsPage />} />
         <Route path="/developers/changelog" element={<DeveloperChangelogPage />} />
