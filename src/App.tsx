@@ -87,6 +87,7 @@ const LeadDetailPage = lazy(() => import('@/pages/LeadDetailPage').then((m) => (
 const CustomerIntelligencePage = lazy(() => import('@/pages/CustomerIntelligencePage').then((m) => ({ default: m.CustomerIntelligencePage })));
 const TradePlaybooksPage = lazy(() => import('@/pages/TradePlaybooksPage').then((m) => ({ default: m.TradePlaybooksPage })));
 const PlaybooksPage = lazy(() => import('@/pages/PlaybooksPage').then((m) => ({ default: m.PlaybooksPage })));
+const OrgKnowledgePage = lazy(() => import('@/pages/OrgKnowledgePage').then((m) => ({ default: m.OrgKnowledgePage })));
 const PlaybookLibraryPage = lazy(() => import('@/pages/PlaybookLibraryPage').then((m) => ({ default: m.PlaybookLibraryPage })));
 const AgentGovernancePage = lazy(() => import('@/pages/AgentGovernancePage').then((m) => ({ default: m.AgentGovernancePage })));
 const AgentActionsPage = lazy(() => import('@/pages/AgentActionsPage').then((m) => ({ default: m.AgentActionsPage })));
@@ -3278,6 +3279,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <BenchmarksPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/org-knowledge"
+          element={
+            <ProtectedRoute>
+              <OrgKnowledgePage />
             </ProtectedRoute>
           }
         />
