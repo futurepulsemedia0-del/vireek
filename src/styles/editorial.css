@@ -75,3 +75,46 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ foote
   font-weight: 400;
   letter-spacing: 0;
 }
+
+/* ---- App chrome: dashboard, technician and portal headers, and sidebars ---- */
+header.sticky,
+header.sticky :where(*:not(h1, h2, h3, h4, code, pre)),
+aside:has(nav),
+aside:has(nav) :where(*:not(h1, h2, h3, h4, code, pre)) {
+  font-family: var(--font-title-sans);
+}
+
+:is(header.sticky, aside:has(nav)) :is(a, button, span, p),
+:is(header.sticky, aside:has(nav)) :is(a, button, span, p):is(.font-semibold, .font-bold) {
+  font-weight: 400;
+}
+
+:is(header.sticky, aside:has(nav)) [aria-current='page'] {
+  font-weight: 500;
+}
+
+/* ---- Mono: kept for code, keys and IDs; labels and figures use the sans ---- */
+.font-mono:is(.uppercase, .tabular-nums, .font-medium, .font-semibold, .font-bold):not(code, pre, kbd, samp, input, textarea, .break-all, footer[data-site-footer] *) {
+  font-family: var(--font-title-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Weight: outside headings and <strong>, heavy utilities stop at semibold ---- */
+:is(.font-bold, .font-extrabold, .font-black):not(:is(h1, h2, h3, h4, strong, .font-heading), footer[data-site-footer] *) {
+  font-weight: 600;
+}
+
+/* ---- Letter-spaced capital labels are written in sentence case ---- */
+.uppercase[class*='tracking-']:not(input, textarea, select, code, kbd, footer[data-site-footer] *) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.uppercase[class*='tracking-']:not(input, textarea, select, code, kbd, footer[data-site-footer] *)::first-letter {
+  text-transform: uppercase;
+}
+
+/* ---- Contrast: faded text stays readable. Icons, dots and disabled states are not affected. ---- */
+:is(p, span, small, time, li, dt, dd, td, label, a):is(.opacity-40, .opacity-50, .opacity-60, .opacity-70, .opacity-75):not(:empty, [aria-hidden='true'], .animate-ping, .animate-pulse, footer[data-site-footer] *) {
+  opacity: 0.9;
+}
