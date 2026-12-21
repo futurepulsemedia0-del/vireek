@@ -43,6 +43,7 @@ import { installMotionRuntime } from '@/lib/motionPolicy';
 import { IdleMount } from '@/components/system/LazyMount';
 import '@/i18n'; // site-wide react-i18next setup — must load before any component uses useTranslation()
 import './index.css';
+import './styles/editorial.css';
 import './styles/a11y.css';
 import './styles/motion.css';
 import './styles/print.css';
