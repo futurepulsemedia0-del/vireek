@@ -39,7 +39,7 @@ interface Webinar {
   registerHref: string; // Zoom/Google Meet/Luma registration link
 }
 
-const UPCOMING_WEBINARS: Webinar[] = [
+export const UPCOMING_WEBINARS: Webinar[] = [
   // {
   //   slug: 'live-demo-oct',
   //   title: 'Live Demo: Never Miss Another Emergency Call',
@@ -59,7 +59,7 @@ interface PastWebinar {
   recordingHref: string;
 }
 
-const PAST_WEBINARS: PastWebinar[] = [
+export const PAST_WEBINARS: PastWebinar[] = [
   // {
   //   slug: 'onboarding-walkthrough',
   //   title: 'Onboarding Walkthrough: Your First 15 Minutes With Vireek',
