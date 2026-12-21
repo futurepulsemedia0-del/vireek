@@ -403,6 +403,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/receivables': Download,
   '/dashboard/revenue-radar': ScanLine,
   '/dashboard/collections': FolderClock,
+  '/dashboard/money-front': Banknote,
   '/dashboard/statements': Newspaper,
   '/dashboard/community': MessageCircle,
   '/dashboard/feedback': ThumbsUp,
