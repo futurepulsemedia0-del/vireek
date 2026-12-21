@@ -18,6 +18,7 @@ import { Select } from '@/components/ui/Select';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useSalesPipelineT } from '@/i18n/salesPipelineNamespace';
+import { PipelineHealth } from '@/components/sales/PipelineHealth';
 import { useCanManageCrm, useCrmOwnerId } from '@/lib/crmSync';
 import {
   FORECAST_CATEGORIES, LIMITS, buildForecast, canDecide, canWithdraw, dealDeskMetrics, isCurrencyCode, parseAmount,
@@ -249,7 +250,7 @@ export function SalesPipelinePage() {
           <Button key={k} role="tab" aria-selected={tab === k} selected={tab === k} variant="secondary" size="sm" onClick={() => setTab(k)}>{t(`tabs.${k}`)}</Button>
         ))}
       </div>
-
+      {tab === 'pipeline' && <PipelineHealth deals={deals} language={language} />}
       {tab === 'pipeline' && (
         stages.length === 0 ? (
           <EmptyState title={t('pipeline.noStagesTitle')} description={canManage ? t('pipeline.noStagesBody') : t('pipeline.noStagesNoPermission')}
