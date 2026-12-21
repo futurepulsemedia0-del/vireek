@@ -26,9 +26,9 @@ const fams = Object.fromEntries(FAMILY_NAMES.map((n) => [n, family(n)]));
 const pick = (kind) => Object.fromEntries(FAMILY_NAMES.map((n) => [n, fams[n][kind]]));
 
 // Raw Tailwind palette class names (slate-500, amber-600, blue-700 …) are re-pointed at the Vireek scales, so even legacy
-// markup can only ever render palette colours:  greys -> graphite (warm Anthropic neutrals), red/rose/pink -> danger (Apple red),
-// orange -> accent (Clay), amber/yellow -> warning (Apple yellow), lime/green/emerald/teal -> success (Apple green),
-// cyan/sky/blue -> info (Anthropic Sky), indigo/violet/purple/fuchsia -> cta (Stripe Blurple).
+// markup can only ever render palette colours:  greys -> graphite , red/rose/pink -> danger ,
+// orange -> accent , amber/yellow -> warning , lime/green/emerald/teal -> success ,
+// cyan/sky/blue -> info , indigo/violet/purple/fuchsia -> cta .
 const scaleOf = (n) => buildScale({ ...FAMILY_DEFS[n] });
 const LEGACY_MAP = { danger: ['red', 'rose', 'pink'], accent: ['orange'], warning: ['amber', 'yellow'], success: ['lime', 'green', 'emerald', 'teal'], info: ['cyan', 'sky', 'blue'], cta: ['indigo', 'violet', 'purple', 'fuchsia'] };
 const legacyPalette = {
