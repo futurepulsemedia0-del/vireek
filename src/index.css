@@ -93,6 +93,8 @@ h1, h2 {
   letter-spacing: -0.022em;
   text-wrap: balance;
 }
+/* Titles keep their sans face; only running text uses the serif. */
+h3, h4, h5, h6, h1.font-sans, h2.font-sans { font-family: var(--font-title-sans); }
 p { text-wrap: pretty; }
 
 body {
