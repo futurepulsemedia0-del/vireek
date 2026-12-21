@@ -18,7 +18,7 @@ export const POSTS_PER_PAGE = 9;
 
 const ICONS: Record<string, LucideIcon> = { BarChart3, Bot, ClipboardList, FileText, PhoneMissed, Plug, ShieldCheck, Sparkles, Wrench };
 
-export interface BlogCategory extends BlogCategoryData {
+export interface BlogCategory extends Omit<BlogCategoryData, 'icon'> {
   icon: LucideIcon;
 }
 
