@@ -15,6 +15,18 @@ const page = (
 ): InfoPageContent => ({ path, eyebrow, title, description, sections, cta: { label, href } });
 
 export const INFO_PAGES: InfoPageContent[] = [
+  page('/developers/mcp', 'Developers', 'Vireek MCP server',
+    'Model Context Protocol access to Vireek is not available yet.', [
+      ['Current status', 'There is no Vireek MCP server to connect to today.'],
+      ['What MCP is', 'An open protocol that lets AI assistants use external tools and data through a defined interface.'],
+      ['Tell us your use case', 'Describe what you would want an assistant to read or do, and which actions should require approval.'],
+    ], 'Share a use case', mail('MCP use case')),
+  page('/download', 'Apps', 'Vireek mobile apps',
+    'Vireek is not yet listed in the app stores.', [
+      ['Current status', 'There are no official store downloads yet.'],
+      ['Use it today', 'Open Vireek in your phone or desktop browser.'],
+      ['Stay safe', 'Do not install files that claim to be a Vireek app from other sources.'],
+    ], 'Ask about mobile apps', mail('Mobile apps')),
   page('/developers/community', 'Developers', 'Build alongside the Vireek team',
     'A place for developers integrating with Vireek to ask questions and report gaps.', [
       ['What to bring', 'Integration questions, webhook behaviour you did not expect, and API capabilities you are missing. A request ID, timestamp and minimal example get you an answer sooner.'],
