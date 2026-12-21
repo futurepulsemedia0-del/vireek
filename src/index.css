@@ -577,3 +577,18 @@ html.vrk-theme-transition *::after {
     transition: none !important;
   }
 }
+/* Public pages only (pages with the site footer): reading size and rhythm for body paragraphs. */
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ footer[data-site-footer]) {
+  p:not([class]),
+  p.text-base,
+  p.text-lg {
+    line-height: 1.58;
+  }
+  p.text-base {
+    font-size: 1.0625rem;
+  }
+  p:not([class]) + p:not([class]),
+  p.text-base + p.text-base {
+    margin-top: 1.2em;
+  }
+}
