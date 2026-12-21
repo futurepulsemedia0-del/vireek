@@ -494,6 +494,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Uncertainty & Evidence Map', href: '/dashboard/uncertainty-map', icon: Fingerprint, requiresPermission: 'can_view_billing' },
   { label: 'Unknowns Engine', href: '/dashboard/unknowns', icon: Telescope, requiresPermission: 'can_view_billing' },
   { label: 'Playbooks', href: '/dashboard/playbooks', icon: BookMarked, requiresPermission: 'can_edit_business_profile' },
+  { label: 'Org Knowledge', href: '/dashboard/org-knowledge', icon: BookMarked },
   { label: 'Playbook Library', href: '/dashboard/playbook-library', icon: BookMarked, requiresPermission: 'can_edit_business_profile' },
   { label: 'Templates', href: '/dashboard/templates', icon: MessageSquareText, requiresPermission: 'can_edit_business_profile' },
   { label: 'Document Templates', href: '/dashboard/document-templates', icon: ScrollText, requiresPermission: 'can_edit_business_profile' },
