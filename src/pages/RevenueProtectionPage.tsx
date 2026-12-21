@@ -15,7 +15,6 @@ const ACTION_ROUTES: Record<string, string> = {
   underpriced: '/dashboard/underpriced-jobs',
   unbilled: '/dashboard/invoicing',
 };
-const FONTS = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:wght@500&family=Vazirmatn:wght@400;500;600&display=swap';
 
 export function RevenueProtectionPage() {
   const navigate = useNavigate();
@@ -37,12 +36,6 @@ export function RevenueProtectionPage() {
   }, []);
 
   useEffect(() => void load(), [load]);
-
-  useEffect(() => {
-    if (document.querySelector(`link[href="${FONTS}"]`)) return;
-    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTS });
-    document.head.appendChild(link);
-  }, []);
 
   useEffect(() => {
     const el = host.current;
