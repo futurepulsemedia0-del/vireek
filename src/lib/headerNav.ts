@@ -144,6 +144,7 @@ export const NAV_ITEMS: NavItem[] = [
         {
           title: 'Developers',
           links: [
+            link('terminal', 'cta', 'Developers', '/developers', 'API, SDK, quickstarts, status and changes.'),
             link('book-open', 'info', 'Developer Docs', '/docs', 'Endpoints and scopes for calls and leads.'),
             link('braces', 'cta', 'API Reference', '/developers/api-reference', 'OpenAPI spec, Postman collection, live playground.'),
             link('terminal', 'success', 'SDKs (Node.js & Python)', '/sdks', 'Official client libraries for Node.js and Python.'),
