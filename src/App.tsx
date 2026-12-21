@@ -274,8 +274,9 @@ const DocumentsPage = lazy(() => import('@/pages/DocumentsPage').then((m) => ({ 
 const GalleryPage = lazy(() => import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })));
 const CallbackRootCausePage = lazy(() => import('@/pages/CallbackRootCausePage').then((m) => ({ default: m.CallbackRootCausePage })));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ReportsLibraryPage = lazy(() => import('@/pages/ReportsLibraryPage').then((m) => ({ default: m.ReportsLibraryPage })));
 const DataPlatformPage = lazy(() => import('@/pages/DataPlatformPage').then((m) => ({ default: m.DataPlatformPage })));
-   const BiConnectorsPage = lazy(() => import('@/pages/BiConnectorsPage').then((m) => ({ default: m.BiConnectorsPage })));
+const BiConnectorsPage = lazy(() => import('@/pages/BiConnectorsPage').then((m) => ({ default: m.BiConnectorsPage })));
 const BiExportPage = lazy(() => import('@/pages/BiExportPage').then((m) => ({ default: m.BiExportPage })));
 const ScheduledReportsPage = lazy(() => import('@/pages/ScheduledReportsPage').then((m) => ({ default: m.ScheduledReportsPage })));
 const JobAutopsyPage = lazy(() => import('@/pages/JobAutopsyPage').then((m) => ({ default: m.JobAutopsyPage })));
@@ -1543,6 +1544,7 @@ function AppRoutes() {
   }
 />
 <Route path="/dashboard/xero" element={<XeroSyncPage />} />
+<Route path="/dashboard/reports/builder" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
 <Route path="/dashboard/money-front" element={<ProtectedRoute><MoneyFrontPage /></ProtectedRoute>} />
 <Route
   path="/dashboard/multi-entity"
@@ -3549,7 +3551,7 @@ function AppRoutes() {
           path="/dashboard/reports"
           element={
             <ProtectedRoute>
-              <ReportsPage />
+              <ReportsLibraryPage />
             </ProtectedRoute>
           }
         />
