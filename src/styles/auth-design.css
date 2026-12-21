@@ -185,7 +185,7 @@ button.vk-adorn { cursor: pointer; }
 .vk-panelmark .vk-mark { width: clamp(240px, 24cqw, 340px); height: auto; }
 .vk-story h2 { font: 550 clamp(28px, 3.6cqw, 40px)/1.15 var(--f-display); letter-spacing: var(--track); text-wrap: balance; max-width: 18em; }
 .vk-app:lang(fa) .vk-story h2 { line-height: 1.45; }
-.vk-start h3 { font: 600 14px/20px var(--f-ui); padding-block: 10px; border-top: 1px solid rgb(var(--border)); margin: 0; }
+.vk-start h3 { font: 600 14px/20px var(--font-title-sans); padding-block: 10px; border-top: 1px solid rgb(var(--border)); margin: 0; }
 .vk-start ol { list-style: none; margin: 0; padding: 0; }
 .vk-start li { display: flex; gap: 10px; align-items: center; font: 400 14px/20px var(--f-ui); padding-block: 5px; color: rgb(var(--text-secondary)); }
 .vk-start li i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1px solid rgb(var(--border-strong)); display: grid; place-items: center; font: 500 12px/1 var(--f-ui); font-style: normal; font-variant-numeric: tabular-nums; }
