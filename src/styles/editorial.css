@@ -1,31 +1,50 @@
 /*
- * Editorial typography: one serif for headings and reading text, a quiet sans for small UI text.
- * Imported in main.tsx right after index.css. Colours come from the generated tokens only.
+ * Editorial typography. Imported in main.tsx right after index.css.
+ *  - Sans headings (Vireek Sans, bold): page and article titles (h1), card and sub-section titles (h3, h4), featured titles (.font-heading).
+ *  - Serif headings (Newsreader): section headings (h2), including numbered sections in blog articles.
+ * The footer is excluded from every rule here.
  */
+:root {
+  --font-heading: 'Vireek Sans', 'Vireek Sans Fallback', var(--font-native);
+  --font-display: 'Newsreader', 'Newsreader Fallback', Georgia, 'Times New Roman', var(--font-native);
+}
 
-/* Headings */
-h1, h2, h3, h4 {
+/* :not(#_) adds weight so that utility and page classes cannot switch a title back to another family. */
+:is(h1, h3, h4, .font-heading):not(.font-mono, footer[data-site-footer] *, #_) {
+  font-family: var(--font-heading);
+}
+
+h1:not(footer[data-site-footer] *, #_),
+.font-heading:not(#_) {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+:is(h3, h4):not(footer[data-site-footer] *, #_) {
+  font-weight: 700;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+h2:not(.font-mono, .font-sans, .font-heading, footer[data-site-footer] *) {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.2;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
 }
 
-/* Heavy utility weights on headings are softened to the same medium weight. */
-html main :is(h1, h2, h3, h4):is(.font-semibold, .font-bold, .font-extrabold) {
-  font-weight: 500;
-  letter-spacing: -0.012em;
-}
-
-/* Small text and data: sans. :where() keeps specificity at zero, so .font-mono / .font-display still win. */
-:where(.text-xs, .text-sm, .text-note, input, select, textarea, table) {
+/* Small text and data: sans. :where() keeps specificity low, so .font-mono / .font-display still win. */
+:where(.text-xs, .text-sm, .text-note, input, select, textarea, table):not(:where(footer[data-site-footer] *)) {
   font-family: var(--font-title-sans);
 }
 
-/* Labels above titles are written in sentence case. */
-.text-eyebrow.uppercase {
-  text-transform: none;
+/* Category labels on content pages: quiet grey, sentence case. */
+main .text-xs.uppercase.tracking-wider.text-accent {
+  font-size: 0.875rem;
+  font-weight: 400;
   letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--text-secondary));
 }
 
 /* Reading text on public pages (the pages that carry the site footer). */
