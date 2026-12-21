@@ -152,7 +152,7 @@
 .ov-root .ov-card.ov-is-selected{border-color:rgb(var(--cta-fill));outline:1px solid rgb(var(--cta-fill))}
 .ov-root .ov-card.ov-is-error{border-color:rgb(var(--danger-graphic))}
 .ov-root .ov-card__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.ov-root .ov-card__title{font:600 var(--fs-copy)/1.3 var(--font-sans)}
+.ov-root .ov-card__title{font:600 var(--fs-copy)/1.3 var(--font-title-sans)}
 .ov-root .ov-card__sub{margin-top:2px}
 .ov-root .ov-banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border:1px solid;border-radius:var(--r-surface);font-size:var(--fs-ui)}
 .ov-root .ov-banner__icon{margin-top:2px}
@@ -189,7 +189,7 @@
 .ov-root .ov-menu__sep{height:1px;margin:4px 6px;background:rgb(var(--border-default))}
 .ov-root .ov-menu__label{padding:6px 10px 2px;font:600 var(--fs-eyebrow)/1.3 var(--font-sans);letter-spacing:.02em;color:rgb(var(--text-muted))}
 .ov-root .ov-dialog{position:absolute;inset-inline:0;margin-inline:auto;top:min(18%,120px);width:min(440px,calc(100% - 32px));padding:24px;background:rgb(var(--bg-secondary));border:1px solid rgb(var(--border-default));border-radius:var(--r-overlay);box-shadow:var(--shadow-overlay);animation:ov-rise var(--d-slow) var(--ease)}
-.ov-root .ov-dialog h2{font:600 var(--fs-copy)/1.3 var(--font-sans)}
+.ov-root .ov-dialog h2{font:600 var(--fs-copy)/1.3 var(--font-title-sans)}
 .ov-root .ov-dialog__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
 .ov-root .ov-drawer{position:absolute;inset-block:0;inset-inline-end:0;width:min(460px,100%);display:flex;flex-direction:column;background:rgb(var(--bg-secondary));border-inline-start:1px solid rgb(var(--border-default));border-start-start-radius:var(--r-overlay);border-end-start-radius:var(--r-overlay);box-shadow:var(--shadow-overlay);animation:ov-sheetIn var(--d-slow) var(--ease)}
 [dir=rtl] .ov-root .ov-drawer, .ov-root .ov-drawer[dir=rtl]{animation-name:ov-sheetInRtl}
@@ -264,7 +264,7 @@
   .ov-root .ov-row--a, .ov-root .ov-row--b, .ov-root .ov-row--c{grid-template-columns:minmax(0,1fr)}
 }
 .ov-root .ov-page-header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:8px 4px}
-.ov-root .ov-page-header h1{font:600 var(--fs-page-title)/1.25 var(--font-sans)}
+.ov-root .ov-page-header h1{font:600 var(--fs-page-title)/1.25 var(--font-title-sans)}
 .ov-root .ov-page-header__ctx{margin-top:2px}
 .ov-root .ov-page-header__actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @container ov-app (max-width:640px){
