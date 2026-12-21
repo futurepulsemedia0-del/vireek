@@ -293,7 +293,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const isStill = () => Boolean(media?.matches) || /^(reduce|stop)$/.test(document.documentElement.dataset.motion ?? '');
 
-  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'default'' });
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'default' });
   let scene = gl ? createScene(gl) : null;
   if (!scene) root.classList.add('sky-static'); // CSS fallback: flat paper + grid, the card still works
 
