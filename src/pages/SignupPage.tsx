@@ -25,6 +25,7 @@ import {
   AuthLtr,
 } from '@/components/auth/AuthParts';
 import { OtpEntry } from '@/components/auth/OtpEntry';
+import { EmailOtpFlow } from '@/components/auth/EmailOtpFlow';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
 import { deepLinkFromSearch, readDeepLink, saveDeepLink, signupMetadata } from '@/lib/planOnboarding/intent';
@@ -379,8 +380,7 @@ useEffect(() => {
                   .
                 </AuthCheck>
 
-                <AuthSubmitButton loading={submitting} disabled={googleLoading} label="Create account" loadingLabel="Creating account…" />
-              </form>
+              <EmailOtpFlow mode="signup" />
             </div>
 
             <AuthFoot>
