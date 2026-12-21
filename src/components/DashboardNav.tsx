@@ -368,6 +368,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Universal Identity', href: '/dashboard/identity-graph', icon: Fingerprint },
   { label: 'Field Intelligence', href: '/dashboard/field-intelligence', icon: Satellite },
   { label: 'Home Health', href: '/dashboard/home-health', icon: Activity },
+  { label: 'Home Record', href: '/dashboard/home-record', icon: Activity },
   { label: 'Home Service Passport', href: '/dashboard/home-passport', icon: ShieldCheck, requiresPermission: 'can_view_billing' },
   { label: 'Home Passport Pilot', href: '/dashboard/home-passport/pilot', icon: ShieldCheck, requiresPermission: 'can_view_billing', requiresFlag: 'home_passport_pilot' },
   { label: 'Property Intelligence', href: '/dashboard/property-intelligence', icon: Radar },
