@@ -1,5 +1,16 @@
 {
   "nav": {
+    "sidebar": {
+      "collapse": "साइडबार समेटें",
+      "expand": "साइडबार फैलाएँ"
+    },
+    "live": {
+      "title": "लाइव कॉल"
+    },
+    "group": {
+      "show": "{{name}} के पेज दिखाएँ",
+      "hide": "{{name}} के पेज छिपाएँ"
+    },
     "items": {
       "overview": "अवलोकन",
       "calendar": "कैलेंडर",
