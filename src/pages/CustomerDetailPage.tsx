@@ -39,6 +39,9 @@ import { CustomerTimeline } from '@/components/customers/CustomerTimeline';
 import { CustomerLanguageControl } from '@/components/customers/CustomerLanguageSelect';
 import { CustomerIdentityPanel } from '@/components/customers/CustomerIdentityPanel';
 import { CustomerContactsPanel } from '@/components/customers/CustomerContactsPanel';
+import { CustomerBrief } from '@/components/customers/brief/CustomerBrief';
+import { CustomerTabs } from '@/components/customers/brief/CustomerTabs';
+import type { CustomerTab } from '@/components/customers/brief/briefModel';
 
 // ============================================================
 // TYPES — narrow, query-shaped (not the full app-wide Job/Call
@@ -190,7 +193,7 @@ export function CustomerDetailPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();
-
+  const [tab, setTab] = useState<CustomerTab>('overview');
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [links, setLinks] = useState<JobEquipmentLink[]>([]);
@@ -345,7 +348,7 @@ export function CustomerDetailPage() {
 
   if (loading) {
     return (
-      <DashboardLayout>
+      <DashboardLayout activeLabel="Customers">
         <div className="mx-auto max-w-5xl space-y-4 px-4 py-8 sm:px-6">
           <div className="h-10 w-48 animate-pulse rounded-lg bg-bg-tertiary" />
           <div className="h-40 animate-pulse rounded-2xl bg-bg-tertiary" />
@@ -357,7 +360,7 @@ export function CustomerDetailPage() {
 
   if (!customer) {
     return (
-      <DashboardLayout>
+      <DashboardLayout activeLabel="Customers">
         <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
           <EmptyState icon={Briefcase} title="Customer not found" description="It may have been deleted." />
         </div>
@@ -366,7 +369,7 @@ export function CustomerDetailPage() {
   }
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Customers">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <button
           onClick={() => navigate('/dashboard/customers')}
@@ -421,6 +424,9 @@ export function CustomerDetailPage() {
           )}
         </div>
 
+        <CustomerTabs value={tab} onChange={setTab} />
+        {tab === 'overview' && id && <CustomerBrief customerId={id} phone={customer.phone} />}
+        {tab === 'relationships' && (<>
         {/* Knowledge graph */}
         <div className="mb-6">
           <h2 className="mb-3 text-sm font-semibold text-text-primary">Knowledge graph</h2>
@@ -433,13 +439,21 @@ export function CustomerDetailPage() {
           />
         </div>
 
+        </>)}
+        {tab === 'property' && (<>
         {id && <HomeHealthCard customerId={id} />}
         {id && <CustomerLifecycleCard customerId={id} />}
         {id && <PropertyVisionCard customerId={id} />}
-{id && <CustomerContactsPanel customerId={id} customerName={customer.name} customerEmail={customer.email} customerPhone={customer.phone} />}
+        </>)}
+        {tab === 'relationships' && (<>
+        {id && <CustomerContactsPanel customerId={id} customerName={customer.name} customerEmail={customer.email} customerPhone={customer.phone} />}
         {id && <CustomerIdentityPanel customerId={id} customerName={customer.name} />}
         {id && <CommentsPanel entityType="customer" entityId={id} entityLabel={customer.name} />}
+        </>)}
+        {tab === 'overview' && (<>
         {id && <CustomerDocumentsCard customerId={id} customerName={customer.name} />}
+        </>)}
+        {tab === 'property' && (<>
         {/* Equipment */}
         <div className="mb-6">
           <div className="mb-3 flex items-center justify-between">
@@ -542,7 +556,11 @@ export function CustomerDetailPage() {
             </div>
           )}
         </div>
+        </>)}
+        {tab === 'overview' && (<>
         {id && <CustomerTimeline customerId={id} phone={customer.phone} email={customer.email} />}
+        </>)}
+        {tab === 'property' && (<>
         {/* Jobs + Calls timelines */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
