@@ -23,7 +23,7 @@ describe('LoaderStage', () => {
     const el = container.firstElementChild as HTMLElement;
     expect(el).toHaveAttribute('data-loader-stage', 'shell');
     expect(el).not.toHaveClass('inset-0');
-    expect(el).toHaveClass('inset-x-0', 'lg:left-60', 'lg:top-0');
+    expect(el).toHaveClass('inset-x-0', 'lg:start-[var(--vk-sidebar-w,15rem)]', 'lg:top-0');
     expect(el.className).toContain('top-[calc(3.5rem+1px)]');
     expect(el.className).toContain('var(--vk-bottom-nav-h,0px)');
     expect(el.className).toContain('var(--vk-bottom-bar-h,0px)');
