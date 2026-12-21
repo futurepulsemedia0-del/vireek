@@ -302,6 +302,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/identity-graph': Fingerprint,
   '/dashboard/field-intelligence': Satellite,
   '/dashboard/home-health': ThermometerSun,
+  '/dashboard/home-record': ThermometerSun,
   '/dashboard/home-passport': BookUser,
   '/dashboard/home-passport/pilot': TestTube2,
   '/dashboard/property-intelligence': MapPinOff,
