@@ -7,8 +7,6 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { EMPTY_DATA, loadHomeRecord, type HomeRecordData } from '@/lib/homeRecord/data';
 import { mountHomeRecord } from '@/lib/homeRecord/engine';
 
-const FONTS = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Newsreader:wght@500&family=Vazirmatn:wght@400;500;600&display=swap';
-
 export function HomeRecordPage() {
   const { i18n } = useTranslation();
   const { setThemePreference } = useTheme();
@@ -30,11 +28,6 @@ export function HomeRecordPage() {
   }, [customerId, fa]);
 
   useEffect(() => void load(), [load]);
-
-  useEffect(() => {
-    if (document.querySelector(`link[href="${FONTS}"]`)) return;
-    document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: FONTS }));
-  }, []);
 
   useEffect(() => {
     const el = host.current;
