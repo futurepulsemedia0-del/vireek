@@ -1,5 +1,16 @@
 {
   "nav": {
+    "sidebar": {
+      "collapse": "サイドバーを折りたたむ",
+      "expand": "サイドバーを展開"
+    },
+    "live": {
+      "title": "通話中"
+    },
+    "group": {
+      "show": "{{name}}のページを表示",
+      "hide": "{{name}}のページを非表示"
+    },
     "items": {
       "overview": "概要",
       "calendar": "カレンダー",
