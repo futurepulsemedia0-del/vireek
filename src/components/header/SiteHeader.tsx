@@ -348,8 +348,8 @@ export function SiteHeader() {
             : { y: 0, opacity: 1, visibility: 'visible' }
         }
         transition={{ duration: reduce ? 0 : overFooter ? 0.25 : 0.4, ease: EASE }}
-        className={`font-nav fixed inset-x-0 top-0 z-sticky transition-colors duration-300 ${
-          scrolled ? 'bg-bg-primary/85 backdrop-blur-md' : 'bg-transparent'
+        className={`font-nav fixed inset-x-0 top-0 z-sticky border-b transition-colors duration-300 ${
+          scrolled ? 'border-border bg-bg-primary/85 backdrop-blur-md' : 'border-border/50 bg-transparent'
         }`}
       >
         {/* Scroll progress */}
