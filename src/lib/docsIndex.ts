@@ -132,10 +132,10 @@ export function buildDocsIndex(): DocEntry[] {
 }
 
 /** Ranks by title match first (exact > prefix > word prefix > substring), then keywords. Every query word must match. */
-export function searchDocs(index: readonly DocEntry[], query: string, limit = 8): DocEntry[] {
+export function searchDocs<T extends { title: string; keywords: string }>(index: readonly T[], query: string, limit = 8): T[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  const scored: { e: DocEntry; score: number }[] = [];
+  const scored: { e: T; score: number }[] = [];
   for (const e of index) {
     const title = e.title.toLowerCase();
     const hay = `${title} ${e.keywords.toLowerCase()}`;
@@ -162,8 +162,9 @@ export const DOCS_PAGES = [
   { path: '/developers/api-reference', title: 'API reference' },
   { path: '/sandbox', title: 'Sandbox' },
   { path: '/developers/changelog', title: 'Changelog' },
-    { path: '/developers/api-basics', title: 'API basics' },
+  { path: '/developers/api-basics', title: 'API basics' },
   { path: '/developers/webhooks', title: 'Webhooks' },
+  { path: '/developers/cli', title: 'CLI' },
 ] as const;
 
 export function pagerFor(pathname: string): {
