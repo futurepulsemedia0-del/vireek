@@ -33,6 +33,12 @@ export function DocsHeaderBar({ sourceFile }: { sourceFile: string }) {
           aria-label="Developer resources"
           className="ml-auto flex flex-wrap items-center gap-4 text-xs font-medium"
         >
+        <Link
+  to="/developers"
+  className="focus-ring rounded text-text-secondary hover:text-text-primary"
+>
+  Developers
+</Link>
           <Link
             to="/developers/changelog"
             className="focus-ring rounded text-text-secondary hover:text-text-primary"
