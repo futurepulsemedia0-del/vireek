@@ -153,6 +153,11 @@ export function DevelopersPage() {
                 published to npm.
               </p>
               <p>
+                <Link to="/developers/cli" className={linkClass}>
+                  Command-line interface
+                </Link>
+              </p>
+              <p>
                 <Link to="/developers/api-reference#downloads" className={linkClass}>
                   Get the SDK, Postman and Insomnia files
                 </Link>
