@@ -281,11 +281,6 @@ table, th, td, time, output, input[type='number'], [data-tabular] { font-variant
   }
 }
 
-/* Scroll progress indicator (top of viewport) */
-.scroll-progress {
-  transform-origin: 0% 50%;
-}
-
 /* Site-wide focus-visible easing consistency for native form controls */
 input,
 textarea,
