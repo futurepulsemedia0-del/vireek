@@ -384,6 +384,7 @@ export function OnboardingPage() {
                       onChange={(e) => setFullName(e.target.value)}
                       className={inputClass}
                     />
+                    <OptionalPassword />
                   </div>
                   <div>
                     <label className="mb-1.5 block text-sm font-medium text-text-primary">
