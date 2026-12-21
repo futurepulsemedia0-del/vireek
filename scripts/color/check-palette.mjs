@@ -14,7 +14,7 @@ import { toHex } from './oklch.mjs';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
 // Exact published brand seeds (see the header of palette.mjs) + neutral black/white + Google's "G" (third-party mark).
-const BRAND_SEEDS = ['#141413', '#FAF9F5', '#E8E6DC', '#B0AEA5', '#F0EEE6', '#D97757', '#6A9BCC', '#788C5D', '#0071E3', '#0091FF', '#34C759', '#30D158', '#FF383C', '#FF4245', '#FF2D55', '#FF375F', '#FFCC00', '#FFD600', '#533AFD', '#76B900', '#882A8B', '#6C32A9', '#046C7A', '#FF911E', '#F25022', '#FFFFFF', '#000000', '#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+const BRAND_SEEDS = ['#FFFFFF', '#000000', '#4285F4', '#EA4335', '#FBBC05', '#34A853', '#F25022', '#76B900'];
 // Documentary examples that are not colours (e.g. a comment explaining hex shorthand expansion).
 const IGNORE = new Set(['#AABBCC', '#0C2238']);
 
