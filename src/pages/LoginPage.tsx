@@ -25,6 +25,7 @@ import {
 } from '@/components/auth/AuthParts';
 import { AuthIcon } from '@/components/auth/AuthIcon';
 import { OtpEntry } from '@/components/auth/OtpEntry';
+import { EmailOtpFlow } from '@/components/auth/EmailOtpFlow';
 import { PlatformEndorsement } from '@/components/brand/PlatformEndorsement';
 import { PasskeyButton, PhoneButton } from '@/components/auth/SocialAuthButtons';
 import { toE164 } from '@/lib/homeowner/format';
@@ -603,73 +604,7 @@ export function LoginPage() {
               />
               <AuthDivider />
 
-              <form onSubmit={signInMode === 'password' ? handleSignIn : handleMagicLinkRequest} noValidate className="vk-form">
-                <AuthInput
-                  id="email"
-                  type="email"
-                  label="Email address"
-                  check
-                  autoComplete={passkeysAvailable ? 'username webauthn' : 'email'}
-                  autoFocus
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (emailTouched) validateEmail();
-                  }}
-                  onBlur={handleEmailBlur}
-                  placeholder="you@company.com"
-                  error={emailError}
-                  touched={emailTouched}
-                  isValid={EMAIL_REGEX.test(email.trim())}
-                />
-
-                {!isMagic && (
-                  <>
-                    <AuthInput
-                      id="password"
-                      type="password"
-                      label="Password"
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        setPasswordError('');
-                      }}
-                      error={passwordError}
-                      touched={!!passwordError}
-                      placeholder="Enter your password"
-                      showPasswordToggle
-                    />
-
-                    {/* Remember + forgot */}
-                    <div className="vk-row" style={{ marginBlock: '-8px' }}>
-                      <label className="vk-check">
-                        <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
-                        Remember me
-                      </label>
-                      <AuthLinkButton to="/forgot-password">Forgot password?</AuthLinkButton>
-                    </div>
-                  </>
-                )}
-
-                <AuthSubmitButton
-                  loading={isMagic ? magicLinkSending : submitting}
-                  disabled={googleLoading}
-                  label={isMagic ? 'Send Magic Link' : 'Sign In'}
-                  loadingLabel={isMagic ? 'Sending link…' : deviceChecking ? 'Checking device…' : 'Signing in…'}
-                />
-
-                {isMagic && (
-                  <AuthLinkButton
-                    onClick={() => {
-                      setSignInMode('password');
-                      setAuthError('');
-                    }}
-                  >
-                    Sign in with a password instead
-                  </AuthLinkButton>
-                )}
-              </form>
+              <EmailOtpFlow mode="login" />
 
               <AuthMore summary="Other ways to sign in">
                 {passkeysAvailable && (
@@ -688,17 +623,6 @@ export function LoginPage() {
                   disabled={submitting || passkeyLoading || googleLoading}
                   label="Sign in with phone"
                 />
-                {!isMagic && (
-                  <AuthButton
-                    icon={<AuthIcon name="link" />}
-                    onClick={() => {
-                      setSignInMode('magic-link');
-                      setAuthError('');
-                    }}
-                  >
-                    Sign in with a magic link instead
-                  </AuthButton>
-                )}
                 <AuthButton to="/sso-login" icon={<AuthIcon name="building" />}>
                   Sign in with company SSO
                 </AuthButton>
