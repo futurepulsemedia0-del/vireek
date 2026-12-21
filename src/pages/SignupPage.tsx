@@ -380,6 +380,10 @@ useEffect(() => {
                   .
                 </AuthCheck>
 
+                <AuthSubmitButton loading={submitting} disabled={googleLoading} label="Create account" loadingLabel="Creating account…" />
+              </form>
+
+              <AuthDivider />
               <EmailOtpFlow mode="signup" />
             </div>
 
