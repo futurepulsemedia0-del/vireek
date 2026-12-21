@@ -388,11 +388,21 @@ export function FounderPage() {
         <Section id="message" eyebrowText="A message from the founder" title={FOUNDER_MESSAGE.title}>
           <div className="max-w-3xl space-y-5 text-base leading-relaxed text-text-secondary sm:text-lg">
             {FOUNDER_MESSAGE.paragraphs.map((p) => <p key={p}>{p}</p>)}
-            <p className="pt-2 font-semibold text-text-primary">
-              {FOUNDER_MESSAGE.signature[0]}
-              <br />
-              <span className="font-normal text-text-secondary">{FOUNDER_MESSAGE.signature[1]}</span>
-            </p>
+<div className="pt-4">
+  <Img
+    src="/brand/ali-sina-signature.webp"
+    width={2400}
+    height={1675}
+    alt={`Signature of ${FOUNDER_MESSAGE.signature[0]}`}
+    placeholder={false}
+    className="h-auto w-full max-w-[18rem] select-none dark:invert sm:max-w-[22rem]"
+  />
+  <p className="mt-3 font-semibold text-text-primary">
+    {FOUNDER_MESSAGE.signature[0]}
+    <br />
+    <span className="font-normal text-text-secondary">{FOUNDER_MESSAGE.signature[1]}</span>
+  </p>
+</div>
           </div>
         </Section>
 
