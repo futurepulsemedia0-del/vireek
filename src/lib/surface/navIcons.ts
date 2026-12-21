@@ -422,6 +422,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/uncertainty-map': CircleDashed,
   '/dashboard/unknowns': Ghost,
   '/dashboard/playbooks': Book,
+  '/dashboard/org-knowledge': Book,
   '/dashboard/playbook-library': LibraryBig,
   '/dashboard/templates': NotepadTextDashed,
   '/dashboard/document-templates': FilePlus2,
