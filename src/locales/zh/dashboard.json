@@ -1,5 +1,16 @@
 {
   "nav": {
+    "sidebar": {
+      "collapse": "收起侧边栏",
+      "expand": "展开侧边栏"
+    },
+    "live": {
+      "title": "正在通话"
+    },
+    "group": {
+      "show": "显示{{name}}页面",
+      "hide": "隐藏{{name}}页面"
+    },
     "items": {
       "overview": "概览",
       "calendar": "日历",
