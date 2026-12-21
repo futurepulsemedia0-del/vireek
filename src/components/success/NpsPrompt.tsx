@@ -72,7 +72,7 @@ export function NpsPrompt() {
       role="dialog"
       aria-modal="false"
       aria-labelledby="nps-prompt-title"
-      className="fixed bottom-[calc(16px_+_var(--vk-bottom-nav-h,0px))] left-4 z-40 w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover lg:left-[16rem] print:hidden"
+      className="fixed bottom-[calc(16px_+_var(--vk-bottom-nav-h,0px))] left-4 z-40 w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-border bg-bg-secondary p-5 shadow-card-hover lg:start-[calc(var(--vk-sidebar-w,15rem)+1rem)] print:hidden"
     >
       {phase === 'thanks' ? (
         <p id="nps-prompt-title" role="status" className="flex items-center gap-2 text-sm font-semibold text-text-primary">
