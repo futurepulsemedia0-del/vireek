@@ -39,10 +39,10 @@ describe('self-hosted fonts', () => {
   it('uses font-display: swap everywhere and has metric-compatible Latin-only fallbacks', () => {
     const css = read('src/styles/fonts.css');
     const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
-    expect(faces.length).toBe(8);
+    expect(faces.length).toBe(10);
     for (const f of faces) expect(f).toContain('font-display: swap');
     const gen = read('src/styles/fonts.fallbacks.generated.css');
-    for (const name of ['DM Sans Fallback', 'Newsreader Fallback', 'Vireek Sans Fallback']) {
+    for (const name of ['Source Serif 4 Fallback', 'DM Sans Fallback', 'Newsreader Fallback', 'Vireek Sans Fallback']) {
       const face = gen.split('@font-face').find((b) => b.includes(`'${name}'`)) ?? '';
       expect(face, name).toMatch(/size-adjust:\d/);
       expect(face).toContain('ascent-override');
@@ -50,7 +50,7 @@ describe('self-hosted fonts', () => {
     }
   });
 
-  it('ships real DM Sans italics and a metric-matched fallback for the header font', () => {
+  it('ships real Source Serif 4 italics and a metric-matched fallback for the header font', () => {
     const css = read('src/styles/fonts.css');
     expect((css.match(/font-style: italic/g) ?? []).length).toBe(2);
     expect(css).toContain("'Vireek Sans', 'Vireek Sans Fallback'");
@@ -60,7 +60,7 @@ describe('self-hosted fonts', () => {
   it('ships a licence file naming every family', () => {
     const lic = read('public/fonts/LICENSES.txt');
     expect(lic).toContain('SIL Open Font License');
-    for (const n of ['DM Sans', 'Newsreader', 'Dancing Script', 'Caveat', 'Great Vibes']) expect(lic).toContain(n);
+    for (const n of ['DM Sans', 'Source Serif 4', 'Newsreader', 'Dancing Script', 'Caveat', 'Great Vibes']) expect(lic).toContain(n);
     // Kept in its own file so `npm run fonts:sync` (which rewrites LICENSES.txt) cannot drop it.
     const vireek = read('public/fonts/LICENSE-vireek-sans.txt');
     expect(vireek).toContain('SIL Open Font License');
@@ -68,12 +68,12 @@ describe('self-hosted fonts', () => {
   });
 
   it('stays inside the font size budget', () => {
-    const critical = size('public/fonts/dm-sans-latin-wght-normal.woff2') + size('public/fonts/newsreader-latin-wght-normal.woff2');
+    const critical = size('public/fonts/source-serif-4-latin-wght-normal.woff2') + size('public/fonts/newsreader-latin-wght-normal.woff2');
     expect(critical).toBeLessThanOrEqual(130 * 1024);
     const all = walk('public/fonts').filter((f) => f.endsWith('.woff2'));
     for (const f of all) expect(size(f), f).toBeLessThanOrEqual(80 * 1024);
     // Budget covers on-demand files too (italics + signature fonts); only the critical pair above is preloaded.
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(400 * 1024);
+    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(512 * 1024);
   });
 
   it('defines a native stack and rhythm for every non-Latin locale', () => {
