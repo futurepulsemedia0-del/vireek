@@ -487,6 +487,7 @@ const PaymentPlansPage = lazy(() => import('@/pages/PaymentPlansPage').then((m) 
 const PayByBankPage = lazy(() => import('@/pages/PayByBankPage').then((m) => ({ default: m.PayByBankPage })));
 const DisputesPage = lazy(() => import('@/pages/DisputesPage').then((m) => ({ default: m.DisputesPage })));
 const CollectionsPage = lazy(() => import('@/pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })));
+const MoneyFrontPage = lazy(() => import('@/pages/MoneyFrontPage').then((m) => ({ default: m.MoneyFrontPage })));
 const CustomerStatementsPage = lazy(() => import('@/pages/CustomerStatementsPage').then((m) => ({ default: m.CustomerStatementsPage })));
 const RevenueCausalityGraphPage = lazy(() => import('@/pages/RevenueCausalityGraphPage').then((m) => ({ default: m.RevenueCausalityGraphPage })));
 const AdaptiveDiagnosticsPage = lazy(() => import('@/pages/AdaptiveDiagnosticsPage').then((m) => ({ default: m.AdaptiveDiagnosticsPage })));
@@ -1542,6 +1543,7 @@ function AppRoutes() {
   }
 />
 <Route path="/dashboard/xero" element={<XeroSyncPage />} />
+<Route path="/dashboard/money-front" element={<ProtectedRoute><MoneyFrontPage /></ProtectedRoute>} />
 <Route
   path="/dashboard/multi-entity"
   element={
