@@ -1,4 +1,45 @@
 {
+  "nav": {
+    "mainNavigation": "منوی اصلی",
+    "openMenu": "باز کردن منو",
+    "closeMenu": "بستن منو",
+    "appearance": "ظاهر",
+    "signOut": "خروج",
+    "signedOut": "از حساب خارج شدی.",
+    "search": "جست‌وجو",
+    "askData": "از داده‌هایت بپرس",
+    "areas": {
+      "calls": "تماس‌ها",
+      "schedule": "برنامه‌ریزی",
+      "customers": "مشتریان",
+      "money": "امور مالی",
+      "reports": "گزارش‌ها",
+      "marketing": "بازاریابی",
+      "equipment": "تجهیزات",
+      "team": "تیم",
+      "ai": "هوش مصنوعی",
+      "settings": "تنظیمات",
+      "labs": "آزمایشگاه"
+    },
+    "all": {
+      "title": "همهٔ امکانات"
+    },
+    "shortcuts": {
+      "title": "میان‌برها",
+      "edit": "ویرایش میان‌برها"
+    },
+    "sidebar": {
+      "collapse": "جمع کردن نوار کناری",
+      "expand": "باز کردن نوار کناری"
+    },
+    "live": {
+      "title": "تماس زنده"
+    },
+    "group": {
+      "show": "نمایش صفحه‌های {{name}}",
+      "hide": "پنهان کردن صفحه‌های {{name}}"
+    }
+  },
   "account": {
     "subtitle": "پروفایل، ایمیل ورود و رمز عبور شما.",
     "profile": {
