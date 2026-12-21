@@ -617,6 +617,7 @@ export function CustomerDetailPage() {
             )}
           </div>
         </div>
+        </>)}
       </div>
 
       <ConfirmDialog
