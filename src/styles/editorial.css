@@ -45,3 +45,14 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ foote
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+
+/* Header and its menus: one regular-weight sans for all writing. */
+.font-nav,
+.font-nav :where(*) {
+  font-family: var(--font-title-sans);
+}
+
+.font-nav :is(a, button, p, span) {
+  font-weight: 400;
+  letter-spacing: 0;
+}
