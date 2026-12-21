@@ -166,7 +166,10 @@ export function ReportsPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [def, setDef] = useState<ReportDefinition>(() => defaultDefinition('calls'));
+  const [def, setDef] = useState<ReportDefinition>(() => {
+  const preset = window.history.state?.usr?.def as ReportDefinition | undefined;
+  return preset ? sanitizeDefinition(preset, preset.entity) : defaultDefinition('calls');
+});
   const [baseline, setBaseline] = useState(() => snapshot('', '', defaultDefinition('calls')));
   const [nameError, setNameError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -196,6 +199,12 @@ export function ReportsPage() {
 
   const startNew = () => loadIntoEditor(null, '', '', defaultDefinition('calls'));
   const openReport = (r: SavedReport) => loadIntoEditor(r.id, r.name, r.description ?? '', r.definition);
+useEffect(() => {
+  const id = window.history.state?.usr?.openId;
+  const found = reports.find((r) => r.id === id);
+  if (found && activeId === null) openReport(found);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, [reports]);
 
   const patchDef = useCallback(
     (patch: Partial<ReportDefinition>) => setDef((d) => sanitizeDefinition({ ...d, ...patch }, d.entity)),
