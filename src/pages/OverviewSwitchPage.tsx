@@ -1,26 +1,32 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/DashboardNav';
-import { UsageAlertBanner } from '@/pages/BillingPage';
+import { UsageAlertBanner } from '@/components/billing/UsageAlertBanner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOverviewData } from '@/hooks/useOverviewData';
 import { useOverviewT } from '@/i18n/overviewNamespace';
 import { hasBusinessHours } from '@/lib/overview/model';
 import { useOverviewStyle } from '@/lib/overviewStyle';
 import { toStyleData } from '@/components/overviewStyles/adapter';
-import { OverviewCommandPage } from '@/pages/OverviewCommandPage';
-import { mount as mountConversation } from '@/components/overviewStyles/conversation';
-import { mount as mountLedger } from '@/components/overviewStyles/ledger';
-import { mount as mountMission } from '@/components/overviewStyles/mission';
-import { mount as mountSoft } from '@/components/overviewStyles/soft';
+import { safeLazy } from '@/lib/safeLazy';
 import '@/components/overviewStyles/conversation.css';
 import '@/components/overviewStyles/ledger.css';
 import '@/components/overviewStyles/mission.css';
 import '@/components/overviewStyles/soft.css';
 
-const MOUNT = { conversation: mountConversation, ledger: mountLedger, mission: mountMission, soft: mountSoft } as const;
+// Only the chosen style's code is downloaded.
+const LOAD = {
+  conversation: () => import('@/components/overviewStyles/conversation'),
+  ledger: () => import('@/components/overviewStyles/ledger'),
+  mission: () => import('@/components/overviewStyles/mission'),
+  soft: () => import('@/components/overviewStyles/soft'),
+} as const;
 
-function StyledOverview({ style }: { style: keyof typeof MOUNT }) {
+const OverviewCommandPage = safeLazy(() =>
+  import('@/pages/OverviewCommandPage').then((m) => ({ default: m.OverviewCommandPage })),
+);
+
+function StyledOverview({ style }: { style: keyof typeof LOAD }) {
   const nav = useNavigate();
   const { profile, isOwner, permissions } = useAuth();
   const data = useOverviewData();
@@ -38,13 +44,17 @@ function StyledOverview({ style }: { style: keyof typeof MOUNT }) {
   latest.current = { design, data, nav };
 
   useEffect(() => {
-    engine.current = MOUNT[style](host.current!, {
-      lang: lang === 'fa' ? 'fa' : 'en', data: latest.current.design,
-      review: (id: string) => void latest.current.data.setReviewed([id], true),
-      retry: () => void latest.current.data.retry(),
-      go: () => latest.current.nav(latest.current.design.steps.find((s) => !s.done)?.k === 's3' ? '/dashboard/phone-numbers' : '/dashboard/business-profile'),
+    let cancelled = false;
+    void LOAD[style]().then(({ mount }) => {
+      if (cancelled || !host.current) return;
+      engine.current = mount(host.current, {
+        lang: lang === 'fa' ? 'fa' : 'en', data: latest.current.design,
+        review: (id: string) => void latest.current.data.setReviewed([id], true),
+        retry: () => void latest.current.data.retry(),
+        go: () => latest.current.nav(latest.current.design.steps.find((s) => !s.done)?.k === 's3' ? '/dashboard/phone-numbers' : '/dashboard/business-profile'),
+      });
     });
-    return () => { engine.current?.destroy(); engine.current = null; };
+    return () => { cancelled = true; engine.current?.destroy(); engine.current = null; };
   }, [style, lang]);
   useEffect(() => { engine.current?.update(design); }, [design]);
 
@@ -58,5 +68,7 @@ function StyledOverview({ style }: { style: keyof typeof MOUNT }) {
 
 export function OverviewSwitchPage() {
   const style = useOverviewStyle();
-  return style === 'command' ? <OverviewCommandPage /> : <StyledOverview key={style} style={style} />;
+  return style === 'command'
+    ? <Suspense fallback={null}><OverviewCommandPage /></Suspense>
+    : <StyledOverview key={style} style={style} />;
 }
