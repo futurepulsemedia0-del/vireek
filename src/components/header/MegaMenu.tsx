@@ -14,6 +14,8 @@ import {
 } from '@/lib/headerNav';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
+/* Compare lives in the header's "more" menu on desktop. */
+const DESKTOP_ITEMS = NAV_ITEMS.filter((i) => i.id !== 'compare');
 const ARROW =
   'transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5';
 
@@ -159,7 +161,7 @@ export function DesktopMegaNav() {
     if (!openId) return;
     const wrap = wrapRef.current;
     const panel = panelRef.current;
-    const trigger = triggers.current[NAV_ITEMS.findIndex((i) => i.id === openId)];
+    const trigger = triggers.current[DESKTOP_ITEMS.findIndex((i) => i.id === openId)];
     if (!wrap || !panel || !trigger) return;
     const margin = 16;
     const width = panel.offsetWidth;
@@ -221,14 +223,14 @@ export function DesktopMegaNav() {
     } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const forward = (e.key === 'ArrowRight') !== isRtl;
-      const next = (index + (forward ? 1 : -1) + NAV_ITEMS.length) % NAV_ITEMS.length;
+      const next = (index + (forward ? 1 : -1) + DESKTOP_ITEMS.length) % DESKTOP_ITEMS.length;
       triggers.current[next]?.focus();
     }
   };
 
   const onWrapKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Escape' || !openId) return;
-    const idx = NAV_ITEMS.findIndex((i) => i.id === openId);
+    const idx = DESKTOP_ITEMS.findIndex((i) => i.id === openId);
     close();
     triggers.current[idx]?.focus();
   };
@@ -238,7 +240,7 @@ export function DesktopMegaNav() {
     if (next && !wrapRef.current?.contains(next)) close();
   };
 
-  const openItem = NAV_ITEMS.find((i) => i.id === openId);
+  const openItem = DESKTOP_ITEMS.find((i) => i.id === openId);
 
   return (
     <div
@@ -253,7 +255,7 @@ export function DesktopMegaNav() {
     >
       <nav aria-label="Main">
         <ul className="flex items-center gap-2">
-          {NAV_ITEMS.map((item, index) => {
+          {DESKTOP_ITEMS.map((item, index) => {
             const label = t(item.labelKey);
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
