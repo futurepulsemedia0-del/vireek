@@ -82,7 +82,7 @@ void main(){
  float g1=h(cell),g2=n(P/4.5)*.6+n(P/13.)*.4;
  float ink=clamp(tx.r+(g1-.5)*.4+(g2-.5)*.18,0.,1.);
  ink=smoothstep(.22,.78,ink);
- vec3 paper=vec3(.902,.875,.820)+(tx.b-.5)*.035;
+ vec3 paper=vec3(.910,.902,.863)+(tx.b-.5)*.035;
  vec3 pale=vec3(.624,.773,.839),sky=vec3(.345,.600,.741),deep=vec3(.235,.494,.667);
  vec3 blue=mix(pale,sky,smoothstep(.25,.75,tx.r+(g2-.5)*.5));
  blue=mix(blue,deep,tx.g);
@@ -133,7 +133,7 @@ void main(){
   vec2 l=abs(fract((q-O)/G+.5)-.5)*G*s;
   ln=line(min(l.x,l.y))*smoothstep(3.,8.,G*min(s.x,s.y));
  }
- col=mix(col,vec3(.078,.106,.129),ln*.9);
+ col=mix(col,vec3(.078,.078,.075),ln*.9);
  gl_FragColor=vec4(col,1.);
 }`;
 
