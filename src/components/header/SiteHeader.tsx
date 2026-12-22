@@ -10,7 +10,7 @@ import { SARAH_PHONE } from '@/lib/site';
 import { DesktopMegaNav } from '@/components/header/MegaMenu';
 import { MobileNav } from '@/components/header/MobileNav';
 import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
-import { ScrollWordmark, wordmarkWidth } from '@/components/brand/ScrollWordmark';
+import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { HeaderAccount } from '@/components/header/HeaderAccount';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
@@ -22,10 +22,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /*  Logo (mark + wordmark)                                             */
 /* ------------------------------------------------------------------ */
 
-const WORDMARK_H = 28;
-// Hysteresis: collapse past 36px of scroll, rebuild only once back under 10px (no flicker near the edge).
-const COMPACT_ON = 36;
-const COMPACT_OFF = 10;
+// Hysteresis: collapse past 8px of scroll, rebuild only once back under 2px (no flicker near the edge).
+const COMPACT_ON = 8;
+const COMPACT_OFF = 2;
 const readCompact = (): boolean => typeof window !== 'undefined' && window.scrollY > COMPACT_ON;
 
 /* The full desktop header (logo, mega menu, actions) needs room. Below this width it is never tried. */
@@ -340,15 +339,15 @@ export function SiteHeader() {
         style={scrolled && surface ? { backgroundColor: surface.color } : undefined}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div ref={rowRef} className="relative flex items-center justify-between gap-4 py-3">
+          <div ref={rowRef} className="relative flex h-16 items-center justify-between gap-4 lg:h-[5.25rem]">
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
-            <div ref={logoRef} className="shrink-0" style={{ width: wordmarkWidth(WORDMARK_H) }}>
+            <div ref={logoRef} className="shrink-0">
               <Link
                 to="/"
                 className="focus-ring inline-flex rounded-lg transition-opacity duration-200 hover:opacity-90"
                 aria-label="Vireek home"
               >
-                <ScrollWordmark collapsed={compact} height={WORDMARK_H} reserveSpace={false} decorative />
+                <HeaderLogo compact={compact} />
               </Link>
             </div>
 
@@ -414,7 +413,7 @@ export function SiteHeader() {
             >
               <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
-                  <ScrollWordmark height={30} reserveSpace={false} decorative />
+                  <HeaderLogo compact />
                 </Link>
                 <button
                   type="button"
