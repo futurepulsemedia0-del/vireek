@@ -135,6 +135,7 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
   ref,
 ) {
   const { t } = useTranslation();
+  const reduce = useReducedMotion();
   return (
     <button
       ref={ref}
@@ -142,25 +143,29 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-secondary/80 text-text-primary transition-colors hover:bg-bg-tertiary"
+      className="focus-ring relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 hover:border-text-muted active:scale-95"
     >
-      <div className="relative flex h-4 w-5 flex-col justify-between">
+      {/* Three 1.5px lines, 4px apart; the short one sits on the inline end, so it mirrors in RTL. */}
+      <span className="flex w-[18px] flex-col items-end gap-1" aria-hidden="true">
         <motion.span
-          animate={open ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-          transition={{ duration: 0.2, ease: EASE }}
-          className="block h-0.5 w-5 rounded-full bg-current"
+          initial={false}
+          animate={open ? { rotate: 45, y: 5.5 } : { rotate: 0, y: 0 }}
+          transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+          className="block h-[1.5px] w-[18px] rounded-full bg-current"
         />
         <motion.span
-          animate={open ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-          transition={{ duration: 0.15 }}
-          className="block h-0.5 w-5 rounded-full bg-current"
+          initial={false}
+          animate={open ? { opacity: 0 } : { opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.15 }}
+          className="block h-[1.5px] w-[18px] rounded-full bg-current"
         />
         <motion.span
-          animate={open ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-          transition={{ duration: 0.2, ease: EASE }}
-          className="block h-0.5 w-5 rounded-full bg-current"
+          initial={false}
+          animate={open ? { rotate: -45, y: -5.5, width: 18 } : { rotate: 0, y: 0, width: 12 }}
+          transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+          className="block h-[1.5px] rounded-full bg-current"
         />
-      </div>
+      </span>
     </button>
   );
 });
@@ -418,9 +423,9 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => closeDrawer(true)}
                   aria-label={t('menu.close')}
-                  className="focus-ring flex h-10 w-10 items-center justify-center rounded-full border border-border bg-bg-tertiary text-text-secondary transition-colors hover:text-text-primary active:scale-95"
+                  className="focus-ring flex h-10 w-10 items-center justify-center rounded-[10px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 hover:border-text-muted active:scale-95"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18M6 6l12 12" />
                   </svg>
                 </button>
