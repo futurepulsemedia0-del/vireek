@@ -31,7 +31,7 @@ import { PlatformEndorsement, EndorsementStructuredData } from '@/components/bra
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
 import { AppInstallCta } from '@/components/AppInstallCta';
-import { Logo } from '@/components/brand/Logo';
+import { FooterLogo } from '@/components/brand/FooterLogo';
 import {
   ACCORDION_ROWS,
   CONTACT_EMAIL,
@@ -345,8 +345,8 @@ function LinkFinder() {
   return (
     <div ref={rootRef} className={ROW}>
       {/* Left: logo stays in view while the long list scrolls. tone="inverse": white letters + Clay dot on the black panel in both themes */}
-      <div className="lg:sticky lg:top-24 lg:self-start">
-        <Logo variant="wordmark" size={26} tone="inverse" />
+      <div className="lg:self-start">
+        <FooterLogo />
       </div>
 
       {/* Right: search, then results or accordion */}
