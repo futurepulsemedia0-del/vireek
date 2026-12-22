@@ -32,9 +32,9 @@ describe('plan step agreement', () => {
     const sql = read('supabase/migrations/20290307000000_plan_onboarding.sql');
     for (const s of ['plan', 'checkout', 'done', 'skipped', 'sales']) expect(sql).toContain(`'${s}'`);
   });
-  it('the dashboard route wraps the page in PlanStepGate outside QualificationGate', () => {
+  it('the dashboard route wraps the page in QualificationGate outside PlanStepGate', () => {
     const app = read('src/App.tsx');
-    expect(app).toMatch(/<PlanStepGate>\s*<QualificationGate>/);
+    expect(app).toMatch(/<QualificationGate>\s*<PlanStepGate>/);
     expect(app).toContain('path="/onboarding/plan"');
   });
 });
