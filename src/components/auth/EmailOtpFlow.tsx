@@ -7,7 +7,7 @@ import { recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
 import { deepLinkFromSearch, readDeepLink, signupMetadata } from '@/lib/planOnboarding/intent';
 
-export function EmailOtpFlow({ mode }: { mode: 'login' | 'signup' }) {
+export function EmailOtpFlow({ mode, onCodeSent }: { mode: 'login' | 'signup'; onCodeSent?: () => void }) {
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [agree, setAgree] = useState(false);
@@ -46,8 +46,10 @@ export function EmailOtpFlow({ mode }: { mode: 'login' | 'signup' }) {
     setBusy(true);
     const result = await send(address);
     setBusy(false);
-    if (result.success) setSentTo(address);
-    else setError(result.error!);
+    if (result.success) {
+      onCodeSent?.();
+      setSentTo(address);
+    } else setError(result.error!);
   };
 
   const verify = async (code: string) => {
