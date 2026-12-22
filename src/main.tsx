@@ -14,7 +14,6 @@ import { ConnectivityProvider } from '@/contexts/ConnectivityContext';
 import { AccessibilityWidget } from '@/components/AccessibilityWidget';
 import { LanguagePersistenceSync } from '@/components/LanguagePersistenceSync';
 import { RouteEffects } from '@/components/nav/RouteEffects';
-import { RouteProgressBar } from '@/components/nav/RouteProgress';
 import { SessionGuard } from '@/components/session/SessionGuard';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { WidgetBoundary } from '@/components/system/WidgetBoundary';
@@ -66,7 +65,6 @@ createRoot(document.getElementById('root')!).render(
     <RootErrorBoundary>
       <DataRouterShell>
         <RouteEffects />
-        <RouteProgressBar />
         <BootDismiss />
         <AnalyticsListener />
         <ThemeProvider>
