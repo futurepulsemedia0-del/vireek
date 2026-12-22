@@ -371,7 +371,6 @@ export function SiteHeader() {
               )}
               {desktop ? (
                 <>
-               <ThemeWaveToggle size="sm" rounded="full" />
                 <DesktopActions />
                   </>
               ) : (
