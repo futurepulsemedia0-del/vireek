@@ -54,7 +54,7 @@ import {
 /*  Shared styles                                                      */
 /* ------------------------------------------------------------------ */
 
-const CONTAINER = 'relative mx-auto max-w-[90rem] px-6 lg:px-10';
+const CONTAINER = 'relative mx-auto max-w-[90rem] px-[34px] lg:px-[48px]';
 /** Left column (logo, social) and right column (everything else): the same split on every section. */
 const ROW = 'grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16';
 /** Inside the right column: two equal halves, matching where accordion links start. */
