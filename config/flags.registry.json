@@ -2,6 +2,13 @@
   "flags": 
   [
     {
+      "key": "voice_carrier_test_calls",
+      "kind": "ops",
+      "owner": "platform-oncall",
+      "created": "2026-12-14",
+      "cleanup": "Permanent kill switch: keep. If the carrier forwarding wizard is removed, delete the flag_evaluate('voice_carrier_test_calls') check in voice-resilience-admin and the feature_flags row."
+    },
+    {
       "key": "warm_transfer_on_call",
       "kind": "release",
       "owner": "platform-oncall",
