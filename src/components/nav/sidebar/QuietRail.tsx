@@ -8,6 +8,7 @@ import {
 import { RailIcon, type RailGlyph } from './railIcons';
 import { openPalette } from '@/components/GlobalSearchPalette';
 import { useLocations } from '@/lib/locationStore';
+import { STATUS_LABELS } from '@/lib/locations';
 import './quiet-rail.css';
 
 export interface RailPage {
@@ -177,7 +178,7 @@ export function QuietRail(props: QuietRailProps) {
   } = props;
   const { t } = useTranslation('dashboard');
   const { pathname } = useLocation();
-  const { locations, activeLocation, setActive } = useLocations();
+  const { status, locations, activeLocation, setActive, reload } = useLocations();
   const baseId = useId();
   const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 
@@ -387,6 +388,12 @@ export function QuietRail(props: QuietRailProps) {
     : t('nav.sidebar.collapse', { defaultValue: 'Collapse sidebar' });
   const AskIcon = askData.icon;
   const usable = locations.filter((l) => l.status !== 'archived');
+  // Grouped by brand, unbranded last.
+  const byBrand = [...new Set(usable.map((l) => l.brand_name ?? ''))]
+    .sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
+    .map((brand) => ({ brand, items: usable.filter((l) => (l.brand_name ?? '') === brand) }));
+  // With several locations the trigger names the one you are working in.
+  const triggerName = usable.length > 1 && activeLocation ? activeLocation.name : workspaceName;
 
   return (
     <div
@@ -398,9 +405,9 @@ export function QuietRail(props: QuietRailProps) {
       onKeyDown={(e) => { if (e.key === 'Escape') hideTip(); }}
     >
       <div className="qr-top">
-        <button type="button" className="qr-item" aria-haspopup="dialog" aria-expanded={pop?.key === 'ws'} onClick={(e) => togglePop('ws', e.currentTarget)} {...tip(workspaceName)}>
+        <button type="button" className="qr-item" aria-haspopup="dialog" aria-expanded={pop?.key === 'ws'} onClick={(e) => togglePop('ws', e.currentTarget)} {...tip(triggerName)}>
           <RailIcon name="grid" />
-          <span className="qr-label">{workspaceName}</span>
+          <span className="qr-label">{triggerName}</span>
           <RailIcon name="chevron" size={16} className="qr-chev" />
         </button>
         <button type="button" className="qr-item" onClick={() => openPalette()} {...tip(searchLabel, isMac ? '⌘K' : 'Ctrl K')}>
@@ -419,7 +426,10 @@ export function QuietRail(props: QuietRailProps) {
           {overview && <li>{link(overview, 'dashboard')}</li>}
           {!collapsed && pinned.length > 0 && (
             <>
-              <li role="presentation"><p className="qr-grp">{t('nav.pinned', { defaultValue: 'Pinned' })}</p></li>
+              <li role="presentation" className="qr-grp-row">
+                <p className="qr-grp">{t('nav.pinned', { defaultValue: 'Pinned' })}</p>
+                <Link to="/dashboard/navigation" onClick={onNavigate} className="qr-edit">{t('nav.shortcuts.edit', { defaultValue: 'Edit shortcuts' })}</Link>
+              </li>
               {pinned.map((p) => (
                 <li key={`pin-${p.href}`} className="qr-row">
                   {link({ ...p, active: false }, 'pin')}
@@ -481,12 +491,27 @@ export function QuietRail(props: QuietRailProps) {
           </div>
           {usable.length > 0 && <div className="qr-sep" />}
           {usable.length > 0 && <h2 className="qr-pop-title">{t('nav.location', { defaultValue: 'Location' })}</h2>}
-          {usable.map((l) => (
-            <button key={l.id} type="button" className="qr-item" aria-current={l.id === activeLocation?.id ? 'true' : undefined} onClick={() => { void setActive(l.id); closePop(true); }}>
-              <RailIcon name="pin" />
-              <span className="qr-label">{l.name}</span>
-              {l.id === activeLocation?.id && <Check size={16} aria-hidden />}
+          {(status === 'loading' || status === 'idle') && <p className="qr-hint" role="status">{t('nav.loadingLocations', { defaultValue: 'Loading locations…' })}</p>}
+          {status === 'error' && locations.length === 0 && (
+            <button type="button" className="qr-item qr-live" onClick={() => void reload()}>
+              <span className="qr-label">{t('nav.locationsFailed', { defaultValue: 'Locations failed to load. Retry' })}</span>
             </button>
+          )}
+          {byBrand.map(({ brand, items }) => (
+            <div key={brand || 'no-brand'}>
+              {byBrand.length > 1 && <h3 className="qr-pop-title">{brand || t('nav.noBrand', { defaultValue: 'No brand' })}</h3>}
+              {items.map((l) => {
+                const note = [l.is_primary ? t('nav.primary', { defaultValue: 'Primary' }) : null, l.status !== 'active' ? STATUS_LABELS[l.status] : null].filter(Boolean).join(' · ');
+                return (
+                  <button key={l.id} type="button" className="qr-item" aria-current={l.id === activeLocation?.id ? 'true' : undefined} onClick={() => { void setActive(l.id); closePop(true); onNavigate(); }}>
+                    <RailIcon name="pin" />
+                    <span className="qr-label">{l.name}</span>
+                    {note && <small className="qr-note">{note}</small>}
+                    {l.id === activeLocation?.id && <Check size={16} aria-hidden />}
+                  </button>
+                );
+              })}
+            </div>
           ))}
           {canManageLocations ? (
             <Link to="/dashboard/settings/locations" onClick={() => { closePop(false); onNavigate(); }} className="qr-item">
@@ -508,7 +533,7 @@ export function QuietRail(props: QuietRailProps) {
           </Link>
           <button type="button" className="qr-item" onClick={() => { closePop(false); onShortcuts(); }}>
             <Keyboard {...ICON} />
-            <span className="qr-label">{t('nav.shortcuts', { defaultValue: 'Keyboard shortcuts' })}</span>
+            <span className="qr-label">{t('nav.keyboardShortcuts', { defaultValue: 'Keyboard shortcuts' })}</span>
           </button>
           {helpTools && (
             <>
