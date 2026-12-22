@@ -75,11 +75,12 @@ export function LoginPage() {
   const [conditionalNonce, setConditionalNonce] = useState(0);
   const conditionalAbortRef = useRef<AbortController | null>(null);
   const passkeysAvailable = isPasskeySupported();
+  const passwordFlowRef = useRef(false);
   // Only auto-redirect on an existing session while on the plain sign-in
   // step (the confirm-email / device-otp steps handle their own
   // navigation once their success animation settles).
   useEffect(() => {
-    if (!loading && session && (step === 'signin' || step === 'magic-link-sent')) {
+    if (!loading && session && !passwordFlowRef.current && (step === 'signin' || step === 'magic-link-sent')) {
       // Clicking a magic link is itself proof of email possession — the
       // same bar the 6-digit device-otp step exists to clear — so treat
       // this browser as trusted going forward instead of showing an OTP
@@ -150,6 +151,8 @@ export function LoginPage() {
     if (!emailOk || passwordProblem) return;
 
     setSubmitting(true);
+    passwordFlowRef.current = true;
+    let signedIn = false;
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -166,6 +169,7 @@ export function LoginPage() {
       setDeviceChecking(false);
 
       if (trusted) {
+        signedIn = true;
         setShowSuccess(true);
         toast('Welcome back to Vireek!', 'success');
         setTimeout(() => navigate(consumePostAuthRedirect(), { replace: true }), 600);
@@ -207,6 +211,8 @@ export function LoginPage() {
 
       setAuthError(lower.includes('invalid') ? 'Invalid email or password. Please try again.' : msg);
     } finally {
+      if (!signedIn) passwordFlowRef.current = false;
+      setDeviceChecking(false);
       setSubmitting(false);
     }
   };
