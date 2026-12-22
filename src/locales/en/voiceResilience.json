@@ -5,7 +5,7 @@
     "noAccess": { "title": "Phone resilience is limited to account managers", "description": "Ask the account owner for business-profile access to change how calls are handled when the AI assistant is unavailable." },
     "loadError": "Couldn't load phone resilience",
     "tabsLabel": "Phone resilience sections",
-    "tabs": { "status": "Status", "settings": "Backup handling", "wizard": "Carrier safety net" },
+    "tabs": { "status": "Status", "settings": "Backup handling", "wizard": "Carrier safety net", "drills": "Drills" },
     "refresh": "Refresh"
   },
   "status": {
@@ -180,6 +180,9 @@
     "generic": "Something went wrong. Please try again.",
     "tooMany": "Too many test calls this hour. Try again later.",
     "forbidden": "That number isn't on your account.",
-    "notConfigured": "Test calls aren't switched on for your account yet. Contact support."
+    "notConfigured": "Test calls aren't switched on for your account yet. Contact support.",
+    "noPermission": "You need business-profile access to do this. Ask the account owner.",
+    "alreadyRunning": "A test is already running for this number. Wait for it to finish.",
+    "paused": "Test calls are paused right now. Try again later."
   }
 }
