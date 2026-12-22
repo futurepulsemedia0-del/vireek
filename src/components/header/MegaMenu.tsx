@@ -258,7 +258,9 @@ export function DesktopMegaNav() {
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `focus-ring group relative inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-[0.9375rem] font-normal leading-none transition-colors duration-150 ${
+            const cls = `nav-pill focus-ring group relative inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border text-sm font-normal leading-none transition-colors duration-150 ${
+              hasPanel ? 'ps-4 pe-3' : 'px-4'
+            } ${
               open
                 ? 'border-text-primary bg-text-primary text-bg-primary'
                 : active
@@ -283,7 +285,7 @@ export function DesktopMegaNav() {
                     onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen(item.id)}
                   >
                     {label}
-                    <ChevronDown size={12} strokeWidth={1.75} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                    <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
