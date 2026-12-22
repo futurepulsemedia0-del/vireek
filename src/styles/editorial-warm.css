@@ -1,0 +1,157 @@
+/*
+ * Warm editorial theme: ivory paper, ink text, black primary actions, hairline rows, pill tabs.
+ * Import AFTER ./styles/editorial.css. Removing that one import restores the previous look.
+ * High-contrast modes (app toggles and the OS setting) keep their own generated tokens.
+ */
+@media not all and (prefers-contrast: more) {
+  :root:not(.dark, .a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+    --bg-primary: 250 249 245;
+    --bg-secondary: 255 255 255;
+    --bg-tertiary: 242 240 233;
+    --text-primary: 20 20 19;
+    --text-secondary: 61 61 58;
+    --text-muted: 94 93 89;
+    --text-placeholder: 104 103 98;
+    --text-inverse: 250 249 245;
+    --border-default: 230 228 218;
+    --border-strong: 135 134 127;
+    --border: 230 228 218;
+    --surface-inverse: 20 20 19;
+    --on-inverse: 250 249 245;
+    --accent-fill: 20 20 19;
+    --on-accent: 250 249 245;
+    --accent-text: 20 20 19;
+    --accent-graphic: 20 20 19;
+    --accent-subtle: 242 240 233;
+    --accent-subtle-border: 218 215 203;
+    --accent-strong: 0 0 0;
+    --accent-hover: 48 48 46;
+    --accent-active: 61 61 58;
+    --accent-primary: 20 20 19;
+    --accent: 20 20 19;
+    --focus-ring: 20 20 19;
+    --selection-bg: 226 223 211;
+    --selection-fg: 20 20 19;
+  }
+
+  :root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+    --bg-primary: 20 20 19;
+    --bg-secondary: 31 30 29;
+    --bg-tertiary: 48 48 46;
+    --surface-overlay: 56 56 53;
+    --text-primary: 250 249 245;
+    --text-secondary: 194 192 182;
+    --text-muted: 170 168 159;
+    --text-placeholder: 166 164 155;
+    --text-inverse: 20 20 19;
+    --border-default: 61 61 58;
+    --border-strong: 128 126 119;
+    --border: 61 61 58;
+    --surface-inverse: 38 38 36;
+    --on-inverse: 250 249 245;
+    --accent-fill: 250 249 245;
+    --on-accent: 20 20 19;
+    --accent-text: 250 249 245;
+    --accent-graphic: 250 249 245;
+    --accent-subtle: 48 48 46;
+    --accent-subtle-border: 80 79 75;
+    --accent-strong: 255 255 255;
+    --accent-hover: 232 230 220;
+    --accent-active: 214 212 202;
+    --accent-primary: 250 249 245;
+    --accent: 250 249 245;
+    --focus-ring: 250 249 245;
+    --selection-bg: 80 79 75;
+    --selection-fg: 250 249 245;
+  }
+
+  /* Dark panels (footer, inverse bands): ink accents would be invisible there. */
+  html:not(.a11y-high-contrast, .a11y-light-contrast) :is(.bg-surface-inverse, footer[data-site-footer]) {
+    --accent-fill: 250 249 245;
+    --on-accent: 20 20 19;
+    --accent-text: 250 249 245;
+    --accent-graphic: 250 249 245;
+    --accent-primary: 250 249 245;
+    --accent: 250 249 245;
+  }
+}
+
+/* Flat paper: no colour washes or grain. */
+.bg-gradient-mesh,
+.bg-gradient-aurora { background-image: none; }
+.bg-noise::before { display: none; }
+
+/* Teal gradient CTA bands become solid ink. */
+.bg-gradient-to-br.from-accent-800 {
+  background-image: none;
+  background-color: rgb(var(--surface-inverse));
+}
+
+/* Primary buttons: brightness() is invisible on black, so hover changes the fill. */
+@media (hover: hover) {
+  .bg-accent.text-on-accent:hover:not(:disabled, [aria-disabled='true']) {
+    filter: none;
+    background-color: rgb(var(--accent-hover));
+  }
+}
+
+/* Accent no longer differs in colour from text, so inline links need an underline. */
+main a.text-accent:not([class*='bg-']) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Pill tabs. Targets only the underline-style tabs; card and segmented tabs are untouched. */
+[role='tablist']:has(> [role='tab'][class*='border-b-2']) {
+  gap: 0.5rem;
+  border-bottom-width: 0;
+  padding-block: 0.25rem;
+}
+[role='tablist'] > [role='tab'][class*='border-b-2'] {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 1px solid rgb(var(--border-default));
+  border-radius: 9999px;
+  background-color: rgb(var(--bg-tertiary) / 0.6);
+  color: rgb(var(--text-secondary));
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+}
+[role='tablist'] > [role='tab'][class*='border-b-2']:hover {
+  background-color: rgb(var(--bg-tertiary));
+  color: rgb(var(--text-primary));
+}
+[role='tablist'] > [role='tab'][class*='border-b-2'][aria-selected='true'] {
+  border-color: rgb(var(--text-primary));
+  background-color: rgb(var(--text-primary));
+  color: rgb(var(--bg-primary));
+}
+
+/* Large serif lead beside a reading column. */
+.vk-lead {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.1rem + 1.8vw, 2.375rem);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+  color: rgb(var(--text-primary));
+}
+
+/* Hairline rows: serif title, small grey sans description. */
+.vk-rows > li + li { border-top: 1px solid rgb(var(--border-default)); }
+.vk-rows h3.vk-row-title:not(#_) {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 450;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.vk-row-body {
+  max-width: 34rem;
+  font-family: var(--font-title-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: rgb(var(--text-muted));
+}
