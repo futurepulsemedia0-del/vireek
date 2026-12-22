@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
 import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
+import { OverviewStyleSelect } from '@/components/OverviewStyleSelect';
 import { useAccessibility } from '@/contexts/AccessibilityContext';
 import { LANGUAGES, type LanguageCode } from '@/lib/i18n';
 import { isBeta } from '@/i18n/locales.config';
