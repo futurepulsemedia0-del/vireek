@@ -1,0 +1,41 @@
+/*
+ * Titles: one bold sans for H1–H4, fixed type scale on public pages, quiet sentence-case eyebrows.
+ * Import AFTER ./editorial-warm.css. The footer is excluded. :not(#_) outranks utility and editorial rules.
+ */
+:is(h1, h2, h3, h4):not(.font-mono, .sr-only, footer[data-site-footer] *, #_) {
+  font-family: var(--font-heading);
+  font-style: normal;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* Tracking and leading. Scripts with their own rhythm (fonts.css) are left alone. */
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) {
+  h1:not(footer[data-site-footer] *, #_) { letter-spacing: -0.022em; line-height: 1.1; }
+  h2:not(footer[data-site-footer] *, #_) { letter-spacing: -0.014em; line-height: 1.18; }
+  h3:not(footer[data-site-footer] *, #_) { letter-spacing: -0.008em; line-height: 1.28; }
+  h4:not(footer[data-site-footer] *, #_) { letter-spacing: -0.004em; line-height: 1.35; }
+}
+
+/* Size scale: public pages only, so dense dashboard titles keep their compact sizes.
+   Headings that are deliberately small (text-xs … text-lg) are not enlarged. */
+main:has(~ footer[data-site-footer]) {
+  h1:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.25rem); }
+  h2:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem); }
+  h3:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem); }
+}
+
+/* Small label above a title: no capitals, no mono, no accent colour. */
+.text-eyebrow:not(footer[data-site-footer] *, #_) {
+  font-family: var(--font-title-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--text-muted));
+}
+
+/* Linked titles fade to grey on hover. */
+@media (hover: hover) {
+  a:hover :is(h2, h3):not(#_) { color: rgb(var(--text-muted)); }
+}
