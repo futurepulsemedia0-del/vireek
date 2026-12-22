@@ -7,7 +7,7 @@ import { QuietRail, type QuietRailProps } from './QuietRail';
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: { defaultValue?: string; name?: string }) => (o?.defaultValue ?? k).replace('{{name}}', o?.name ?? '') }),
 }));
-vi.mock('@/lib/locationStore', () => ({ useLocations: () => ({ locations: [], activeLocation: null, setActive: vi.fn() }) }));
+vi.mock('@/lib/locationStore', () => ({ useLocations: () => ({ status: 'ready', locations: [], activeLocation: null, setActive: vi.fn(), reload: vi.fn() }) }));
 vi.mock('@/components/GlobalSearchPalette', () => ({ openPalette: vi.fn() }));
 
 const page = (href: string, name: string) => ({ href, name, active: false });
