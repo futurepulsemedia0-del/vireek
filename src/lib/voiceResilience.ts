@@ -235,9 +235,13 @@ export function frontDoorOptInMismatch(status: Pick<VoiceStatus, 'org' | 'recent
 }
 /** Maps server error text to a stable key; unknown errors never leak raw server text into the UI. */
 export function errorKeyFor(message: string | undefined, status?: number): string {
-  if (status === 429 || /too many/i.test(message ?? '')) return 'errors.tooMany';
-  if (status === 403 || /forbidden|must be the phone number|not on your account/i.test(message ?? '')) return 'errors.forbidden';
-  if (status === 503 || /not configured/i.test(message ?? '')) return 'errors.notConfigured';
+  const m = message ?? '';
+  if (status === 429 || /too many/i.test(m)) return 'errors.tooMany';
+  if (status === 409 || /already running/i.test(m)) return 'errors.alreadyRunning';
+  if (/must be the phone number|not on your account/i.test(m)) return 'errors.forbidden';
+  if (status === 403 || /^forbidden$/i.test(m.trim())) return 'errors.noPermission';
+  if (/paused/i.test(m)) return 'errors.paused';
+  if (status === 503 || /not configured/i.test(m)) return 'errors.notConfigured';
   return 'errors.generic';
 }
 
