@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { AuthShell, AuthBanner, AuthDivider, GoogleButton, AuthHead, AuthFoot, AuthLinkButton } from '@/components/auth/AuthParts';
+import { AuthShell, AuthBanner, AuthDivider, GoogleButton, AuthHead, AuthFoot, AuthLinkButton, AuthCheck, AuthLegalLine } from '@/components/auth/AuthParts';
 import { EmailOtpFlow } from '@/components/auth/EmailOtpFlow';
+import { markSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
 import { deepLinkFromSearch, saveDeepLink } from '@/lib/planOnboarding/intent';
 
@@ -13,6 +14,9 @@ export function SignupPage() {
   const { session, loading } = useAuth();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [agree, setAgree] = useState(false);
+  const [termsError, setTermsError] = useState('');
+  const requireAgreement = () => setTermsError('Please agree to the Terms of Service and Privacy Policy.');
   // True once a code was requested here, so only fresh signups take the first-call fast path.
   const codeSent = useRef(false);
 
@@ -29,6 +33,8 @@ export function SignupPage() {
 
   const handleGoogleSignUp = async () => {
     setAuthError('');
+    if (!agree) return requireAgreement();
+    markSignupAcceptance();
     setGoogleLoading(true);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
@@ -49,16 +55,19 @@ export function SignupPage() {
 
   return (
     <AuthShell variant="tide" loop>
-      <AuthHead title="Create your account" sub="Start your free trial — no credit card required. Set up in under two minutes." />
+      <AuthHead title="Create your account" sub="Start your free trial. Billing terms are shown before you pay." />
 
       <AnimatePresence>
         {authError && <AuthBanner type="error" message={authError} onDismiss={() => setAuthError('')} />}
       </AnimatePresence>
 
       <div className="vk-form vk-signup">
+        <AuthCheck checked={agree} onChange={(v) => { setAgree(v); setTermsError(''); }} error={termsError}>
+          <AuthLegalLine />
+        </AuthCheck>
         <GoogleButton onClick={handleGoogleSignUp} loading={googleLoading} disabled={false} label="Continue with Google" />
         <AuthDivider />
-        <EmailOtpFlow mode="signup" onCodeSent={() => { codeSent.current = true; }} />
+        <EmailOtpFlow mode="signup" agreed={agree} onMissingAgreement={requireAgreement} onCodeSent={() => { codeSent.current = true; }} />
       </div>
 
       <AuthFoot>
