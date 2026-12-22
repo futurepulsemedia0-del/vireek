@@ -4,7 +4,7 @@ import { useExperiment } from '@/contexts/ExperimentContext';
 import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
 import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRADES, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { HeroCallVisual } from './HeroCallVisual';
+import { ModuleArt } from './ModuleArt';
 import { container } from './sectionStyles';
 
 const PROOF_BORDER = ['border-accent-graphic', 'border-info-graphic', 'border-success-graphic'] as const;
@@ -77,7 +77,7 @@ export function Hero() {
         </div>
 
         <div className="flex justify-center lg:justify-end">
-          <HeroCallVisual />
+          <ModuleArt className="max-w-lg" />
         </div>
       </div>
     </section>
