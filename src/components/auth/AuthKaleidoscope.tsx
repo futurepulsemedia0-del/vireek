@@ -424,38 +424,30 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
     const cv = cvRef.current;
     if (!host || !cv) return undefined;
 
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
     if (!gl) {
       setFallback(true);
       return undefined;
     }
 
-    const compile = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader');
-      return s;
-    };
+    // Compile and link without asking for the result yet: asking right away freezes the page until the GPU driver is done.
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const program = (vs: string, fs: string) => {
       const p = gl.createProgram()!;
-      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      const sources: [number, string][] = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]];
+      for (const [type, src] of sources) {
+        const sh = gl.createShader(type)!;
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        gl.attachShader(p, sh);
+      }
       gl.bindAttribLocation(p, 0, 'aPos');
       gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link');
       return p;
     };
 
-    let genProg: WebGLProgram;
-    let mainProg: WebGLProgram;
-    try {
-      genProg = program(VS.trimStart(), GEN_FS.trimStart());
-      mainProg = program(VS.trimStart(), MAIN_FS.trimStart());
-    } catch {
-      setFallback(true);
-      return undefined;
-    }
+    const genProg = program(VS.trimStart(), GEN_FS.trimStart());
+    const mainProg = program(VS.trimStart(), MAIN_FS.trimStart());
 
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -463,7 +455,7 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const size = Math.min(banner ? 1024 : 2048, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
+    const size = Math.min(banner ? 512 : 1024, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
     const levels = Math.floor(Math.log2(size)) + 1;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex);
@@ -474,17 +466,46 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
     const fbo = gl.createFramebuffer();
 
-    const U = (n: string) => gl.getUniformLocation(mainProg, n);
-    const uRes = U('uRes');
-    const uTex = U('uTex');
-    const uLayer = U('uLayer');
-    const uWinA = U('uWinA');
-    const uWinB = U('uWinB');
-    const uSide = U('uSide');
-    const uTexSize = U('uTexSize');
-    const uShift = U('uShift');
-    const uRaw = U('uRaw');
-    const uScene = gl.getUniformLocation(genProg, 'uScene');
+    let uRes: WebGLUniformLocation | null = null;
+    let uTex: WebGLUniformLocation | null = null;
+    let uLayer: WebGLUniformLocation | null = null;
+    let uWinA: WebGLUniformLocation | null = null;
+    let uWinB: WebGLUniformLocation | null = null;
+    let uSide: WebGLUniformLocation | null = null;
+    let uTexSize: WebGLUniformLocation | null = null;
+    let uShift: WebGLUniformLocation | null = null;
+    let uRaw: WebGLUniformLocation | null = null;
+    let uScene: WebGLUniformLocation | null = null;
+    let linked = false;
+
+    /** true once both programs are usable; false while still compiling or if they failed. */
+    const checkLinked = () => {
+      if (linked) return true;
+      if (
+        parallel &&
+        !(gl.getProgramParameter(genProg, parallel.COMPLETION_STATUS_KHR) && gl.getProgramParameter(mainProg, parallel.COMPLETION_STATUS_KHR))
+      ) {
+        return false;
+      }
+      if (!gl.getProgramParameter(genProg, gl.LINK_STATUS) || !gl.getProgramParameter(mainProg, gl.LINK_STATUS)) {
+        dead = true;
+        setFallback(true);
+        return false;
+      }
+      const U = (n: string) => gl.getUniformLocation(mainProg, n);
+      uRes = U('uRes');
+      uTex = U('uTex');
+      uLayer = U('uLayer');
+      uWinA = U('uWinA');
+      uWinB = U('uWinB');
+      uSide = U('uSide');
+      uTexSize = U('uTexSize');
+      uShift = U('uShift');
+      uRaw = U('uRaw');
+      uScene = gl.getUniformLocation(genProg, 'uScene');
+      linked = true;
+      return true;
+    };
 
     let generated = 0;
     let ready = false;
@@ -494,14 +515,25 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
     let t = 0; // animation clock (seconds), advances only while playing
     let last = 0;
 
+    // Each texture is painted in small tiles, one tile per frame, so clicks and typing stay responsive.
+    const TILE = 256;
+    const perSide = Math.ceil(size / TILE);
+    let tile = 0;
+
     const generateNext = () => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, tex, 0, generated);
       gl.viewport(0, 0, size, size);
       gl.useProgram(genProg);
       gl.uniform1i(uScene, generated);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor((tile % perSide) * TILE, Math.floor(tile / perSide) * TILE, TILE, TILE);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      gl.finish();
+      gl.disable(gl.SCISSOR_TEST);
+      gl.flush();
+      tile += 1;
+      if (tile < perSide * perSide) return;
+      tile = 0;
       generated += 1;
       if (generated === LAYERS) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -515,7 +547,7 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(cv.clientWidth * dpr));
       const h = Math.max(1, Math.round(cv.clientHeight * dpr));
       if (cv.width !== w || cv.height !== h) {
@@ -554,6 +586,10 @@ export function LoginVideoPanel({ banner = false }: { banner?: boolean }) {
       raf = 0;
       if (dead) return;
       if (!ready) {
+        if (!checkLinked()) {
+          if (!dead) raf = requestAnimationFrame(tick);
+          return;
+        }
         generateNext();
         raf = requestAnimationFrame(tick);
         if (ready) draw();
