@@ -427,6 +427,7 @@ export function AccountMenu({
                     <div className="px-1 pb-1.5">
                       <ThemeSegmentedControl labelledBy={themeLabelId} />
                     </div>
+                    <OverviewStyleSelect />
                   </div>
 
                   <div className="mt-1.5 border-t border-border pt-1.5">
