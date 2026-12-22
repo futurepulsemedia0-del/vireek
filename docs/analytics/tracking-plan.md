@@ -66,6 +66,16 @@ area each event lives in; confirm it with the actual team leads.
 | `sample_call_progress` | growth | The sample call was listened to up to a quarter milestone. | `percent` (number) | no |
 | `sample_call_complete` | growth | The sample call played to the end. | — | no |
 | `sample_call_error` | growth | The sample call could not be played in this browser. | — | no |
+| `plan_step_viewed` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `plan_selected` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `plan_checkout_started` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `plan_checkout_completed` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `plan_checkout_abandoned` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `plan_step_skipped` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `qualify_view` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `qualify_answer` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `qualify_complete` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
+| `qualify_skip` | growth | see `analyticsEvents.ts` | see `analyticsEvents.ts` | see `analyticsEvents.ts` |
 
 ## page_view URL hygiene
 
