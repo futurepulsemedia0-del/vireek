@@ -25,7 +25,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { subscribeToNewsletter } from '@/lib/newsletterApi';
 import { SARAH_PHONE } from '@/lib/site';
 import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
-import { CurrencySwitcher } from '@/components/CurrencySwitcher';
 import { PlatformEndorsement, EndorsementStructuredData } from '@/components/brand/PlatformEndorsement';
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
