@@ -5,14 +5,14 @@
   --bg-primary:20 20 19; --bg-secondary:37 37 35; --bg-tertiary:52 52 49;
 --text-primary:250 249 245; --text-secondary:193 192 182; --text-muted:176 175 168; --graphic-muted:148 147 140;
 --border-default:83 83 79; --border-strong:146 144 137;
---accent-fill:217 119 87; --accent-text:255 176 150; --accent-subtle:69 35 24; --accent-subtle-border:127 66 46; --on-accent:20 20 19;
---cta-fill:110 113 255; --cta-text:176 186 255; --cta-hover:122 131 255; --cta-subtle:39 43 73; --cta-subtle-border:73 79 134; --on-cta:20 20 19;
+--accent-fill:41 151 255; --accent-text:77 169 255; --accent-subtle:22 40 61; --accent-subtle-border:32 70 112; --on-accent:20 20 19;
+--cta-fill:41 151 255; --cta-text:77 169 255; --cta-hover:84 166 255; --cta-subtle:22 40 61; --cta-subtle-border:32 70 112; --on-cta:20 20 19;
 --success-text:80 233 111; --success-graphic:48 209 88; --success-subtle:25 53 29; --success-subtle-border:47 99 54;
 --danger-text:255 162 167; --danger-graphic:255 88 85; --danger-subtle:69 33 36; --danger-subtle-border:128 62 68;
 --warning-text:255 214 0; --warning-graphic:255 214 0; --warning-subtle:55 45 7; --warning-subtle-border:101 84 6;
 --info-text:141 196 255; --info-graphic:26 149 255; --info-subtle:23 47 72;
 --focus-ring:255 176 150; --disabled-bg:32 31 28; --disabled-fg:100 99 94;
---viz-1:217 119 87; --viz-2:112 130 255; --viz-3:128 176 239; --viz-4:180 216 156; --viz-5:226 167 59; --viz-6:171 128 167; --viz-7:120 221 231; --viz-8:174 173 165;
+--viz-1:41 151 255; --viz-2:112 130 255; --viz-3:128 176 239; --viz-4:180 216 156; --viz-5:226 167 59; --viz-6:171 128 167; --viz-7:120 221 231; --viz-8:174 173 165;
 --viz-seq-1:13 45 86; --viz-seq-3:6 79 160; --viz-seq-5:43 119 215; --viz-seq-7:105 164 244; --viz-seq-9:180 208 246;
 --viz-div-1:135 186 255; --viz-div-3:79 112 157; --viz-div-5:48 45 44; --viz-div-7:151 94 76; --viz-div-9:255 152 119;--shadow-card:0 1px 1px rgb(0 0 0/.4),0 10px 28px -16px rgb(0 0 0/.7);--shadow-hover:0 10px 28px -16px rgb(0 0 0/.7),0 4px 12px -8px rgb(var(--cta-fill)/.2);
   color-scheme:dark;
@@ -21,8 +21,8 @@
   --bg-primary:250 249 245; --bg-secondary:255 255 255; --bg-tertiary:240 238 230;
 --text-primary:20 20 19; --text-secondary:87 86 79; --text-muted:108 106 101; --graphic-muted:132 130 124;
 --border-default:232 230 220; --border-strong:134 132 126;
---accent-fill:217 119 87; --accent-text:159 66 35; --accent-subtle:255 240 235; --accent-subtle-border:252 203 187; --on-accent:20 20 19;
---cta-fill:83 58 253; --cta-text:76 43 242; --cta-hover:75 39 239; --cta-subtle:240 243 255; --cta-subtle-border:205 213 255; --on-cta:255 255 255;
+--accent-fill:0 102 204; --accent-text:0 102 204; --accent-subtle:230 241 252; --accent-subtle-border:179 212 245; --on-accent:255 255 255;
+--cta-fill:0 102 204; --cta-text:0 102 204; --cta-hover:0 88 176; --cta-subtle:230 241 252; --cta-subtle-border:179 212 245; --on-cta:255 255 255;
 --success-text:0 114 40; --success-graphic:0 150 56; --success-subtle:231 249 232; --success-subtle-border:190 227 193;
 --danger-text:184 0 52; --danger-graphic:248 48 54; --danger-subtle:255 239 239; --danger-subtle-border:253 200 201;
 --warning-text:126 100 0; --warning-graphic:159 126 0; --warning-subtle:251 243 221; --warning-subtle-border:231 215 171;
