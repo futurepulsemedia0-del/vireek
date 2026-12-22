@@ -18,17 +18,13 @@ import { RouteProgressBar } from '@/components/nav/RouteProgress';
 import { SessionGuard } from '@/components/session/SessionGuard';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { WidgetBoundary } from '@/components/system/WidgetBoundary';
-import { ProductTourProvider } from '@/contexts/ProductTourContext';
 import { AnalyticsListener } from '@/components/AnalyticsListener';
 import { ConsentManager } from '@/components/consent/ConsentManager';
 import { ConnectivityShell } from '@/components/system/ConnectivityShell';
-import { NativeBridge } from '@/components/native/NativeBridge';
 import { AppLockGate } from '@/components/native/AppLockGate';
-import { UpdateGate } from '@/components/native/UpdateGate';
 import { BootDismiss } from '@/components/loading/BootDismiss';
 import { initNativeRuntime } from '@/lib/native/lifecycle';
 import { RegionalProvider } from '@/contexts/RegionalContext';
-import { StepUpProvider } from '@/components/security/StepUpProvider';
 import { isNative } from '@/lib/native/platform';
 import { hideNativeSplash } from '@/lib/native/shell';
 import { initInstallPrompt } from '@/lib/pwa/installPrompt';
@@ -40,10 +36,11 @@ import { installErrorBuffer } from '@/lib/supportAgent/errorBuffer';
 import { registerServiceWorker } from '@/lib/pwa/swUpdate';
 import { initWebVitals } from '@/lib/perf/webVitals';
 import { installMotionRuntime } from '@/lib/motionPolicy';
-import { IdleMount } from '@/components/system/LazyMount';
 import '@/i18n'; // site-wide react-i18next setup — must load before any component uses useTranslation()
 import './index.css';
 import './styles/editorial.css';
+import './styles/editorial-warm.css';
+import './styles/headings.css';
 import './styles/a11y.css';
 import './styles/motion.css';
 import './styles/print.css';
@@ -66,55 +63,55 @@ if (!isNative()) registerServiceWorker();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <RootErrorBoundary>
-    <DataRouterShell>
-      <RouteEffects />
-      <RouteProgressBar />
-      <BootDismiss />
-      <AnalyticsListener />
-      <ThemeProvider>
-        <AccessibilityProvider>
-          <ExperimentProvider>
-            <CurrencyProvider>
-              <ToastProvider>
-                <UndoProvider>
-                  <ConnectivityProvider>
-                    <AuthProvider>
-                      <SessionGuard />
-                      <RegionalProvider>
-                        <ErrorBoundary>
-                          <AppLockGate>
-                            <ConnectivityShell>
-                              <App />
-                            </ConnectivityShell>
-                          </AppLockGate>
-                                                   <WidgetBoundary>
-                            <AccessibilityWidget />
-                          </WidgetBoundary>
-                          <LanguagePersistenceSync />
-                          <WidgetBoundary>
-                            <Suspense fallback={null}>
-                              <LiveChatWidget />
-                            </Suspense>
-                          </WidgetBoundary>
-                          <WidgetBoundary>
-                            <Suspense fallback={null}>
-                              <SupportAgent />
-                            </Suspense>
-                          </WidgetBoundary>
-                          <WidgetBoundary>
-                            <ConsentManager />
-                          </WidgetBoundary>
-                        </ErrorBoundary>
-                      </RegionalProvider>
-                    </AuthProvider>
-                  </ConnectivityProvider>
-                </UndoProvider>
-              </ToastProvider>
-            </CurrencyProvider>
-          </ExperimentProvider>
-        </AccessibilityProvider>
-      </ThemeProvider>
-    </DataRouterShell>
+      <DataRouterShell>
+        <RouteEffects />
+        <RouteProgressBar />
+        <BootDismiss />
+        <AnalyticsListener />
+        <ThemeProvider>
+          <AccessibilityProvider>
+            <ExperimentProvider>
+              <CurrencyProvider>
+                <ToastProvider>
+                  <UndoProvider>
+                    <ConnectivityProvider>
+                      <AuthProvider>
+                        <SessionGuard />
+                        <RegionalProvider>
+                          <ErrorBoundary>
+                            <AppLockGate>
+                              <ConnectivityShell>
+                                <App />
+                              </ConnectivityShell>
+                            </AppLockGate>
+                            <WidgetBoundary>
+                              <AccessibilityWidget />
+                            </WidgetBoundary>
+                            <LanguagePersistenceSync />
+                            <WidgetBoundary>
+                              <Suspense fallback={null}>
+                                <LiveChatWidget />
+                              </Suspense>
+                            </WidgetBoundary>
+                            <WidgetBoundary>
+                              <Suspense fallback={null}>
+                                <SupportAgent />
+                              </Suspense>
+                            </WidgetBoundary>
+                            <WidgetBoundary>
+                              <ConsentManager />
+                            </WidgetBoundary>
+                          </ErrorBoundary>
+                        </RegionalProvider>
+                      </AuthProvider>
+                    </ConnectivityProvider>
+                  </UndoProvider>
+                </ToastProvider>
+              </CurrencyProvider>
+            </ExperimentProvider>
+          </AccessibilityProvider>
+        </ThemeProvider>
+      </DataRouterShell>
     </RootErrorBoundary>
   </StrictMode>,
 );
