@@ -19,6 +19,8 @@ export function WelcomeQualifyPage() {
   // null = not typed yet, so a name that already exists (e.g. from Google) is shown.
   const [typedName, setTypedName] = useState<string | null>(null);
   const fullName = typedName ?? profile?.full_name ?? '';
+  const [typedCompany, setTypedCompany] = useState<string | null>(null);
+  const company = typedCompany ?? profile?.company_name ?? '';
   const [answers, setAnswers] = useState<QualAnswers>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -44,8 +46,13 @@ export function WelcomeQualifyPage() {
       const payload: QualAnswers = skip ? {} : answers;
       let ok = await saveQualification(payload, skip || !hasAnyAnswer(payload));
       const name = fullName.trim();
-      if (!skip && user && name && name !== profile?.full_name) {
-        const { error } = await supabase.from('profiles').update({ full_name: name }).eq('id', user.id);
+      const companyName = company.trim();
+      const changes = {
+        ...(name && name !== profile?.full_name ? { full_name: name } : {}),
+        ...(companyName && companyName !== profile?.company_name ? { company_name: companyName } : {}),
+      };
+      if (!skip && user && Object.keys(changes).length > 0) {
+        const { error } = await supabase.from('profiles').update(changes).eq('id', user.id);
         if (error) ok = false;
         else await refreshProfile();
       }
@@ -67,7 +74,7 @@ export function WelcomeQualifyPage() {
       setFailed(true);
       setSaving(false);
     },
-    [answers, navigate, saving, user, fullName, profile, refreshProfile],
+    [answers, navigate, saving, user, fullName, company, profile, refreshProfile],
   );
 
   return (
@@ -109,7 +116,7 @@ export function WelcomeQualifyPage() {
             Let’s tailor Vireek to your business
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-            Three quick taps, about 15 seconds. Used only to set up your account, and you can change it anytime.
+            Three quick taps, under a minute. Used only to set up your account, and you can change it anytime.
           </p>
 
           <div className="mt-8 space-y-8">
@@ -123,6 +130,21 @@ export function WelcomeQualifyPage() {
                 autoComplete="name"
                 value={fullName}
                 onChange={(e) => setTypedName(e.target.value)}
+                className="focus-ring w-full rounded-xl border border-border bg-bg-secondary px-4 py-3 text-base text-text-primary"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="qualify-company" className="mb-3 block text-sm font-semibold text-text-primary">
+                Business name (optional)
+              </label>
+              <input
+                id="qualify-company"
+                type="text"
+                autoComplete="organization"
+                maxLength={120}
+                value={company}
+                onChange={(e) => setTypedCompany(e.target.value)}
                 className="focus-ring w-full rounded-xl border border-border bg-bg-secondary px-4 py-3 text-base text-text-primary"
               />
             </div>
@@ -173,7 +195,7 @@ export function WelcomeQualifyPage() {
             disabled={saving}
             className="focus-ring group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent text-sm font-semibold text-on-accent shadow-sm transition-all duration-200 hover:brightness-110 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {saving ? 'Saving…' : failed ? 'Try again' : 'Continue to dashboard'}
+            {saving ? 'Saving…' : failed ? 'Try again' : 'Continue'}
             {!saving && <ArrowRight className="h-[18px] w-[18px] transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />}
           </button>
         </div>
