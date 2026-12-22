@@ -75,6 +75,23 @@ export const EVENT_REGISTRY = {
   plan_checkout_abandoned: ev('growth', 'Plan checkout abandoned.', {}),
   plan_step_skipped: ev('growth', 'A plan-selection step was skipped.', {}),
 
+  // ---- Signup qualification ---------------------------------------------------------------------------------
+  qualify_view: ev('growth', 'The post-signup questions were shown.', {}),
+  qualify_answer: ev('growth', 'A post-signup question was answered.', {
+    question: str('Question id'),
+    value: str('Fixed option id'),
+  }),
+  qualify_complete: ev('growth', 'Post-signup questions were submitted.', {
+    answered: num('Questions answered'),
+    saved: num('1 if saved'),
+    seconds: num('Seconds on the step'),
+  }),
+  qualify_skip: ev('growth', 'Post-signup questions were skipped.', {
+    answered: num('Questions answered'),
+    saved: num('1 if saved'),
+    seconds: num('Seconds on the step'),
+  }),
+
   // ---- Product tours and tips-------------------------------------------------------------------------------
   tour_started: ev('onboarding', 'Tour auto-started.', TOUR_STARTED_PROPS),
   tour_resumed: ev('onboarding', 'Tour resumed after a pause.', TOUR_STARTED_PROPS),
