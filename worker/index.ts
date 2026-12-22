@@ -1,9 +1,11 @@
 // Cloudflare Worker that replaces what Vercel did for Vireek:
-//   1. proxies the rewrites in vercel.json that point at Supabase (feeds, sitemap, badge-api, agent-card)
-//   2. serves the built site from ./dist (prerendered pages + hashed assets)
-//   3. falls back to the pristine /_spa.html for unknown app routes (dashboard etc.)
-//   4. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
+//   1. redirects www -> apex and strips trailing slashes (301)
+//   2. proxies the rewrites in vercel.json that point at Supabase (feeds, sitemap, badge-api, agent-card)
+//   3. serves the built site from ./dist (prerendered pages + hashed assets)
+//   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
+//   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
+import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> }
@@ -67,6 +69,43 @@ function withVercelHeaders(res: Response, pathname: string): Response {
   return out
 }
 
+/** Route manifest written by the build; null on any problem so we fall back to a plain 200 shell. */
+async function loadManifest(env: Env, origin: string) {
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${origin}/app-routes.json`))
+    if (!res.ok) return null
+    const manifest = parseAppRoutes(await res.json())
+    if (!manifest) return null
+    // Without a complete prerender, a missing file does not mean a missing slug.
+    const report = await env.ASSETS.fetch(new Request(`${origin}/_prerender-report.json`))
+    const complete = report.ok && !((await report.json()) as { failures?: unknown[] }).failures?.length
+    return complete ? manifest : { ...manifest, prerenderedPatterns: [] }
+  } catch {
+    return null
+  }
+}
+
+/** SPA shell without the homepage canonical; real 404 for unknown URLs, noindex for private areas. */
+async function serveShell(env: Env, origin: string, pathname: string): Promise<Response> {
+  // No client headers here: a conditional request could return an empty 304 body.
+  const shell = await env.ASSETS.fetch(new Request(`${origin}/_spa.html`))
+  if (!shell.ok) return shell
+
+  const html = (await shell.text())
+    .replace(/<link\b[^>]*\brel="canonical"[^>]*>/i, '')
+    .replace(/<meta\b[^>]*\bproperty="og:url"[^>]*>/i, '')
+
+  const manifest = await loadManifest(env, origin)
+  const status = manifest && !compileAppRoutes(manifest)(pathname) ? 404 : 200
+  const isPrivate = manifest?.passthroughPrefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+
+  const headers = new Headers(shell.headers)
+  headers.delete('content-length')
+  headers.delete('etag')
+  if (status === 404 || isPrivate) headers.set('X-Robots-Tag', 'noindex')
+  return new Response(html, { status, headers })
+}
+
 async function serveStatic(request: Request, env: Env, pathname: string): Promise<Response> {
   const url = new URL(request.url)
   const tryPaths: string[] = []
@@ -84,16 +123,21 @@ async function serveStatic(request: Request, env: Env, pathname: string): Promis
   const last = pathname.split('/').pop() ?? ''
   if (last.includes('.')) return new Response('Not found', { status: 404 })
 
-  // Unknown route -> pristine SPA shell (React Router takes over in the browser).
-  url.pathname = '/_spa.html'
-  const shell = await env.ASSETS.fetch(new Request(url.toString(), request))
-  return new Response(shell.body, { status: 200, headers: shell.headers })
+  return serveShell(env, url.origin, pathname)
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const { pathname } = url
+    const isRead = request.method === 'GET' || request.method === 'HEAD'
+
+    // Redirect reads only: a 301 would turn a POST (e.g. /oauth/token) into a GET.
+    if (isRead) {
+      const apex = wwwRedirect(url)
+      const moved = trailingSlashRedirect(new URL(apex ?? url)) ?? apex
+      if (moved) return withVercelHeaders(Response.redirect(moved, 301), pathname)
+    }
 
     const target = matchProxy(pathname, url.search)
     if (target) {
@@ -101,9 +145,8 @@ export default {
       return withVercelHeaders(upstream, pathname)
     }
 
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return new Response('Method not allowed', { status: 405 })
-    }
+    if (!isRead) return new Response('Method not allowed', { status: 405 })
+
     const res = await serveStatic(request, env, pathname)
     return withVercelHeaders(res, pathname)
   },
