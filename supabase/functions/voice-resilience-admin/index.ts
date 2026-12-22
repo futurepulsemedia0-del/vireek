@@ -9,7 +9,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { twilioCarrier } from "../_shared/voice-resilience/adapters.ts";
 import { bulkheadGuard, isBulkheadRejection } from "../_shared/voice-resilience/bulkhead.ts";
-import { E164, expiryFor, evaluateForwardTest, planFor, type CarrierFamily, type ForwardCheck } from "../_shared/voice-resilience/carrierForwarding.ts";
+import { E164, evaluateForwardTest, planFor, type CarrierFamily, type ForwardCheck } from "../_shared/voice-resilience/carrierForwarding.ts";
+import { canManageVoiceResilience, GATED_ACTIONS } from "../_shared/voice-resilience/access.ts";
 import { isValidE164 } from "../_shared/voice-hardening/escalation.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey" };
@@ -40,6 +41,19 @@ Deno.serve(async (req: Request) => {
   let body: Record<string, unknown>;
   try { body = (await req.json()) as Record<string, unknown>; } catch { return json({ error: "Invalid JSON" }, 400); }
   const action = String(body.action ?? "");
+
+  // Team members need can_edit_business_profile (same permission as the Phone Resilience nav entry). Fail closed.
+  const isOwner = u.user.id === owner;
+  if (GATED_ACTIONS.has(action) && !isOwner) {
+    const { data: tm } = await admin.from("team_members").select("permissions, custom_role:custom_roles(permissions)").eq("account_owner_id", owner).eq("member_email", u.user.email ?? "").maybeSingle();
+    const cr = (tm?.custom_role as { permissions?: Record<string, unknown> } | null)?.permissions ?? null;
+    if (!canManageVoiceResilience({ isOwner, teamPermissions: (tm?.permissions as Record<string, unknown> | null) ?? null, customRolePermissions: cr })) return json({ error: "Forbidden" }, 403);
+  }
+  // Append-only audit trail with an explicit actor. Never records values, only what changed and where. Best-effort: a failed audit write is logged, not hidden.
+  const audit = async (what: string, table: string, target: string) => {
+    const { error } = await admin.rpc("voice_audit_event", { p_owner: owner, p_actor: u.user.id, p_action: what, p_target_table: table, p_target_id: target });
+    if (error) console.error(JSON.stringify({ event: "voice_audit_failed", action: what, code: error.code ?? null }));
+  };
   // Owner-level mutations (they change where calls go or place outbound test calls) need can_manage_numbers, same key the Voice Platform nav item uses.
   if (["set_org", "drill_set", "drill_log", "wizard_start"].includes(action)) {
     const { data: allowed } = await asUser.rpc("authz_has_permission", { p_key: "can_manage_numbers" });
@@ -98,13 +112,17 @@ Deno.serve(async (req: Request) => {
       });
       if (auditErr) return json({ error: "Could not save" }, 500);
       const { error } = await admin.from("voice_org_resilience").upsert(patch, { onConflict: "user_id" });
-      return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
+      if (error) return json({ error: "Could not save" }, 500);
+      await audit("voice_resilience.set_org", "voice_org_resilience", owner);
+      return json({ ok: true });
     }
     case "drill_set": {
       const days = Number(body.interval_days ?? 30);
       if (!Number.isInteger(days) || days < 7 || days > 90) return json({ error: "interval_days must be a whole number 7-90" }, 400);
       const { error } = await admin.from("voice_drill_schedules").upsert({ user_id: owner, enabled: body.enabled !== false, interval_days: days, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
-      return error ? json({ error: "Could not save" }, 500) : json({ ok: true });
+      if (error) return json({ error: "Could not save" }, 500);
+      await audit("voice_resilience.drill_set", "voice_drill_schedules", owner);
+      return json({ ok: true });
     }
 
     case "drill_log": {
@@ -138,16 +156,17 @@ Deno.serve(async (req: Request) => {
       const probeFrom = Deno.env.get("VOICE_PROBE_FROM");
       const sid = Deno.env.get("TWILIO_ACCOUNT_SID"), tok = Deno.env.get("TWILIO_AUTH_TOKEN"), base = Deno.env.get("VOICE_FRONT_DOOR_BASE");
       if (!probeFrom || !isValidE164(probeFrom) || !sid || !tok || !base) return json({ error: "Test calls are not configured (VOICE_PROBE_FROM, Twilio, VOICE_FRONT_DOOR_BASE)" }, 503);
-      const since = new Date(Date.now() - 3_600_000).toISOString();
-      const { count } = await admin.from("voice_forward_checks").select("id", { count: "exact", head: true }).eq("user_id", owner).gte("started_at", since);
-      if ((count ?? 0) >= 5) return json({ error: "Too many test calls this hour" }, 429);
+      // Kill switch for every outbound test call (flag row ships ON; set it OFF to stop dialing).
+      const { data: callsOn } = await admin.rpc("flag_evaluate", { p_tenant: owner, p_key: "voice_carrier_test_calls" });
+      if (callsOn !== true) return json({ error: "Test calls are paused" }, 503);
 
+      // Atomic: hourly cap + one pending test per number + DB-authoritative expiry (voice_forward_check_start).
       const ring = Math.min(30, Math.max(5, Number(body.ring_seconds) || 20));
-      const startedAt = Date.now();
-      const { data: row, error } = await admin.from("voice_forward_checks").insert({
-        user_id: owner, kind, business_number: bn, vireek_number: vn, probe_from: probeFrom, ring_seconds: ring, expires_at: new Date(expiryFor(startedAt, ring)).toISOString(),
-      }).select("id").single();
-      if (error || !row) return json({ error: "Could not start" }, 500);
+      const { data: started, error } = await admin.rpc("voice_forward_check_start", { p_user: owner, p_kind: kind, p_business: bn, p_vireek: vn, p_probe: probeFrom, p_ring: ring, p_max_per_hour: 5 });
+      if (error || !started) return json({ error: "Could not start" }, 500);
+      const res = started as { ok: boolean; id?: string; reason?: string; check_id?: string };
+      if (!res.ok) return res.reason === "rate_limited" ? json({ error: "Too many test calls this hour" }, 429) : json({ error: "A test is already running for this number", check_id: res.check_id ?? null }, 409);
+      const row = { id: String(res.id) };
       try {
         const placed = await twilioCarrier({ accountSid: sid, authToken: tok, guard: bulkheadGuard("twilio:carrier", Deno.env) }).placeCall({
           to: bn, from: probeFrom, timeoutSeconds: ring + 15,
@@ -160,6 +179,7 @@ Deno.serve(async (req: Request) => {
         if (isBulkheadRejection(e)) return json({ error: "Phone line is busy, try again in a moment", retry_after_seconds: 5 }, 503);
         return json({ error: "Test call could not be placed", detail: e instanceof Error ? e.message.slice(0, 120) : "error" }, 502);
       }
+      await audit("voice_resilience.wizard_start", "voice_forward_checks", row.id);
       return json({ check_id: row.id, instruction: kind === "forward_on" ? "Let your phone ring. Do NOT answer." : "Let your phone ring. After cancelling forwarding it must ring out here only." });
     }
 
@@ -174,7 +194,14 @@ Deno.serve(async (req: Request) => {
           startedAt: Date.parse(r.started_at), expiresAt: Date.parse(r.expires_at), outboundStatus: r.outbound_status,
         };
         status = evaluateForwardTest(check, (r.arrivals as never[]) ?? [], Date.now());
-        if (status !== "pending") await admin.from("voice_forward_checks").update({ status, finished_at: new Date().toISOString() }).eq("id", id);
+        if (status !== "pending") {
+          // Only a still-pending row may be closed here: a concurrent arrival may already have set 'passed'.
+          const { data: upd } = await admin.from("voice_forward_checks").update({ status, finished_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("status");
+          if (!upd?.length) {
+            const { data: cur } = await admin.from("voice_forward_checks").select("status").eq("id", id).eq("user_id", owner).maybeSingle();
+            status = (cur?.status as string | undefined) ?? status;
+          }
+        }
       }
       return json({ status, kind: r.kind, outbound_status: r.outbound_status });
     }
