@@ -101,7 +101,7 @@ export function CustomerBrief({ customerId, phone }: { customerId: string; phone
               <li key={p.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="text-sm text-text-primary">{p.promise_text}</p>
-                  <p className={`text-xs ${isOverdue(p) ? 'font-semibold text-red-600 dark:text-red-400' : 'text-text-secondary'}`}>
+                  <p className={`text-xs ${isOverdue(p) ? 'font-semibold text-danger' : 'text-text-secondary'}`}>
                     {p.due_at ? `${isOverdue(p) ? 'Overdue' : 'Due'} ${day(p.due_at)}` : 'No due date'}
                   </p>
                 </div>
