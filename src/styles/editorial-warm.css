@@ -1,5 +1,5 @@
 /*
- * Warm editorial theme: ivory paper, ink text, black primary actions, hairline rows, pill tabs.
+ * Warm editorial theme: ivory paper, ink text, Vireek Blue for clickable and selected only, hairline rows, pill tabs.
  * Import AFTER ./styles/editorial.css. Removing that one import restores the previous look.
  * High-contrast modes (app toggles and the OS setting) keep their own generated tokens.
  */
@@ -18,18 +18,28 @@
     --border: 230 228 218;
     --surface-inverse: 20 20 19;
     --on-inverse: 250 249 245;
-    --accent-fill: 20 20 19;
-    --on-accent: 250 249 245;
-    --accent-text: 20 20 19;
-    --accent-graphic: 20 20 19;
-    --accent-subtle: 242 240 233;
-    --accent-subtle-border: 218 215 203;
-    --accent-strong: 0 0 0;
-    --accent-hover: 48 48 46;
-    --accent-active: 61 61 58;
-    --accent-primary: 20 20 19;
-    --accent: 20 20 19;
-    --focus-ring: 20 20 19;
+    --accent-fill: 0 102 204;
+    --on-accent: 255 255 255;
+    --accent-text: 0 102 204;
+    --accent-graphic: 0 102 204;
+    --accent-subtle: 230 241 252;
+    --accent-subtle-border: 179 212 245;
+    --accent-strong: 0 70 140;
+    --accent-hover: 0 88 176;
+    --accent-active: 0 76 153;
+    --accent-primary: 0 102 204;
+    --accent-secondary: 0 102 204;
+    --accent: 0 102 204;
+    --focus-ring: 0 102 204;
+    --cta-fill: 0 102 204;
+    --on-cta: 255 255 255;
+    --cta-text: 0 102 204;
+    --cta-graphic: 0 102 204;
+    --cta-subtle: 230 241 252;
+    --cta-subtle-border: 179 212 245;
+    --cta-strong: 0 70 140;
+    --cta-hover: 0 88 176;
+    --cta-active: 0 76 153;
     --selection-bg: 226 223 211;
     --selection-fg: 20 20 19;
   }
@@ -49,30 +59,62 @@
     --border: 61 61 58;
     --surface-inverse: 38 38 36;
     --on-inverse: 250 249 245;
-    --accent-fill: 250 249 245;
+    --accent-fill: 41 151 255;
     --on-accent: 20 20 19;
-    --accent-text: 250 249 245;
-    --accent-graphic: 250 249 245;
-    --accent-subtle: 48 48 46;
-    --accent-subtle-border: 80 79 75;
-    --accent-strong: 255 255 255;
-    --accent-hover: 232 230 220;
-    --accent-active: 214 212 202;
-    --accent-primary: 250 249 245;
-    --accent: 250 249 245;
-    --focus-ring: 250 249 245;
+    --accent-text: 77 169 255;
+    --accent-graphic: 41 151 255;
+    --accent-subtle: 22 40 61;
+    --accent-subtle-border: 32 70 112;
+    --accent-strong: 150 200 255;
+    --accent-hover: 84 166 255;
+    --accent-active: 122 186 255;
+    --accent-primary: 77 169 255;
+    --accent-secondary: 41 151 255;
+    --accent: 41 151 255;
+    --focus-ring: 77 169 255;
+    --cta-fill: 41 151 255;
+    --on-cta: 20 20 19;
+    --cta-text: 77 169 255;
+    --cta-graphic: 41 151 255;
+    --cta-subtle: 22 40 61;
+    --cta-subtle-border: 32 70 112;
+    --cta-strong: 150 200 255;
+    --cta-hover: 84 166 255;
+    --cta-active: 122 186 255;
     --selection-bg: 80 79 75;
     --selection-fg: 250 249 245;
   }
 
-  /* Dark panels (footer, inverse bands): ink accents would be invisible there. */
+  /* Dark panels (footer, inverse bands) need the lighter blue in both themes. */
   html:not(.a11y-high-contrast, .a11y-light-contrast) :is(.bg-surface-inverse, footer[data-site-footer]) {
-    --accent-fill: 250 249 245;
+    --accent-fill: 41 151 255;
     --on-accent: 20 20 19;
-    --accent-text: 250 249 245;
-    --accent-graphic: 250 249 245;
-    --accent-primary: 250 249 245;
-    --accent: 250 249 245;
+    --accent-text: 77 169 255;
+    --accent-graphic: 41 151 255;
+    --accent-subtle: 22 40 61;
+    --accent-subtle-border: 32 70 112;
+    --accent-strong: 150 200 255;
+    --accent-hover: 84 166 255;
+    --accent-active: 122 186 255;
+    --accent-primary: 77 169 255;
+    --accent-secondary: 41 151 255;
+    --accent: 41 151 255;
+    --cta-fill: 41 151 255;
+    --on-cta: 20 20 19;
+    --cta-text: 77 169 255;
+    --cta-graphic: 41 151 255;
+    --cta-subtle: 22 40 61;
+    --cta-subtle-border: 32 70 112;
+    --cta-strong: 150 200 255;
+    --cta-hover: 84 166 255;
+    --cta-active: 122 186 255;
+  }
+
+  /* Selected pill tab. */
+  [role='tablist'] > [role='tab'][class*='border-b-2'][aria-selected='true'] {
+    border-color: rgb(var(--accent-fill));
+    background-color: rgb(var(--accent-fill));
+    color: rgb(var(--on-accent));
   }
 }
 
@@ -87,7 +129,7 @@
   background-color: rgb(var(--surface-inverse));
 }
 
-/* Primary buttons: brightness() is invisible on black, so hover changes the fill. */
+/* Primary buttons: hover changes the fill instead of brightness(). */
 @media (hover: hover) {
   .bg-accent.text-on-accent:hover:not(:disabled, [aria-disabled='true']) {
     filter: none;
@@ -95,7 +137,7 @@
   }
 }
 
-/* Accent no longer differs in colour from text, so inline links need an underline. */
+/* Inline links keep an underline so they do not rely on colour alone. */
 main a.text-accent:not([class*='bg-']) {
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -119,14 +161,17 @@ main a.text-accent:not([class*='bg-']) {
   font-size: 1rem;
   font-weight: 400;
 }
-[role='tablist'] > [role='tab'][class*='border-b-2']:hover {
+[role='tablist'] > [role='tab'][class*='border-b-2']:not([aria-selected='true']):hover {
   background-color: rgb(var(--bg-tertiary));
   color: rgb(var(--text-primary));
 }
-[role='tablist'] > [role='tab'][class*='border-b-2'][aria-selected='true'] {
-  border-color: rgb(var(--text-primary));
-  background-color: rgb(var(--text-primary));
-  color: rgb(var(--bg-primary));
+/* Selected tab in high-contrast (prefers-contrast) keeps the ink style. */
+@media (prefers-contrast: more) {
+  [role='tablist'] > [role='tab'][class*='border-b-2'][aria-selected='true'] {
+    border-color: rgb(var(--text-primary));
+    background-color: rgb(var(--text-primary));
+    color: rgb(var(--bg-primary));
+  }
 }
 
 /* Large serif lead beside a reading column. */
