@@ -419,3 +419,48 @@ html:root:root :is(main p, article, .prose) a:not([class*='bg-'], [role='button'
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+/* 8. Petrol accent. Text, numbers and surfaces stay as above */
+html:root:root,
+html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation),
+html:root:root .vr-lib {
+  --accent-fill: 11 92 117; --on-accent: 255 255 255; --accent-hover: 8 72 92; --accent-active: 8 72 92;
+  --accent-text: 11 92 117; --accent-strong: 11 92 117; --accent-subtle: 230 241 245; --accent-subtle-border: 180 213 224;
+  --cta-fill: 11 92 117; --on-cta: 255 255 255; --cta-hover: 8 72 92; --cta-active: 8 72 92;
+  --cta-text: 11 92 117; --cta-strong: 11 92 117; --cta-subtle: 230 241 245; --cta-subtle-border: 180 213 224;
+  --accent-primary: 11 92 117; --accent-secondary: 11 92 117; --accent: 11 92 117; --accent-graphic: 11 92 117;
+  --cta-graphic: 11 92 117; --focus-ring: 11 92 117; --info-graphic: 11 92 117; --viz-2: 11 92 117;
+  --viz-seq-1: 230 241 245; --viz-seq-3: 169 207 220; --viz-seq-5: 79 154 179; --viz-seq-7: 11 92 117; --viz-seq-9: 6 53 68;
+}
+html:root:root.dark,
+html:root:root.a11y-dark-contrast,
+html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme="dark"],
+html:root:root.dark .vr-lib {
+  --accent-fill: 29 116 143; --on-accent: 255 255 255; --accent-hover: 25 102 126; --accent-active: 25 102 126;
+  --accent-text: 125 184 204; --accent-strong: 125 184 204; --accent-subtle: 18 48 58; --accent-subtle-border: 40 86 101;
+  --cta-fill: 29 116 143; --on-cta: 255 255 255; --cta-hover: 25 102 126; --cta-active: 25 102 126;
+  --cta-text: 125 184 204; --cta-strong: 125 184 204; --cta-subtle: 18 48 58; --cta-subtle-border: 40 86 101;
+  --accent-primary: 29 116 143; --accent-secondary: 29 116 143; --accent: 125 184 204; --accent-graphic: 125 184 204;
+  --cta-graphic: 125 184 204; --focus-ring: 125 184 204; --info-graphic: 125 184 204; --viz-2: 125 184 204;
+  --viz-seq-1: 18 48 58; --viz-seq-3: 31 82 99; --viz-seq-5: 47 124 148; --viz-seq-7: 125 184 204; --viz-seq-9: 205 230 238;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation):not([data-theme="light"]) {
+    --accent-fill: 29 116 143; --on-accent: 255 255 255; --accent-hover: 25 102 126; --accent-active: 25 102 126;
+    --accent-text: 125 184 204; --accent-strong: 125 184 204; --accent-subtle: 18 48 58; --accent-subtle-border: 40 86 101;
+    --cta-fill: 29 116 143; --on-cta: 255 255 255; --cta-hover: 25 102 126; --cta-active: 25 102 126;
+    --cta-text: 125 184 204; --cta-strong: 125 184 204; --cta-subtle: 18 48 58; --cta-subtle-border: 40 86 101;
+    --accent-primary: 29 116 143; --accent-secondary: 29 116 143; --accent: 125 184 204; --accent-graphic: 125 184 204;
+    --cta-graphic: 125 184 204; --focus-ring: 125 184 204; --info-graphic: 125 184 204; --viz-2: 125 184 204;
+    --viz-seq-1: 18 48 58; --viz-seq-3: 31 82 99; --viz-seq-5: 47 124 148; --viz-seq-7: 125 184 204; --viz-seq-9: 205 230 238;
+  }
+}
+html:root:root :is(.bg-accent, .bg-accent-fill).text-on-accent {
+  background-color: rgb(var(--accent-fill));
+  color: rgb(var(--on-accent));
+}
+html:root:root :is(main p, article, .prose) a:not([class*='bg-'], [role='button'], [role='tab']) {
+  color: rgb(var(--accent-text));
+}
+html:root:root input:is([type='checkbox'], [type='radio'], [type='range']) {
+  accent-color: rgb(var(--accent-fill));
+}
