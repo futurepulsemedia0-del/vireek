@@ -11,10 +11,10 @@ import { Leaf } from 'lucide-react';
 import { useLandscapingAccess } from '@/lib/landscapingApi';
 import {
   BarChart3, Ruler, FileUp, LayoutTemplate, Globe, Globe2, BookOpen, BookMarked, ClipboardCheck, Link2, QrCode,
-  ScrollText, Home, Phone, PhoneForwarded, LogOut, Menu, X, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
+  ScrollText, Home, Phone, PhoneForwarded, LogOut, Menu, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
   PhoneMissed, Inbox, Target, Users, Wrench, Medal, BookUser, Settings, Lightbulb, GraduationCap,
   BookOpenCheck, Gauge, Compass, Hourglass, Waves, ShieldCheck, Scale, BadgePercent, Tags, TicketPercent,
-  FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronsUpDown, Search, Keyboard,
+  FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronsUpDown, Keyboard,
   Headset, BadgeCheck, Rocket, Timer, Star, Smile, Voicemail, PhoneOutgoing, Gift, AudioLines,
   Volume2, Megaphone, MailPlus, Mail, Filter, Award, RotateCcw, DollarSign, Calculator, Route, AlertOctagon,
   GitBranch, FileText, FileBarChart, CalendarClock, ShieldAlert, HeartHandshake, SearchCheck, FileClock,
@@ -54,9 +54,8 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { WhatsNewButton } from '@/components/whats-new/WhatsNewButton';
 import { ReplayTourMenu } from '@/components/tour/ReplayTourMenu';
 import { WhatsNewProvider } from '@/contexts/WhatsNewContext';
-import { LocationSwitcher } from '@/components/locations/LocationSwitcher';
 import { AiAssistant } from '@/components/AiAssistant';
-import { GlobalSearchPalette, openPalette } from '@/components/GlobalSearchPalette';
+import { GlobalSearchPalette } from '@/components/GlobalSearchPalette';
 import { NpsPrompt } from '@/components/success/NpsPrompt';
 import { LoaderInsetProvider } from '@/components/loading/LoaderStage';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
@@ -83,22 +82,18 @@ import { openAccessibilityCenter, openAskData } from '@/lib/uiEvents';
 import { useSimpleMode } from '@/hooks/useSimpleMode';
 import { filterToSimpleNav } from '@/lib/simpleMode';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
-import { PinnedShortcuts } from '@/components/nav/PinnedShortcuts';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
 import { isPinned, visiblePinned } from '@/lib/navPrefs';
 import { loadStore, normalizeHref, recordVisit, saveStore, topFrequent } from '@/lib/navFrequent';
 import { buildPageCommands } from '@/lib/featureRegistry';
-import { LayoutGrid, Pin, PinOff } from 'lucide-react';
-import { Icon } from '@/components/ui/Icon';
+import { LayoutGrid } from 'lucide-react';
 import { IconButton } from '@/components/ui/IconButton';
 import { isNavItemActive } from '@/lib/navActive';
 import { navIcon } from '@/lib/surface/navIcons';
 import { AllFeaturesDialog, type FeatureCategory, type FeatureEntry } from '@/components/nav/AllFeaturesDialog';
 import { RouteAccessGuard } from '@/components/nav/RouteAccessGuard';
 import { PwaInstallBanner } from '@/components/mobile/PwaInstallBanner';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { SidebarAreas, arrowKeys, type SidebarArea } from '@/components/nav/sidebar/SidebarAreas';
-import { LiveCallCard } from '@/components/nav/sidebar/LiveCallCard';
+import { QuietRail, type RailArea, type RailPage } from '@/components/nav/sidebar/QuietRail';
 import { useSidebarCollapsed } from '@/hooks/useSidebarCollapsed';
 import { useLiveCallNow } from '@/hooks/useLiveCallNow';
 import { useChatUnread } from '@/contexts/ChatUnreadContext';
@@ -618,23 +613,6 @@ const AREA_ICONS: Record<AreaId, typeof LayoutDashboard> = {
   labs: FlaskConical,
 };
 
-/** Always-visible entry to the global command palette (⌘K / Ctrl K). */
-function SidebarSearchButton() {
-  const { t } = useTranslation('dashboard');
-  const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
-  return (
-    <button
-      type="button"
-      onClick={() => openPalette()}
-      className="focus-ring flex w-full items-center gap-2 rounded-lg border border-border bg-bg-primary px-2.5 py-1.5 text-[13px] text-text-secondary transition-colors hover:text-text-primary"
-    >
-      <Icon icon={Search} size="sm" className="text-text-muted" />
-      <span className="flex-1 text-start">{t('nav.search', { defaultValue: 'Search' })}</span>
-      <kbd className="rounded border border-border px-1.5 text-[11px] font-medium text-text-muted">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-    </button>
-  );
-}
-
 export function filterItems(
   items: NavItem[],
   isOwner: boolean,
@@ -744,8 +722,8 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   useEffect(() => {
     rememberDashboardPath(location.pathname);
   }, [location.pathname]);
-  const { user, signOut, permissions } = useAuth();
-  const { visible: allVisible, groups, label, toEntry, toSections, simpleMode, isOwner } = useNavModel();
+  const { user, profile, signOut, permissions } = useAuth();
+  const { visible: allVisible, groups, toEntry, toSections, simpleMode, isOwner } = useNavModel();
   const { toast } = useToast();
   const { t } = useTranslation('dashboard');
   const { isRtl } = useDirection();
@@ -796,54 +774,6 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     navigate('/login', { replace: true });
   };
 
-  function NavLink({ item, pinnable = true }: { item: NavItem; pinnable?: boolean }) {
-    const active = isActive(item.href);
-    const name = label(plainLabel(item.href, item.label));
-    const pinned = isPinned(navPrefs.prefs, item.href);
-    const canPin = pinnable && pinAllowed.has(normalizeHref(item.href));
-    const pinLabel = pinned
-      ? t('nav.pin.unpin', { name, defaultValue: 'Unpin {{name}} from shortcuts' })
-      : t('nav.pin.pin', { name, defaultValue: 'Pin {{name}} to shortcuts' });
-    return (
-      <div className="group/row relative">
-        <Link
-          key={item.href}
-          to={item.href}
-          onClick={() => setDrawerOpen(false)}
-          aria-current={active ? 'page' : undefined}
-          className={`focus-ring group relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] leading-5 transition-colors ${
-            canPin ? (pinned ? 'pe-8' : 'group-hover/row:pe-8 group-focus-within/row:pe-8') : ''
-          } ${
-            active
-              ? 'bg-bg-tertiary font-medium text-text-primary'
-              : 'text-text-secondary hover:bg-bg-tertiary/70 hover:text-text-primary'
-          }`}
-        >
-          {active && <span aria-hidden="true" className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-accent" />}
-          <Icon icon={navIcon(item.href, item.icon)} size="sm" className={active ? 'text-accent' : 'text-text-muted group-hover:text-text-secondary'} />
-          <span className="min-w-0 flex-1 truncate">{name}</span>
-          {item.href === '/dashboard/team-chat' && <ChatNavBadge />}
-        </Link>
-        {canPin && (
-          <button
-            type="button"
-            aria-pressed={pinned}
-            aria-label={pinLabel}
-            title={pinLabel}
-            onClick={() => togglePin(item.href)}
-            className={`focus-ring absolute end-1 top-1/2 -translate-y-1/2 rounded-md p-1 transition-opacity hover:bg-bg-tertiary ${
-              pinned
-                ? 'text-accent opacity-100'
-                : 'text-text-muted opacity-0 hover:text-text-primary focus-visible:opacity-100 group-hover/row:opacity-100 [@media(hover:none)]:hidden'
-            }`}
-          >
-            <Icon icon={pinned ? PinOff : Pin} size="micro" />
-          </button>
-        )}
-      </div>
-    );
-  }
-
   const togglePin = (href: string) => {
     const result = navPrefs.toggle(href, pinAllowed);
     if (!result.ok && result.reason === 'limit') {
@@ -869,95 +799,29 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       })
     : [];
 
-  const sidebarAreas: SidebarArea[] = groups
+  const chatCount = (href: string) => (href === '/dashboard/team-chat' ? unreadChat : href === '/dashboard/live-calls' && liveCall ? 1 : 0);
+  const toRailPage = (i: NavItem): RailPage => ({ href: i.href, name: toEntry(i).name, active: isActive(i.href), count: chatCount(i.href) });
+  const railAreas: RailArea[] = groups
     // Labs stays out of the way until the person is actually on a Labs page; it is listed in "All features".
     .filter(({ area }) => area.id !== 'labs' || current?.group.area.id === 'labs')
     .map(({ area, home, tabs, rest }) => {
       const isCurrent = current?.group.area.id === area.id;
       // A page that lives under "More" is still listed while you are on it, so the menu shows where you are.
       const extra = isCurrent ? rest.filter((i) => i.href === current?.item.href) : [];
-      const chat = [...tabs, ...rest].some((i) => i.href === '/dashboard/team-chat');
+      const pages = [...tabs, ...extra].map((i) => ({ ...toRailPage(i), active: current?.item.href === i.href }));
       return {
         id: area.id,
         title: areaTitle(area.id, area.label),
         icon: AREA_ICONS[area.id],
         home,
         current: isCurrent,
-        pages: [...tabs, ...extra].map((i) => ({
-          href: i.href,
-          name: toEntry(i).name,
-          active: current?.item.href === i.href,
-          badge: i.href === '/dashboard/team-chat' ? <ChatNavBadge /> : undefined,
-        })),
-        badge: chat ? <ChatNavBadge /> : undefined,
-        alert: (area.id === 'calls' && !!liveCall) || (collapsed && chat && unreadChat > 0),
+        pages,
+        // Counts every page of the area, so unread chat under "More" still shows.
+        count: [...tabs, ...rest].reduce((sum, i) => sum + chatCount(i.href), 0),
       };
     });
 
   const closeDrawer = () => setDrawerOpen(false);
-  const overviewName = overview ? label(plainLabel(overview.href, overview.label)) : '';
-
-  // `rail` is the icon-only desktop state; the phone drawer is always full.
-  const renderNav = (rail: boolean) => (
-    <nav aria-label={t('nav.mainNavigation')} onKeyDown={arrowKeys} className="flex flex-col gap-0.5">
-      {overview && !rail && <NavLink item={overview} pinnable={false} />}
-      {overview && rail && (
-        <Link
-          to={overview.href}
-          aria-label={overviewName}
-          title={overviewName}
-          aria-current={isActive(overview.href) ? 'page' : undefined}
-          className={`focus-ring flex min-h-9 items-center justify-center rounded-lg hover:bg-bg-tertiary ${isActive(overview.href) ? 'bg-accent/10 text-accent' : 'text-text-muted'}`}
-        >
-          <Icon icon={LayoutDashboard} size="sm" />
-        </Link>
-      )}
-      {!rail && pinnedItems.length > 0 && (
-        <div className="mb-2">
-          <PinnedShortcuts items={pinnedItems} renderItem={(item) => <NavLink item={item} />} />
-        </div>
-      )}
-      <SidebarAreas areas={sidebarAreas} rail={rail} onNavigate={closeDrawer} />
-      {!simpleMode.active && (
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-label={rail ? t('nav.all.title', { defaultValue: 'All features' }) : undefined}
-          title={rail ? t('nav.all.title', { defaultValue: 'All features' }) : undefined}
-          onClick={() => {
-            closeDrawer();
-            setDirectoryOpen(true);
-          }}
-          className={`focus-ring mt-2 flex min-h-9 items-center gap-2.5 rounded-lg text-start text-[13px] text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary ${rail ? 'justify-center' : 'px-2.5'}`}
-        >
-          <Icon icon={LayoutGrid} size="sm" className="text-text-muted" />
-          {!rail && <span className="min-w-0 flex-1 truncate">{t('nav.all.title', { defaultValue: 'All features' })}</span>}
-        </button>
-      )}
-      {simpleMode.eligible && !rail && (
-        <button
-          type="button"
-          onClick={() => simpleMode.setShowEverything(!simpleMode.showEverything)}
-          className="focus-ring mt-1 rounded-lg px-2.5 py-1.5 text-start text-xs font-medium text-accent hover:underline"
-        >
-          {simpleMode.showEverything ? t('nav.simple.hide', { defaultValue: 'Show simple menu' }) : t('nav.simple.show', { defaultValue: 'Show all features' })}
-        </button>
-      )}
-    </nav>
-  );
-
-  const askDataButton = (
-    <button
-      type="button"
-      data-tour="ask-data"
-      onClick={() => { setDrawerOpen(false); openAskData(); }}
-      className="focus-ring mt-1 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start text-[13px] font-medium text-text-secondary transition-colors hover:bg-bg-tertiary/70 hover:text-text-primary"
-    >
-      <Icon icon={AskDataIcon} size="sm" className="text-text-muted" />
-      <span className="flex-1">{t('nav.askData', { defaultValue: 'Ask your data' })}</span>
-    </button>
-  );
-
   const renderAccountMenu = (compact: boolean) => (
     <AccountMenu
       compact={compact}
@@ -974,10 +838,46 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
     />
   );
 
-  const collapseLabel = collapsed
-    ? t('nav.sidebar.expand', { defaultValue: 'Expand sidebar' })
-    : t('nav.sidebar.collapse', { defaultValue: 'Collapse sidebar' });
   const canManageLocations = isOwner || !!permissions.can_edit_business_profile;
+
+  // `rail` is the icon-only desktop state; the phone drawer is always full.
+  const renderRail = (rail: boolean, drawer = false) => (
+    <QuietRail
+      collapsed={rail}
+      overview={overview ? toRailPage(overview) : null}
+      pinned={pinnedItems.map(toRailPage)}
+      areas={railAreas}
+      workspaceName={profile?.company_name?.trim() || 'Vireek'}
+      canManageLocations={canManageLocations}
+      liveCallSince={liveCall?.started_at ?? null}
+      isPinned={isPinnedHref}
+      onTogglePin={togglePin}
+      onNavigate={closeDrawer}
+      onShortcuts={() => setShortcutsHelpOpen(true)}
+      onToggleCollapsed={drawer ? undefined : toggleCollapsed}
+      onAllFeatures={simpleMode.active ? undefined : () => { closeDrawer(); setDirectoryOpen(true); }}
+      askData={{ label: t('nav.askData', { defaultValue: 'Ask your data' }), icon: AskDataIcon, open: openAskData }}
+      simpleToggle={
+        simpleMode.eligible
+          ? {
+              label: simpleMode.showEverything
+                ? t('nav.simple.hide', { defaultValue: 'Show simple menu' })
+                : t('nav.simple.show', { defaultValue: 'Show all features' }),
+              toggle: () => simpleMode.setShowEverything(!simpleMode.showEverything),
+            }
+          : undefined
+      }
+      notifications={<NotificationBell row={{ label: t('nav.notifications', { defaultValue: 'Notifications' }), collapsed: rail }} />}
+      account={renderAccountMenu(rail)}
+      helpTools={
+        <>
+          <ReplayTourMenu align="start" />
+          <FeedbackButton />
+          <WhatsNewButton />
+        </>
+      }
+    />
+  );
 
   return (
     <>
@@ -1002,45 +902,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
         data-collapsed={collapsed}
         className="fixed start-0 top-0 z-30 hidden h-full w-[var(--vk-sidebar-w,15rem)] flex-col border-e border-border bg-bg-secondary transition-[width] duration-200 [--icon-stroke:1.5] motion-reduce:transition-none lg:flex print:hidden"
       >
-        <div className={`flex h-14 shrink-0 items-center gap-1 px-3 ${collapsed ? 'justify-center' : 'justify-between'}`}>
-          {!collapsed && (
-            <Link to="/dashboard" aria-label="Vireek" className="focus-ring flex shrink-0 items-center rounded-lg px-1.5 py-1">
-              <Logo variant="symbol" size={22} decorative />
-            </Link>
-          )}
-          <div className="flex items-center">
-            {!collapsed && (
-              <>
-                <ReplayTourMenu align="start" />
-                <FeedbackButton />
-                <WhatsNewButton />
-              </>
-            )}
-            <NotificationBell />
-          </div>
-        </div>
-        <div className="shrink-0 px-3 pb-2">
-          {!collapsed && canManageLocations && <LocationSwitcher />}
-          {collapsed ? (
-            <div className="flex flex-col gap-0.5">
-              <IconButton label={t('nav.search', { defaultValue: 'Search' })} icon={Search} variant="secondary" size="sm" onClick={() => openPalette()} className="mx-auto" />
-              <IconButton label={t('nav.askData', { defaultValue: 'Ask your data' })} icon={AskDataIcon} variant="secondary" size="sm" onClick={openAskData} data-tour="ask-data" className="mx-auto" />
-            </div>
-          ) : (
-            <>
-              <SidebarSearchButton />
-              {askDataButton}
-            </>
-          )}
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 pt-1">{renderNav(collapsed)}</div>
-        <div className="shrink-0 border-t border-border p-2">
-          {liveCall && <LiveCallCard startedAt={liveCall.started_at} rail={collapsed} />}
-          <div className={`flex items-center gap-1 ${collapsed ? 'flex-col' : ''}`}>
-            <div className={collapsed ? '' : 'min-w-0 flex-1'}>{renderAccountMenu(collapsed)}</div>
-            <IconButton label={`${collapseLabel} ([)`} icon={collapsed ? PanelLeftOpen : PanelLeftClose} variant="secondary" size="sm" onClick={toggleCollapsed} className="rtl:-scale-x-100" />
-          </div>
-        </div>
+        {renderRail(collapsed)}
       </aside>
       {/* Mobile header */}
       <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary lg:hidden print:hidden">
@@ -1082,28 +944,13 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
               animate={{ x: 0 }}
               exit={{ x: isRtl ? '100%' : '-100%' }}
               transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed start-0 top-0 z-50 flex h-full w-72 max-w-[85vw] flex-col border-e border-border bg-bg-secondary [--icon-stroke:1.5] lg:hidden"
+              className="fixed start-0 top-0 z-50 h-full w-[min(88vw,320px)] border-e border-border pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] [--icon-stroke:1.5] lg:hidden"
+              onKeyDown={(e) => { if (e.key === 'Escape') closeDrawer(); }}
             >
-              <div className="flex h-14 shrink-0 items-center justify-between px-4">
-                <Logo variant="wordmark" size={18} />
-                <IconButton
-                  label={t('nav.closeMenu')}
-                  icon={X}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setDrawerOpen(false)}
-                />
-              </div>
-              <div className="shrink-0 px-3 pb-2">
-                {canManageLocations && <LocationSwitcher onNavigate={closeDrawer} />}
-                <SidebarSearchButton />
-                {askDataButton}
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-1">{renderNav(false)}</div>
-              <div className="shrink-0 border-t border-border p-3">
-                {liveCall && <LiveCallCard startedAt={liveCall.started_at} onNavigate={closeDrawer} />}
-                {renderAccountMenu(false)}
-              </div>
+              <button type="button" autoFocus onClick={closeDrawer} className="focus-ring sr-only focus:not-sr-only focus:absolute focus:end-2 focus:top-2 focus:z-10 focus:rounded-lg focus:bg-bg-secondary focus:px-3 focus:py-2">
+                {t('nav.closeMenu')}
+              </button>
+              {renderRail(false, true)}
             </motion.aside>
           </>
         )}
