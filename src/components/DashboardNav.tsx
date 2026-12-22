@@ -982,7 +982,7 @@ function DashboardChrome({
     <NotificationsProvider>
       <WhatsNewProvider>
         <ChatUnreadProvider>
-          <div className="min-h-screen bg-bg-primary [&_svg.lucide]:[stroke-width:1.5]">
+          <div data-dash className="min-h-screen bg-bg-primary [&_svg.lucide]:[stroke-width:1.5]">
             <DashboardNav activeLabel={activeLabel} />
             <ImpersonationBanner />
             <div className="transition-[padding] duration-200 motion-reduce:transition-none lg:ps-[var(--vk-sidebar-w,15rem)] print:ps-0">
