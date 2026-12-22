@@ -584,3 +584,5 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ foote
     margin-top: 1.2em;
   }
 }
+/* Anthropic look: flat surfaces, no colour washes */
+.bg-gradient-aurora, .dark .bg-gradient-aurora, .bg-gradient-mesh, .bg-ink-glow, .bg-spectrum { background-image: none !important; }
