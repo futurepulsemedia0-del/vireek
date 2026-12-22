@@ -33,7 +33,7 @@ export const AURORA_ALPHA = { 'aurora-1': 0.22, 'aurora-2': 0.16, 'aurora-3': 0.
 // alphas scaled by this factor under `.dark` (and the solver uses the same scaled values there).
 export const AURORA_DARK_SCALE = 0.4;
 // Ink-band glow (.bg-ink-glow — the black "final CTA" section): PEAK alphas of its three pools over surface-inverse. Gated in declaredPairs.
-export const INK_GLOW_ALPHA = { 'aurora-1': 0.22, 'aurora-3': 0.22, 'cta-graphic': 0.28 }; // high-contrast themes switch the glow off in CSS
+export const INK_GLOW_ALPHA = { 'aurora-1': 0, 'aurora-3': 0, 'cta-graphic': 0 }; // high-contrast themes switch the glow off in CSS
 const AURORA_OKLCH = { 'aurora-1': [0.68, 0.11, 195], 'aurora-2': [0.76, 0.13, 165], 'aurora-3': [0.66, 0.11, 250], 'aurora-4': [0.62, 0.09, 220] }; // Teal / Mint / Azure / Mist
 
 // ---------------------------------------------------------------- surfaces & neutrals (OKLCH)
@@ -50,17 +50,17 @@ const GRAPHITE = rgbOf(INK.light); // the ink used on bright fills
 // text/fill/graphic seeds are the brand anchors; the solver only moves lightness (never hue) when needed.
 // `on` = text colour used on the family's solid fill, per theme.
 const FAMILIES = {
-  accent: { // Vireek Teal: brand + primary action
-    seed: { light: [0.72, 0.115, 195], dark: [0.76, 0.12, 192] },
-    fillSeed: { light: [0.72, 0.115, 195], dark: [0.76, 0.12, 192] },
+  accent: { // Clay: brand accent
+    seed: { light: [0.672, 0.131, 39], dark: [0.672, 0.131, 39] },
+    fillSeed: { light: [0.672, 0.131, 39], dark: [0.672, 0.131, 39] },
     on: { light: 'ink', dark: 'ink' },
-    scale: { anchorStep: 500, anchorL: 0.72 },
+    scale: { anchorStep: 500, anchorL: 0.672 },
   },
-  cta: { // Iris: live / AI signal only
-    seed: { light: [0.52, 0.22, 300], dark: [0.68, 0.17, 300] },
-    fillSeed: { light: [0.52, 0.22, 300], dark: [0.68, 0.17, 300] },
-    on: { light: 'white', dark: 'ink' },
-    scale: { anchorStep: 600, anchorL: 0.52 },
+  cta: { // Sky blue: live / AI signal only
+    seed: { light: [0.672, 0.090, 250], dark: [0.672, 0.090, 250] },
+    fillSeed: { light: [0.672, 0.090, 250], dark: [0.672, 0.090, 250] },
+    on: { light: 'ink', dark: 'ink' },
+    scale: { anchorStep: 500, anchorL: 0.672 },
   },
   success: { // Leaf
     seed: { light: [0.72, 0.17, 145], dark: [0.77, 0.18, 145] },
@@ -148,7 +148,7 @@ export function buildTheme(theme) {
 
   // text
   tok['text-primary'] = hc ? (mode === 'light' ? [0, 0, 0] : WHITE) : rgbOf(INK[mode]);
-  const nL = 225; // cool neutral hue
+  const nL = 95; // cool neutral hue
   // brand radial wash worst case (bg-gradient-mesh pools at full strength) must not reduce secondary/muted text
   const POOLS = [
     ...Object.entries(MESH_ALPHA).map(([f, a]) => { const [L, C, h] = FAMILIES[f].fillSeed[mode]; return over(oklchToRgb(L, C, h), a, tok['bg-primary']); }),
@@ -286,11 +286,11 @@ export function buildTheme(theme) {
   for (let i = 0; i < 9; i++) {
     const t = i / 8;
     const L = mode === 'light' ? 0.96 - t * 0.6 : 0.3 + t * 0.55;
-    tok[`viz-seq-${i + 1}`] = oklchToRgb(L, 0.15 * Math.sin(Math.PI * (0.15 + 0.75 * t)) + 0.015, 195);
+    tok[`viz-seq-${i + 1}`] = oklchToRgb(L, 0.13 * Math.sin(Math.PI * (0.15 + 0.75 * t)) + 0.015, 40);
   }
   for (let i = 0; i < 9; i++) {
     const d = (i - 4) / 4; // -1 .. +1 ; centre is neutral, ends are saturated and darker (light) / lighter (dark)
-    tok[`viz-div-${i + 1}`] = oklchToRgb(mode === 'light' ? 0.95 - Math.abs(d) * 0.45 : 0.3 + Math.abs(d) * 0.48, 0.15 * Math.abs(d) + 0.005, d < 0 ? 195 : 55);
+    tok[`viz-div-${i + 1}`] = oklchToRgb(mode === 'light' ? 0.95 - Math.abs(d) * 0.45 : 0.3 + Math.abs(d) * 0.48, 0.15 * Math.abs(d) + 0.005, d < 0 ? 250 : 40);
   }
   // Anthropic look (light + dark only; the high-contrast themes keep the solved values)
   if (!hc) {
@@ -309,7 +309,7 @@ export function buildTheme(theme) {
     // order: fill text graphic subtle subtle-border strong hover active
     fam('accent', L ? '#D97757 #9F4223 #C15F3C #FFF0EB #FCCBBB #8F3513 #E08766 #E69677' : '#D97757 #F69271 #D97757 #381D14 #602C1B #FFB49C #E08766 #E69677');
     fam('cta', L ? '#6A9BCC #2A5F96 #4A7DAD #EAF3FF #C1DBFF #1F4F86 #7DA9D3 #8FB6DA' : '#6A9BCC #98C4FF #6A9BCC #14263A #193F65 #B8D6FF #7DA9D3 #8FB6DA');
-    set({ 'aurora-1': '#D97757', 'aurora-2': '#E08766', 'aurora-3': '#6A9BCC', 'aurora-4': '#788C5D', 'on-accent': '#141413', 'on-cta': '#141413', 'brand-from': '#CC6B49', 'brand-to': '#CC6B49', 'on-brand': '#141413', 'viz-1': L ? '#A8390A' : '#D97757' });
+    set({ 'aurora-1': '#D97757', 'aurora-2': '#E8E6DC', 'aurora-3': '#E3DACC', 'aurora-4': '#BCD1CA', 'on-accent': '#141413', 'on-cta': '#141413', 'brand-from': '#CC6B49', 'brand-to': '#CC6B49', 'on-brand': '#141413', 'viz-1': L ? '#A8390A' : '#D97757' });
     Object.assign(tok, {
       'accent-primary': tok['accent-text'], 'accent-secondary': tok['cta-graphic'], accent: tok['accent-graphic'], border: tok['border-default'],
       'focus-ring': tok['accent-text'], 'selection-bg': tok['accent-subtle-border'], 'selection-fg': tok['text-primary'], 'glass-bg': tok['bg-secondary'],
