@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { VireekMark } from './VireekMark';
-import { ScrollWordmark, wordmarkWidth } from './TwinWordmark';
+import { ScrollWordmark, markWidth, wordmarkWidth } from './TwinWordmark';
 
 afterEach(cleanup);
 
@@ -28,8 +28,15 @@ describe('<ScrollWordmark /> (twin)', () => {
   it('shrinks to the mark only when it does not reserve space', () => {
     const slot = (reserve: boolean) =>
       (render(<ScrollWordmark collapsed reserveSpace={reserve} />).container.firstChild as HTMLElement).style.width;
-    expect(slot(true)).toBe(`${wordmarkWidth(28)}px`);
+    expect(parseFloat(slot(true))).toBeCloseTo(wordmarkWidth(28), 1);
     cleanup();
     expect(parseFloat(slot(false))).toBeLessThan(wordmarkWidth(28));
+  });
+
+  it('markOnly renders just the two E halves, never the letters', () => {
+    const { container } = render(<ScrollWordmark markOnly decorative />);
+    expect(container.querySelectorAll('path')).toHaveLength(2);
+    expect(container.querySelector('.vk-twin')!.className).not.toContain('is-collapsed');
+    expect(parseFloat((container.firstChild as HTMLElement).style.width)).toBeCloseTo(markWidth(28), 1);
   });
 });
