@@ -17,12 +17,12 @@ const subscribe = (onChange: () => void) => {
  * Header logo. Desktop: full VIREEK wordmark that folds into the mirrored-E mark when `compact`.
  * Phones and tablets: always the mark, never the name. Colour follows the surrounding text colour.
  */
-export function HeaderLogo({ compact = false }: { compact?: boolean }) {
+export function HeaderLogo({ compact = false, className = 'text-text-primary' }: { compact?: boolean; className?: string }) {
   const desktop = useSyncExternalStore(subscribe, read, () => true);
   const collapsed = !desktop || compact;
   return (
     // The slot keeps the full width on desktop so the menu never shifts while the logo folds.
-    <span className="block text-text-primary" dir="ltr" style={{ width: desktop ? 99 : 31 }}>
+    <span className={`block ${className}`} dir="ltr" style={{ width: desktop ? 99 : 31 }}>
       <span className={collapsed ? 'vk-hl is-compact' : 'vk-hl'}>
         <svg viewBox="0 0 521 116" aria-hidden="true" focusable="false">
           <g className="x">
