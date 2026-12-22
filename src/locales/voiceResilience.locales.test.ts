@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import en from './en/voiceResilience.json';
 import es from './es/voiceResilience.json';
 import fa from './fa/voiceResilience.json';
+import ar from './ar/voiceResilience.json';
+import de from './de/voiceResilience.json';
+import fr from './fr/voiceResilience.json';
+import hi from './hi/voiceResilience.json';
+import ja from './ja/voiceResilience.json';
+import zh from './zh/voiceResilience.json';
 import { DECISION_REASON_KEY, OUTCOME_KEY, wizardView, type CheckKind, type CheckStatus } from '@/lib/voiceResilience';
 
 type Tree = { [k: string]: string | Tree };
