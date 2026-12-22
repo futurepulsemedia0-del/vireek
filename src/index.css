@@ -605,3 +605,11 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ foote
 :is(div, section, article, li)[class*=' border-accent/']:not([role], [aria-selected='true'], [aria-current], [data-selected='true']) {
   border-color: rgb(var(--border-default));
 }
+/* Dashboard: no loading shapes; space is kept so content does not jump. */
+[data-dash] .vrk-skel,
+[data-dash] .vrk-topbar,
+[data-dash] .animate-pulse[class*='bg-bg-']:not(.rounded-full),
+[data-dash] .animate-pulse > [class*='bg-bg-'],
+[data-dash] .animate-spin:not(button *, a *) {
+  visibility: hidden !important;
+}
