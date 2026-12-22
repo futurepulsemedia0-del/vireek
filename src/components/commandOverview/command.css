@@ -332,7 +332,7 @@
 
 
 /* Layout concept A: one narrow centre column (≤640px even on desktop). Decision first, data second. */
-.vcc .a-col { max-inline-size: 640px; margin-inline: auto; display: grid; gap: 16px; padding-block: 16px 24px; }
+.vcc .a-col { max-inline-size: 1120px; margin-inline: auto; display: grid; gap: 16px; padding-block: 16px 24px; }
 .vcc .a-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .vcc .a-brand { font-family: var(--font-display); font-size: 24px; letter-spacing: -.02em; line-height: 1; }
 .vcc .a-biz { display: block; font-size: 13px; color: rgb(var(--text-secondary)); margin-top: 4px; }
