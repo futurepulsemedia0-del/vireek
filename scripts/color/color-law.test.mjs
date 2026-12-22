@@ -53,3 +53,17 @@ test('the law is loaded after every other theme layer', () => {
   assert.ok(at > main.indexOf("import './styles/editorial-warm.css'"));
   assert.ok(at > main.indexOf("import './styles/a11y.css'"));
 });
+
+test('petrol accent: fill and text stay readable in light and dark', () => {
+  const section = css.slice(css.indexOf('/* 8. Petrol'));
+  const blocks = [...section.matchAll(/\{([^{}]*--accent-fill:[^{}]*)\}/g)].map((m) =>
+    Object.fromEntries([...m[1].matchAll(/--([\w-]+): (\d+ \d+ \d+);/g)].map((x) => [x[1], x[2].split(' ').map(Number)])));
+  assert.equal(blocks.length, 3);
+  const light = [[250, 249, 245], [255, 255, 255], [242, 240, 233]];
+  const dark = [[20, 20, 19], [31, 30, 29], [48, 48, 46]];
+  blocks.forEach((t, i) => {
+    assert.ok(ratio(t['on-accent'], t['accent-fill']) >= 4.5);
+    assert.ok(ratio(t['on-accent'], t['accent-hover']) >= 4.5);
+    for (const surface of i === 0 ? light : dark) assert.ok(ratio(t['accent-text'], surface) >= 4.5);
+  });
+});
