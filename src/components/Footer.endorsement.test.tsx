@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn() } }));
 vi.mock('@/components/CurrencySwitcher', () => ({ CurrencySwitcher: () => null }));
 vi.mock('@/components/LanguageSwitcher', () => ({ LanguageSwitcher: () => null }));
+vi.mock('@/components/ThemeWaveToggle', () => ({ ThemeWaveToggle: () => null }));
 vi.mock('framer-motion', () => ({
   motion: new Proxy({}, { get: () => ({ children }: { children?: React.ReactNode }) => <div>{children}</div> }),
   AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
