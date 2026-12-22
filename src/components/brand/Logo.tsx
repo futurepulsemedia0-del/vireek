@@ -37,7 +37,7 @@ export interface LogoProps {
 const DEFAULT_SIZE: Record<LogoVariant, number> = { wordmark: 28, symbol: 32, lockup: 40, stacked: 96, tile: 40 };
 
 // Tiles are fixed-colour brand assets (like an app icon) and do not follow the theme.
-const TILE_FILL: Record<string, string> = { tile: '#D97757', tv: '#141413', td: '#FAF9F5' }; // Clay tile, Slate V, Ivory dot
+const TILE_FILL: Record<string, string> = { tile: '#FAF9F5', tv: '#0D0D0D', td: '#0D0D0D' }; // Clay tile, Slate V, Ivory dot
 
 function fillFor(role: LogoRole, tone: LogoTone): string {
   if (tone === 'mono') return 'currentColor';
