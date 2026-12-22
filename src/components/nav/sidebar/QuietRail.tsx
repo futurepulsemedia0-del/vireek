@@ -280,6 +280,14 @@ export function QuietRail(props: QuietRailProps) {
     return () => observer.disconnect();
   }, [fade]);
 
+  // A short window can leave the current page below the fold: bring it into view after navigation.
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, currentId]);
+
   const settings = areas.find((a) => a.id === 'settings');
   const main = areas.filter((a) => a.id !== 'settings');
   const tip = (label: string, kbd?: string) => (collapsed ? { 'data-tip': label, 'data-kbd': kbd, 'aria-label': label } : {});
@@ -455,6 +463,7 @@ export function QuietRail(props: QuietRailProps) {
             </li>
           )}
         </ul>
+        {settings && <ul className="qr-settings">{areaRow(settings)}</ul>}
       </nav>
 
       <div className="qr-foot">
@@ -466,7 +475,6 @@ export function QuietRail(props: QuietRailProps) {
             <Timer since={liveCallSince} />
           </Link>
         )}
-        {settings && <ul>{areaRow(settings)}</ul>}
         <button type="button" className="qr-item" aria-haspopup="dialog" aria-expanded={pop?.key === 'help'} onClick={(e) => togglePop('help', e.currentTarget)} {...tip(helpLabel)}>
           <RailIcon name="help" />
           <span className="qr-label">{helpLabel}</span>
