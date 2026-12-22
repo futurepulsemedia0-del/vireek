@@ -43,12 +43,11 @@
 
 .qr-grp { margin: 12px 12px 4px; font-size: 12px; font-weight: 600; color: rgb(var(--text-muted)); }
 .vk-rail .qr-tree { margin-block: 2px 4px; margin-inline-start: 22px; padding-inline-start: 8px; border-inline-start: 1px solid rgb(var(--border-default)); }
-.qr-foot .qr-tree { max-block-size: 28dvh; overflow-y: auto; }
 .qr-row { position: relative; display: flex; align-items: center; }
 .vk-rail .qr-pin, .vk-rail-pop .qr-pin { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; border: 0; border-radius: 8px; background: transparent; color: rgb(var(--graphic-muted)); cursor: pointer; }
 .vk-rail .qr-pin { position: absolute; inset-inline-end: 0; block-size: 32px; inline-size: 32px; margin-inline-end: 4px; opacity: 0; }
 .qr-row:hover > .qr-pin, .vk-rail .qr-pin:focus-visible { opacity: 1; }
-.qr-row:hover > .qr-item { padding-inline-end: 40px; }
+.qr-row:hover > .qr-item, .qr-row:focus-within > .qr-item { padding-inline-end: 40px; }
 @media (hover: none) { .qr-row > .qr-pin { display: none; } }
 .qr-fly-row { display: flex; align-items: center; gap: 4px; }
 .qr-fly-row > .qr-item { flex: 1; min-inline-size: 0; }
@@ -118,3 +117,26 @@
 /* The timer sits next to the label, not at the far edge. */
 .qr-live > .qr-label { flex: none; margin-inline-end: 20px; }
 .vk-rail .qr-item > svg:not(.qr-ic) { color: rgb(var(--graphic-muted)); stroke-width: 1.5; }
+
+/* The current workspace row in the popover is information, not a control. */
+.vk-rail-pop div.qr-item { cursor: default; }
+
+/* One scroll area for every menu group. Settings sits at its bottom when there is room. */
+.qr-nav { display: flex; flex-direction: column; }
+.qr-nav > ul { flex: none; }
+.vk-rail .qr-nav > ul:not(.qr-settings) { margin-block-end: 8px; }
+.vk-rail .qr-nav > .qr-settings { margin-block-start: auto; padding-block-start: 8px; border-block-start: 1px solid rgb(var(--border-default)); }
+
+/* Denser rows for mouse users; touch keeps 44px targets. */
+@media (pointer: fine) {
+  .vk-rail { --qr-h: 36px; }
+  .qr-top, .qr-foot { gap: 2px; }
+  .qr-nav li + li { margin-block-start: 2px; }
+}
+
+/* Very short windows (landscape phones, heavy zoom): the fixed header and footer would leave no room for the
+   menu, so the whole expanded rail scrolls. The collapsed rail stays as is: its account menu is wider than it. */
+@media (max-height: 520px) {
+  .vk-rail:not(.is-collapsed) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .vk-rail:not(.is-collapsed) > .qr-nav { flex: 1 0 auto; overflow: visible; mask-image: none; }
+}
