@@ -11,7 +11,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
-  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
@@ -577,11 +576,6 @@ function BottomButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-const scrollToTop = () => {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-};
-
 /* ------------------------------------------------------------------ */
 /*  Footer                                                             */
 /* ------------------------------------------------------------------ */
@@ -694,7 +688,7 @@ export function Footer() {
 
         {/* Preferences and legal line */}
         <div className="flex flex-col gap-3 border-t border-on-inverse/15 py-4 text-xs text-on-inverse-muted">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 md:pe-20 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6">
               <Link to="/sitemap" className={UTILITY}>
                 {t('footerLinks./sitemap', { defaultValue: 'Sitemap' })}
@@ -705,28 +699,20 @@ export function Footer() {
               <BottomButton onClick={openAccessibilityCenter}>
                 {t('footer.accessibilityPreferences', { defaultValue: 'Accessibility Preferences' })}
               </BottomButton>
-              <p className="flex min-h-touch items-center gap-2">
-                <CreditCard className="h-4 w-4 text-on-inverse-muted" aria-hidden="true" />
-                {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
-              </p>
             </div>
-            {/* md:pe-20 keeps "Back to top" clear of the floating chat launcher at the bottom-right */}
-            <div className="flex flex-wrap items-center gap-2 md:pe-20">
+            {/* md:pe-20 keeps both rows clear of the floating chat launcher at the bottom-right */}
+            <div className="flex flex-wrap items-center gap-2">
               {/* 32px pill, 44px touch target */}
               <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-on-inverse/15">
                 <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-on-inverse-muted md:!text-xs [&>option]:bg-surface-inverse [&>option]:text-on-inverse" />
               </span>
-              <span className="dark hidden text-text-primary lg:inline-flex">
+              <span className="dark inline-flex text-text-primary">
                <ThemeWaveToggle size="sm" rounded="full" />
                </span>
               <AppInstallCta
                 variant="compact"
                 className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!border-on-inverse/25 [&_a]:!bg-transparent [&_a]:!px-2.5 [&_a]:!text-xs [&_a]:!text-on-inverse-muted [&_button]:relative [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!border-on-inverse/25 [&_button]:!bg-transparent [&_button]:!px-2.5 [&_button]:!text-xs [&_button]:!text-on-inverse-muted [&_button]:after:absolute [&_button]:after:inset-x-0 [&_button]:after:-inset-y-1.5 [&_button]:after:content-[''] [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1.5 [&_a]:after:content-[''] [&_svg]:!h-3.5 [&_svg]:!w-3.5"
               />
-              <button type="button" onClick={scrollToTop} className={`${UTILITY} group/top gap-1.5 ps-4`}>
-                {t('footer.backToTop', { defaultValue: 'Back to top' })}
-                <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover/top:-translate-y-0.5" aria-hidden="true" />
-              </button>
             </div>
           </div>
 
@@ -740,9 +726,15 @@ export function Footer() {
             </div>
           )}
 
-          <p>
-            © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
-          </p>
+          <div className="flex flex-col gap-1 border-t border-on-inverse/15 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 md:pe-20">
+            <p>
+              © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
+            </p>
+            <p className="flex min-h-touch items-center gap-2">
+              <CreditCard className="h-4 w-4 text-on-inverse-muted" aria-hidden="true" />
+              {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
+            </p>
+          </div>
         </div>
       </div>
     </footer>
