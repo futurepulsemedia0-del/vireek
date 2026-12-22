@@ -1,27 +1,40 @@
 import { useState, FormEvent } from 'react';
 import { OtpEntry } from '@/components/auth/OtpEntry';
-import { AuthBanner, AuthCheck, AuthSubmitButton, AuthLegalLine, AuthLinkButton } from '@/components/auth/AuthParts';
+import { AuthBanner, AuthSubmitButton, AuthLinkButton } from '@/components/auth/AuthParts';
 import { supabase } from '@/lib/supabase';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
-import { recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
+import { markSignupAcceptance, recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
+import { TurnstileWidget, turnstileEnabled } from '@/components/auth/TurnstileWidget';
+import { takeCaptchaOptions } from '@/lib/captcha';
 import { readPartnerReferralCode, readPartnerReferralClickedAt, clearPartnerReferralCode } from '@/lib/partnerPortal';
 import { deepLinkFromSearch, readDeepLink, signupMetadata } from '@/lib/planOnboarding/intent';
 
-export function EmailOtpFlow({ mode, onCodeSent }: { mode: 'login' | 'signup'; onCodeSent?: () => void }) {
+interface EmailOtpFlowProps {
+  mode: 'login' | 'signup';
+  onCodeSent?: () => void;
+  /** Signup only: the consent checkbox lives in the parent so it also covers Google. */
+  agreed?: boolean;
+  onMissingAgreement?: () => void;
+}
+
+export function EmailOtpFlow({ mode, onCodeSent, agreed = false, onMissingAgreement }: EmailOtpFlowProps) {
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
-  const [agree, setAgree] = useState(false);
-  const [termsError, setTermsError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const signup = mode === 'signup';
 
   const send = async (address: string): Promise<{ success: boolean; error?: string }> => {
+    const captcha = takeCaptchaOptions();
+    if (turnstileEnabled && !captcha.captchaToken) {
+      return { success: false, error: 'Security check is still loading. Try again in a moment.' };
+    }
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email: address,
         options: {
           shouldCreateUser: signup,
+          ...captcha,
           emailRedirectTo: `${window.location.origin}/dashboard`,
           data: signup ? signupMetadata(deepLinkFromSearch(window.location.search) ?? readDeepLink()) : undefined,
         },
@@ -40,9 +53,9 @@ export function EmailOtpFlow({ mode, onCodeSent }: { mode: 'login' | 'signup'; o
     e.preventDefault();
     const address = email.trim().toLowerCase();
     setError('');
-    setTermsError(signup && !agree ? 'Please agree to the Terms of Service and Privacy Policy.' : '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return setError('Please enter a valid email address.');
-    if (signup && !agree) return;
+    if (signup && !agreed) return onMissingAgreement?.();
+    if (signup) markSignupAcceptance();
     setBusy(true);
     const result = await send(address);
     setBusy(false);
@@ -72,6 +85,7 @@ export function EmailOtpFlow({ mode, onCodeSent }: { mode: 'login' | 'signup'; o
     return (
       <div className="vk-form">
         <OtpEntry label="Verification code" idleHint={`Enter the 6-digit code sent to ${sentTo}`} onVerify={verify} onResend={() => send(sentTo)} />
+        <TurnstileWidget />
         <AuthLinkButton onClick={() => setSentTo('')}>Use a different email</AuthLinkButton>
       </div>
     );
@@ -86,11 +100,7 @@ export function EmailOtpFlow({ mode, onCodeSent }: { mode: 'login' | 'signup'; o
         value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
         className="w-full rounded-xl border border-border bg-bg-primary px-4 py-3"
       />
-      {signup && (
-        <AuthCheck checked={agree} onChange={setAgree} error={termsError}>
-          <AuthLegalLine />
-        </AuthCheck>
-      )}
+      <TurnstileWidget />
       <AuthSubmitButton loading={busy} disabled={false} label="Email me a code" loadingLabel="Sending…" />
     </form>
   );
