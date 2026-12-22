@@ -309,7 +309,7 @@ export function buildTheme(theme) {
     // order: fill text graphic subtle subtle-border strong hover active
     fam('accent', L ? '#D97757 #9F4223 #C15F3C #FFF0EB #FCCBBB #8F3513 #E08766 #E69677' : '#D97757 #F69271 #D97757 #381D14 #602C1B #FFB49C #E08766 #E69677');
     fam('cta', L ? '#6A9BCC #2A5F96 #4A7DAD #EAF3FF #C1DBFF #1F4F86 #7DA9D3 #8FB6DA' : '#6A9BCC #98C4FF #6A9BCC #14263A #193F65 #B8D6FF #7DA9D3 #8FB6DA');
-    set({ 'on-accent': '#141413', 'on-cta': '#141413', 'brand-from': '#CC6B49', 'brand-to': '#CC6B49', 'on-brand': '#141413', 'viz-1': L ? '#A8390A' : '#D97757' });
+    set({ 'aurora-1': '#D97757', 'aurora-2': '#E08766', 'aurora-3': '#6A9BCC', 'aurora-4': '#788C5D', 'on-accent': '#141413', 'on-cta': '#141413', 'brand-from': '#CC6B49', 'brand-to': '#CC6B49', 'on-brand': '#141413', 'viz-1': L ? '#A8390A' : '#D97757' });
     Object.assign(tok, {
       'accent-primary': tok['accent-text'], 'accent-secondary': tok['cta-graphic'], accent: tok['accent-graphic'], border: tok['border-default'],
       'focus-ring': tok['accent-text'], 'selection-bg': tok['accent-subtle-border'], 'selection-fg': tok['text-primary'], 'glass-bg': tok['bg-secondary'],
