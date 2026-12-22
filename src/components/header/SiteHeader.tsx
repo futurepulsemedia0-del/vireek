@@ -5,6 +5,7 @@ import { ArrowRight, LayoutDashboard, LogIn, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDirection } from '@/hooks/useDirection';
+import { useHeaderSurface } from '@/hooks/useHeaderSurface';
 import { SARAH_PHONE } from '@/lib/site';
 import { DesktopMegaNav } from '@/components/header/MegaMenu';
 import { MobileNav } from '@/components/header/MobileNav';
@@ -178,8 +179,8 @@ export function SiteHeader() {
   const { isRtl } = useDirection();
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(readCompact);
-  const [overFooter, setOverFooter] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const surface = useHeaderSurface(headerRef, pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
@@ -209,15 +210,6 @@ export function SiteHeader() {
       const y = window.scrollY;
       setScrolled(y > 12);
       setCompact((prev) => (y > COMPACT_ON ? true : y < COMPACT_OFF ? false : prev));
-      // Hide the header once the footer has scrolled up underneath it (pages without a footer never hide it).
-      const head = headerRef.current;
-      const footer = document.querySelector('[data-site-footer]');
-      if (head && footer) {
-        const covered = footer.getBoundingClientRect().top <= head.offsetHeight;
-        setOverFooter(covered && !head.contains(document.activeElement));
-      } else {
-        setOverFooter(false);
-      }
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -338,17 +330,14 @@ export function SiteHeader() {
     <>
       <motion.header
         ref={headerRef}
-        onFocus={() => setOverFooter(false)}
         initial={reduce ? false : { y: -24, opacity: 0 }}
-        animate={
-          overFooter && !drawerOpen
-            ? { y: '-100%', opacity: 0, transitionEnd: { visibility: 'hidden' } }
-            : { y: 0, opacity: 1, visibility: 'visible' }
-        }
-        transition={{ duration: reduce ? 0 : overFooter ? 0.25 : 0.4, ease: EASE }}
-        className={`font-nav fixed inset-x-0 top-0 z-sticky border-b transition-colors duration-300 ${
-          scrolled ? 'border-border bg-bg-primary/85 backdrop-blur-md' : 'border-border/50 bg-transparent'
-        }`}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
+        // Takes the colour and palette of whatever section is scrolled underneath it.
+        className={`font-nav fixed inset-x-0 top-0 z-sticky border-b border-transparent text-text-primary transition-colors duration-200 motion-reduce:transition-none ${
+          surface?.dark ? 'dark' : ''
+        } ${scrolled ? (surface ? '' : 'bg-bg-primary') : 'bg-transparent'}`}
+        style={scrolled && surface ? { backgroundColor: surface.color } : undefined}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div ref={rowRef} className="relative flex items-center justify-between gap-4 py-3">
