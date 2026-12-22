@@ -1,0 +1,8 @@
+.vk-hl { display: block; width: 99px; height: 22px; }
+.vk-hl.is-compact { width: 31px; }
+.vk-hl svg { display: block; width: 99px; height: 22px; max-width: none; overflow: visible; fill: currentColor; }
+.vk-hl .x { transition: opacity .28s ease .22s, transform .45s cubic-bezier(.65, 0, .35, 1); }
+.vk-hl .m { transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
+.vk-hl.is-compact .x { opacity: 0; transform: translateX(-60px); transition: opacity .16s ease, transform .45s cubic-bezier(.65, 0, .35, 1); }
+.vk-hl.is-compact .m { transform: translateX(-250px); transition-delay: .08s; }
+@media (prefers-reduced-motion: reduce) { .vk-hl * { transition: none !important; } }
