@@ -12,7 +12,7 @@ type Size = 'sm' | 'md' | 'lg';
 // TODO(vireek): the original patch exported `buttonClassName` from ui/Button.tsx. That file has since been
 // reworked and is not modified here, so the same class recipe is mirrored locally. If Button.tsx later exports
 // a shared class builder, replace this block with that import.
-const baseStyles = `focus-ring relative inline-flex items-center justify-center gap-2 rounded-xl font-semibold ${motionClass} ${pressable} ${disabledLook}`;
+const baseStyles = `focus-ring relative inline-flex items-center justify-center gap-2 rounded-full font-semibold ${motionClass} ${pressable} ${disabledLook}`;
 const sizeStyles: Record<Size, string> = {
   sm: 'px-4 py-2.5 text-sm min-h-[40px]',
   md: 'px-5 py-3 text-base min-h-[48px]',
