@@ -110,6 +110,25 @@ async function renderRoute(context, origin, route) {
   }
 }
 
+/** Copies the page's own <title> and meta description into the Open Graph / Twitter tags. */
+function syncSocialMeta(html) {
+  // Title is element text, so quotes are not escaped there; they must be inside an attribute.
+  const title = html.match(/<title>([^<]*)<\/title>/i)?.[1]?.replace(/"/g, '&quot;');
+  const description = html.match(/<meta\b[^>]*\bname="description"[^>]*\bcontent="([^"]*)"/i)?.[1];
+  const values = {
+    'og:title': title,
+    'twitter:title': title,
+    'og:description': description,
+    'twitter:description': description,
+  };
+  return Object.entries(values).reduce((out, [key, value]) => {
+    if (!value) return out;
+    const re = new RegExp(`(<meta\\b[^>]*\\b(?:property|name)="${key}"[^>]*\\bcontent=")[^"]*(")`, 'i');
+    // Function replacement: "$99" in a description must stay literal.
+    return out.replace(re, (_, open, close) => open + value + close);
+  }, html);
+}
+
 function finalize(rawHtml, route, chunks) {
   const expected = canonicalFor(route.path);
   let html = rawHtml;
@@ -117,10 +136,11 @@ function finalize(rawHtml, route, chunks) {
   const ownSeo = before.canonicals.length === 1 && before.canonicals[0] === expected;
 
   if (!ownSeo) {
-    // Page has no useSEO of its own: never ship the homepage canonical on another URL.
+    // Page has no useSEO of its own: never ship the homepage canonical or social text on another URL.
     html = html
       .replace(/(<link\b[^>]*\brel="canonical"[^>]*\bhref=")[^"]*(")/i, `$1${expected}$2`)
       .replace(/(<meta\b[^>]*\bproperty="og:url"[^>]*\bcontent=")[^"]*(")/i, `$1${expected}$2`);
+    html = syncSocialMeta(html);
   }
 
   // Preload the lazy route chunks so the client takes over without a spinner flash.
@@ -219,7 +239,7 @@ async function main() {
 
   const gaps = report.filter((r) => !r.ownSeo).map((r) => r.path);
   console.log(`[prerender] ${report.length}/${routes.length} routes in ${((Date.now() - started) / 1000).toFixed(1)}s`);
-  if (gaps.length) console.warn(`[prerender] ${gaps.length} page(s) have no useSEO of their own (canonical forced to self): ${gaps.join(', ')}`);
+  if (gaps.length) console.warn(`[prerender] ${gaps.length} page(s) have no useSEO of their own (canonical and social tags forced to self): ${gaps.join(', ')}`);
   if (failures.length) {
     for (const f of failures) console.error(`[prerender] FAILED ${f.path}: ${f.error}`);
     if (!OPTIONAL) process.exit(1);
