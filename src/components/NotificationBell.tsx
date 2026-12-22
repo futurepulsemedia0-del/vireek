@@ -136,7 +136,17 @@ function computePosition(trigger: HTMLElement): PanelPosition {
   const left = Math.max(EDGE, Math.min(ideal, vw - width - EDGE));
   const top = r.bottom + GAP;
   const maxHeight = Math.max(200, Math.min(600, vh - top - EDGE));
-  return { top, left, width, maxHeight };
+  if (!trigger.dataset.row) return { top, left, width, maxHeight };
+  // Sidebar row near the bottom of the window: open beside it, growing upwards.
+  const rtl = document.documentElement.dir === 'rtl';
+  const side = rtl ? r.left - width - GAP : r.right + GAP;
+  const height = Math.min(600, vh - EDGE * 2);
+  return {
+    top: Math.max(EDGE, Math.min(r.bottom - height, vh - height - EDGE)),
+    left: Math.max(EDGE, Math.min(side, vw - width - EDGE)),
+    width,
+    maxHeight: height,
+  };
 }
 
 function NotificationSkeleton() {
@@ -276,7 +286,7 @@ function NotificationItem({
 // The panel is portaled to <body> and positioned with `fixed` so it can never
 // be clipped by the sidebar / header it is rendered inside.
 // ---------------------------------------------------------------------
-export function NotificationBell() {
+export function NotificationBell({ row }: { row?: { label: string; collapsed: boolean } } = {}) {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const panelId = useId();
@@ -400,20 +410,31 @@ export function NotificationBell() {
       <button
         ref={triggerRef}
         type="button"
+        data-row={row ? 'true' : undefined}
         onClick={() => (open ? close() : setOpen(true))}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+        title={row?.collapsed ? row.label : undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        className={`focus-ring relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-bg-tertiary hover:text-text-primary ${
-          open ? 'bg-bg-tertiary text-text-primary' : 'text-text-secondary'
-        }`}
+        className={
+          row
+            ? 'qr-item'
+            : `focus-ring relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-bg-tertiary hover:text-text-primary ${
+                open ? 'bg-bg-tertiary text-text-primary' : 'text-text-secondary'
+              }`
+        }
       >
-        <Bell size={18} aria-hidden="true" />
+        <Bell size={row ? 20 : 18} strokeWidth={row ? 1.5 : 2} aria-hidden="true" />
+        {row && <span className="qr-label">{row.label}</span>}
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none tabular-nums text-on-danger shadow-[0_0_0_2px_rgb(var(--bg-secondary))]"
+            className={
+              row
+                ? 'qr-badge'
+                : 'absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold leading-none tabular-nums text-on-danger shadow-[0_0_0_2px_rgb(var(--bg-secondary))]'
+            }
           >
             {badge}
           </span>
