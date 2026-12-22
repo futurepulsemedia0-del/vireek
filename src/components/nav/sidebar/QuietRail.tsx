@@ -283,7 +283,10 @@ export function QuietRail(props: QuietRailProps) {
   // A short window can leave the current page below the fold: bring it into view after navigation.
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest' });
+      const page = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      // First the whole open group, then the page itself in case the group is taller than the list.
+      page?.closest('.qr-tree')?.parentElement?.scrollIntoView?.({ block: 'nearest' });
+      page?.scrollIntoView?.({ block: 'nearest' });
     });
     return () => window.cancelAnimationFrame(frame);
   }, [pathname, currentId]);
@@ -338,7 +341,12 @@ export function QuietRail(props: QuietRailProps) {
           aria-controls={open ? listId : undefined}
           aria-haspopup={collapsed ? 'dialog' : undefined}
           onClick={(e) => {
-            if (!collapsed) return toggleArea(area.id);
+            if (!collapsed) {
+              // A group opened near the bottom would unfold out of sight: scroll its pages into view.
+              const row = e.currentTarget.parentElement;
+              if (!open) window.requestAnimationFrame(() => row?.scrollIntoView?.({ block: 'nearest' }));
+              return toggleArea(area.id);
+            }
             window.clearTimeout(hover.current);
             // detail 0 = keyboard: toggle. A mouse click keeps the hover-opened flyout open.
             if (e.detail === 0) togglePop(key, e.currentTarget);
@@ -351,7 +359,11 @@ export function QuietRail(props: QuietRailProps) {
             if (!forward && !back) return;
             e.preventDefault();
             if (collapsed) { if (forward) setPop({ key, anchor: e.currentTarget }); }
-            else if (forward !== open) toggleArea(area.id);
+            else if (forward !== open) {
+              const row = e.currentTarget.parentElement;
+              if (forward) window.requestAnimationFrame(() => row?.scrollIntoView?.({ block: 'nearest' }));
+              toggleArea(area.id);
+            }
           }}
           {...tip(area.title)}
         >
