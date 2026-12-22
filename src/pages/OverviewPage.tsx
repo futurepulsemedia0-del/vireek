@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/DashboardNav';
-import { UsageAlertBanner } from '@/pages/BillingPage';
+import { UsageAlertBanner } from '@/components/billing/UsageAlertBanner';
 import { useAuth } from '@/contexts/AuthContext';
 import { WonBackCard } from '@/components/dashboard/WonBackCard';
 import { useToast } from '@/contexts/ToastContext';
