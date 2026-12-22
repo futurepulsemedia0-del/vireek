@@ -2,9 +2,9 @@ import { ArrowRight, Mic, Phone } from 'lucide-react';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { useExperiment } from '@/contexts/ExperimentContext';
 import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
-import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRADES, TRIAL } from '@/lib/homeContent';
+import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
-import { ModuleArt } from './ModuleArt';
+import { HeroLiveCall } from './HeroLiveCall';
 import { container } from './sectionStyles';
 
 const PROOF_BORDER = ['border-accent-graphic', 'border-info-graphic', 'border-success-graphic'] as const;
@@ -18,20 +18,19 @@ export function Hero() {
       <div className={`${container} grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16`}>
         <div className="text-start">
           <p className="inline-block text-sm font-medium text-text-secondary">
-            AI receptionist for {TRADES.map((t) => t.toLowerCase()).slice(0, 3).join(', ')} &amp; roofing contractors
+            AI receptionist for home service contractors
           </p>
 
           {/* The page's only H1. Rendered without an entrance animation so it paints immediately (LCP). */}
           <h1
             id="hero-heading"
-            className="mt-4 font-display text-4xl font-semibold leading-[1.08] tracking-tightest text-text-primary sm:text-5xl lg:text-[3.5rem]"
+            className="mt-4 text-balance font-display text-4xl font-semibold leading-[1.08] tracking-tightest text-text-primary sm:text-5xl lg:text-[3.5rem]"
           >
-            {headline.line1} <span className="block">{headline.line2}</span>
+            {headline.line1}
           </h1>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
-            Sarah picks up every call, even at 2 a.m., books the job on your calendar and texts the customer. You stop
-            losing work to voicemail.
+            Sarah answers every call, even at 2 a.m., books the job on your calendar and texts the customer.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" data-hero-cta>
@@ -46,7 +45,7 @@ export function Hero() {
             </ButtonLink>
             <ButtonAnchor
               href={`#${LIVE_DEMO_SECTION_ID}`}
-              variant="ink"
+              variant="secondary"
               size="lg"
               className="w-full sm:w-auto"
               onClick={() => trackHomeCta('hero_demo')}
@@ -77,7 +76,7 @@ export function Hero() {
         </div>
 
         <div className="flex justify-center lg:justify-end">
-          <ModuleArt className="max-w-lg" />
+          <HeroLiveCall />
         </div>
       </div>
     </section>
