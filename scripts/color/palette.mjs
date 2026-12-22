@@ -104,11 +104,10 @@ export function buildScale({ seed, fillSeed, scale }) {
   }
   return out;
 }
-export const NEUTRAL_SCALE = (() => {
-  const out = {};
-  for (const s of STEPS) out[s] = toHex(oklchToRgb(BASE_L[s] + (s === 50 ? 0.015 : 0), 0.006 + 0.01 * (1 - BASE_L[s]), 225));
-  return out;
-})();
+export const NEUTRAL_SCALE = {
+  50: '#FAF9F5', 100: '#F5F4ED', 200: '#E8E6DC', 300: '#D1CFC5', 400: '#B0AEA5', 500: '#87867F',
+  600: '#5E5D59', 700: '#3D3D3A', 800: '#30302E', 900: '#1F1E1D', 950: '#141413',
+};
 
 // ---------------------------------------------------------------- data-viz
 // 8 categorical colours. Slot 1 is ALWAYS the brand teal hue. Found by a maximin search: distinguishable under normal, protan,
