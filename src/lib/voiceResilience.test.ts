@@ -102,7 +102,11 @@ describe('wizard + polling', () => {
     expect(hasDialCode({ ...c })).toBe(false);
     expect(hasDialCode({ ...c, activate: '**61*+1555**20#' })).toBe(true);
     expect(errorKeyFor('Too many checks', 429)).toBe('errors.tooMany');
-    expect(errorKeyFor('x', 403)).toBe('errors.forbidden');
+    expect(errorKeyFor('That Vireek number is not on your account', 403)).toBe('errors.forbidden');
+    expect(errorKeyFor('business_number must be the phone number saved on your account', 403)).toBe('errors.forbidden');
+    expect(errorKeyFor('Forbidden', 403)).toBe('errors.noPermission');
+    expect(errorKeyFor('A test is already running for this number', 409)).toBe('errors.alreadyRunning');
+    expect(errorKeyFor('Test calls are paused', 503)).toBe('errors.paused');
     expect(errorKeyFor('not configured', 503)).toBe('errors.notConfigured');
     expect(errorKeyFor('boom <script>')).toBe('errors.generic');
   });
