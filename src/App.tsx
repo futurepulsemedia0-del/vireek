@@ -1446,11 +1446,11 @@ function AppRoutes() {
           path="/dashboard"
           element={
             <ProtectedRoute>
-            <PlanStepGate>
-              <QualificationGate>
+            <QualificationGate>
+              <PlanStepGate>
                 <DashboardPage />
-              </QualificationGate>
               </PlanStepGate>
+            </QualificationGate>
             </ProtectedRoute>
           }
         />
