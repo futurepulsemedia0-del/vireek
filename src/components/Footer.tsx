@@ -32,6 +32,7 @@ import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
 import { AppInstallCta } from '@/components/AppInstallCta';
 import { FooterLogo } from '@/components/brand/FooterLogo';
+import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
 import {
   ACCORDION_ROWS,
   CONTACT_EMAIL,
@@ -715,6 +716,9 @@ export function Footer() {
               <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-on-inverse/15">
                 <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-on-inverse-muted md:!text-xs [&>option]:bg-surface-inverse [&>option]:text-on-inverse" />
               </span>
+              <span className="dark hidden text-text-primary lg:inline-flex">
+               <ThemeWaveToggle size="sm" rounded="full" />
+               </span>
               <AppInstallCta
                 variant="compact"
                 className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!border-on-inverse/25 [&_a]:!bg-transparent [&_a]:!px-2.5 [&_a]:!text-xs [&_a]:!text-on-inverse-muted [&_button]:relative [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!border-on-inverse/25 [&_button]:!bg-transparent [&_button]:!px-2.5 [&_button]:!text-xs [&_button]:!text-on-inverse-muted [&_button]:after:absolute [&_button]:after:inset-x-0 [&_button]:after:-inset-y-1.5 [&_button]:after:content-[''] [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1.5 [&_a]:after:content-[''] [&_svg]:!h-3.5 [&_svg]:!w-3.5"
