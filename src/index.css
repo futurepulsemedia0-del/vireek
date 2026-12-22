@@ -281,6 +281,11 @@ table, th, td, time, output, input[type='number'], [data-tabular] { font-variant
   }
 }
 
+/* Scroll progress indicator (top of viewport) */
+.scroll-progress {
+  transform-origin: 0% 50%;
+}
+
 /* Site-wide focus-visible easing consistency for native form controls */
 input,
 textarea,
@@ -584,17 +589,19 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) main:has(~ foote
     margin-top: 1.2em;
   }
 }
+
 /* Anthropic look: flat surfaces, no colour washes */
 .bg-gradient-aurora, .dark .bg-gradient-aurora, .bg-gradient-mesh, .bg-ink-glow, .bg-spectrum { background-image: none !important; }
+
 /* Solid accent controls follow the charcoal / ivory button */
-.bg-accent.text-on-accent, .bg-accent-fill.text-on-accent {
-  background-color: rgb(var(--text-primary));
-  color: rgb(var(--bg-primary));
+.bg-accent.text-on-accent, .bg-accent-fill.text-on-accent { background-color: rgb(var(--text-primary)); color: rgb(var(--bg-primary)); }
+.bg-accent.text-on-accent:hover:not(:disabled), .bg-accent-fill.text-on-accent:hover:not(:disabled) { opacity: 0.9; }
+.bg-surface-inverse .bg-accent.text-on-accent, .bg-surface-inverse .bg-accent-fill.text-on-accent { background-color: rgb(var(--on-inverse)); color: rgb(var(--surface-inverse)); }
+
+/* Accent discipline: clay stays on links, controls and selected items; static text and hairlines turn neutral */
+.text-accent:is(p, span, div, h1, h2, h3, h4, h5, h6, li, dt, dd, th, td):not(a *, button *, label *, [aria-selected='true'], [aria-current], [data-selected='true'], .bg-surface-inverse *) {
+  color: rgb(var(--text-primary));
 }
-.bg-accent.text-on-accent:hover:not(:disabled),
-.bg-accent-fill.text-on-accent:hover:not(:disabled) { opacity: 0.9; }
-.bg-surface-inverse .bg-accent.text-on-accent,
-.bg-surface-inverse .bg-accent-fill.text-on-accent {
-  background-color: rgb(var(--on-inverse));
-  color: rgb(var(--surface-inverse));
+:is(div, section, article, li)[class*=' border-accent/']:not([role], [aria-selected='true'], [aria-current], [data-selected='true']) {
+  border-color: rgb(var(--border-default));
 }
