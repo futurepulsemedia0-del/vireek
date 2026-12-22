@@ -292,6 +292,30 @@ export function buildTheme(theme) {
     const d = (i - 4) / 4; // -1 .. +1 ; centre is neutral, ends are saturated and darker (light) / lighter (dark)
     tok[`viz-div-${i + 1}`] = oklchToRgb(mode === 'light' ? 0.95 - Math.abs(d) * 0.45 : 0.3 + Math.abs(d) * 0.48, 0.15 * Math.abs(d) + 0.005, d < 0 ? 195 : 55);
   }
+  // Anthropic look (light + dark only; the high-contrast themes keep the solved values)
+  if (!hc) {
+    const set = (o) => { for (const [k, v] of Object.entries(o)) tok[k] = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); };
+    const fam = (n, v) => set(Object.fromEntries(['fill', 'text', 'graphic', 'subtle', 'subtle-border', 'strong', 'hover', 'active'].map((k, i) => [`${n}-${k}`, v.split(' ')[i]])));
+    const L = mode === 'light';
+    set(L ? {
+      'bg-primary': '#FAF9F5', 'bg-secondary': '#FFFFFF', 'bg-tertiary': '#F5F4ED', 'surface-overlay': '#FFFFFF',
+      'text-primary': '#141413', 'text-secondary': '#3D3D3A', 'text-muted': '#5E5D59', 'text-placeholder': '#66655F', 'text-inverse': '#FAF9F5',
+      'border-default': '#E8E6DC', 'surface-inverse': '#141413', 'on-inverse': '#FAF9F5', 'on-inverse-muted': '#B0AEA5',
+    } : {
+      'bg-primary': '#141413', 'bg-secondary': '#1F1E1D', 'bg-tertiary': '#262624', 'surface-overlay': '#30302E',
+      'text-primary': '#FAF9F5', 'text-secondary': '#D1CFC5', 'text-muted': '#B0AEA5', 'text-placeholder': '#A3A199', 'text-inverse': '#141413',
+      'border-default': '#3D3D3A', 'surface-inverse': '#262624', 'on-inverse': '#FAF9F5', 'on-inverse-muted': '#B8B6AC',
+    });
+    // order: fill text graphic subtle subtle-border strong hover active
+    fam('accent', L ? '#D97757 #9F4223 #C15F3C #FFF0EB #FCCBBB #8F3513 #E08766 #E69677' : '#D97757 #F69271 #D97757 #381D14 #602C1B #FFB49C #E08766 #E69677');
+    fam('cta', L ? '#6A9BCC #2A5F96 #4A7DAD #EAF3FF #C1DBFF #1F4F86 #7DA9D3 #8FB6DA' : '#6A9BCC #98C4FF #6A9BCC #14263A #193F65 #B8D6FF #7DA9D3 #8FB6DA');
+    set({ 'on-accent': '#141413', 'on-cta': '#141413', 'brand-from': '#CC6B49', 'brand-to': '#CC6B49', 'on-brand': '#141413', 'viz-1': L ? '#A8390A' : '#D97757' });
+    Object.assign(tok, {
+      'accent-primary': tok['accent-text'], 'accent-secondary': tok['cta-graphic'], accent: tok['accent-graphic'], border: tok['border-default'],
+      'focus-ring': tok['accent-text'], 'selection-bg': tok['accent-subtle-border'], 'selection-fg': tok['text-primary'], 'glass-bg': tok['bg-secondary'],
+    });
+  }
+
   return { tok, meta, mode, hc };
 }
 
