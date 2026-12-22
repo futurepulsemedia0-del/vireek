@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { UsageAlertBanner } from '@/pages/BillingPage';
 import { useAuth } from '@/contexts/AuthContext';
+import { WonBackCard } from '@/components/dashboard/WonBackCard';
 import { useToast } from '@/contexts/ToastContext';
 import { useFormat } from '@/hooks/useFormat';
 import { useOverviewData, OV_ROW_CAP } from '@/hooks/useOverviewData';
@@ -115,6 +116,7 @@ export function OverviewPage() {
               <Strip c={c} mode={mode} orb={orb} number={profile?.forwarding_number ? f.phone(profile.forwarding_number) : null} ints={ints} assistant={assistant} />
               {issueKeys.length ? <ErrorBanner c={c} items={issueKeys} retrying={retrying} onRetry={() => void retry()} /> : null}
               {data.live && !isNew ? <LiveBar c={c} live={data.live} /> : null}
+              {canMoney ? <WonBackCard /> : null}
               {isNew ? <NewState c={c} steps={steps} onShowAll={simple.active ? () => { simple.setShowEverything(true); setForceActive(true); } : undefined} /> : (
                 <>
                   {data.capped ? <p className="ov-note" role="note">{t('capped', { n: fmt.nf(OV_ROW_CAP) })}</p> : null}
