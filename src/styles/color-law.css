@@ -1,0 +1,421 @@
+/*
+ * Colour law (loaded last so it wins over generated tokens, editorial-warm and per-dashboard copies).
+ *   - Text, numbers, links, primary buttons: pure black (dark theme: pure white).
+ *   - Clay is the brand colour: graphics, chart highlight, focus ring. Never text.
+ *   - Green / amber / red: status only. Blue: info icons only.
+ */
+
+/* 1. Accent and live/AI roles: ink, in every theme and contrast mode */
+html:root:root {
+  --accent-fill: 0 0 0;
+  --on-accent: 255 255 255;
+  --accent-text: 0 0 0;
+  --accent-strong: 0 0 0;
+  --accent-subtle: 242 240 233;
+  --accent-subtle-border: 209 207 197;
+  --accent-hover: 48 48 46;
+  --accent-active: 48 48 46;
+  --cta-fill: 0 0 0;
+  --on-cta: 255 255 255;
+  --cta-text: 0 0 0;
+  --cta-strong: 0 0 0;
+  --cta-subtle: 242 240 233;
+  --cta-subtle-border: 209 207 197;
+  --cta-hover: 48 48 46;
+  --cta-active: 48 48 46;
+  --accent-graphic: 193 95 60;
+  --cta-graphic: 0 0 0;
+  --accent-primary: 0 0 0;
+  --accent-secondary: 0 0 0;
+  --accent: 193 95 60;
+  --focus-ring: 159 66 35;
+  --info-text: 0 0 0;
+  --info-strong: 0 0 0;
+  --info-graphic: 0 113 227;
+  --brand-from: 0 0 0;
+  --brand-to: 0 0 0;
+  --on-brand: 255 255 255;
+  --viz-1: 61 61 58;
+  --viz-2: 168 57 10;
+  --viz-seq-1: 252 236 229;
+  --viz-seq-3: 239 190 170;
+  --viz-seq-5: 217 119 87;
+  --viz-seq-7: 159 66 35;
+  --viz-seq-9: 99 39 18;
+}
+html:root:root.dark,
+html:root:root.a11y-dark-contrast {
+  --accent-fill: 255 255 255;
+  --on-accent: 0 0 0;
+  --accent-text: 255 255 255;
+  --accent-strong: 255 255 255;
+  --accent-subtle: 48 48 46;
+  --accent-subtle-border: 90 89 84;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-fill: 255 255 255;
+  --on-cta: 0 0 0;
+  --cta-text: 255 255 255;
+  --cta-strong: 255 255 255;
+  --cta-subtle: 48 48 46;
+  --cta-subtle-border: 90 89 84;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
+  --accent-graphic: 217 119 87;
+  --cta-graphic: 255 255 255;
+  --accent-primary: 255 255 255;
+  --accent-secondary: 255 255 255;
+  --accent: 217 119 87;
+  --focus-ring: 246 146 113;
+  --info-text: 255 255 255;
+  --info-strong: 255 255 255;
+  --info-graphic: 26 149 255;
+  --brand-from: 255 255 255;
+  --brand-to: 255 255 255;
+  --on-brand: 0 0 0;
+  --viz-1: 209 207 197;
+  --viz-2: 246 146 113;
+  --viz-seq-1: 56 29 20;
+  --viz-seq-3: 113 47 24;
+  --viz-seq-5: 179 94 65;
+  --viz-seq-7: 239 148 118;
+  --viz-seq-9: 255 212 198;
+}
+
+/* 2. Neutrals: normal themes only, so the accessibility contrast modes keep their own */
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+  --bg-primary: 250 249 245;
+  --bg-secondary: 255 255 255;
+  --bg-tertiary: 242 240 233;
+  --surface-overlay: 255 255 255;
+  --text-primary: 0 0 0;
+  --text-secondary: 61 61 58;
+  --text-muted: 94 93 89;
+  --text-placeholder: 102 101 95;
+  --text-inverse: 255 255 255;
+  --border-default: 230 228 218;
+  --border: 230 228 218;
+  --border-strong: 132 130 124;
+  --selection-bg: 226 223 211;
+  --selection-fg: 0 0 0;
+}
+html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+  --bg-primary: 20 20 19;
+  --bg-secondary: 31 30 29;
+  --bg-tertiary: 48 48 46;
+  --surface-overlay: 56 56 53;
+  --text-primary: 255 255 255;
+  --text-secondary: 209 207 197;
+  --text-muted: 176 174 165;
+  --text-placeholder: 172 170 161;
+  --text-inverse: 0 0 0;
+  --border-default: 61 61 58;
+  --border: 61 61 58;
+  --border-strong: 146 144 137;
+  --selection-bg: 74 73 68;
+  --selection-fg: 255 255 255;
+}
+
+/* 3. Dashboards carry their own token copies: override them with the same values */
+html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation) {
+  --bg-primary: 250 249 245;
+  --bg-secondary: 255 255 255;
+  --bg-tertiary: 242 240 233;
+  --surface-overlay: 255 255 255;
+  --text-primary: 0 0 0;
+  --text-secondary: 61 61 58;
+  --text-muted: 94 93 89;
+  --text-placeholder: 102 101 95;
+  --text-inverse: 255 255 255;
+  --border-default: 230 228 218;
+  --border: 230 228 218;
+  --border-strong: 132 130 124;
+  --selection-bg: 226 223 211;
+  --selection-fg: 0 0 0;
+  --accent-fill: 0 0 0;
+  --on-accent: 255 255 255;
+  --accent-text: 0 0 0;
+  --accent-strong: 0 0 0;
+  --accent-subtle: 242 240 233;
+  --accent-subtle-border: 209 207 197;
+  --accent-hover: 48 48 46;
+  --accent-active: 48 48 46;
+  --cta-fill: 0 0 0;
+  --on-cta: 255 255 255;
+  --cta-text: 0 0 0;
+  --cta-strong: 0 0 0;
+  --cta-subtle: 242 240 233;
+  --cta-subtle-border: 209 207 197;
+  --cta-hover: 48 48 46;
+  --cta-active: 48 48 46;
+  --accent-graphic: 193 95 60;
+  --cta-graphic: 0 0 0;
+  --accent-primary: 0 0 0;
+  --accent-secondary: 0 0 0;
+  --accent: 193 95 60;
+  --focus-ring: 159 66 35;
+  --info-text: 0 0 0;
+  --info-strong: 0 0 0;
+  --info-graphic: 0 113 227;
+  --brand-from: 0 0 0;
+  --brand-to: 0 0 0;
+  --on-brand: 255 255 255;
+  --viz-1: 61 61 58;
+  --viz-2: 168 57 10;
+  --viz-seq-1: 252 236 229;
+  --viz-seq-3: 239 190 170;
+  --viz-seq-5: 217 119 87;
+  --viz-seq-7: 159 66 35;
+  --viz-seq-9: 99 39 18;
+}
+html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme="dark"] {
+  --bg-primary: 20 20 19;
+  --bg-secondary: 31 30 29;
+  --bg-tertiary: 48 48 46;
+  --surface-overlay: 56 56 53;
+  --text-primary: 255 255 255;
+  --text-secondary: 209 207 197;
+  --text-muted: 176 174 165;
+  --text-placeholder: 172 170 161;
+  --text-inverse: 0 0 0;
+  --border-default: 61 61 58;
+  --border: 61 61 58;
+  --border-strong: 146 144 137;
+  --selection-bg: 74 73 68;
+  --selection-fg: 255 255 255;
+  --accent-fill: 255 255 255;
+  --on-accent: 0 0 0;
+  --accent-text: 255 255 255;
+  --accent-strong: 255 255 255;
+  --accent-subtle: 48 48 46;
+  --accent-subtle-border: 90 89 84;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-fill: 255 255 255;
+  --on-cta: 0 0 0;
+  --cta-text: 255 255 255;
+  --cta-strong: 255 255 255;
+  --cta-subtle: 48 48 46;
+  --cta-subtle-border: 90 89 84;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
+  --accent-graphic: 217 119 87;
+  --cta-graphic: 255 255 255;
+  --accent-primary: 255 255 255;
+  --accent-secondary: 255 255 255;
+  --accent: 217 119 87;
+  --focus-ring: 246 146 113;
+  --info-text: 255 255 255;
+  --info-strong: 255 255 255;
+  --info-graphic: 26 149 255;
+  --brand-from: 255 255 255;
+  --brand-to: 255 255 255;
+  --on-brand: 0 0 0;
+  --viz-1: 209 207 197;
+  --viz-2: 246 146 113;
+  --viz-seq-1: 56 29 20;
+  --viz-seq-3: 113 47 24;
+  --viz-seq-5: 179 94 65;
+  --viz-seq-7: 239 148 118;
+  --viz-seq-9: 255 212 198;
+}
+@media (prefers-color-scheme: dark) {
+  html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation):not([data-theme="light"]) {
+  --bg-primary: 20 20 19;
+  --bg-secondary: 31 30 29;
+  --bg-tertiary: 48 48 46;
+  --surface-overlay: 56 56 53;
+  --text-primary: 255 255 255;
+  --text-secondary: 209 207 197;
+  --text-muted: 176 174 165;
+  --text-placeholder: 172 170 161;
+  --text-inverse: 0 0 0;
+  --border-default: 61 61 58;
+  --border: 61 61 58;
+  --border-strong: 146 144 137;
+  --selection-bg: 74 73 68;
+  --selection-fg: 255 255 255;
+  --accent-fill: 255 255 255;
+  --on-accent: 0 0 0;
+  --accent-text: 255 255 255;
+  --accent-strong: 255 255 255;
+  --accent-subtle: 48 48 46;
+  --accent-subtle-border: 90 89 84;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-fill: 255 255 255;
+  --on-cta: 0 0 0;
+  --cta-text: 255 255 255;
+  --cta-strong: 255 255 255;
+  --cta-subtle: 48 48 46;
+  --cta-subtle-border: 90 89 84;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
+  --accent-graphic: 217 119 87;
+  --cta-graphic: 255 255 255;
+  --accent-primary: 255 255 255;
+  --accent-secondary: 255 255 255;
+  --accent: 217 119 87;
+  --focus-ring: 246 146 113;
+  --info-text: 255 255 255;
+  --info-strong: 255 255 255;
+  --info-graphic: 26 149 255;
+  --brand-from: 255 255 255;
+  --brand-to: 255 255 255;
+  --on-brand: 0 0 0;
+  --viz-1: 209 207 197;
+  --viz-2: 246 146 113;
+  --viz-seq-1: 56 29 20;
+  --viz-seq-3: 113 47 24;
+  --viz-seq-5: 179 94 65;
+  --viz-seq-7: 239 148 118;
+  --viz-seq-9: 255 212 198;
+  }
+}
+
+/* 3b. Reports library themes by the .dark class, not by data-theme */
+html:root:root .vr-lib {
+  --bg-primary: 250 249 245;
+  --bg-secondary: 255 255 255;
+  --bg-tertiary: 242 240 233;
+  --surface-overlay: 255 255 255;
+  --text-primary: 0 0 0;
+  --text-secondary: 61 61 58;
+  --text-muted: 94 93 89;
+  --text-placeholder: 102 101 95;
+  --text-inverse: 255 255 255;
+  --border-default: 230 228 218;
+  --border: 230 228 218;
+  --border-strong: 132 130 124;
+  --selection-bg: 226 223 211;
+  --selection-fg: 0 0 0;
+  --accent-fill: 0 0 0;
+  --on-accent: 255 255 255;
+  --accent-text: 0 0 0;
+  --accent-strong: 0 0 0;
+  --accent-subtle: 242 240 233;
+  --accent-subtle-border: 209 207 197;
+  --accent-hover: 48 48 46;
+  --accent-active: 48 48 46;
+  --cta-fill: 0 0 0;
+  --on-cta: 255 255 255;
+  --cta-text: 0 0 0;
+  --cta-strong: 0 0 0;
+  --cta-subtle: 242 240 233;
+  --cta-subtle-border: 209 207 197;
+  --cta-hover: 48 48 46;
+  --cta-active: 48 48 46;
+  --accent-graphic: 193 95 60;
+  --cta-graphic: 0 0 0;
+  --accent-primary: 0 0 0;
+  --accent-secondary: 0 0 0;
+  --accent: 193 95 60;
+  --focus-ring: 159 66 35;
+  --info-text: 0 0 0;
+  --info-strong: 0 0 0;
+  --info-graphic: 0 113 227;
+  --brand-from: 0 0 0;
+  --brand-to: 0 0 0;
+  --on-brand: 255 255 255;
+  --viz-1: 61 61 58;
+  --viz-2: 168 57 10;
+  --viz-seq-1: 252 236 229;
+  --viz-seq-3: 239 190 170;
+  --viz-seq-5: 217 119 87;
+  --viz-seq-7: 159 66 35;
+  --viz-seq-9: 99 39 18;
+}
+html:root:root.dark .vr-lib {
+  --bg-primary: 20 20 19;
+  --bg-secondary: 31 30 29;
+  --bg-tertiary: 48 48 46;
+  --surface-overlay: 56 56 53;
+  --text-primary: 255 255 255;
+  --text-secondary: 209 207 197;
+  --text-muted: 176 174 165;
+  --text-placeholder: 172 170 161;
+  --text-inverse: 0 0 0;
+  --border-default: 61 61 58;
+  --border: 61 61 58;
+  --border-strong: 146 144 137;
+  --selection-bg: 74 73 68;
+  --selection-fg: 255 255 255;
+  --accent-fill: 255 255 255;
+  --on-accent: 0 0 0;
+  --accent-text: 255 255 255;
+  --accent-strong: 255 255 255;
+  --accent-subtle: 48 48 46;
+  --accent-subtle-border: 90 89 84;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-fill: 255 255 255;
+  --on-cta: 0 0 0;
+  --cta-text: 255 255 255;
+  --cta-strong: 255 255 255;
+  --cta-subtle: 48 48 46;
+  --cta-subtle-border: 90 89 84;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
+  --accent-graphic: 217 119 87;
+  --cta-graphic: 255 255 255;
+  --accent-primary: 255 255 255;
+  --accent-secondary: 255 255 255;
+  --accent: 217 119 87;
+  --focus-ring: 246 146 113;
+  --info-text: 255 255 255;
+  --info-strong: 255 255 255;
+  --info-graphic: 26 149 255;
+  --brand-from: 255 255 255;
+  --brand-to: 255 255 255;
+  --on-brand: 0 0 0;
+  --viz-1: 209 207 197;
+  --viz-2: 246 146 113;
+  --viz-seq-1: 56 29 20;
+  --viz-seq-3: 113 47 24;
+  --viz-seq-5: 179 94 65;
+  --viz-seq-7: 239 148 118;
+  --viz-seq-9: 255 212 198;
+}
+
+/* 4. Always-dark panels (footer, inverse bands): ink would be invisible there */
+html:root:root .bg-surface-inverse,
+html:root:root [data-site-footer] {
+  --accent-fill: 255 255 255;
+  --accent-text: 255 255 255;
+  --accent-hover: 222 220 211;
+  --cta-fill: 255 255 255;
+  --cta-text: 255 255 255;
+  --cta-hover: 222 220 211;
+  --on-accent: 0 0 0;
+  --on-cta: 0 0 0;
+  --accent-primary: 255 255 255;
+  --accent-secondary: 255 255 255;
+  --info-text: 255 255 255;
+}
+
+/* 5. Numbers are ink. Meaning stays on the icon, sign or underline */
+html:root:root :is(.stat__value, .ed-n, .mc-kv, .cv-st-v, .ov-stat__value, .delta, .ov-delta, .mc-kd b),
+html:root:root :is(.cv-st.is-urgent .cv-st-v, .ed-num.is-urgent .ed-n, .mc-kpi.is-urgent .mc-kv),
+html:root:root .tabular-nums:is(.text-success, .text-success-text, .text-warning, .text-warning-text, .text-danger, .text-danger-text, .text-info, .text-info-text):not(.bg-surface-inverse *) {
+  color: rgb(var(--text-primary));
+}
+html:root:root :is(.delta--up, .ov-delta--up) svg { color: rgb(var(--success-graphic)); }
+html:root:root :is(.delta--down, .ov-delta--down) svg { color: rgb(var(--danger-graphic)); }
+html:root:root :is(.cv-st.is-urgent .cv-st-v, .mc-kpi.is-urgent .mc-kv) {
+  text-decoration: underline 2px rgb(var(--danger-graphic));
+  text-underline-offset: 5px;
+}
+
+/* 6. "Urgent" chips used the accent role; they must stay red now that accent is ink */
+html:root:root .chip--urgent {
+  background: rgb(var(--danger-subtle));
+  border-color: rgb(var(--danger-subtle-border));
+  color: rgb(var(--danger-text));
+}
+
+/* 7. Links in running text are told apart by underline, not colour */
+html:root:root :is(main p, article, .prose) a:not([class*='bg-'], [role='button'], [role='tab']) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
