@@ -4,6 +4,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { trackEvent } from '@/lib/analytics';
 import { AuthLogo } from '@/components/auth/AuthParts';
+import { supabase } from '@/lib/supabase';
 import { markQualificationDismissed, saveQualification } from '@/lib/signupQualification';
 import {
   QUALIFICATION_QUESTIONS,
@@ -14,7 +15,10 @@ import {
 
 export function WelcomeQualifyPage() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
+  // null = not typed yet, so a name that already exists (e.g. from Google) is shown.
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const fullName = typedName ?? profile?.full_name ?? '';
   const [answers, setAnswers] = useState<QualAnswers>({});
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -38,7 +42,13 @@ export function WelcomeQualifyPage() {
       setSaving(true);
       setFailed(false);
       const payload: QualAnswers = skip ? {} : answers;
-      const ok = await saveQualification(payload, skip || !hasAnyAnswer(payload));
+      let ok = await saveQualification(payload, skip || !hasAnyAnswer(payload));
+      const name = fullName.trim();
+      if (!skip && user && name && name !== profile?.full_name) {
+        const { error } = await supabase.from('profiles').update({ full_name: name }).eq('id', user.id);
+        if (error) ok = false;
+        else await refreshProfile();
+      }
       trackEvent(skip || !hasAnyAnswer(payload) ? 'qualify_skip' : 'qualify_complete', {
         answered: Object.keys(answers).length,
         saved: ok ? 1 : 0,
@@ -57,7 +67,7 @@ export function WelcomeQualifyPage() {
       setFailed(true);
       setSaving(false);
     },
-    [answers, navigate, saving, user],
+    [answers, navigate, saving, user, fullName, profile, refreshProfile],
   );
 
   return (
@@ -104,6 +114,20 @@ export function WelcomeQualifyPage() {
           </p>
 
           <div className="mt-8 space-y-8">
+            <div>
+              <label htmlFor="qualify-name" className="mb-3 block text-sm font-semibold text-text-primary">
+                What’s your name?
+              </label>
+              <input
+                id="qualify-name"
+                type="text"
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setTypedName(e.target.value)}
+                className="focus-ring w-full rounded-xl border border-border bg-bg-secondary px-4 py-3 text-base text-text-primary"
+              />
+            </div>
+
             {QUALIFICATION_QUESTIONS.map((q) => (
               <fieldset key={q.id} className="min-w-0">
                 <legend className="mb-3 text-sm font-semibold text-text-primary">{q.title}</legend>
