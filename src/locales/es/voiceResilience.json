@@ -5,7 +5,7 @@
     "noAccess": { "title": "La resiliencia telefónica es solo para administradores de la cuenta", "description": "Pida al propietario de la cuenta acceso al perfil del negocio para cambiar cómo se atienden las llamadas cuando el asistente de IA no está disponible." },
     "loadError": "No se pudo cargar la resiliencia telefónica",
     "tabsLabel": "Secciones de resiliencia telefónica",
-    "tabs": { "status": "Estado", "settings": "Atención de respaldo", "wizard": "Red de seguridad del operador" },
+    "tabs": { "status": "Estado", "settings": "Atención de respaldo", "wizard": "Red de seguridad del operador", "drills": "Simulacros" },
     "refresh": "Actualizar"
   },
   "status": {
@@ -180,6 +180,9 @@
     "generic": "Algo salió mal. Inténtelo de nuevo.",
     "tooMany": "Demasiadas llamadas de prueba esta hora. Inténtelo más tarde.",
     "forbidden": "Ese número no está en su cuenta.",
-    "notConfigured": "Las llamadas de prueba aún no están activadas para su cuenta. Contacte con soporte."
+    "notConfigured": "Las llamadas de prueba aún no están activadas para su cuenta. Contacte con soporte.",
+    "noPermission": "Necesita acceso al perfil de empresa para hacer esto. Pídaselo al propietario de la cuenta.",
+    "alreadyRunning": "Ya hay una prueba en curso para este número. Espere a que termine.",
+    "paused": "Las llamadas de prueba están en pausa. Inténtelo más tarde."
   }
 }
