@@ -1,0 +1,7 @@
+.vk-twinmark{display:block;flex:none;overflow:visible;fill:rgb(var(--text-primary,13 13 13))}
+.vk-twinmark[role='button']{cursor:pointer}
+.vk-twinmark.is-animated path{animation:vk-twin-left .9s cubic-bezier(.2,.8,.2,1) both}
+.vk-twinmark.is-animated .vk-twinmark__right{animation-name:vk-twin-right}
+@keyframes vk-twin-left{from{transform:translateX(-42px);opacity:0}}
+@keyframes vk-twin-right{from{transform:translateX(42px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.vk-twinmark.is-animated path{animation:none}}
