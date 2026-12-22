@@ -34,6 +34,11 @@ const base: QuietRailProps = {
 const show = (props: Partial<QuietRailProps> = {}) => render(<MemoryRouter><QuietRail {...base} {...props} /></MemoryRouter>);
 
 describe('QuietRail', () => {
+  it('keeps Settings inside the scrolling menu, not in the fixed footer', () => {
+    show({ areas: [{ id: 'settings', title: 'Settings', icon: PhoneCall, home: '/dashboard/settings', current: false, pages: [] }] });
+    expect(screen.getByRole('button', { name: /Settings/ }).closest('nav')).not.toBeNull();
+  });
+
   it('shows no invented data for a new account', () => {
     show({ areas: [] });
     expect(screen.queryByText('Pinned')).toBeNull();
