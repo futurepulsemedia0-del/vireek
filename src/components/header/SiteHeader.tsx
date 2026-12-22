@@ -338,7 +338,7 @@ export function SiteHeader() {
         } ${scrolled ? (surface ? '' : 'bg-bg-primary') : 'bg-transparent'}`}
         style={scrolled && surface ? { backgroundColor: surface.color } : undefined}
       >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="mx-auto max-w-7xl px-[34px] lg:px-[48px]">
           <div ref={rowRef} className="relative flex h-16 items-center justify-between gap-4 lg:h-[5.25rem]">
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
             <div ref={logoRef} className="shrink-0">
@@ -411,7 +411,7 @@ export function SiteHeader() {
               transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
               className="font-nav fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
             >
-              <div className="flex items-center justify-between border-b border-border px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
+              <div className="flex items-center justify-between border-b border-border px-[34px] pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
                   <HeaderLogo compact />
                 </Link>
