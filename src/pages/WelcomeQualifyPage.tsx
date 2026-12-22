@@ -74,8 +74,7 @@ export function WelcomeQualifyPage() {
     <div className="flex min-h-screen flex-col bg-bg-primary">
       <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <div className="flex items-center gap-2.5">
-          <AuthLogo size="h-9 w-9" />
-          <span className="text-lg font-bold tracking-tight text-accent">Vireek</span>
+          <AuthLogo size={24} />
         </div>
         <button
           type="button"
