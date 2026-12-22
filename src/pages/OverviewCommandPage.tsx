@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { openPalette } from '@/components/GlobalSearchPalette';
-import { UsageAlertBanner } from '@/pages/BillingPage';
+import { UsageAlertBanner } from '@/components/billing/UsageAlertBanner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOverviewData } from '@/hooks/useOverviewData';
 import { useSystemHealth } from '@/hooks/useSystemHealth';
