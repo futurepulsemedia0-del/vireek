@@ -25,7 +25,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: 'default' | 'cta';
 }
 
-const baseStyles = `focus-ring relative inline-flex items-center justify-center gap-2 rounded-control font-medium ${motionClass} ${pressable} ${disabledLook}`;
+const baseStyles = `focus-ring relative inline-flex items-center justify-center gap-2 rounded-full font-medium ${motionClass} ${pressable} ${disabledLook}`;
 
 const sizeStyles: Record<ButtonSize, string> = {
   xs: 'px-2.5 py-1.5 text-xs min-h-[32px] [@media(pointer:coarse)]:min-h-[44px]',
