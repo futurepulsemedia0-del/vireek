@@ -34,8 +34,12 @@ function SarahVoiceOrb({ level, active, size }: { level: number; active: boolean
   const glow = active ? 1 + level * 0.5 : 1;
   return (
     <span className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }} aria-hidden="true">
-      <motion.span className="absolute inset-0 rounded-full bg-accent/15" animate={{ scale: glow * 1.12 }} transition={{ duration: 0.2, ease: 'easeOut' }} />
-      <motion.span className="absolute inset-[12%] rounded-full bg-accent/25" animate={{ scale: glow }} transition={{ duration: 0.2, ease: 'easeOut' }} />
+      <motion.span className={`absolute inset-0 rounded-full bg-accent/15 ${active ? '' : 'motion-safe:hidden'}`} animate={{ scale: glow * 1.12 }} transition={{ duration: 0.2, ease: 'easeOut' }} />
+      <motion.span className={`absolute inset-[12%] rounded-full bg-accent/25 ${active ? '' : 'motion-safe:hidden'}`} animate={{ scale: glow }} transition={{ duration: 0.2, ease: 'easeOut' }} />
+      {!active &&
+        [0, -0.8, -1.6].map((delay) => (
+          <span key={delay} className="absolute inset-0 hidden rounded-full bg-accent motion-safe:block motion-safe:animate-sonar" style={{ animationDelay: `${delay}s` }} />
+        ))}
       <span className="relative flex h-[56%] w-[56%] items-center justify-center rounded-full bg-accent shadow-glow-accent">
         {active ? (
           <span className="flex items-center gap-[3px]">
