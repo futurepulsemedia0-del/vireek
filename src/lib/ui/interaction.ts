@@ -59,7 +59,7 @@ export const disabledLook =
 
 export const SURFACES: Record<SurfaceKind, SurfaceRecipe> = {
   solid: {
-    rest: 'bg-text-primary text-text-inverse dark:text-bg-primary',
+    rest: 'bg-accent-fill text-on-accent',
     hover: 'hover:opacity-90',
     active: 'active:brightness-90 active:shadow-none',
     selected: 'data-[selected=true]:brightness-90',
