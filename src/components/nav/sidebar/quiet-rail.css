@@ -23,7 +23,7 @@
 .qr-top, .qr-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; flex: none; }
 .qr-top { padding: 12px 12px 8px; }
 .qr-foot { padding: 8px 12px 12px; border-block-start: 1px solid rgb(var(--border-default)); }
-.qr-nav { flex: 1; min-block-size: 0; padding: 4px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 56px; }
+.qr-nav { flex: 1; min-block-size: 0; padding: 4px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 16px; }
 .qr-nav li + li { margin-block-start: 4px; }
 
 .vk-rail .qr-item, .vk-rail-pop .qr-item {
