@@ -234,7 +234,7 @@ export function defaultDesign(docType: DocType): DocumentDesign {
   return {
     version: 1,
     page: { size: 'a4', margin: 48 },
-    theme: { primary: '#9F4223', accent: '#533AFD', text: '#141413', muted: '#73726C', font: 'helvetica', baseSize: 10 },
+    theme: { primary: '#9F4223', accent: '#0B5C75', text: '#141413', muted: '#73726C', font: 'helvetica', baseSize: 10 },
     header: {
       showLogo: true,
       logoAlign: 'left',
