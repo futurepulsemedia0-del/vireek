@@ -6,7 +6,7 @@ category: ai-receptionist
 tags: [ai-receptionist, pricing, roi]
 author: vireek-team
 publishedAt: 2026-09-07
-updatedAt: 2026-11-15
+updatedAt: 2026-12-23
 featured: false
 pillar: true
 legalReview: false
@@ -17,6 +17,9 @@ faq:
   - { q: "Are there hidden costs with an AI receptionist?", a: "Ask about overage rates beyond included minutes, extra seats or locations, setup or onboarding fees, integration charges and contract length. Put the answers in writing. Our [vendor checklist](/blog/ai-vendor-security-checklist) lists the other questions worth asking." }
   - { q: "Is the receptionist's salary the whole cost of hiring?", a: "No. Salary is the base. Payroll taxes, benefits, paid time off, training, equipment and management time are additional, and coverage still ends when the shift does." }
   - { q: "How do I know if an AI receptionist will pay for itself?", a: "Estimate your lost revenue from missed calls and compare it with the annual plan cost. The [calculator](/calculator) takes your call volume and average ticket size and shows the result." }
+  - { q: "What happens if I go over my included minutes?", a: "On Starter, Professional and Business, extra minutes are billed at $0.25 each. Enterprise is $0.20 per minute after the committed minutes. Check the [pricing page](/pricing) for current terms." }
+sources:
+  - { title: "U.S. Bureau of Labor Statistics, Occupational Outlook Handbook: Receptionists", url: "https://www.bls.gov/ooh/office-and-administrative-support/receptionists.htm" }
 ---
 
 Before comparing prices, it helps to be clear about what you are actually pricing. Answering the phone for a home service business can be handled three ways: hiring someone in-house, paying a traditional answering service or using an AI receptionist. Each has a very different cost structure, and the sticker price on any one of them only tells part of the story.
@@ -25,7 +28,7 @@ This guide walks through each option, shows how the costs behave as your call vo
 
 ## What a full-time receptionist costs
 
-Industry salary data puts the average U.S. receptionist wage at roughly $17 to $18 an hour, which works out to a base salary in the $35,000 to $45,000 range once you annualize it. That is before payroll taxes, benefits or paid time off.
+The U.S. Bureau of Labor Statistics reports a median wage for receptionists of $18.27 an hour, or $38,010 a year, as of May 2025. Pay in your market may be higher or lower. That is before payroll taxes, benefits or paid time off.
 
 What that number buys is one person covering standard business hours. It does not cover nights, weekends, lunch breaks, sick days or the after-hours emergency call that home service businesses tend to lose the most money on.
 
@@ -53,33 +56,52 @@ A human agent answers, takes a message and sends it to you. Quality depends on t
 
 Vireek's published plans are a useful reference point because the pricing is public rather than quoted case by case. At the time of writing:
 
-| Plan | Price | Included | Notes |
-|---|---|---|---|
-| Free | $0/month | 50 minutes, 1 seat, 1 location | For proving the value before spending anything |
-| Starter | $79/month | 400 minutes, 2 seats | Smart booking, SMS confirmations, 1 CRM integration |
-| Professional | $199/month | 1,500 minutes, 5 seats | Emergency detection, live dispatch, full CRM sync |
-| Business | $399/month | 4,000 minutes, up to 3 locations | Custom voice and script per location |
-| Enterprise | From $999/month | Unlimited minutes and locations | Custom-trained voice, dedicated account manager |
+| Plan | Monthly | Annual | Voice minutes | Overage | Seats and locations |
+|---|---|---|---|---|---|
+| Trial | $0 | $0 | 60 to try | None | 1 seat, 1 location |
+| Starter | $99 | $990 | 200 per month | $0.25/min | 2 seats, 1 location |
+| Professional | $249 | $2,490 | 600 per month | $0.25/min | 5 seats, 1 location |
+| Business | $549 | $5,490 | 1,500 per month | $0.25/min | 15 seats, up to 3 locations |
+| Enterprise | From $1,799 | Annual contract | 6,000 committed | $0.20/min | Custom |
 
-Professional is the plan most solo and small-crew contractors land on. Every plan answers every call, 24/7, which is the coverage gap that costs the most with a single in-house hire or a capped answering service.
+Annual billing on Starter, Professional and Business costs the same as ten months of monthly billing. Enterprise onboarding starts at $2,500, and custom voice carries a one-time setup fee.
 
-### Annualizing the plans
+### What changes between plans
 
-Monthly prices hide the annual picture. Multiply by twelve to compare with a salary.
+- **Trial** covers 24/7 call answering, voicemail-to-text, missed-call text-back, email call summaries and emergency detection with an SMS alert to the owner.
+- **Starter** adds calendar booking, an online booking page, appointment confirmations and one CRM integration.
+- **Professional** adds emergency live dispatch with warm transfer, custom after-hours routing, a dispatch board, a price book and field-service software sync.
+- **Business** adds multiple locations, role-based team access, inventory, accounting sync and advanced call analytics.
+- **Enterprise** adds SSO, audit logs, full API access, a written SLA, a DPA and a dedicated account manager.
+
+### Estimating your monthly bill with overage
+
+Minutes, not calls, drive the bill. Multiply answered calls per month by your average call length. The call length below is illustrative, so use your own.
+
+| Calls per month at 3 minutes | Minutes | Starter | Professional | Business |
+|---|---|---|---|---|
+| 60 | 180 | $99 | $249 | $549 |
+| 150 | 450 | $161.50 | $249 | $549 |
+| 300 | 900 | $274 | $324 | $549 |
+| 600 | 1,800 | $499 | $549 | $624 |
+
+A cheaper plan with overage can cost less than the next tier on minutes alone. Choose the tier by the features you need as well as the minutes.
+
+### Annualizing the options
 
 | Option | Approximate annual cost |
 |---|---|
-| Full-time receptionist (base salary only) | $35,000 to $45,000 |
+| Full-time receptionist (median base pay only) | About $38,000 |
 | Answering service (low to mid plans) | $600 to $6,000 or more, plus overage |
-| Vireek Starter | $948 |
-| Vireek Professional | $2,388 |
-| Vireek Business | $4,788 |
+| Vireek Starter, billed annually | $990 |
+| Vireek Professional, billed annually | $2,490 |
+| Vireek Business, billed annually | $5,490 |
 
-These are not like-for-like. The receptionist does work an AI does not, such as in-person tasks and relationships. The AI covers hours and volume a single hire cannot. The table shows scale, not a verdict.
+These are not like-for-like. A receptionist does work an AI does not, such as in-person tasks and relationships. Software covers hours and simultaneous calls a single hire cannot. The table shows scale, not a verdict.
 
 ## The number that actually decides the comparison
 
-None of the three options is expensive or cheap in isolation. What makes the comparison worth running is what a missed call costs your specific business. A single missed emergency job in home services is commonly worth well over $1,000, and a contractor who misses even a handful of calls a week is very likely losing more in unbooked jobs than any of these options would cost to run every month.
+None of the three options is expensive or cheap in isolation. What makes the comparison worth running is what a missed call costs your specific business. A single emergency or replacement job can be worth far more than a month of call coverage, while a small routine job may not be. Your own job values decide it.
 
 :::stat
 The right comparison is plan cost against lost revenue, not plan cost against plan cost.
@@ -89,7 +111,7 @@ If you do not know your lost revenue, measure it. Our guide to [measuring your m
 
 ### A quick break-even check
 
-Suppose a plan costs $199 a month. If your average job is worth $450 and you close half of booked visits, one additional completed job roughly covers the monthly cost. Anything above that is margin. The point is not that every business will recover that much, but that the break-even is a small number of jobs, and you can test whether you reach it.
+Suppose you are on Professional at $249 a month. If your average job is worth $450, one additional completed job covers the monthly fee. Because the fee must be paid from margin rather than revenue, run the same check with your profit per job. Anything above that is margin. The point is not that every business will recover that much, but that the break-even is a small number of jobs, and you can test whether you reach it.
 
 ## Total cost of ownership: what to ask beyond the price
 
@@ -105,7 +127,7 @@ Sticker prices rarely tell the whole story. Ask every vendor, including us, abou
 7. Can I test with real calls before committing?
 :::
 
-The Free plan exists for that last point: you can test real call handling before committing to a paid tier.
+The Trial exists for that last point: you can test call handling before committing to a paid tier.
 
 ## Which option fits which business
 
@@ -115,7 +137,7 @@ There is no single right answer. A rough guide:
 |---|---|
 | Few calls, mostly in office hours, strong front desk | Keep the receptionist; add after-hours coverage |
 | Steady calls, many after hours, small team | AI receptionist, with human escalation for emergencies |
-| Occasional calls, limited budget | Low-tier answering service or the AI free tier |
+| Occasional calls, limited budget | Low-tier answering service or an entry AI plan |
 | Large seasonal spikes | AI receptionist, because capacity does not need pre-hiring |
 | Complex calls needing judgment | Human staff, with AI handling intake and overflow |
 
@@ -136,8 +158,8 @@ Cost comparisons usually stop at the invoice, but two other effects matter. The 
 
 ## Next step
 
-If you want to see this comparison with your own numbers instead of industry averages, the [Revenue Calculator](/calculator) estimates what missed calls are costing your business based on your actual call volume and average ticket size. Then [review the plans](/pricing), and start with the Free plan if you want to hear it handle real calls first.
+If you want to see this comparison with your own numbers instead of industry averages, the [Revenue Calculator](/calculator) estimates what missed calls are costing your business based on your actual call volume and average ticket size. Then [review the plans](/pricing), and start with the Trial if you want to hear it handle real calls first.
 
 :::cta type=pricing heading="Run the numbers, then pick a plan" button="See pricing"
-Compare plans and test real call handling on the Free tier.
+Compare plans and test call handling with the Trial.
 :::
