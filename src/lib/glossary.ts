@@ -172,6 +172,83 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
       'The structured set of questions and talking points used to handle a call consistently — not necessarily word-for-word dialogue, but a defined order of information to gather, such as service needed, location, and urgency.',
     relatedLinks: [{ label: 'The anatomy of a perfect call script', href: '/blog/perfect-call-script-home-services' }],
   },
+  {
+    slug: 'token',
+    term: 'Token',
+    category: 'ai-voice',
+    definition:
+      'The small unit of text a language model reads and writes. A token can be a whole short word, part of a longer one or a punctuation mark. Model providers usually measure both limits and prices in tokens.',
+  },
+  {
+    slug: 'context-window',
+    term: 'Context Window',
+    category: 'ai-voice',
+    definition:
+      'The amount of text a model can take into account at once, including instructions, the conversation so far and its own replies. Anything outside that window is invisible to the model unless it is supplied again.',
+  },
+  {
+    slug: 'prompt',
+    term: 'Prompt',
+    category: 'ai-voice',
+    definition:
+      'The instructions and information given to a model before it answers. For a phone assistant this includes the business name, services offered, booking rules and what to do when a caller needs a person.',
+  },
+  {
+    slug: 'retrieval-augmented-generation',
+    term: 'Retrieval-Augmented Generation (RAG)',
+    category: 'ai-voice',
+    definition:
+      'A method where software first looks up relevant documents, such as a price list or service policy, and hands them to the model along with the question. The answer can then rest on current information, though it is only as good as what was retrieved.',
+  },
+  {
+    slug: 'fine-tuning',
+    term: 'Fine-Tuning',
+    category: 'ai-voice',
+    definition:
+      'Further training of an existing model on a chosen set of examples so that it picks up a particular task or style. It changes the model itself, unlike a prompt, which only changes what the model is given.',
+  },
+  {
+    slug: 'temperature',
+    term: 'Temperature',
+    category: 'ai-voice',
+    definition:
+      'A setting that controls how much a model varies its wording. Low values give steadier, more predictable replies; higher values give more variety. It does not make a model more or less knowledgeable.',
+  },
+  {
+    slug: 'tool-calling',
+    term: 'Tool Calling',
+    category: 'ai-voice',
+    definition:
+      'The ability of a model to ask software to do something, such as check a calendar or create a job, and then use the result in its reply. The software decides whether the request is allowed and carries it out.',
+  },
+  {
+    slug: 'model-context-protocol',
+    term: 'Model Context Protocol (MCP)',
+    category: 'ai-voice',
+    definition:
+      'An open standard for connecting AI applications to outside tools and data through a common interface, so each connection does not have to be built from scratch.',
+  },
+  {
+    slug: 'guardrails',
+    term: 'Guardrails',
+    category: 'ai-voice',
+    definition:
+      'Limits placed around an AI system: topics it must leave to a person, actions that need approval and checks on what it says. They reduce risk but do not remove the need to review how the system behaves.',
+  },
+  {
+    slug: 'human-in-the-loop',
+    term: 'Human in the Loop',
+    category: 'ai-voice',
+    definition:
+      'A way of working where a person reviews, approves or corrects what software proposes before it takes effect. It is most useful for decisions that are costly or hard to undo.',
+  },
+  {
+    slug: 'multimodal-ai',
+    term: 'Multimodal AI',
+    category: 'ai-voice',
+    definition:
+      'AI that works with more than one kind of input, for example a photo of equipment together with a spoken description of the noise it is making.',
+  },
 
   // ---------- Call Handling & Telephony ----------
   {
