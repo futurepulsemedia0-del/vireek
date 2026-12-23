@@ -16,7 +16,8 @@ function SEO() {
   return null;
 }
 
-const TOTAL_LESSONS = getAllLessonIds().length;
+const LESSON_IDS = getAllLessonIds();
+const TOTAL_LESSONS = LESSON_IDS.length;
 
 export function AcademyCertificatePage() {
   const { user, loading: authLoading } = useAuth();
