@@ -1,0 +1,82 @@
+/*
+ * Reference typography: final layer. Import AFTER ./color-law.css and BEFORE ./print.css.
+ * Serif (Source Serif 4) for reading and large leads, one grotesque (Vireek Sans) for titles and UI,
+ * warm ink on ivory. Removing the import restores the previous look (except the file edits made with it).
+ * Persian/Arabic/CJK keep their own native stacks and rhythm (fonts.css).
+ */
+
+/* 1. One UI sans everywhere (was DM Sans beside Vireek Sans); one reading serif (was also Newsreader). */
+:root {
+  --font-title-sans: 'Vireek Sans', 'Vireek Sans Fallback', var(--font-native);
+  --font-display: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', var(--font-native);
+}
+
+/* Dashboard skins carry their own font copies. */
+html:root:root:not(:lang(fa), :lang(ar)) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation, .vr-lib):not([lang='fa']) {
+  --font-sans: var(--font-title-sans);
+  --font-display: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, serif;
+}
+
+/* 2. Warm ink instead of pure black / white. High-contrast modes keep their own tokens. */
+html:root:root:not(.dark, .a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast),
+html:root:root:not(.dark, .a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation):not([data-theme='dark']) {
+  --text-primary: 20 20 19;
+  --accent-text: 20 20 19;
+  --accent-fill: 20 20 19;
+  --accent-primary: 20 20 19;
+  --accent-secondary: 20 20 19;
+  --accent-strong: 20 20 19;
+  --cta-text: 20 20 19;
+  --cta-fill: 20 20 19;
+  --cta-strong: 20 20 19;
+  --info-text: 20 20 19;
+  --selection-fg: 20 20 19;
+}
+html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast),
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme='dark'] {
+  --text-primary: 250 249 245;
+  --accent-text: 250 249 245;
+  --accent-fill: 250 249 245;
+  --accent-primary: 250 249 245;
+  --accent-secondary: 250 249 245;
+  --accent-strong: 250 249 245;
+  --cta-text: 250 249 245;
+  --cta-fill: 250 249 245;
+  --cta-strong: 250 249 245;
+  --info-text: 250 249 245;
+  --selection-fg: 250 249 245;
+}
+
+/* 3. Titles: bold sans with near-neutral tracking. */
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) {
+  h1:not(.font-mono, footer[data-site-footer] *, #_) { letter-spacing: -0.012em; line-height: 1.12; }
+  h2:not(.font-mono, footer[data-site-footer] *, #_) { letter-spacing: -0.008em; line-height: 1.2; }
+  h3:not(.font-mono, footer[data-site-footer] *, #_) { letter-spacing: -0.005em; line-height: 1.28; }
+  :is(h4, h5, h6):not(.font-mono, footer[data-site-footer] *, #_) { letter-spacing: 0; line-height: 1.35; }
+
+  /* 4. Large serif lead. */
+  .vk-lead:not(#_) { line-height: 1.25; letter-spacing: -0.008em; }
+}
+
+/* 5. Run-in labels ("Alignment." at the start of a paragraph, or inside a lead) are bold sans. */
+main:has(~ footer[data-site-footer]) p > strong:first-child:not(#_),
+.vk-lead strong:not(#_) {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+/* 6. Links in running text: ink, thin underline, a little air. */
+main:has(~ footer[data-site-footer]) :is(p, li) a:not([class*='bg-'], #_) {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* 7. Lists: the same rhythm as the reference. */
+main:has(~ footer[data-site-footer]) :is(ul, ol):not([class], nav *) {
+  padding-inline-start: 1.5em;
+}
+main:has(~ footer[data-site-footer]) ul:not([class], nav *) { list-style: disc; }
+main:has(~ footer[data-site-footer]) ol:not([class], nav *) { list-style: decimal; }
+main:has(~ footer[data-site-footer]) li:not([class]) + li:not([class]) { margin-top: 0.5em; }
