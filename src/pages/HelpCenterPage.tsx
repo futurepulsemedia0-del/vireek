@@ -1,449 +1,331 @@
-import { logHelpSearchMiss } from '@/lib/feedback/api';
-import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Search,
-  ChevronDown,
-  ArrowRight,
-  Mail,
-  Phone,
-  MessageCircle,
-  PhoneCall,
-  ShieldCheck,
-  BookOpen,
-  Sparkles,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { ArrowRight, BookOpen, CalendarDays, FileText, Mail, MessageCircle, Phone, Search, ShieldCheck, X } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/Button';
 import { CookieConsent } from '@/components/CookieConsent';
-import { BackButton } from '@/components/ui/BackButton';
-import { EASE, viewport } from '@/lib/motion';
+import { logHelpSearchMiss } from '@/lib/feedback/api';
+import { HELP_ARTICLES, searchHelpArticles } from '@/lib/helpArticles';
+import { HELP_CATEGORIES } from '@/lib/helpContent';
+import { highlightParts, loadRecentSearches, pushRecent, saveRecentSearches } from '@/lib/helpCenter';
+import { INDUSTRIES } from '@/lib/industries';
 import { useSEO } from '@/lib/seo';
 import { SARAH_PHONE } from '@/lib/site';
-import { INDUSTRIES } from '@/lib/industries';
-import { HELP_CATEGORIES } from '@/lib/helpContent';
-import { getHelpArticleSlug } from '@/lib/helpArticles';
 
-/* ------------------------------------------------------------------ */
-/*  Content — categories & articles live in @/lib/helpContent          */
-/* ------------------------------------------------------------------ */
+const EMAIL = 'ali@vireek.com';
+const PHONE = '+1 (650) 910-6703';
+const TOPICS = ['call forwarding', 'billing', 'invite', 'notifications', 'calendar', 'security'];
+const RESOURCES = [
+  { label: 'FAQ', text: 'Short answers before you sign up', href: '/faq', icon: BookOpen },
+  { label: 'Security', text: 'How your data is protected', href: '/security', icon: ShieldCheck },
+  { label: 'Book a demo', text: 'See Sarah handle a call', href: '/demo', icon: CalendarDays },
+  { label: 'Contact', text: 'Send our team a message', href: '/contact', icon: MessageCircle },
+];
+const BY_CATEGORY = HELP_CATEGORIES.map((c) => ({ ...c, items: HELP_ARTICLES.filter((a) => a.categoryId === c.id) }));
+const count = (n: number) => `${n} article${n === 1 ? '' : 's'}`;
 
-const SUPPORT_EMAIL = 'ali@vireek.com';
-const PHONE_DISPLAY = '+1 (650) 910-6703';
-
-const QUICK_LINKS = [
-  { label: 'Read the FAQ', href: '/faq', icon: BookOpen },
-  { label: 'Book a Demo', href: '/demo', icon: PhoneCall },
-  { label: 'Security overview', href: '/security', icon: ShieldCheck },
-  { label: 'Contact support', href: '/contact', icon: MessageCircle },
-] as const;
-
-/* ------------------------------------------------------------------ */
-/*  SEO + structured data                                              */
-/* ------------------------------------------------------------------ */
-
-function buildHelpSchema() {
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: HELP_CATEGORIES.flatMap((category) =>
-      category.articles.map((article) => ({
-        '@type': 'Question',
-        name: article.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: article.a,
-        },
-      }))
-    ),
-  };
-
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vireek.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Help Center', item: 'https://vireek.com/help' },
-    ],
-  };
-
-  return [faqSchema, breadcrumbSchema];
-}
-
-function SEO() {
+function useHubSEO() {
   useSEO({
     title: 'Help Center — Vireek Docs & Support',
-    description:
-      'Find answers about Vireek setup, call handling, billing, integrations, notifications, security, and troubleshooting — or reach our support team directly.',
+    description: 'Guides for Vireek setup, call handling, billing, integrations, security and troubleshooting.',
     canonical: 'https://vireek.com/help',
   });
-
   useEffect(() => {
-    const scripts = buildHelpSchema().map((schema) => {
-      const script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.text = JSON.stringify(schema);
-      document.head.appendChild(script);
-      return script;
+    const schemas = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Vireek Help Center',
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: HELP_ARTICLES.length,
+          itemListElement: HELP_ARTICLES.map((a, i) => ({
+            '@type': 'ListItem', position: i + 1, name: a.title, url: `https://vireek.com/help/${a.slug}`,
+          })),
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vireek.com/' },
+          { '@type': 'ListItem', position: 2, name: 'Help Center', item: 'https://vireek.com/help' },
+        ],
+      },
+    ];
+    const nodes = schemas.map((s) => {
+      const el = document.createElement('script');
+      el.type = 'application/ld+json';
+      el.text = JSON.stringify(s);
+      return document.head.appendChild(el);
     });
-    return () => {
-      scripts.forEach((script) => script.remove());
-    };
+    return () => nodes.forEach((n) => n.remove());
   }, []);
-
-  return null;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Article accordion item                                             */
-/* ------------------------------------------------------------------ */
-
-function HelpArticleItem({
-  question,
-  answer,
-  href,
-  id,
-  isOpen,
-  onToggle,
-}: {
-  question: string;
-  answer: string;
-  href?: string;
-  id: string;
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  const panelId = `${id}-panel`;
-  const buttonId = `${id}-button`;
-
+function Mark({ text, query }: { text: string; query: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-bg-secondary/90 shadow-card transition-colors dark:shadow-card-dark">
-      <h3>
-        <button
-          id={buttonId}
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={panelId}
-          onClick={onToggle}
-          className="focus-ring flex w-full items-center justify-between gap-5 rounded-2xl px-5 py-5 text-left sm:px-6"
-        >
-          <span className="text-base font-semibold leading-7 text-text-primary sm:text-lg">{question}</span>
-          <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-              isOpen ? 'border-accent/30 bg-accent/10 text-accent' : 'border-border bg-bg-tertiary text-text-secondary'
-            }`}
-          >
-            <ChevronDown className={`h-5 w-5 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
-          </span>
-        </button>
-      </h3>
-      <AnimatePresence initial={false}>
-        {isOpen && (
-          <motion.div
-            id={panelId}
-            role="region"
-            aria-labelledby={buttonId}
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.24, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <p className="px-5 pb-3 text-base leading-8 text-text-secondary sm:px-6">{answer}</p>
-            {href && (
-              <Link
-                to={href}
-                className="focus-ring mx-5 mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent hover:underline sm:mx-6"
-              >
-                Open full article <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <>
+      {highlightParts(text, query).map((p, i) =>
+        p.match ? <mark key={i} className="rounded-sm bg-accent/15 text-inherit">{p.text}</mark> : <span key={i}>{p.text}</span>,
+      )}
+    </>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/*  Main page                                                           */
-/* ------------------------------------------------------------------ */
 
 export function HelpCenterPage() {
-  const [query, setQuery] = useState('');
-  const [openItem, setOpenItem] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>(HELP_CATEGORIES[0].id);
+  useHubSEO();
+  const { hash } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q') ?? '';
+  const setQuery = (value: string) =>
+    setParams(value ? { q: value } : {}, { replace: true, preventScrollReset: true });
+  const resultsRef = useRef<HTMLUListElement>(null);
+  const [recent, setRecent] = useState(loadRecentSearches);
+  const [active, setActive] = useState(HELP_CATEGORIES[0].id);
+  const input = useRef<HTMLInputElement>(null);
+  const q = query.trim();
+  const searching = q.length >= 2;
+  const results = useMemo(() => (searching ? searchHelpArticles(q, HELP_ARTICLES.length) : []), [q, searching]);
 
-  const normalizedQuery = query.trim().toLowerCase();
-
-  const filteredCategories = useMemo(() => {
-    if (!normalizedQuery) return HELP_CATEGORIES;
-
-    return HELP_CATEGORIES.map((category) => ({
-      ...category,
-      articles: category.articles.filter(
-        (article) =>
-          article.q.toLowerCase().includes(normalizedQuery) ||
-          article.a.toLowerCase().includes(normalizedQuery) ||
-          category.name.toLowerCase().includes(normalizedQuery)
-      ),
-    })).filter((category) => category.articles.length > 0);
-  }, [normalizedQuery]);
-
-  const totalResults = useMemo(
-    () => filteredCategories.reduce((sum, category) => sum + category.articles.length, 0),
-    [filteredCategories]
-  );
-    useEffect(() => {
-    if (normalizedQuery.length < 3 || totalResults > 0) return;
-    const t = window.setTimeout(() => void logHelpSearchMiss(normalizedQuery).catch(() => undefined), 1500);
-    return () => window.clearTimeout(t);
-  }, [normalizedQuery, totalResults]);
-
-  const scrollToCategory = (id: string) => {
-    setActiveCategory(id);
+  const jump = (id: string) => {
     const el = document.getElementById(id);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 104;
-      window.scrollTo({ top, behavior: 'smooth' });
-    }
+    if (!el) return;
+    setActive(id);
+    window.history.replaceState(window.history.state, '', `#${id}`);
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 104, behavior: 'smooth' });
   };
+
+  const remember = () => {
+    if (!searching) return;
+    const next = pushRecent(recent, q);
+    setRecent(next);
+    saveRecentSearches(next);
+  };
+
+  const moveFocus = (e: ReactKeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const links = Array.from(resultsRef.current?.querySelectorAll('a') ?? []);
+    if (!links.length) return;
+    e.preventDefault();
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    const next = e.key === 'ArrowDown' ? Math.min(at + 1, links.length - 1) : at - 1;
+    (next < 0 ? input.current : links[next])?.focus();
+  };
+
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>('[aria-label="Help Center categories"]');
+    const item = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (nav && item) nav.scrollTo?.({ left: item.offsetLeft - 24 });
+  }, [active, searching]);
+
+  const clearRecent = () => {
+    setRecent([]);
+    saveRecentSearches([]);
+  };
+
+  useEffect(() => {
+    if (searching || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((entry) => entry.isIntersecting);
+        if (hit) setActive(hit.target.id);
+      },
+      { rootMargin: '-120px 0px -65% 0px' },
+    );
+    HELP_CATEGORIES.forEach((c) => {
+      const el = document.getElementById(c.id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [searching]);
+
+  useEffect(() => {
+    const id = hash.slice(1);
+    if (HELP_CATEGORIES.some((c) => c.id === id)) jump(id);
+  }, [hash]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key !== '/' || t.matches('input, textarea, select') || t.isContentEditable) return;
+      e.preventDefault();
+      input.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    if (q.length < 3 || results.length > 0) return;
+    const t = window.setTimeout(() => void logHelpSearchMiss(q.toLowerCase()).catch(() => undefined), 1500);
+    return () => window.clearTimeout(t);
+  }, [q, results.length]);
+
+  const chips = recent.length ? recent : TOPICS;
 
   return (
     <>
-      <SEO />
       <Header />
-      <main className="min-h-screen overflow-hidden bg-bg-primary pt-24">
-        {/* Hero + search */}
-        <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24 lg:py-28">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-8">
-              <BackButton />
-            </div>
-            <div className="text-center">
-              <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: EASE }}>
-                <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-bg-secondary/80 px-4 py-2 text-sm font-semibold text-text-secondary shadow-sm backdrop-blur">
-                  <Sparkles className="h-4 w-4 text-accent" />
-                  Help Center &amp; Docs
-                </div>
-                <h1 className="text-balance text-5xl font-extrabold tracking-tight text-text-primary sm:text-6xl lg:text-7xl">
-                  How can we help?
-                </h1>
-                <p className="mx-auto mt-6 max-w-3xl text-xl leading-8 text-text-secondary sm:text-2xl">
-                  Search setup guides, dashboard how-tos, billing answers, and security details — or reach our team
-                  directly.
-                </p>
-
-                {/* Search */}
-                <div className="mx-auto mt-10 max-w-2xl">
-                  <div className="group relative flex items-center rounded-2xl border border-border bg-bg-secondary shadow-card transition-colors focus-within:border-accent/50 dark:shadow-card-dark">
-                    <Search className="ml-5 h-5 w-5 shrink-0 text-graphic-muted group-focus-within:text-accent" />
-                    <input
-                      type="text"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search for call forwarding, billing, notifications…"
-                      aria-label="Search the Help Center"
-                      className="w-full bg-transparent py-4 pl-3 pr-5 text-base text-text-primary placeholder:text-text-placeholder focus:outline-none"
-                    />
-                  </div>
-                  {normalizedQuery && (
-                    <p className="mt-3 text-sm text-text-secondary" role="status">
-                      {totalResults > 0
-                        ? `${totalResults} article${totalResults === 1 ? '' : 's'} matching "${query.trim()}"`
-                        : `No articles matching "${query.trim()}" — try a different term or contact support below.`}
-                    </p>
-                  )}
-                </div>
-
-                {/* Quick links */}
-                <div className="mx-auto mt-8 flex max-w-3xl flex-wrap items-center justify-center gap-3">
-                  {QUICK_LINKS.map(({ label, href, icon: Icon }) => (
-                    <Link
-                      key={href}
-                      to={href}
-                      className="focus-ring inline-flex items-center gap-2 rounded-xl border border-border bg-bg-secondary/80 px-4 py-2.5 text-sm font-semibold text-text-secondary backdrop-blur transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent"
-                    >
-                      <Icon className="h-4 w-4" />
-                      {label}
-                    </Link>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* Category nav + articles */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.85fr_1.5fr]">
-            <aside className="lg:sticky lg:top-28 lg:self-start">
-              <div className="rounded-3xl border border-border bg-bg-secondary p-6 shadow-card dark:shadow-card-dark">
-                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">Browse by topic</p>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-primary">Jump to a category</h2>
-                <nav className="mt-6 flex flex-col gap-1.5" aria-label="Help Center categories">
-                  {HELP_CATEGORIES.map((category) => {
-                    const Icon = category.icon;
-                    const isActive = activeCategory === category.id && !normalizedQuery;
-                    return (
-                      <button
-                        key={category.id}
-                        type="button"
-                        onClick={() => scrollToCategory(category.id)}
-                        className={`focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
-                          isActive
-                            ? 'bg-accent/10 text-accent'
-                            : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        {category.name}
-                      </button>
-                    );
-                  })}
-                </nav>
-                <div className="mt-6 border-t border-border pt-6">
-                  <p className="text-sm font-semibold text-text-primary">Still stuck?</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-                    Our team typically replies within one business day.
-                  </p>
-                  <a
-                    href={`mailto:${SUPPORT_EMAIL}`}
-                    className="focus-ring mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline"
-                  >
-                    <Mail className="h-4 w-4" />
-                    {SUPPORT_EMAIL}
-                  </a>
-                </div>
-              </div>
-            </aside>
-
-            <div className="space-y-10">
-              {filteredCategories.length === 0 && (
-                <div className="rounded-3xl border border-border bg-bg-secondary p-10 text-center shadow-card dark:shadow-card-dark">
-                  <p className="text-lg font-semibold text-text-primary">No matching articles</p>
-                  <p className="mt-2 text-text-secondary">
-                    Try a shorter search term, or{' '}
-                    <Link to="/contact" className="text-accent hover:underline">
-                      contact support
-                    </Link>{' '}
-                    directly.
-                  </p>
-                </div>
+      <main className="min-h-screen bg-bg-primary pt-24 text-text-primary">
+        <section className="border-b border-border px-6 py-14 sm:py-20">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="text-balance font-display text-5xl tracking-tight sm:text-6xl">How can we help?</h1>
+            <p className="mt-4 text-lg text-text-secondary">
+              {count(HELP_ARTICLES.length)} on setup, calls, billing and more.
+            </p>
+            <div className="mt-8 flex items-center gap-3 rounded-2xl border border-border bg-bg-secondary px-5 shadow-card focus-within:border-accent focus-within:shadow-ring-accent-soft dark:shadow-card-dark">
+              <Search aria-hidden className="h-5 w-5 shrink-0 text-accent" />
+              <input
+                ref={input}
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') remember();
+                  if (e.key === 'Escape') setQuery('');
+                  moveFocus(e);
+                }}
+                aria-label="Search the Help Center"
+                placeholder="Describe your issue…"
+                className="w-full bg-transparent py-5 text-lg placeholder:text-text-placeholder focus:outline-none"
+              />
+              {query ? (
+                <button type="button" aria-label="Clear search" onClick={() => setQuery('')} className="focus-ring rounded-lg p-2">
+                  <X aria-hidden className="h-4 w-4" />
+                </button>
+              ) : (
+                <kbd aria-hidden className="hidden rounded-md border border-border px-2 py-0.5 text-sm text-text-secondary sm:block">/</kbd>
               )}
-
-              {filteredCategories.map((category, categoryIndex) => {
-                const Icon = category.icon;
-                return (
-                  <motion.section
-                    key={category.id}
-                    id={category.id}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={viewport}
-                    transition={{ duration: 0.45, ease: EASE, delay: Math.min(categoryIndex * 0.06, 0.24) }}
-                    className="scroll-mt-28"
-                  >
-                    <div className="mb-5 flex items-start gap-4">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent/20 bg-accent/10 text-accent">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h2 className="text-2xl font-bold tracking-tight text-text-primary">{category.name}</h2>
-                        <p className="mt-1 text-base leading-7 text-text-secondary">{category.description}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      {category.articles.map((article, articleIndex) => {
-                        const id = `${category.id}-${articleIndex}`;
-                        const slug = getHelpArticleSlug(article);
-                        return (
-                          <HelpArticleItem
-                            key={article.q}
-                            id={id}
-                            question={article.q}
-                            answer={article.a}
-                            href={slug ? `/help/${slug}` : undefined}
-                            isOpen={openItem === id}
-                            onToggle={() => setOpenItem(openItem === id ? null : id)}
-                          />
-                        );
-                      })}
-                    </div>
-                  </motion.section>
-                );
-              })}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+              <span className="text-text-secondary">{recent.length ? 'Recent' : 'Try searching'}</span>
+              {chips.map((t) => (
+                <button key={t} type="button" onClick={() => setQuery(t)} className="focus-ring min-h-9 rounded-full border border-border bg-bg-secondary px-3.5 hover:border-accent hover:text-accent">
+                  {t}
+                </button>
+              ))}
+              {recent.length > 0 && (
+                <button type="button" onClick={clearRecent} className="focus-ring min-h-9 rounded-lg px-2 text-text-secondary underline">
+                  Clear history
+                </button>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Industry-specific guides */}
-        <section className="px-6 pb-4 pt-4">
-          <div className="mx-auto max-w-7xl rounded-[2rem] border border-border bg-bg-secondary p-8 shadow-card dark:shadow-card-dark sm:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">By industry</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-              Looking for trade-specific guidance?
-            </h2>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-text-secondary">
-              Each industry page covers the exact call scenarios, qualifying questions, and setup tips for that trade.
+        {searching ? (
+          <section className="mx-auto max-w-3xl px-6 py-12">
+            <p role="status" className="mb-4 text-sm text-text-secondary">
+              {count(results.length)} matching "{q}"
             </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {INDUSTRIES.map((industry) => {
-                const Icon = industry.icon;
-                return (
-                  <Link
-                    key={industry.slug}
-                    to={`/industries/${industry.slug}`}
-                    className="focus-ring group flex items-center gap-3 rounded-xl border border-border bg-bg-tertiary/60 p-4 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/20 bg-accent/10 text-accent">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-text-primary">{industry.name}</span>
-                      <span className="block truncate text-xs text-text-secondary">{industry.tagline}</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-graphic-muted transition-all group-hover:translate-x-0.5 group-hover:text-accent" />
-                  </Link>
-                );
-              })}
+            {results.length ? (
+              <ul ref={resultsRef} onKeyDown={moveFocus} aria-label="Search results" className="divide-y divide-border rounded-2xl border border-border bg-bg-secondary">
+                {results.map((a) => (
+                  <li key={a.slug}>
+                    <Link to={`/help/${a.slug}`} onClick={remember} className="focus-ring flex gap-4 p-5 hover:bg-bg-tertiary">
+                      <FileText aria-hidden="true" className="mt-1 h-5 w-5 shrink-0 text-accent" />
+                      <span>
+                        <span className="block font-semibold"><Mark text={a.title} query={q} /></span>
+                        <span className="mt-1 line-clamp-2 block text-sm text-text-secondary"><Mark text={a.excerpt} query={q} /></span>
+                        <span className="mt-2 block text-xs text-text-secondary">{a.categoryName}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-2xl border border-border bg-bg-secondary p-10 text-center">
+                <h2 className="text-xl font-semibold">No matching articles</h2>
+                <p className="mt-2 text-text-secondary">
+                  Try fewer words, <Link to="/contact" className="font-semibold text-accent underline">contact support</Link>, or{' '}
+                  <a href={`mailto:${EMAIL}?subject=${encodeURIComponent(`Help: ${q}`)}`} className="font-semibold text-accent underline">
+                    email us this question
+                  </a>.
+                </p>
+              </div>
+            )}
+          </section>
+        ) : (
+          <>
+            <section aria-label="Topics" className="mx-auto grid max-w-6xl gap-px px-6 pt-12 sm:grid-cols-2 lg:grid-cols-3">
+              {BY_CATEGORY.map(({ id, name, description, icon: Icon, items }) => (
+                <button key={id} type="button" onClick={() => jump(id)} className="focus-ring group flex gap-4 rounded-2xl p-5 text-start hover:bg-bg-secondary hover:shadow-card">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold group-hover:text-accent">{name}</span>
+                    <span className="mt-1 block text-sm leading-6 text-text-secondary">{description}</span>
+                    <span className="mt-1 block text-xs text-text-secondary">{count(items.length)}</span>
+                  </span>
+                </button>
+              ))}
+            </section>
+
+            <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-10 px-6 py-16 lg:grid-cols-[15rem_minmax(0,1fr)]">
+              <nav aria-label="Help Center categories" className="sticky top-20 z-10 -mx-6 flex overflow-x-auto bg-bg-primary px-6 py-2 lg:top-28 lg:mx-0 lg:block lg:self-start lg:overflow-visible lg:p-0">
+                {BY_CATEGORY.map((c) => (
+                  <button key={c.id} type="button" onClick={() => jump(c.id)} aria-current={active === c.id || undefined} className="focus-ring block min-h-11 shrink-0 whitespace-nowrap border-b-2 border-border px-4 py-2.5 text-start text-sm lg:w-full lg:whitespace-normal lg:border-b-0 lg:border-s-2 text-text-secondary hover:text-text-primary aria-[current]:border-accent aria-[current]:font-semibold aria-[current]:text-accent">
+                    {c.name}
+                  </button>
+                ))}
+              </nav>
+              <div className="space-y-14">
+                {BY_CATEGORY.map((c) => (
+                  <section key={c.id} id={c.id} className="scroll-mt-28">
+                    <h2 className="font-display text-3xl tracking-tight">{c.name}</h2>
+                    <ul aria-label={`${c.name} articles`} className="mt-4 grid gap-x-8 border-t border-border md:grid-cols-2">
+                      {c.items.map((a) => (
+                        <li key={a.slug} className="border-b border-border">
+                          <Link to={`/help/${a.slug}`} className="focus-ring flex min-h-14 items-center gap-3 py-3 text-[0.95rem] hover:text-accent">
+                            <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-accent" />
+                            {a.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        <section className="border-t border-border px-6 py-14">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="font-display text-3xl">Guides by trade</h2>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {INDUSTRIES.map(({ slug, name, icon: Icon }) => (
+                <Link key={slug} to={`/industries/${slug}`} className="focus-ring flex min-h-11 items-center gap-2 rounded-xl border border-border bg-bg-secondary px-4 text-sm hover:border-accent">
+                  <Icon aria-hidden className="h-4 w-4 text-accent" /> {name}
+                </Link>
+              ))}
+            </div>
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {RESOURCES.map(({ label, text, href, icon: Icon }) => (
+                <Link key={href} to={href} className="focus-ring rounded-2xl border border-border bg-bg-secondary p-5 hover:border-accent">
+                  <Icon aria-hidden className="h-5 w-5 text-accent" />
+                  <span className="mt-4 block font-semibold">{label}</span>
+                  <span className="mt-1 block text-sm text-text-secondary">{text}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Contact support CTA */}
-        <section className="px-6 py-16 sm:py-20">
-          <div className="mx-auto max-w-5xl rounded-[2rem] border border-border bg-bg-secondary p-8 text-center shadow-card dark:shadow-card-dark sm:p-12">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">Can&apos;t find your answer?</p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-              Talk to a real person on our team.
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-text-secondary">
-              Email, call, or send us a message — we&apos;ll help you get Sarah set up and answering calls correctly.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Link to="/contact">
-                <Button variant="primary" size="lg">
-                  Contact Support
-                </Button>
+        <section className="px-6 pb-20">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 rounded-3xl bg-text-primary p-8 text-bg-primary sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 className="font-display text-3xl">Still stuck? Talk to our team.</h2>
+              <p className="mt-2 opacity-80">We typically reply within one business day.</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link to="/contact" className="focus-ring flex min-h-12 items-center justify-center gap-2 rounded-xl bg-bg-primary px-6 font-semibold text-text-primary">
+                Contact support <ArrowRight aria-hidden className="h-4 w-4" />
               </Link>
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="focus-ring inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:text-accent"
-              >
-                <Mail className="h-4 w-4" />
-                {SUPPORT_EMAIL}
-              </a>
-              <a
-                href={SARAH_PHONE}
-                className="focus-ring inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-text-primary transition-colors hover:text-accent"
-              >
-                <Phone className="h-4 w-4" />
-                {PHONE_DISPLAY}
-              </a>
+              <a href={`mailto:${EMAIL}`} className="focus-ring flex min-h-12 items-center gap-2 px-3"><Mail aria-hidden className="h-4 w-4" />{EMAIL}</a>
+              <a href={SARAH_PHONE} className="focus-ring flex min-h-12 items-center gap-2 px-3"><Phone aria-hidden className="h-4 w-4" />{PHONE}</a>
             </div>
           </div>
         </section>
