@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { AuthShell, AuthBanner, AuthDivider, GoogleButton, AuthHead, AuthFoot, AuthLinkButton, AuthCheck, AuthLegalLine } from '@/components/auth/AuthParts';
 import { EmailOtpFlow } from '@/components/auth/EmailOtpFlow';
 import { markSignupAcceptance } from '@/lib/legalAcceptanceApi';
+import { fetchQualificationStatus } from '@/lib/signupQualification';
+import { QUALIFICATION_ROUTE } from '@/lib/signupQualificationCore';
 import { consumePostAuthRedirect, peekPostAuthPath } from '@/lib/inviteRedirect';
 import { deepLinkFromSearch, saveDeepLink } from '@/lib/planOnboarding/intent';
 
@@ -28,7 +30,14 @@ export function SignupPage() {
   useEffect(() => {
     if (loading || !session) return;
     const fastPath = codeSent.current && !peekPostAuthPath() && import.meta.env.VITE_FIRST_CALL_FASTPATH === 'true';
-    navigate(fastPath ? '/onboarding/first-call' : consumePostAuthRedirect(), { replace: true });
+    if (!fastPath) {
+      navigate(consumePostAuthRedirect(), { replace: true });
+      return;
+    }
+    // The setup questions come before the first call.
+    void fetchQualificationStatus(session.user.id).then((status) => {
+      navigate(status === 'pending' ? QUALIFICATION_ROUTE : '/onboarding/first-call', { replace: true });
+    });
   }, [session, loading, navigate]);
 
   const handleGoogleSignUp = async () => {
