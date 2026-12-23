@@ -234,6 +234,9 @@
     "signedOut": "تم تسجيل الخروج بنجاح.",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
+    "closeAccount": "إغلاق قائمة الحساب",
+    "overviewStyle": "نمط النظرة العامة",
+    "mobile": {"overview": "نظرة عامة", "jobs": "المهام", "calls": "المكالمات", "inbox": "الوارد", "menu": "القائمة", "bottomNavigation": "التنقل عبر الجوال"},
     "mainNavigation": "التنقل الرئيسي"
   },
   "account": {
