@@ -1,21 +1,11 @@
-/* Quiet Rail: the dashboard sidebar. Tokens are scoped here; delete the two token blocks to follow the app palette. */
+/* Quiet Rail: the dashboard sidebar. Colours come from the app palette (src/styles/color-law.css). */
 .vk-rail, .vk-rail-pop {
-  --bg-primary: 250 249 245; --bg-secondary: 255 255 255; --bg-tertiary: 240 238 230;
-  --text-primary: 20 20 19; --text-secondary: 87 86 79; --text-muted: 108 106 101; --graphic-muted: 132 130 124;
-  --border-default: 232 230 220; --border-strong: 134 132 126;
-  --accent-fill: 217 119 87; --accent-text: 159 66 35; --accent-subtle: 255 240 235; --accent-subtle-border: 252 203 187;
-  --cta-fill: 83 58 253; --cta-text: 76 43 242; --cta-subtle: 240 243 255; --focus-ring: 159 66 35;
   --qr-h: 44px;
   color: rgb(var(--text-primary));
   font: 500 13px/1.2 var(--font-title-sans);
 }
 .dark .vk-rail, .dark .vk-rail-pop {
   box-shadow: none;
-  --bg-primary: 20 20 19; --bg-secondary: 37 37 35; --bg-tertiary: 52 52 49;
-  --text-primary: 250 249 245; --text-secondary: 193 192 182; --text-muted: 176 175 168; --graphic-muted: 148 147 140;
-  --border-default: 83 83 79; --border-strong: 146 144 137;
-  --accent-text: 255 176 150; --accent-subtle: 69 35 24; --accent-subtle-border: 127 66 46;
-  --cta-fill: 110 113 255; --cta-text: 176 186 255; --cta-subtle: 39 43 73; --focus-ring: 255 176 150;
 }
 .vk-rail { display: flex; flex-direction: column; block-size: 100%; min-block-size: 0; background: rgb(var(--bg-secondary)); }
 .vk-rail :focus-visible, .vk-rail-pop :focus-visible { outline: 2px solid rgb(var(--focus-ring)); outline-offset: 2px; }
