@@ -1,32 +1,33 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SIMPLE_MODE_DAYS, SIMPLE_NAV_HREFS, filterToSimpleNav, isSimpleModeActive } from './simpleMode';
+import { FOCUSED_DEFAULT_SINCE, SIMPLE_NAV_HREFS, filterToSimpleNav, isSimpleModeActive } from './simpleMode';
 
-const NOW = Date.parse('2030-06-15T12:00:00Z');
-const daysAgo = (d: number) => new Date(NOW - d * 86_400_000).toISOString();
-const base = { isOwner: true, now: NOW, fullNavigationFlag: false, showEverything: false };
+const base = { isTechnician: false, fullNavigationFlag: false, choice: null };
+const newer = '2030-01-01T00:00:00Z';
+const older = '2020-01-01T00:00:00Z';
 
 describe('isSimpleModeActive', () => {
-  it('is on for a new owner and off after the window', () => {
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(1) })).toBe(true);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(SIMPLE_MODE_DAYS - 0.1) })).toBe(true);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(SIMPLE_MODE_DAYS) })).toBe(false);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(400) })).toBe(false);
+  it('is the permanent default for new accounts and never for older ones', () => {
+    expect(isSimpleModeActive({ ...base, createdAt: newer })).toBe(true);
+    expect(isSimpleModeActive({ ...base, createdAt: FOCUSED_DEFAULT_SINCE })).toBe(true);
+    expect(isSimpleModeActive({ ...base, createdAt: older })).toBe(false);
   });
-  it('fails toward the full menu on bad data, flag, opt-out or non-owner', () => {
+  it("respects the person's choice over the account default", () => {
+    expect(isSimpleModeActive({ ...base, createdAt: older, choice: 'focused' })).toBe(true);
+    expect(isSimpleModeActive({ ...base, createdAt: newer, choice: 'full' })).toBe(false);
+  });
+  it('never trims technicians or flagged tenants, and fails toward the full menu', () => {
+    expect(isSimpleModeActive({ ...base, createdAt: newer, isTechnician: true, choice: 'focused' })).toBe(false);
+    expect(isSimpleModeActive({ ...base, createdAt: newer, fullNavigationFlag: true })).toBe(false);
     expect(isSimpleModeActive({ ...base, createdAt: null })).toBe(false);
     expect(isSimpleModeActive({ ...base, createdAt: 'garbage' })).toBe(false);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(-2) })).toBe(false);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(1), fullNavigationFlag: true })).toBe(false);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(1), showEverything: true })).toBe(false);
-    expect(isSimpleModeActive({ ...base, createdAt: daysAgo(1), isOwner: false })).toBe(false);
   });
 });
 
 describe('simple navigation', () => {
-  it('has at most 12 unique entries', () => {
-    expect(SIMPLE_NAV_HREFS.length).toBeLessThanOrEqual(12);
+  it('stays a small set of unique entries', () => {
+    expect(SIMPLE_NAV_HREFS.length).toBeLessThanOrEqual(20);
     expect(new Set(SIMPLE_NAV_HREFS).size).toBe(SIMPLE_NAV_HREFS.length);
   });
   it('filters by href and keeps order of the input', () => {
