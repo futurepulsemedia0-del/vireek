@@ -234,6 +234,9 @@
     "signedOut": "已成功退出登录。",
     "openMenu": "打开菜单",
     "closeMenu": "关闭菜单",
+    "closeAccount": "关闭账户菜单",
+    "overviewStyle": "概览样式",
+    "mobile": {"overview": "概览", "jobs": "工单", "calls": "通话", "inbox": "收件箱", "menu": "菜单", "bottomNavigation": "移动端导航"},
     "mainNavigation": "主导航"
   },
   "account": {
