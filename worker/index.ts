@@ -5,6 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
+import { productIconPath } from './product-icons'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env {
@@ -147,7 +148,7 @@ export default {
 
     if (!isRead) return new Response('Method not allowed', { status: 405 })
 
-    const res = await serveStatic(request, env, pathname)
+    const res = await serveStatic(request, env, productIconPath(url.hostname, pathname))
     return withVercelHeaders(res, pathname)
   },
 }
