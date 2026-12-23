@@ -24,8 +24,8 @@ const DARK_BASE = { page: "#141413", card: "#1c1b15", text: "#faf9f5", muted: "#
 
 export const LIGHT: Record<Severity, Palette> = {
   info: { ...LIGHT_BASE, accent: "#0057b3", onAccent: "#ffffff" },
-  warning: { ...LIGHT_BASE, accent: "#934126", onAccent: "#ffffff" },
-  high: { ...LIGHT_BASE, accent: "#934126", onAccent: "#ffffff" },
+  warning: { ...LIGHT_BASE, accent: "#8F5B00", onAccent: "#ffffff" },
+  high: { ...LIGHT_BASE, accent: "#8F5B00", onAccent: "#ffffff" },
   critical: { ...LIGHT_BASE, accent: "#ac0016", onAccent: "#ffffff" },
 };
 export const DARK: Record<Severity, Palette> = {
