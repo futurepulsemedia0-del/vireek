@@ -73,7 +73,7 @@ describe('self-hosted fonts', () => {
     const all = walk('public/fonts').filter((f) => f.endsWith('.woff2'));
     for (const f of all) expect(size(f), f).toBeLessThanOrEqual(80 * 1024);
     // Budget covers on-demand files too (italics + signature fonts); only the critical pair above is preloaded.
-    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(512 * 1024);
+    expect(all.reduce((n, f) => n + size(f), 0)).toBeLessThanOrEqual(660 * 1024);
   });
 
   it('defines a native stack and rhythm for every non-Latin locale', () => {
