@@ -6,7 +6,7 @@ category: compliance
 tags: [security, ai-receptionist, vendor-evaluation]
 author: vireek-team
 publishedAt: 2026-09-05
-updatedAt: 2026-11-15
+updatedAt: 2026-12-23
 featured: false
 pillar: false
 legalReview: true
@@ -17,6 +17,9 @@ faq:
   - { q: "Is a security badge or certification enough?", a: "It is a useful signal, not a substitute for asking specific questions. Ask what the certification covers, who audited it and whether the report is available under NDA." }
   - { q: "Where can I read how Vireek handles security?", a: "See the [security page](/security), the [privacy policy](/privacy) and the list of [subprocessors](/subprocessors). Ask for anything not published." }
   - { q: "Do I need a data processing agreement?", a: "If you handle personal data of customers in regions with privacy laws, a data processing agreement is commonly requested. Ask your counsel, and see Vireek's [DPA](/dpa)." }
+sources:
+  - { title: "OWASP Top 10 for Large Language Model Applications", url: "https://owasp.org/www-project-top-10-for-large-language-model-applications/" }
+  - { title: "NIST AI Risk Management Framework", url: "https://www.nist.gov/itl/ai-risk-management-framework" }
 ---
 
 Home service businesses collect more sensitive information than most people realize: home addresses, gate codes, schedules that reveal when a house is empty and sometimes payment details. Before handing any of that to a third-party AI vendor to answer your calls, it is worth asking a few direct questions.
@@ -84,6 +87,28 @@ No vendor is immune to problems. What matters is preparedness. Ask:
 - How and how quickly will you be notified if your data is affected?
 - Is there a vulnerability disclosure process for researchers?
 
+## 7. Is your data used to train models?
+
+Ask directly whether call audio, transcripts or customer details are used to train or improve any model, by the vendor or by its subprocessors. Ask whether the default is opt-in or opt-out, and get the answer in the contract.
+
+## 8. How is the AI itself protected?
+
+A caller can say anything, including instructions meant to manipulate the system. Ask:
+
+- Can a caller talk the assistant into revealing another customer's details?
+- Which actions can the assistant take on its own, and which need a person?
+- Are its permissions limited to what the call requires?
+- How is unusual behavior detected and reviewed?
+
+The [OWASP Top 10 for LLM applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) is a useful reference for these risks.
+
+## 9. Can you leave with your data?
+
+- Can you export leads, call history and transcripts in a common format?
+- What happens to your data after cancellation, and when is it deleted?
+- Will the vendor confirm deletion in writing?
+- Does your phone number stay under your control?
+
 ## The checklist
 
 Use this list in every vendor conversation.
@@ -97,13 +122,16 @@ Use this list in every vendor conversation.
 6. Who are your subprocessors, and how will I be told about changes?
 7. What is your incident notification process?
 8. Can you provide a data processing agreement and security documentation?
+9. Is my data used to train any model?
+10. What stops a caller from manipulating the assistant into exposing data or taking actions?
+11. Can I export and delete my data when I leave?
 :::
 
 ## Ask for specifics, not reassurance
 
 "We take security seriously" is not an answer. It is a sentence every vendor says. A vendor that can describe specifically how access is restricted, how changes are logged and how long data is retained is one that has actually built these protections rather than simply claiming them.
 
-Vireek's full security practices, including the audit log and account-level access controls, are documented on the [Security page](/security). Read them, then ask us anything they do not cover.
+Vireek's security practices are documented on the [Security page](/security). Some controls depend on the plan: role-based team access starts on Business, while SSO, audit logs, advanced access controls and a DPA are listed under Enterprise on the [pricing page](/pricing). Read them, then ask us anything they do not cover.
 
 :::warning
 Do not accept a verbal assurance for anything that matters. Ask for the answer in writing, in documentation or in your contract.
@@ -142,7 +170,7 @@ Security belongs alongside price and features in the decision, not after it. Whe
 
 ## What a good evaluation looks like in practice
 
-Set aside an hour for each shortlisted vendor. Read their published security page first, then send your eight questions in writing and note how quickly and specifically they answer. A vendor who replies with documents and named mechanisms is showing you how they operate. A vendor who replies with marketing language is showing you something too. Ask one scenario question as well: "If an employee left on bad terms today, how would I remove their access and see what they touched?" The answer reveals whether permissions and audit logs work in practice. Keep the written answers in a shared folder so that the next review, a year from now, starts from evidence and not from memory.
+Set aside an hour for each shortlisted vendor. Read their published security page first, then send your questions in writing and note how quickly and specifically they answer. A vendor who replies with documents and named mechanisms is showing you how they operate. A vendor who replies with marketing language is showing you something too. Ask one scenario question as well: "If an employee left on bad terms today, how would I remove their access and see what they touched?" The answer reveals whether permissions and audit logs work in practice. Keep the written answers in a shared folder so that the next review, a year from now, starts from evidence and not from memory.
 
 Finally, revisit the answers whenever something material changes: a new feature that touches call data, a new subprocessor, a change in your own team or a new region you serve. Security is a standing practice, not a one-time purchase decision, and a short annual review keeps it that way.
 
@@ -159,7 +187,7 @@ If you operate in several regions, ask each vendor whether data location can be 
 
 ## Next step
 
-Take the eight questions to your shortlist and compare the answers. You can read how Vireek approaches each one on the [Security page](/security), and [book a demo](/demo) to ask your own questions directly.
+Take these questions to your shortlist and compare the answers. You can read how Vireek approaches each one on the [Security page](/security), and [book a demo](/demo) to ask your own questions directly.
 
 :::cta type=demo heading="Bring the checklist to a demo" button="Book a demo"
 Ask how data is stored, isolated and logged, and get the answers in writing.
