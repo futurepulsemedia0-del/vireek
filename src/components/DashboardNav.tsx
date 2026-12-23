@@ -81,6 +81,8 @@ import { MessageCircle as AskDataIcon } from 'lucide-react';
 import { openAccessibilityCenter, openAskData } from '@/lib/uiEvents';
 import { useSimpleMode } from '@/hooks/useSimpleMode';
 import { filterToSimpleNav } from '@/lib/simpleMode';
+import { MenuModulesDialog } from '@/components/nav/MenuModulesDialog';
+import { useMenuStrings } from '@/i18n/menuModulesStrings';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
 import { MobileDrawer } from '@/components/mobile/MobileDrawer';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
@@ -653,13 +655,14 @@ function useNavModel() {
   const { isEnabled: isFlagOn } = useFeatureFlags();
   const { t } = useTranslation('dashboard');
   const simpleMode = useSimpleMode();
+  const { pathname } = useLocation();
   const audience = audienceFor(isOwner, permissions.can_view_all_jobs);
   const gates = { landscaping: landscaping.allowed };
   const all = [...PRIMARY_ITEMS, ...ACCOUNT_ITEMS];
   const visible = filterItems(all, isOwner, permissions, gates, isFlagOn, enabledModules, hasModule).filter((i) =>
     visibleToAudience(i.href, audience),
   );
-  const shown = simpleMode.active ? filterToSimpleNav(visible) : visible;
+  const shown = simpleMode.active ? filterToSimpleNav(visible, simpleMode.modules, pathname) : visible;
   const label = (text: string) => t(navLabelKey(text), { defaultValue: text });
   const toEntry = (item: NavItem, pinned = false): FeatureEntry => {
     const name = label(plainLabel(item.href, item.label));
@@ -753,6 +756,8 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
   const isActive = (href: string) => isNavItemActive(location.pathname, href, ALL_NAV_HREFS);
 
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [modulesOpen, setModulesOpen] = useState(false);
+  const menuText = useMenuStrings();
   const allowedKey = allVisible.map((i) => normalizeHref(i.href)).join('|');
   useEffect(() => {
     const store = loadStore(user?.id);
@@ -860,16 +865,13 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       onShortcuts={() => setShortcutsHelpOpen(true)}
       onToggleCollapsed={drawer ? undefined : toggleCollapsed}
       onClose={drawer ? closeDrawer : undefined}
-      onAllFeatures={simpleMode.active ? undefined : () => { closeDrawer(); setDirectoryOpen(true); }}
+      onAllFeatures={() => { closeDrawer(); setDirectoryOpen(true); }}
       askData={{ label: t('nav.askData', { defaultValue: 'Ask your data' }), icon: AskDataIcon, open: openAskData }}
       simpleToggle={
         simpleMode.eligible
-          ? {
-              label: simpleMode.showEverything
-                ? t('nav.simple.hide', { defaultValue: 'Show simple menu' })
-                : t('nav.simple.show', { defaultValue: 'Show all features' }),
-              toggle: () => simpleMode.setShowEverything(!simpleMode.showEverything),
-            }
+          ? simpleMode.active
+            ? { label: menuText.customize, toggle: () => { closeDrawer(); setModulesOpen(true); } }
+            : { label: t('nav.simple.hide', { defaultValue: 'Show simple menu' }), toggle: () => simpleMode.setShowEverything(false) }
           : undefined
       }
       // The phone header already has the bell, so the drawer does not repeat it.
@@ -887,6 +889,14 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
 
   return (
     <>
+      <MenuModulesDialog
+        open={modulesOpen}
+        selected={simpleMode.modules}
+        available={new Set(allVisible.map((i) => i.href))}
+        onToggle={simpleMode.toggleModule}
+        onShowEverything={() => { simpleMode.setShowEverything(true); setModulesOpen(false); }}
+        onClose={() => setModulesOpen(false)}
+      />
       <ConfirmDialog
         open={signOutConfirmOpen}
         title={t('nav.signOutConfirm.title', { defaultValue: 'Log out of Vireek?' })}
