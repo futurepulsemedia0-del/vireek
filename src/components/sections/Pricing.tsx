@@ -1,202 +1,104 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { CurrencySwitcher } from '@/components/CurrencySwitcher';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { formatPrice } from '@/lib/currency';
-import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
-import {
-  PRICING_PLANS,
-  type BillingCycle,
-} from '@/lib/pricing';
+import { PRICING_PLANS, type BillingCycle, type PricingPlan } from '@/lib/pricing';
 import { resolvePlanTarget } from '@/lib/planOnboarding/checkoutTarget';
 
 const CORE_PLANS = PRICING_PLANS.filter((plan) => plan.core);
 
+function PlanCta({ plan, billing }: { plan: PricingPlan; billing: BillingCycle }) {
+  const { user } = useAuth();
+  const { href, external } = resolvePlanTarget(plan.id, billing, user?.id);
+  const button = (
+    <Button variant={plan.recommended ? 'primary' : 'secondary'} size="lg" className="w-full">
+      {plan.ctaLabel}
+    </Button>
+  );
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="mt-6 block">{button}</a>
+  ) : (
+    <Link to={href} className="mt-6 block">{button}</Link>
+  );
+}
+
 export function Pricing() {
   const [billing, setBilling] = useState<BillingCycle>('annual');
   const { currency } = useCurrency();
-  const { user } = useAuth();
+  const price = (usd: number) => formatPrice(usd, currency);
 
   return (
-    <section id="pricing" className="py-24 md:py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={viewport}
-          transition={{ duration: 0.5, ease: EASE }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <span className="inline-flex items-center gap-2 rounded-full border border-cta/40 bg-cta/10 px-4 py-1.5 text-sm font-semibold text-cta">
-            <ShieldCheck size={16} />
-            {'Start Your 14-Day Free Trial \u2014 No Credit Card Required'}
-          </span>
-          <p className={`${eyebrowClass()} mt-8`}>Pricing</p>
-          <h2 className={sectionHeadingClass()}>Simple Pricing. No Surprises.</h2>
-          <p className={`${bodyClass()} mx-auto`}>Pick a plan, cancel anytime.</p>
-        </motion.div>
-
-        {/* Billing toggle + currency switcher */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-          <CurrencySwitcher />
-          <div
-            role="group"
-            aria-label="Billing period"
-            className="inline-flex items-center gap-1 rounded-full border border-border bg-bg-secondary p-1"
-          >
+    <section id="pricing" aria-labelledby="home-pricing-title" className="py-24 md:py-28">
+      <div className="mx-auto max-w-4xl px-6">
+        <div className="text-center">
+          <h2 id="home-pricing-title" className="font-display text-4xl tracking-tight text-text-primary md:text-6xl">
+            Simple pricing. No surprises.
+          </h2>
+          <p className="mt-4 text-lg text-text-secondary">Paid plans start with a 14-day free trial. Cancel anytime.</p>
+          <div role="group" aria-label="Billing period" className="mt-8 inline-flex gap-1 rounded-xl border border-border p-1">
             {(['monthly', 'annual'] as const).map((cycle) => (
               <button
-                key={cycle}
-                type="button"
-                aria-pressed={billing === cycle}
-                onClick={() => setBilling(cycle)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
-                  billing === cycle
-                    ? 'bg-accent text-on-accent shadow-sm'
-                    : 'text-text-secondary hover:text-text-primary'
-                }`}
+                key={cycle} type="button" aria-pressed={billing === cycle} onClick={() => setBilling(cycle)}
+                className={`focus-ring min-h-11 rounded-lg px-5 text-sm font-semibold ${billing === cycle ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text-primary'}`}
               >
-                {cycle === 'monthly' ? 'Monthly' : (
-                  <span className="inline-flex items-center gap-2">
-                    Annual
-                    <span
-                      className={`text-xs font-semibold ${
-                        billing === cycle ? 'text-white/85' : 'text-success'
-                      }`}
-                    >
-                      2 months free
-                    </span>
-                  </span>
-                )}
+                {cycle === 'monthly' ? 'Monthly' : 'Annual, 2 months free'}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-4xl items-start gap-6 md:grid-cols-2">
-          {CORE_PLANS.map((plan, index) => {
-            const price = billing === 'annual' ? plan.annual! : plan.monthly!;
-            const displayPrice = billing === 'annual' ? Math.round(price / 12) : price;
-            const { href, external } = resolvePlanTarget(plan.id, billing, user?.id);
-
-            return (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={viewport}
-                transition={{ duration: 0.5, delay: index * 0.06, ease: EASE }}
-                className={
-                  plan.recommended
-                    ? 'relative flex h-full flex-col rounded-2xl border-2 border-accent bg-bg-secondary p-8 shadow-glow-accent'
-                    : 'flex h-full flex-col rounded-2xl border border-border bg-bg-secondary p-8 shadow-card dark:shadow-card-dark'
-                }
-              >
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          {CORE_PLANS.map((plan) => (
+            <article
+              key={plan.id}
+              className={`flex flex-col rounded-2xl border bg-bg-secondary p-8 ${plan.recommended ? 'border-accent ring-1 ring-accent' : 'border-border'}`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-3xl text-text-primary">{plan.name}</h3>
                 {plan.recommended && (
-                  <span className="animate-glow-slow absolute -top-3 right-6 inline-flex items-center rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wide text-on-accent">
-                    Most popular
-                  </span>
+                  <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-primary">Most popular</span>
                 )}
-
-                <h3 className="text-lg font-semibold text-text-primary">{plan.name}</h3>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-bold tracking-tight text-text-primary">
-                    {formatPrice(displayPrice, currency)}
-                  </span>
-                  <span className="text-text-secondary">/month</span>
-                </div>
-                <p className="mt-1 text-xs font-medium text-text-muted">
-                  {billing === 'annual' ? `billed ${formatPrice(price, currency)}/year` : 'billed monthly'}
-                </p>
-
-                {plan.recommended && (
-                  <div className="mt-4 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3">
-                    <p className="text-sm font-semibold text-accent">{plan.minutes} included</p>
-                    <p className="mt-0.5 text-xs text-text-secondary">
-                      Enough for 300+ calls a month — most contractors never reach the limit.
-                    </p>
-                  </div>
-                )}
-
-                <p className="mt-3 text-sm leading-relaxed text-text-secondary">{plan.tagline}</p>
-
-                <ul className="mt-6 flex flex-1 flex-col gap-3">
-                  {plan.features.slice(0, 5).map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-sm text-text-primary">
-                      <Check
-                        size={18}
-                        className={`mt-0.5 shrink-0 ${plan.recommended ? 'text-cta' : 'text-accent'}`}
-                      />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-
-                {external ? (
-                  <a href={href} target="_blank" rel="noopener noreferrer" className="mt-8">
-                    <Button
-                      variant={plan.recommended ? 'primary' : 'secondary'}
-                      size="lg"
-                      className="w-full gap-2"
-                    >
-                      {plan.ctaLabel}
-                      {plan.recommended && <ArrowRight size={18} />}
-                    </Button>
-                  </a>
-                ) : (
-                  <Link to={href} className="mt-8">
-                    <Button
-                      variant={plan.recommended ? 'primary' : 'secondary'}
-                      size="lg"
-                      className="w-full"
-                    >
-                      {plan.ctaLabel}
-                    </Button>
-                  </Link>
-                )}
-                <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-text-muted">
-                  <ShieldCheck size={13} className="shrink-0 text-graphic-muted" />
-                  {plan.ctaHint}
-                </p>
-              </motion.div>
-            );
-          })}
+              </div>
+              <p className="mt-2 text-sm text-text-secondary md:min-h-12">{plan.tagline}</p>
+              <p className="mt-5 font-display text-5xl tabular-nums text-text-primary">
+                {price(billing === 'annual' ? (plan.annual ?? 0) / 12 : (plan.monthly ?? 0))}
+              </p>
+              <p className="mt-1 text-sm text-text-muted">
+                {billing === 'annual' ? `Per month, ${price(plan.annual ?? 0)} billed yearly` : 'Per month, billed monthly'}
+              </p>
+              <PlanCta plan={plan} billing={billing} />
+              <p className="mt-2 text-center text-xs text-text-muted">{plan.ctaHint}</p>
+              <p className="mt-6 border-y border-border py-4 text-sm text-text-secondary">
+                <span className="me-2 text-3xl font-bold tabular-nums text-text-primary">{plan.minutes.replace(' min', '')}</span>
+                voice minutes a month
+              </p>
+              <ul className="mt-4 space-y-3 text-sm text-text-primary">
+                {plan.features.slice(0, 5).map((f) => (
+                  <li key={f} className="flex gap-3">
+                    <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
         </div>
 
-        {/* See full comparison */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={viewport}
-          transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
-          className="mt-10 flex justify-center"
-        >
-          <Link
-            to="/pricing"
-            className="focus-ring inline-flex items-center gap-2 rounded-full border border-border bg-bg-secondary px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:border-accent/40 hover:text-accent"
-          >
-            See all plans &amp; full comparison
-            <ArrowRight size={16} />
+        <div className="mt-10 flex flex-col items-center gap-4 text-center">
+          <Link to="/pricing" className="focus-ring inline-flex min-h-11 items-center gap-2 font-semibold text-text-primary underline underline-offset-4">
+            See all plans and the full comparison
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={viewport}
-          transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
-          className="mx-auto mt-8 flex max-w-2xl items-center justify-center gap-2 text-center"
-        >
-          <ShieldCheck size={15} className="shrink-0 text-accent" />
-          <p className="text-xs font-medium leading-relaxed text-text-muted">
-            No contracts, no hidden fees, cancel anytime. Need more minutes, seats, or locations?
-            Compare Free, Starter, Professional, Business and Enterprise on the full pricing page.
-          </p>
-        </motion.div>
+          <div className="flex flex-wrap items-center justify-center gap-3 text-sm text-text-secondary">
+            <span>Show prices in</span>
+            <CurrencySwitcher className="min-h-11" />
+          </div>
+          {currency !== 'USD' && <p className="text-xs text-text-muted">Estimates only. Checkout shows the amount you pay.</p>}
+        </div>
       </div>
     </section>
   );
