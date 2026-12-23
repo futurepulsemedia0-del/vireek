@@ -1,7 +1,7 @@
 // src/lib/native/shell.ts — splash screen + status bar for the installed app (no-ops on the web).
 
 import { isNative } from './platform';
-import { THEME_COLOR } from '@/styles/tokens.generated';
+import { THEME_COLORS as THEME_COLOR } from '@/lib/brand/brandConfig';
 
 let splashHidden = false;
 
