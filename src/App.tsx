@@ -935,7 +935,7 @@ function AppRoutes() {
         <Route path="/onboarding/first-call" element={<ProtectedRoute><PlanStepGate><FirstCallPage /></PlanStepGate></ProtectedRoute>} />
         <Route path="/welcome-setup" element={<ProtectedRoute><WelcomeQualifyPage /></ProtectedRoute>} />
         <Route path="/onboarding-guide" element={<OnboardingGuidePage />} />
-        <Route path="/academy" element={<AcademyPage />} />
+        <Route path="/academy" element={<AcademyHubPage />} />
         <Route path="/academy/certificate" element={<AcademyCertificatePage />} />
         <Route path="/community" element={<CommunityPage />} />
         <Route path="/ambassador" element={<AmbassadorPage />} />
