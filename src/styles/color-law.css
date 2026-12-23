@@ -464,3 +464,36 @@ html:root:root :is(main p, article, .prose) a:not([class*='bg-'], [role='button'
 html:root:root input:is([type='checkbox'], [type='radio'], [type='range']) {
   accent-color: rgb(var(--accent-fill));
 }
+
+/* 9. Leftovers of the old cool-teal and violet set: warm neutrals + petrol */
+html:root:root {
+  --info-fill: 11 92 117; --on-info: 255 255 255; --info-hover: 8 72 92; --info-active: 8 72 92;
+  --info-subtle: 230 241 245; --info-subtle-border: 180 213 224;
+  --aurora-1: 46 134 163; --aurora-2: 156 203 218; --aurora-3: 11 92 117; --aurora-4: 125 184 204;
+  --viz-seq-2: 206 226 234; --viz-seq-4: 124 181 201; --viz-seq-6: 45 123 148; --viz-seq-8: 8 72 92;
+  --viz-div-1: 11 92 117; --viz-div-2: 46 134 163; --viz-div-3: 125 184 204; --viz-div-4: 195 221 230;
+}
+html:root:root.dark,
+html:root:root.a11y-dark-contrast {
+  --info-fill: 29 116 143; --info-hover: 25 102 126; --info-active: 25 102 126;
+  --info-subtle: 18 48 58; --info-subtle-border: 40 86 101;
+  --viz-seq-2: 24 65 79; --viz-seq-4: 39 103 123; --viz-seq-6: 86 154 176; --viz-seq-8: 165 207 221;
+  --viz-div-1: 125 184 204; --viz-div-2: 79 154 179; --viz-div-3: 47 124 148; --viz-div-4: 31 82 99;
+}
+/* Dark petrol as text needs the light step (29 116 143 is only about 3.5:1 on the dark page) */
+html:root:root.dark,
+html:root:root.a11y-dark-contrast,
+html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme="dark"],
+html:root:root.dark .vr-lib {
+  --accent-primary: 125 184 204; --accent-secondary: 125 184 204;
+}
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+  --surface-inverse: 20 20 19; --on-inverse: 250 249 245; --on-inverse-muted: 176 174 165; --border-inverse: 110 109 103;
+  --graphic-muted: 132 130 124; --disabled-bg: 236 235 231; --disabled-fg: 147 146 141; --text-disabled: 147 146 141;
+  --overlay: 20 20 19;
+}
+html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+  --surface-inverse: 38 38 36; --on-inverse-muted: 193 192 182; --border-inverse: 118 117 111;
+  --graphic-muted: 148 147 140; --disabled-bg: 38 38 36; --disabled-fg: 115 114 108; --text-disabled: 115 114 108;
+  --glass-bg: 31 30 29; --overlay: 0 0 0;
+}
