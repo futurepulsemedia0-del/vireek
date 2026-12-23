@@ -1,8 +1,8 @@
-import { ArrowRight, Mic, Phone } from 'lucide-react';
+import { ArrowRight, Mic, Phone, Play } from 'lucide-react';
 import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { useExperiment } from '@/contexts/ExperimentContext';
 import { LIVE_DEMO_SECTION_ID, SARAH_PHONE } from '@/lib/site';
-import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, TRIAL } from '@/lib/homeContent';
+import { HERO_HEADLINES, HERO_PROOF, SARAH_PHONE_DISPLAY, SARAH_SAMPLE_AUDIO, TRIAL } from '@/lib/homeContent';
 import { trackHomeCta } from '@/lib/homeAnalytics';
 import { HeroLiveCall } from './HeroLiveCall';
 import { container } from './sectionStyles';
@@ -55,6 +55,18 @@ export function Hero() {
             </ButtonAnchor>
           </div>
           <p className="mt-3 text-sm text-text-secondary">{TRIAL.short}</p>
+          {SARAH_SAMPLE_AUDIO && (
+            <a
+              href="#sample-call"
+              onClick={() => trackHomeCta('hero_demo')}
+              className="focus-ring me-6 mt-1 inline-flex min-h-[44px] items-center gap-2 rounded text-sm font-semibold text-text-primary underline-offset-4 hover:underline"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-cta text-on-cta">
+                <Play size={13} aria-hidden="true" />
+              </span>
+              {SARAH_SAMPLE_AUDIO.synthetic ? 'Listen to a demo call' : 'Hear a real call'} · {SARAH_SAMPLE_AUDIO.durationLabel}
+            </a>
+          )}
           <a
             href={SARAH_PHONE}
             onClick={() => trackHomeCta('hero_demo')}
