@@ -19,7 +19,7 @@ const MAP_STYLE = (import.meta.env.VITE_MAP_STYLE_URL as string | undefined) || 
 
 const STATE_COLOR: Record<MapVehicleState, string> = {
   moving: '#18a141',
-  idling: '#d97757',
+  idling: '#B7791F',
   stopped: '#934126',
   offline: '#a9a8a2',
 };
