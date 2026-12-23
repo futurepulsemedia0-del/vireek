@@ -30,8 +30,7 @@ function normalizeOrigin(raw: string): string | null {
   const lit = raw.trim().toLowerCase();
   if (NATIVE_ORIGINS.has(lit)) return lit;
   try {
-function normalizeOrigin(raw: string): string | null {
-  try {
+
     const u = new URL(raw.trim());
     if (u.protocol !== "https:" && u.protocol !== "http:") return null;
     return u.origin; // strips path, lowercases host, drops default port
