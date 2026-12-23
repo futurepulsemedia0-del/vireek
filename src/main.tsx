@@ -40,6 +40,7 @@ import './index.css';
 import './styles/editorial.css';
 import './styles/editorial-warm.css';
 import './styles/headings.css';
+import './styles/type-reference.css';
 import './styles/a11y.css';
 import './styles/motion.css';
 import './styles/color-law.css';
