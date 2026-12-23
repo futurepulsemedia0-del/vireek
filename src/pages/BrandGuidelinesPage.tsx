@@ -53,8 +53,8 @@ const VOICE_PRINCIPLES = [
 ];
 
 const DOWNLOAD_ASSETS = [
-  { title: 'Logo — Dark', description: 'For use on light backgrounds.', href: '/assets/logos/logo-dark.png', meta: 'PNG · 1024×1024' },
-  { title: 'Logo — Light', description: 'For use on dark backgrounds.', href: '/assets/logos/logo-light.png', meta: 'PNG · 1024×1024' },
+  { title: 'Logo — Dark', description: 'For use on light backgrounds.', href: '/brand/vireek-symbol-color.svg', meta: 'SVG' },
+  { title: 'Logo — Light', description: 'For use on dark backgrounds.', href: '/brand/vireek-tile.svg', meta: 'SVG' },
   { title: 'Favicon / Mark', description: 'Vector app icon, scales to any size.', href: '/favicon.svg', meta: 'SVG' },
 ];
 
@@ -189,11 +189,11 @@ export function BrandGuidelinesPage() {
 
             <div className="mt-12 grid gap-6 sm:grid-cols-2">
               <Card className="flex flex-col items-center justify-center gap-6 !bg-static-white py-16">
-                <img src="/assets/logos/logo-dark.png" alt="Vireek logo, dark version" className="h-20 w-20 object-contain" />
+                <img src="/brand/vireek-symbol-color.svg" alt="Vireek logo, dark version" className="h-20 w-20 object-contain" />
                 <span className="text-sm font-medium text-static-black/60">On light backgrounds</span>
               </Card>
               <Card className="flex flex-col items-center justify-center gap-6 !bg-surface-inverse py-16">
-                <img src="/assets/logos/logo-light.png" alt="Vireek logo, light version" className="h-20 w-20 object-contain" />
+                <img src="/brand/vireek-tile.svg" alt="Vireek logo, light version" className="h-20 w-20 object-contain" />
                 <span className="text-sm font-medium text-on-inverse-muted">On dark backgrounds</span>
               </Card>
             </div>
