@@ -26,14 +26,14 @@ afterEach(() => {
 });
 
 describe('MobileBottomNav', () => {
-  it('renders the four destinations plus More', () => {
+  it('renders the four destinations plus Menu', () => {
     setup();
     expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/dashboard');
     expect(screen.getByRole('link', { name: 'Jobs' })).toHaveAttribute('href', '/dashboard/jobs');
     expect(screen.getByRole('link', { name: 'Calls' })).toHaveAttribute('href', '/dashboard/calls');
     expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('href', '/dashboard/inbox');
-    expect(screen.getByRole('button', { name: 'More' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menu' })).toBeInTheDocument();
   });
 
   it('marks only the current tab with aria-current (nested routes included)', () => {
@@ -43,16 +43,16 @@ describe('MobileBottomNav', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current');
   });
 
-  it('highlights no tab on pages that live under More', () => {
+  it('highlights no tab on pages that live under Menu', () => {
     setup('/dashboard/settings');
     expect(screen.queryByRole('link', { current: 'page' })).toBeNull();
   });
 
-  it('More opens the drawer, gives haptic feedback and reflects expanded state', () => {
+  it('Menu opens the drawer, gives haptic feedback and reflects expanded state', () => {
     const { onMore } = setup('/dashboard', { moreOpen: true });
-    const more = screen.getByRole('button', { name: 'More' });
-    expect(more).toHaveAttribute('aria-expanded', 'true');
-    fireEvent.click(more);
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(menu);
     expect(onMore).toHaveBeenCalledTimes(1);
     expect(tapHaptic).toHaveBeenCalledTimes(1);
   });
@@ -65,7 +65,7 @@ describe('MobileBottomNav', () => {
 
   it('uses 48px, tap-optimised targets', () => {
     setup();
-    for (const el of [...screen.getAllByRole('link'), screen.getByRole('button', { name: 'More' })]) {
+    for (const el of [...screen.getAllByRole('link'), screen.getByRole('button', { name: 'Menu' })]) {
       expect(el.className).toContain('min-h-12');
       expect(el.className).toContain('touch-manipulation');
     }
