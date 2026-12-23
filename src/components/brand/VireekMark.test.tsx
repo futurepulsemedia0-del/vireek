@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { VireekMark } from './VireekMark';
+import { VireekMarkSketch as VireekMark } from './VireekMarkSketch';
 
 function stubMotion(reduce: boolean): void {
   vi.stubGlobal('matchMedia', (q: string) => ({
