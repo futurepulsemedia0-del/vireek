@@ -360,7 +360,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'telephony',
     definition:
       'A phone number, such as one starting with 800 or 888, that costs the caller nothing to dial. Some home service businesses use a toll-free number for marketing while keeping a local number for their main line. Using one to send SMS requires Toll-Free Verification with the carrier first, or messages get filtered.',
-    relatedLinks: [{ label: 'Toll-Free Verification', href: '/glossary/toll-free-verification' }],
+    relatedLinks: [{ label: 'Toll-Free Verification', href: '//glossary#toll-free-verification' }],
   },
   {
     slug: 'toll-free-verification',
