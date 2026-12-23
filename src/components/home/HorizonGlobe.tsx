@@ -82,7 +82,7 @@ function readPalette(): Palette {
     bg,
     surface: readVar(s, '--bg-secondary', [255, 255, 255]),
     accent: readVar(s, '--accent-graphic', [199, 103, 72]),
-    accentText: readVar(s, '--accent-text', [159, 66, 35]),
+    accentText: readVar(s, '--accent-text', [11, 92, 117]),
     info: readVar(s, '--info-graphic', [0, 120, 224]),
     infoText: readVar(s, '--info-text', [0, 88, 179]),
     success: readVar(s, '--success-graphic', [0, 150, 56]),
