@@ -6,7 +6,7 @@ category: compliance
 tags: [call-recording, consent, compliance, ai-disclosure]
 author: vireek-team
 publishedAt: 2026-11-15
-updatedAt: 2026-11-15
+updatedAt: 2026-12-23
 featured: false
 pillar: false
 legalReview: true
@@ -20,6 +20,7 @@ faq:
 sources:
   - { title: "18 U.S.C. § 2511 (federal wiretap statute), Legal Information Institute", url: "https://www.law.cornell.edu/uscode/text/18/2511" }
   - { title: "47 U.S.C. § 227 (Telephone Consumer Protection Act), Legal Information Institute", url: "https://www.law.cornell.edu/uscode/text/47/227" }
+  - { title: "FCC: AI-generated voices in robocalls are covered by the TCPA", url: "https://www.fcc.gov/document/fcc-makes-ai-generated-voices-robocalls-illegal" }
 ---
 
 Most home service owners do not think about call recording until they need it. A customer disputes what was promised, a technician wants to hear the original request, or a new AI tool starts transcribing every call. At that moment, the question of whether anyone was told becomes real.
@@ -71,6 +72,30 @@ Decide in advance what happens. Options include continuing without recording, tr
 ### Keep the promise and the practice aligned
 
 A notice that says "we do not record" while a system quietly keeps audio creates exactly the kind of risk a notice is meant to reduce. If your configuration changes, your wording must change with it.
+
+## Outbound calls with an AI voice
+
+Answering an incoming call and placing an outbound call are different situations. In February 2024 the Federal Communications Commission ruled that AI-generated voices count as "artificial" voices under the Telephone Consumer Protection Act. Outbound calls that use them are therefore subject to the consent, identification and opt-out rules that apply to artificial or prerecorded voice calls.
+
+Before you run any outbound campaign, such as maintenance reminders, estimate follow-ups or win-back calls, confirm with counsel:
+
+- What level of consent the call type requires, and where that consent is recorded.
+- What the call must disclose about your business and how to opt out.
+- Which calling hours and do-not-call rules apply to your customers.
+
+## Situations that need a decision in advance
+
+| Situation | Decide this |
+|---|---|
+| Caller objects to recording | Whether to continue unrecorded, transfer or call back |
+| Caller reads out card details | How to stop it and keep the data out of recordings |
+| Caller is calling from another state or country | Which notice applies; a single strict notice is simplest |
+| Employee calls are recorded | What staff are told and how their consent is documented |
+| A dispute leads to a records request | Who may export a recording and who approves it |
+
+## Proof that the notice was given
+
+A policy is stronger when you can show it was followed. Keep the notice wording with the date it took effect, keep earlier versions, and check a few calls each month to confirm the notice actually plays before the conversation starts.
 
 ## Text messages are a separate consent question
 
