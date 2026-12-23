@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Minus } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/Button';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
-import { CurrencySwitcher } from '@/components/CurrencySwitcher';
+import { PlanCards } from '@/components/pricing/PlanCards';
+import { CompareTable } from '@/components/pricing/CompareTable';
+import { PricingFaq } from '@/components/pricing/PricingFaq';
+import { CurrencyPanel } from '@/components/pricing/CurrencyPanel';
 import { PricingModeSwitch } from '@/components/pricing/PricingModeSwitch';
 import { DeepContent } from '@/components/marketing/DeepContent';
 import { useAuth } from '@/contexts/AuthContext';
