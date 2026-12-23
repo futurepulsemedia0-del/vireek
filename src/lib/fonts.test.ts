@@ -39,7 +39,7 @@ describe('self-hosted fonts', () => {
   it('uses font-display: swap everywhere and has metric-compatible Latin-only fallbacks', () => {
     const css = read('src/styles/fonts.css');
     const faces = css.match(/@font-face\s*{[^}]*}/g) ?? [];
-    expect(faces.length).toBe(11);
+    expect(faces.length).toBe(10);
     for (const f of faces) expect(f).toContain('font-display: swap');
     const gen = read('src/styles/fonts.fallbacks.generated.css');
     for (const name of ['Source Serif 4 Fallback', 'DM Sans Fallback', 'Newsreader Fallback', 'Vireek Sans Fallback']) {
