@@ -24,10 +24,10 @@ export const BRAND = {
    */
   registered: false,
   colors: {
-    light: { bg: '#FAF9F5', text: '#141413', muted: '#6C6A65', accent: '#9F4223', live: '#533AFD' },
-    dark: { bg: '#141413', text: '#FAF9F5', muted: '#B0AFA8', accent: '#FFB096', live: '#6E71FF' },
-    accent500: '#D97757',
-    accent300: '#FFB49C',
+    light: { bg: '#FAF9F5', text: '#141413', muted: '#6C6A65', accent: '#0B5C75', live: '#0B5C75' },
+    dark: { bg: '#141413', text: '#FAF9F5', muted: '#B0AFA8', accent: '#7DB8CC', live: '#7DB8CC' },
+    accent500: '#2E86A3',
+    accent300: '#9CCBDA',
   },
 } as const;
 
