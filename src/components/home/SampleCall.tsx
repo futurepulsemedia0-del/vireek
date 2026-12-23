@@ -155,8 +155,8 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
       JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'AudioObject',
-        name: 'A call answered by Sarah, Vireek’s AI receptionist',
-        description: 'Recording of a real call answered by Sarah, published with the caller’s consent, with a full transcript.',
+        name: clip.synthetic ? 'Demo call with Sarah (AI-generated voices)' : 'A call answered by Sarah, Vireek’s AI receptionist',
+        description: clip.synthetic ? 'Scripted demo call with AI-generated voices, with a full transcript.' : 'Recording of a real call answered by Sarah, published with the caller’s consent, with a full transcript.',
         contentUrl: `${SITE_URL}${clip.src}`,
         encodingFormat: 'audio/mp4',
         duration: isoDuration(clip.durationSeconds),
@@ -179,10 +179,11 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <p className={eyebrow}>Sample call</p>
-            <h2 id="sample-call-heading" className={h2}>Hear Sarah answer a real call</h2>
+            <h2 id="sample-call-heading" className={h2}>{clip.synthetic ? 'Hear how Sarah handles a call' : 'Hear Sarah answer a real call'}</h2>
             <p className={lead}>
-              A recording of a call answered by Sarah, our AI receptionist. Listen to the voice, the pace and the questions she asks, and
-              read along.
+              {clip.synthetic
+                ? 'A scripted demo with AI-generated voices. Follow the questions Sarah asks and read along.'
+                : 'A recording of a call answered by Sarah, our AI receptionist. Listen to the voice, the pace and the questions she asks, and read along.'}
             </p>
             <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
               <div>
@@ -190,12 +191,12 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                 <dd className="font-semibold text-text-primary">{clip.durationLabel}</dd>
               </div>
               <div>
-                <dt className="text-text-secondary">Recorded</dt>
+                <dt className="text-text-secondary">{clip.synthetic ? 'Created' : 'Recorded'}</dt>
                 <dd className="font-semibold text-text-primary">{recordedLabel}</dd>
               </div>
               <div>
                 <dt className="text-text-secondary">Published</dt>
-                <dd className="font-semibold text-text-primary">With the caller’s consent</dd>
+                <dd className="font-semibold text-text-primary">{clip.synthetic ? 'Demo, AI voices' : 'With the caller’s consent'}</dd>
               </div>
             </dl>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
