@@ -29,6 +29,8 @@ export interface SampleCallData {
   recordedOn: string;
   /** The generator refuses to run without --consent, so a published clip always carries this flag. */
   consentConfirmed: true;
+  /** Scripted demo with AI-generated voices. */
+  synthetic?: boolean;
 }
 
 /** 83.4 -> "1:23" */
