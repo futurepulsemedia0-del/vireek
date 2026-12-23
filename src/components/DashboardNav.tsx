@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
 import { PageNavBar } from '@/components/nav/PageNavBar';
 import { useFeatureFlags } from '@/hooks/useFeatureFlag';
@@ -11,7 +11,7 @@ import { Leaf } from 'lucide-react';
 import { useLandscapingAccess } from '@/lib/landscapingApi';
 import {
   BarChart3, Ruler, FileUp, LayoutTemplate, Globe, Globe2, BookOpen, BookMarked, ClipboardCheck, Link2, QrCode,
-  ScrollText, Home, Phone, PhoneForwarded, LogOut, Menu, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
+  ScrollText, Home, Phone, PhoneForwarded, LogOut, Search, LayoutDashboard, Calendar, TrendingUp, TrendingDown, Radio, PhoneCall,
   PhoneMissed, Inbox, Target, Users, Wrench, Medal, BookUser, Settings, Lightbulb, GraduationCap,
   BookOpenCheck, Gauge, Compass, Hourglass, Waves, ShieldCheck, Scale, BadgePercent, Tags, TicketPercent,
   FlaskConical, FolderLock, Ban, Users2, CreditCard, MessagesSquare, Plug, PlugZap, ChevronsUpDown, Keyboard,
@@ -55,7 +55,7 @@ import { WhatsNewButton } from '@/components/whats-new/WhatsNewButton';
 import { ReplayTourMenu } from '@/components/tour/ReplayTourMenu';
 import { WhatsNewProvider } from '@/contexts/WhatsNewContext';
 import { AiAssistant } from '@/components/AiAssistant';
-import { GlobalSearchPalette } from '@/components/GlobalSearchPalette';
+import { GlobalSearchPalette, openPalette } from '@/components/GlobalSearchPalette';
 import { NpsPrompt } from '@/components/success/NpsPrompt';
 import { LoaderInsetProvider } from '@/components/loading/LoaderStage';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
@@ -82,6 +82,7 @@ import { openAccessibilityCenter, openAskData } from '@/lib/uiEvents';
 import { useSimpleMode } from '@/hooks/useSimpleMode';
 import { filterToSimpleNav } from '@/lib/simpleMode';
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav';
+import { MobileDrawer } from '@/components/mobile/MobileDrawer';
 import { useNavPrefs } from '@/hooks/useNavPrefs';
 import { isPinned, visiblePinned } from '@/lib/navPrefs';
 import { loadStore, normalizeHref, recordVisit, saveStore, topFrequent } from '@/lib/navFrequent';
@@ -821,10 +822,13 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       };
     });
 
-  const closeDrawer = () => setDrawerOpen(false);
-  const renderAccountMenu = (compact: boolean) => (
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  // Any navigation (menu link, help tool, back button) closes the phone drawer.
+  useEffect(() => setDrawerOpen(false), [location.pathname]);
+  const renderAccountMenu = (compact: boolean, sheet = false) => (
     <AccountMenu
       compact={compact}
+      sheet={sheet}
       email={user?.email ?? ''}
       displayName={typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : typeof user?.user_metadata?.name === 'string' ? user.user_metadata.name : undefined}
       avatarUrl={typeof user?.user_metadata?.avatar_url === 'string' ? user.user_metadata.avatar_url : undefined}
@@ -832,9 +836,9 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       canViewBilling={permissions.can_view_billing}
       canManageTeam={permissions.can_manage_team}
       onNavigate={() => setDrawerOpen(false)}
-      onShortcuts={() => setShortcutsHelpOpen(true)}
-      onAccessibility={() => openAccessibilityCenter()}
-      onSignOut={() => setSignOutConfirmOpen(true)}
+      onShortcuts={() => { closeDrawer(); setShortcutsHelpOpen(true); }}
+      onAccessibility={() => { closeDrawer(); openAccessibilityCenter(); }}
+      onSignOut={() => { closeDrawer(); setSignOutConfirmOpen(true); }}
     />
   );
 
@@ -855,6 +859,7 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       onNavigate={closeDrawer}
       onShortcuts={() => setShortcutsHelpOpen(true)}
       onToggleCollapsed={drawer ? undefined : toggleCollapsed}
+      onClose={drawer ? closeDrawer : undefined}
       onAllFeatures={simpleMode.active ? undefined : () => { closeDrawer(); setDirectoryOpen(true); }}
       askData={{ label: t('nav.askData', { defaultValue: 'Ask your data' }), icon: AskDataIcon, open: openAskData }}
       simpleToggle={
@@ -867,8 +872,9 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
             }
           : undefined
       }
-      notifications={<NotificationBell row={{ label: t('nav.notifications', { defaultValue: 'Notifications' }), collapsed: rail }} />}
-      account={renderAccountMenu(rail)}
+      // The phone header already has the bell, so the drawer does not repeat it.
+      notifications={drawer ? null : <NotificationBell row={{ label: t('nav.notifications', { defaultValue: 'Notifications' }), collapsed: rail }} />}
+      account={renderAccountMenu(rail, drawer)}
       helpTools={
         <>
           <ReplayTourMenu align="start" />
@@ -904,25 +910,17 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       >
         {renderRail(collapsed)}
       </aside>
-      {/* Mobile header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary lg:hidden print:hidden">
-        <div className="flex h-14 items-center justify-between px-4">
-          <Link to="/dashboard" aria-label="Vireek" className="focus-ring flex items-center rounded-lg">
+      {/* Mobile header: brand on one side, the three things needed from anywhere on the other.
+          The menu lives only in the bottom bar (thumb reach), so there is no second hamburger here. */}
+      <header className="sticky top-0 z-40 border-b border-border bg-bg-secondary pt-[env(safe-area-inset-top)] lg:hidden print:hidden">
+        <div className="flex h-14 items-center justify-between gap-3 ps-4 pe-2">
+          <Link to="/dashboard" aria-label="Vireek" className="focus-ring flex min-h-11 items-center rounded-lg">
             <Logo variant="wordmark" size={18} decorative />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
+            <IconButton label={t('nav.search', { defaultValue: 'Search' })} icon={Search} onClick={() => openPalette()} />
             <ReplayTourMenu align="end" />
-            <FeedbackButton />
-            <WhatsNewButton />
             <NotificationBell />
-            <IconButton
-              label={t('nav.openMenu')}
-              icon={Menu}
-              variant="secondary"
-              size="sm"
-              onClick={() => setDrawerOpen(true)}
-              data-tour="menu-button"
-            />
           </div>
         </div>
       </header>
@@ -930,33 +928,13 @@ export function DashboardNav({ activeLabel }: { activeLabel: string }) {
       {/* Mobile drawer */}
       <AnimatePresence>
         {drawerOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-overlay/40 lg:hidden"
-            />
-            <motion.aside
-              initial={{ x: isRtl ? '100%' : '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: isRtl ? '100%' : '-100%' }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed start-0 top-0 z-50 h-full w-[min(88vw,320px)] border-e border-border pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] [--icon-stroke:1.5] lg:hidden"
-              onKeyDown={(e) => { if (e.key === 'Escape') closeDrawer(); }}
-            >
-              <button type="button" autoFocus onClick={closeDrawer} className="focus-ring sr-only focus:not-sr-only focus:absolute focus:end-2 focus:top-2 focus:z-10 focus:rounded-lg focus:bg-bg-secondary focus:px-3 focus:py-2">
-                {t('nav.closeMenu')}
-              </button>
-              {renderRail(false, true)}
-            </motion.aside>
-          </>
+          <MobileDrawer label={t('nav.mainNavigation')} isRtl={isRtl} onClose={closeDrawer}>
+            {renderRail(false, true)}
+          </MobileDrawer>
         )}
       </AnimatePresence>
 
-      {/* Mobile bottom navigation — "More" opens the same drawer as the header menu button */}
+      {/* Mobile bottom navigation — "Menu" is the single entry to the drawer */}
       <MobileBottomNav onMore={() => setDrawerOpen(true)} moreOpen={drawerOpen} />
       {/* Keyboard shortcuts help panel — opened via "?" from anywhere */}
       <KeyboardShortcutsModal open={shortcutsHelpOpen} onClose={() => setShortcutsHelpOpen(false)} />
