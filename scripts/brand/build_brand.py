@@ -14,6 +14,7 @@ Writes: public/brand/*.svg, public/*.png|ico|svg (favicons, PWA, OG, avatar),
         src/components/brand/logoPaths.generated.ts, supabase/functions/_shared/brand/*.
 """
 import io, json, os, struct, sys
+raise SystemExit('Obsolete: retired logo.')
 sys.path.insert(0, os.path.dirname(__file__))
 from geometry import *
 from fontTools.ttLib import TTFont
