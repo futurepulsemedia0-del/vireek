@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  Check, Keyboard, type LucideIcon,
+  Check, Keyboard, X, type LucideIcon,
 } from 'lucide-react';
 import { RailIcon, type RailGlyph } from './railIcons';
 import { openPalette } from '@/components/GlobalSearchPalette';
@@ -43,6 +43,8 @@ export interface QuietRailProps {
   onShortcuts: () => void;
   /** Omitted in the phone drawer, which has nothing to collapse. */
   onToggleCollapsed?: () => void;
+  /** Set only in the phone drawer: draws the close button and switches to touch sizing. */
+  onClose?: () => void;
   onAllFeatures?: () => void;
   askData: { label: string; icon: LucideIcon; open: () => void };
   simpleToggle?: { label: string; toggle: () => void };
@@ -174,9 +176,10 @@ function Tip({ el, text, kbd }: { el: HTMLElement; text: string; kbd?: string })
 export function QuietRail(props: QuietRailProps) {
   const {
     collapsed, overview, pinned, areas, workspaceName, canManageLocations, liveCallSince, isPinned, onTogglePin,
-    onNavigate, onShortcuts, onToggleCollapsed, onAllFeatures, askData, simpleToggle, notifications, account, helpTools,
+    onNavigate, onShortcuts, onToggleCollapsed, onClose, onAllFeatures, askData, simpleToggle, notifications, account, helpTools,
   } = props;
   const { t } = useTranslation('dashboard');
+  const isDrawer = !!onClose;
   const { pathname } = useLocation();
   const { status, locations, activeLocation, setActive, reload } = useLocations();
   const baseId = useId();
@@ -417,7 +420,7 @@ export function QuietRail(props: QuietRailProps) {
 
   return (
     <div
-      className={`vk-rail${collapsed ? ' is-collapsed' : ''}`}
+      className={`vk-rail${collapsed ? ' is-collapsed' : ''}${isDrawer ? ' is-drawer' : ''}`}
       onPointerOver={(e) => { if (e.pointerType === 'mouse') showTip(e.target); }}
       onPointerLeave={hideTip}
       onFocus={(e) => { if (e.target.matches(':focus-visible')) showTip(e.target); }}
@@ -425,15 +428,22 @@ export function QuietRail(props: QuietRailProps) {
       onKeyDown={(e) => { if (e.key === 'Escape') hideTip(); }}
     >
       <div className="qr-top">
-        <button type="button" className="qr-item" aria-haspopup="dialog" aria-expanded={pop?.key === 'ws'} onClick={(e) => togglePop('ws', e.currentTarget)} {...tip(triggerName)}>
-          <RailIcon name="grid" />
-          <span className="qr-label">{triggerName}</span>
-          <RailIcon name="chevron" size={16} className="qr-chev" />
-        </button>
-        <button type="button" className="qr-item" onClick={() => openPalette()} {...tip(searchLabel, isMac ? '⌘K' : 'Ctrl K')}>
+        <div className="qr-head">
+          <button type="button" className="qr-item" aria-haspopup="dialog" aria-expanded={pop?.key === 'ws'} onClick={(e) => togglePop('ws', e.currentTarget)} {...tip(triggerName)}>
+            <RailIcon name="grid" />
+            <span className="qr-label">{triggerName}</span>
+            <RailIcon name="chevron" size={16} className="qr-chev" />
+          </button>
+          {onClose && (
+            <button type="button" className="qr-close" aria-label={t('nav.closeMenu', { defaultValue: 'Close menu' })} onClick={onClose}>
+              <X size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          )}
+        </div>
+        <button type="button" className="qr-item" onClick={() => { if (isDrawer) onNavigate(); openPalette(); }} {...tip(searchLabel, isMac ? '⌘K' : 'Ctrl K')}>
           <RailIcon name="search" />
           <span className="qr-label">{searchLabel}</span>
-          <kbd className="qr-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+          {!isDrawer && <kbd className="qr-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd>}
         </button>
         <button type="button" className="qr-item" data-tour="ask-data" onClick={() => { onNavigate(); askData.open(); }} {...tip(askData.label)}>
           <AskIcon {...ICON} />
@@ -544,17 +554,23 @@ export function QuietRail(props: QuietRailProps) {
       {pop?.key === 'help' && (
         <Popover anchor={pop.anchor} label={helpLabel} onClose={closePop}>
           <h2 className="qr-pop-title">{helpLabel}</h2>
-          <p className="qr-hint"><span>{t('nav.sidebar.collapse', { defaultValue: 'Collapse sidebar' })}</span><kbd className="qr-kbd">[</kbd></p>
-          <p className="qr-hint"><span>{searchLabel}</span><kbd className="qr-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd></p>
-          <div className="qr-sep" />
+          {!isDrawer && (
+            <>
+              <p className="qr-hint"><span>{t('nav.sidebar.collapse', { defaultValue: 'Collapse sidebar' })}</span><kbd className="qr-kbd">[</kbd></p>
+              <p className="qr-hint"><span>{searchLabel}</span><kbd className="qr-kbd">{isMac ? '⌘K' : 'Ctrl K'}</kbd></p>
+              <div className="qr-sep" />
+            </>
+          )}
           <Link to="/dashboard/help" onClick={() => { closePop(false); onNavigate(); }} className="qr-item">
             <RailIcon name="help" />
             <span className="qr-label">{t('nav.helpCenter', { defaultValue: 'Help center' })}</span>
           </Link>
-          <button type="button" className="qr-item" onClick={() => { closePop(false); onShortcuts(); }}>
-            <Keyboard {...ICON} />
-            <span className="qr-label">{t('nav.keyboardShortcuts', { defaultValue: 'Keyboard shortcuts' })}</span>
-          </button>
+          {!isDrawer && (
+            <button type="button" className="qr-item" onClick={() => { closePop(false); onShortcuts(); }}>
+              <Keyboard {...ICON} />
+              <span className="qr-label">{t('nav.keyboardShortcuts', { defaultValue: 'Keyboard shortcuts' })}</span>
+            </button>
+          )}
           {helpTools && (
             <>
               <div className="qr-sep" />
