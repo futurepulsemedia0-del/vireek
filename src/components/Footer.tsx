@@ -28,7 +28,6 @@ import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
 import { PlatformEndorsement, EndorsementStructuredData } from '@/components/brand/PlatformEndorsement';
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
-import { CurrencySwitcher } from '@/components/CurrencySwitcher';
 import { AppInstallCta } from '@/components/AppInstallCta';
 import { FooterLogo } from '@/components/brand/FooterLogo';
 import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
@@ -702,11 +701,7 @@ export function Footer() {
             </div>
             {/* md:pe-20 keeps both rows clear of the floating chat launcher at the bottom-right */}
             <div className="flex flex-wrap items-center gap-2">
-              {/* 32px pill, 44px touch target */}
-              <span className="relative inline-flex before:pointer-events-none before:absolute before:inset-x-0 before:inset-y-1.5 before:rounded-lg before:border before:border-on-inverse/15">
-                <CurrencySwitcher className="relative h-11 max-w-[10.5rem] !rounded-lg !border-0 !bg-transparent !px-2 !py-0 !font-medium !text-on-inverse-muted md:!text-xs [&>option]:bg-surface-inverse [&>option]:text-on-inverse" />
-              </span>
-              <span className="dark inline-flex text-text-primary">
+              <span className="dark hidden text-text-primary lg:inline-flex [@media(pointer:coarse)]:!hidden">
                <ThemeWaveToggle size="sm" rounded="full" />
                </span>
               <AppInstallCta
