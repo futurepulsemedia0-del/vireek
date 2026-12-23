@@ -9,16 +9,10 @@ import { CALL_EXAMPLES } from '@/lib/callExamples';
 import { INDUSTRIES, getIndustryBySlug } from '@/lib/industries';
 import { CITIES, buildLocalJsonLd, buildLocalPage, getCityBySlug, locationPath } from '@/lib/locations';
 import { useSEO } from '@/lib/seo';
+import { MONTHS, peakMonths, seasonStatus } from '@/lib/locationSeason';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const H2 = 'font-display text-3xl tracking-tight text-text-primary md:text-4xl';
 const WRAP = 'mx-auto max-w-5xl px-6 py-16';
-
-/** "May through September" or a wrapping "November through March" into 12 flags. */
-function peakMonths(season: string): boolean[] {
-  const [start, end] = season.split(' through ').map((m) => MONTHS.indexOf(m));
-  return MONTHS.map((_, i) => (start <= end ? i >= start && i <= end : i >= start || i <= end));
-}
 
 const pill = (on: boolean) =>
   `focus-ring min-h-11 rounded-full border px-4 text-sm font-semibold ${on ? 'border-accent bg-accent text-on-accent' : 'border-border text-text-primary'}`;
@@ -109,6 +103,7 @@ export function LocationTradePage() {
 
         <section className={WRAP}>
           <h2 className={H2}>Peak season runs {city.peakSeason}</h2>
+          <p className="mt-3 font-semibold text-accent">{seasonStatus(city.peakSeason, new Date().getMonth())}</p>
           <p className="mt-4 text-lg text-text-secondary">{city.seasonNote}</p>
           <div role="img" aria-label={`Peak season: ${city.peakSeason}`} className="mt-8 grid grid-cols-12 gap-1">
             {MONTHS.map((m, i) => (
