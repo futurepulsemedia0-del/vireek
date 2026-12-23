@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, BookOpen, Droplets, Eye, Mail, Quote, Sparkles, Star, TrendingUp, Wind, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { EASE, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
+import { getStoryCopy } from '@/lib/storyCopy';
 import { CASE_STUDIES } from '@/components/sections/CaseStudies';
 import { BLOG_POSTS, getCategoryBySlug } from '@/lib/blogContent';
 
@@ -31,15 +32,9 @@ const RELATED_READING_SLUGS = [
 // CONTENT
 // ============================================================
 //
-// This page reuses CASE_STUDIES from src/components/sections/CaseStudies.tsx
-// — the same single source of truth already used on the homepage and on
-// CaseStudiesPage.tsx — instead of introducing new quotes here. Per the
-// "Radical Transparency" value stated on the About page ("No fake
-// testimonials, invented customer counts, or hidden pricing claims"), do
-// not add a testimonial to this page unless it is a real, attributable
-// customer quote. As more verified stories come in, add them to
-// CASE_STUDIES and they will automatically appear here, on the homepage,
-// and on the Case Studies page.
+// This page reuses CASE_STUDIES from src/components/sections/CaseStudies.tsx.
+// Who may be presented as a real customer is decided only by PROVENANCE in
+// src/lib/customerStories.ts (wording via getStoryCopy()). No Review JSON-LD.
 
 const INDUSTRY_ICON: Record<string, typeof Droplets> = {
   Plumbing: Droplets,
@@ -51,32 +46,10 @@ const INDUSTRIES = Array.from(new Set(CASE_STUDIES.map((s) => s.industry)));
 
 function SEO() {
   useSEO({
-    title: 'Testimonials — What Contractors Say About Vireek',
-    description:
-      'Real quotes from early-access home service contractors using Vireek\u2019s AI voice receptionist to answer more calls and book more jobs.',
+    title: getStoryCopy().testimonialsTitle,
+    description: getStoryCopy().testimonialsDescription,
     canonical: 'https://vireek.com/testimonials',
   });
-
-  useEffect(() => {
-    const schema = {
-      '@context': 'https://schema.org',
-      '@type': 'ItemList',
-      itemListElement: CASE_STUDIES.map((s, i) => ({
-        '@type': 'Review',
-        position: i + 1,
-        itemReviewed: { '@type': 'SoftwareApplication', name: 'Vireek' },
-        author: { '@type': 'Person', name: s.name },
-        reviewBody: s.quote,
-      })),
-    };
-    const script = document.createElement('script');
-    script.type = 'application/ld+json';
-    script.text = JSON.stringify(schema);
-    document.head.appendChild(script);
-    return () => {
-      script.remove();
-    };
-  }, []);
 
   return null;
 }
@@ -113,14 +86,15 @@ export function TestimonialsPage() {
               <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: EASE }}>
                 <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-bg-secondary/80 px-4 py-2 text-sm font-semibold text-text-secondary shadow-sm backdrop-blur">
                   <Star className="h-4 w-4 text-accent" />
-                  Testimonials
+                  {getStoryCopy().testimonialsEyebrow}
                 </div>
                 <h1 className="text-balance text-5xl font-extrabold tracking-tight text-text-primary sm:text-6xl lg:text-7xl">
-                  What contractors are saying
+                  {getStoryCopy().testimonialsHeading}
                 </h1>
                 <p className="mx-auto mt-6 max-w-3xl text-xl leading-8 text-text-secondary sm:text-2xl">
-                  Illustrative examples of the kind of results home service businesses can expect from Sarah
-                  answering calls and booking jobs they used to lose.
+                  {getStoryCopy().allVerified
+                    ? 'How home service businesses use Sarah to answer calls and book jobs.'
+                    : 'Illustrative examples of how Sarah is designed to answer calls and book jobs that would otherwise be lost.'}
                 </p>
 
                 {/* Industry filters */}
@@ -193,7 +167,7 @@ export function TestimonialsPage() {
                         {t.initials}
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-text-primary">{t.name}</p>
+                        <p className="text-sm font-semibold text-text-primary">{getStoryCopy().person(t)}</p>
                         <p className="text-xs text-text-secondary">{t.business}</p>
                       </div>
                     </div>
@@ -229,10 +203,7 @@ export function TestimonialsPage() {
             <div>
               <p className="text-sm font-semibold text-text-primary">Radical transparency</p>
               <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
-                These are early-access partner stories from real home service businesses using Vireek during our
-                founding contractor program — not composite or hypothetical examples. We don&apos;t publish invented
-                testimonials, customer counts, or results. As our customer base grows, this page will be updated
-                with more verified stories.
+                {getStoryCopy().banner}
               </p>
             </div>
           </motion.div>
@@ -278,7 +249,7 @@ export function TestimonialsPage() {
                 className="flex items-end justify-between gap-4"
               >
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">More proof, less guesswork</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">Learn more</p>
                   <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
                     Related reading
                   </h2>
