@@ -234,6 +234,9 @@
     "signedOut": "Déconnexion réussie.",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
+    "closeAccount": "Fermer le menu du compte",
+    "overviewStyle": "Style de l’aperçu",
+    "mobile": {"overview": "Aperçu", "jobs": "Missions", "calls": "Appels", "inbox": "Boîte", "menu": "Menu", "bottomNavigation": "Navigation mobile"},
     "mainNavigation": "Navigation principale"
   },
   "account": {
