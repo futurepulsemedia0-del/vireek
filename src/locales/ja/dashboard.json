@@ -234,6 +234,9 @@
     "signedOut": "サインアウトしました。",
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
+    "closeAccount": "アカウントメニューを閉じる",
+    "overviewStyle": "概要のスタイル",
+    "mobile": {"overview": "概要", "jobs": "案件", "calls": "通話", "inbox": "受信箱", "menu": "メニュー", "bottomNavigation": "モバイルナビゲーション"},
     "mainNavigation": "メインナビゲーション"
   },
   "account": {
