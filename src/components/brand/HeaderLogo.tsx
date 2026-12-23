@@ -22,7 +22,7 @@ export function HeaderLogo({ compact = false, className = 'text-text-primary' }:
   const collapsed = !desktop || compact;
   return (
     // The slot keeps the full width on desktop so the menu never shifts while the logo folds.
-    <span className={`block ${className}`} dir="ltr" style={{ width: desktop ? 99 : 31 }}>
+    <span className={`block ${desktop ? '' : 'vk-hl-touch '}${className}`} dir="ltr" style={{ width: desktop ? 99 : 34 }}>
       <span className={collapsed ? 'vk-hl is-compact' : 'vk-hl'}>
         <svg viewBox="0 0 521 116" aria-hidden="true" focusable="false">
           <g className="x">
