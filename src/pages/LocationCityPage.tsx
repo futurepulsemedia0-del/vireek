@@ -8,6 +8,8 @@ import { eyebrowClass, sectionHeadingClass } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
 import { INDUSTRIES } from '@/lib/industries';
 import { CITIES, SITE_URL, getCityBySlug, locationPath } from '@/lib/locations';
+import { SeasonBar } from '@/components/locations/SeasonViews';
+import { seasonStatus } from '@/lib/locationSeason';
 
 export function LocationCityPage() {
   const { city: citySlug } = useParams<{ city: string }>();
@@ -72,6 +74,10 @@ export function LocationCityPage() {
             <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-text-secondary sm:text-lg">
               {city.seasonNote} Pick your trade to see how Vireek handles the calls {city.name} companies get.
             </p>
+            <div className="mx-auto mt-8 max-w-md">
+              <p className="mb-3 font-semibold text-text-primary">{seasonStatus(city.peakSeason, new Date().getMonth())}</p>
+              <SeasonBar season={city.peakSeason} />
+            </div>
           </div>
         </section>
         <section className="px-5 py-12 sm:px-6 sm:py-16">
