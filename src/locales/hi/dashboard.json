@@ -234,6 +234,9 @@
     "signedOut": "सफलतापूर्वक साइन आउट हुए।",
     "openMenu": "मेनू खोलें",
     "closeMenu": "मेनू बंद करें",
+    "closeAccount": "खाता मेनू बंद करें",
+    "overviewStyle": "अवलोकन शैली",
+    "mobile": {"overview": "अवलोकन", "jobs": "जॉब्स", "calls": "कॉल", "inbox": "इनबॉक्स", "menu": "मेनू", "bottomNavigation": "मोबाइल नेविगेशन"},
     "mainNavigation": "मुख्य नेविगेशन"
   },
   "account": {
