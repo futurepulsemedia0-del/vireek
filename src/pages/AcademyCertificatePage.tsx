@@ -27,7 +27,11 @@ export function AcademyCertificatePage() {
     if (!user) return;
     Promise.all([
       supabase.from('profiles').select('company_name, full_name').eq('id', user.id).maybeSingle(),
-      supabase.from('academy_progress').select('lesson_id', { count: 'exact', head: true }).eq('user_id', user.id),
+      supabase
+        .from('academy_progress')
+        .select('lesson_id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .in('lesson_id', LESSON_IDS),
     ]).then(([profileRes, countRes]) => {
       setCompanyName(profileRes.data?.company_name || profileRes.data?.full_name || '');
       setCompletedCount(countRes.count ?? 0);
