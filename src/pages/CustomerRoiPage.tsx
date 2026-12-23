@@ -6,7 +6,6 @@ import {
   DollarSign,
   PhoneCall,
   Clock,
-  Info,
 } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -16,37 +15,18 @@ import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
+import { getStoryCopy } from '@/lib/storyCopy';
 import { CASE_STUDIES } from '@/components/sections/CaseStudies';
 
 // ============================================================
-// This page deliberately does NOT invent a headline stat like a "92%
-// booking rate." It only surfaces numbers that already exist in
-// CASE_STUDIES (src/components/sections/CaseStudies.tsx) — the same
-// verified, named-customer data used on /case-studies — and computes
-// the aggregate stats below FROM that data, so nothing here can drift
-// out of sync with or contradict the source of truth. Once there are
-// enough real customers with a real, measured booking/answer rate,
-// that becomes its own honest headline stat here and on the homepage.
-// See AboutPage.tsx: "No fake testimonials, invented customer counts,
-// or hidden pricing claims."
-
-function parseMonthlyDollars(value: string): number {
-  const match = value.replace(/,/g, '').match(/\$([\d.]+)/);
-  return match ? Number(match[1]) : 0;
-}
-
-const totalMonthlyRecovered = CASE_STUDIES.reduce(
-  (sum, s) => sum + parseMonthlyDollars(s.after.revenueRecovered),
-  0,
-);
-const allInstantResponse = CASE_STUDIES.every((s) => s.after.responseTime.toLowerCase() === 'instant');
-const businessCount = CASE_STUDIES.length;
+// Numbers come from CASE_STUDIES. Wording comes from getStoryCopy(), so figures are
+// presented as customer results only when PROVENANCE says so. No aggregate totals:
+// see the honesty rules in src/lib/customerStories.ts.
 
 function SEO() {
   useSEO({
-    title: 'Customer ROI — Real Numbers From Real Vireek Customers',
-    description:
-      'See exactly how much revenue real Vireek customers recovered by never missing a call again — verified, named, and linked to the full story behind each number.',
+    title: getStoryCopy().roiTitle,
+    description: getStoryCopy().roiDescription,
     canonical: 'https://vireek.com/roi',
   });
   return null;
@@ -73,43 +53,13 @@ export function CustomerRoiPage() {
             >
               <p className={eyebrowClass()}>Customer ROI</p>
               <h1 className="mt-4 text-balance text-4xl font-extrabold tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-                Real Numbers From Real Customers
+                {getStoryCopy().roiHeading}
               </h1>
               <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
-                Every figure below comes from a named business using Vireek — click any number to
-                read the full story behind it.
+                {getStoryCopy().roiIntro}
               </p>
             </motion.div>
 
-            {/* Aggregate stats — computed from CASE_STUDIES, not hardcoded */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
-              className="mt-14 grid gap-4 sm:grid-cols-3"
-            >
-              <Card className="text-center">
-                <p className="text-3xl font-extrabold text-text-primary sm:text-4xl">
-                  ${totalMonthlyRecovered.toLocaleString()}/mo
-                </p>
-                <p className="mt-2 text-sm text-text-secondary">Combined revenue recovered</p>
-              </Card>
-              <Card className="text-center">
-                <p className="text-3xl font-extrabold text-text-primary sm:text-4xl">100%</p>
-                <p className="mt-2 text-sm text-text-secondary">Calls answered across every story below</p>
-              </Card>
-              <Card className="text-center">
-                <p className="text-3xl font-extrabold text-text-primary sm:text-4xl">
-                  {allInstantResponse ? 'Instant' : 'Fast'}
-                </p>
-                <p className="mt-2 text-sm text-text-secondary">Response time, {businessCount} businesses</p>
-              </Card>
-            </motion.div>
-            <p className="mx-auto mt-5 flex max-w-lg items-start justify-center gap-1.5 text-center text-xs text-text-muted">
-              <Info size={13} className="mt-0.5 shrink-0" />
-              Early-access partner stories from businesses using Vireek. Updated as more verified
-              customers are added.
-            </p>
           </div>
         </section>
 
@@ -126,8 +76,7 @@ export function CustomerRoiPage() {
               <p className={`${eyebrowClass()} text-center`}>By The Numbers</p>
               <h2 className={`${sectionHeadingClass()} mt-3 text-center`}>Click a number, read the story</h2>
               <p className={`${bodyClass()} mx-auto text-center`}>
-                Each card is an illustrative example. The numbers link straight to the full before/after
-                story on the Case Studies page.
+                {getStoryCopy().banner} Each number links to the full before/after story.
               </p>
             </motion.div>
 
@@ -147,7 +96,7 @@ export function CustomerRoiPage() {
                       </span>
                       <div>
                         <p className="text-sm font-semibold text-text-primary">{study.business}</p>
-                        <p className="text-xs text-text-secondary">{study.industry}</p>
+                        <p className="text-xs text-text-secondary">{study.industry} · {getStoryCopy().badge(study)}</p>
                       </div>
                     </div>
 
