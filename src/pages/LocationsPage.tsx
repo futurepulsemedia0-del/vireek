@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { SeasonBoard } from '@/components/locations/SeasonViews';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -57,18 +56,7 @@ export function LocationsPage() {
           </div>
         </section>
         <section className="px-5 py-12 sm:px-6 sm:py-16">
-          <ul className="mx-auto grid max-w-6xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {CITIES.map((c) => (
-              <li key={c.slug}>
-                <Link to={locationPath(c)} className="focus-ring flex h-full items-center justify-between gap-3 rounded-2xl border border-border bg-bg-secondary/90 p-4 shadow-card transition-colors hover:border-accent/40 dark:shadow-card-dark sm:p-5">
-                  <span className="flex items-center gap-3 text-sm font-semibold text-text-primary sm:text-base">
-                    <MapPin className="h-5 w-5 text-accent" />{c.name}, {c.stateCode}
-                  </span>
-                  <ArrowRight className="h-4 w-4 text-text-secondary" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SeasonBoard />
         </section>
       </main>
       <Footer />
