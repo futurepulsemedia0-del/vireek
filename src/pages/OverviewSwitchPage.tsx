@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { UsageAlertBanner } from '@/components/billing/UsageAlertBanner';
@@ -42,6 +42,20 @@ function StyledOverview({ style }: { style: keyof typeof LOAD }) {
   const engine = useRef<{ update(d: unknown): void; destroy(): void } | null>(null);
   const latest = useRef({ design, data, nav });
   latest.current = { design, data, nav };
+
+  // The style sheets read data-theme, so keep it in step with the app theme (the .dark class on <html>),
+  // not with the operating system. Set before paint, so there is no flash of the wrong theme.
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const sync = () => {
+      el.dataset.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [style]);
 
   useEffect(() => {
     let cancelled = false;
