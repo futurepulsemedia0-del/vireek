@@ -4,7 +4,7 @@ import { ButtonAnchor, ButtonLink } from '@/components/ui/ButtonLink';
 import { SARAH_PHONE_DISPLAY, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeContent';
 import { trackHomeCta, trackSampleCall } from '@/lib/homeAnalytics';
 import { activeLineIndex, formatClock, isoDuration, type SampleCallData } from '@/lib/sarahSampleCall';
-import { container, eyebrow, h2, lead, panel, sectionY } from './sectionStyles';
+import { container, eyebrow, h2, lead, panel } from './sectionStyles';
 
 const PHONE_HREF = `tel:${SARAH_PHONE_DISPLAY.replace(/[^\d+]/g, '')}`;
 const RATES = [1, 1.25, 1.5] as const;
@@ -173,19 +173,19 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
   );
 
   return (
-    <section id="sample-call" aria-labelledby="sample-call-heading" className={`${sectionY} border-t border-border`}>
+    <section id="sample-call" aria-labelledby="sample-call-heading" className="border-t border-border py-10 sm:py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className={container}>
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div className="grid gap-6 lg:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <p className={eyebrow}>Sample call</p>
-            <h2 id="sample-call-heading" className={h2}>{clip.synthetic ? 'Hear how Sarah handles a call' : 'Hear Sarah answer a real call'}</h2>
-            <p className={lead}>
+            <h2 id="sample-call-heading" className={`${h2} !mt-2 !text-[24px] sm:!mt-3 sm:!text-4xl`}>{clip.synthetic ? 'Hear how Sarah handles a call' : 'Hear Sarah answer a real call'}</h2>
+            <p className={`${lead} !mt-2 !text-[14px] sm:!mt-4 sm:!text-lg`}>
               {clip.synthetic
                 ? 'A scripted demo with AI-generated voices. Follow the questions Sarah asks and read along.'
                 : 'A recording of a call answered by Sarah, our AI receptionist. Listen to the voice, the pace and the questions she asks, and read along.'}
             </p>
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] sm:mt-6 sm:gap-x-8 sm:text-sm">
               <div>
                 <dt className="text-text-secondary">Length</dt>
                 <dd className="font-semibold text-text-primary">{clip.durationLabel}</dd>
@@ -199,7 +199,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                 <dd className="font-semibold text-text-primary">{clip.synthetic ? 'Demo, AI voices' : 'With the caller’s consent'}</dd>
               </div>
             </dl>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-5 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3">
               <ButtonAnchor href={PHONE_HREF} variant="ink" size="lg" onClick={() => trackHomeCta('tour_cta', { target: 'sample_call_phone' })}>
                 <Phone size={18} aria-hidden="true" />
                 Call Sarah: {SARAH_PHONE_DISPLAY}
@@ -211,7 +211,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
             </div>
           </div>
 
-          <div className={`${panel} p-5 sm:p-6`}>
+          <div className={`${panel} p-3 sm:p-6`}>
             <audio
               ref={audioRef}
               preload="none"
@@ -243,7 +243,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                 type="button"
                 onClick={toggle}
                 aria-label={playing ? 'Pause the recording' : 'Play the recording'}
-                className="focus-ring inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-cta text-on-cta shadow-sm hover:brightness-110 active:brightness-90"
+                className="focus-ring inline-flex h-[44px] w-[44px] shrink-0 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-cta text-on-cta shadow-sm hover:brightness-110 active:brightness-90"
               >
                 {playing ? <Pause size={22} aria-hidden="true" /> : <Play size={22} aria-hidden="true" className="translate-x-px" />}
               </button>
@@ -266,7 +266,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                   if (e.buttons === 1) seekFromPointer(e);
                 }}
                 onKeyDown={onSliderKey}
-                className="focus-ring flex h-16 min-w-0 flex-1 cursor-pointer touch-pan-y items-center gap-[2px] rounded-lg"
+                className="focus-ring flex h-12 min-w-0 flex-1 sm:h-16 cursor-pointer touch-pan-y items-center gap-[2px] rounded-lg"
               >
                 {clip.peaks.map((p, i) => (
                   <span
@@ -305,7 +305,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
             )}
 
             <h3 className="mt-6 text-sm font-semibold text-text-primary">Transcript</h3>
-            <ol ref={listRef} aria-label="Call transcript" className="mt-3 flex max-h-[26rem] flex-col gap-2 overflow-y-auto pe-1">
+            <ol ref={listRef} aria-label="Call transcript" className="mt-3 flex max-h-[15rem] sm:max-h-[26rem] flex-col gap-2 overflow-y-auto pe-1">
               {clip.transcript.map((line, i) => {
                 const isSarah = line.who === 'Sarah';
                 const isActive = i === active;
@@ -316,7 +316,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                       lineRefs.current[i] = el;
                     }}
                     aria-current={isActive ? 'true' : undefined}
-                    className={`rounded-xl border px-4 py-3 ${isActive ? 'border-text-primary bg-bg-tertiary' : 'border-border'}`}
+                    className={`rounded-xl border px-3 py-2 sm:px-4 sm:py-3 ${isActive ? 'border-text-primary bg-bg-tertiary' : 'border-border'}`}
                   >
                     <button
                       type="button"
