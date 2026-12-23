@@ -34,7 +34,7 @@ export function renderValueEmail(input: ValueEmailInput): { subject: string; htm
     <tr>
       <td style="padding:8px 0;border-bottom:1px solid #f0eee6">${escapeHtml(r.label)}</td>
       <td style="padding:8px 0;border-bottom:1px solid #f0eee6;text-align:right">${m(r.measuredCents)}</td>
-      <td style="padding:8px 0;border-bottom:1px solid #f0eee6;text-align:right;color:#934126">${m(r.estimatedCents)}</td>
+      <td style="padding:8px 0;border-bottom:1px solid #f0eee6;text-align:right;color:#8F5B00">${m(r.estimatedCents)}</td>
       <td style="padding:8px 0;border-bottom:1px solid #f0eee6;text-align:right;color:#73726C">${r.measuredMinutes + r.estimatedMinutes > 0 ? formatHours(r.measuredMinutes + r.estimatedMinutes) : "-"}</td>
     </tr>`).join("");
 
