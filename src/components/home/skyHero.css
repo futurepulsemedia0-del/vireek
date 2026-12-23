@@ -9,8 +9,8 @@ html:has(.sky-hero) { scroll-behavior: auto; }
   --sky-top: 4.25rem; /* overwritten with the real header height by skyScene.ts */
   --sky-ink: #141413;
   --sky-muted: #5e5d59;
-  --sky-brand: #9f4223;
-  --sky-blue: #6a9bcc;
+  --sky-brand: #0b5c75;
+  --sky-blue: #2e86a3;
   --sky-paper: #f5f4ed;
   --vh: 1vh;
   --sky-h: max(calc(var(--vh) * 100 - var(--sky-top)), 460px); /* never taller than the screen, never shorter than the card */
@@ -32,7 +32,7 @@ html:has(.sky-hero) { scroll-behavior: auto; }
 
 /* No WebGL: flat paper + the same grid, the card and the call story still work. */
 .sky-static .sky-frame {
-  background-color: #a9c7d6;
+  background-color: #a9cbd8;
   background-image:
     linear-gradient(rgb(20 20 19 / 0.55) 1px, transparent 1px),
     linear-gradient(90deg, rgb(20 20 19 / 0.55) 1px, transparent 1px),
@@ -88,9 +88,9 @@ html:has(.sky-hero) { scroll-behavior: auto; }
   transition: transform 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 .sky-steps li.on { color: var(--sky-ink); }
-.sky-steps li.on i { background: var(--sky-blue); box-shadow: 0 0 0 4px rgb(106 155 204 / 0.2); }
+.sky-steps li.on i { background: var(--sky-blue); box-shadow: 0 0 0 4px rgb(46 134 163 / 0.2); }
 .sky-steps li.on i::after { transform: rotate(42deg) scale(1); }
-.sky-steps li.on.hot i { background: var(--sky-brand); box-shadow: 0 0 0 4px rgb(159 66 35 / 0.17); }
+.sky-steps li.on.hot i { background: var(--sky-brand); box-shadow: 0 0 0 4px rgb(11 92 117 / 0.17); }
 .sky-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--sky-ink); transform: scaleX(0); transform-origin: 0 50%; }
 
 .sky-job {
