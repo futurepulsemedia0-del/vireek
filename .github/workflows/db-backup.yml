@@ -1,0 +1,68 @@
+name: Database backup and size guard
+
+on:
+  schedule:
+    - cron: '30 2 * * *' # daily, 02:30 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Encrypted backup to private R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Dump, verify, encrypt, upload
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          file="vireek-$(date -u +%Y-%m-%dT%H%MZ).dump"
+
+          docker run --rm -e SUPABASE_DB_URL postgres:17 \
+            sh -c 'exec pg_dump "$SUPABASE_DB_URL" --format=custom --no-owner \
+              --schema=public --schema=auth --schema=storage --schema=perf \
+              --schema=supabase_migrations' > "$file"
+
+          # A truncated or corrupt archive fails here, before upload.
+          docker run --rm -i postgres:17 pg_restore --list < "$file" > /dev/null
+
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$file.gpg" "$file"
+
+          aws s3 cp "$file.gpg" "s3://vireek-backups/db/$file.gpg" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          rm -f "$file" "$file.gpg"
+
+  size:
+    name: Database size guard (500 MB free limit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Fail above 350 MB
+        run: |
+          set -euo pipefail
+          mb=$(docker run --rm -e SUPABASE_DB_URL postgres:17 \
+            sh -c 'exec psql "$SUPABASE_DB_URL" -X -At -v ON_ERROR_STOP=1 \
+              -c "select pg_database_size(current_database()) / 1048576"')
+          echo "Database size: ${mb} MB"
+          if [ "$mb" -ge 350 ]; then
+            echo "::error::Database is ${mb} MB. Clean up before the 500 MB limit."
+            exit 1
+          fi
