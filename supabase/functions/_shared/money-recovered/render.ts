@@ -27,7 +27,7 @@ export function callUrl(siteUrl: string, callId: string | null): string | null {
 const STATE_LABEL = { credited: "Recovered", in_progress: "In progress", not_claimed: "Not claimed" } as const;
 const STATE_COLOR = {
   credited: { bg: "#f0eee6", fg: "#007c2c" },
-  in_progress: { bg: "#fff6df", fg: "#934126" },
+  in_progress: { bg: "#fff6df", fg: "#8F5B00" },
   not_claimed: { bg: "#f0eee6", fg: "#595852" },
 } as const;
 
