@@ -32,6 +32,7 @@ export function VireekMarkTwin({
       width={size}
       height={Math.round((size * 120) / 174)}
       focusable="false"
+      data-still={animated ? undefined : ''}
       onClick={canReplay ? replay : undefined}
       onKeyDown={canReplay ? onKeyDown : undefined}
       {...a11y}
