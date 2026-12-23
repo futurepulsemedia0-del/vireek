@@ -27,6 +27,7 @@ import {
   Sparkles,
   User,
   UserPlus,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';
@@ -36,6 +37,7 @@ import { useAccessibility } from '@/contexts/AccessibilityContext';
 import { LANGUAGES, type LanguageCode } from '@/lib/i18n';
 import { isBeta } from '@/i18n/locales.config';
 import { useAccountMenuT } from '@/i18n/accountMenuNamespace';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Account switcher at the foot of the dashboard sidebar (and inside the phone drawer).
@@ -58,6 +60,8 @@ type DrillId = 'language' | 'help';
 export interface AccountMenuProps {
   /** Avatar-only trigger, for the collapsed sidebar. */
   compact?: boolean;
+  /** Phone drawer: open as a sheet over the whole drawer instead of a popup squeezed above the trigger. */
+  sheet?: boolean;
   email: string;
   displayName?: string;
   avatarUrl?: string;
@@ -152,6 +156,7 @@ const Chevron = () => <Icon icon={ChevronRight} size="micro" className="text-tex
 
 export function AccountMenu({
   compact = false,
+  sheet = false,
   email,
   displayName,
   avatarUrl,
@@ -164,6 +169,7 @@ export function AccountMenu({
   onSignOut,
 }: AccountMenuProps) {
   const { t } = useAccountMenuT();
+  const { t: tDash } = useTranslation('dashboard');
   const { language, setLanguage } = useAccessibility();
   const reduceMotion = useReducedMotion();
 
@@ -324,7 +330,8 @@ export function AccountMenu({
   return (
     <div
       ref={rootRef}
-      className="relative"
+      // In sheet mode the panel is positioned against the drawer, not against this wrapper.
+      className={sheet ? undefined : 'relative'}
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null;
         if (next && !rootRef.current?.contains(next)) setOpen(false);
@@ -369,8 +376,21 @@ export function AccountMenu({
       </p>
 
       <AnimatePresence>
+        {open && sheet && (
+          <motion.div
+            key="scrim"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.14 }}
+            onClick={() => setOpen(false)}
+            className="absolute inset-0 z-40 bg-overlay/40"
+          />
+        )}
         {open && (
           <motion.div
+            key="panel"
             ref={panelRef}
             id={panelId}
             role="dialog"
@@ -384,12 +404,29 @@ export function AccountMenu({
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: reduceMotion ? 0 : 0.14, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'bottom' }}
-            className={`absolute ${compact ? 'start-0 w-64' : 'inset-x-0'} bottom-full z-50 mb-2 flex max-h-[min(36rem,calc(100dvh-5.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-bg-secondary shadow-elevation-3 outline-none`}
+            className={`absolute z-50 flex flex-col overflow-hidden border border-border bg-bg-secondary shadow-elevation-3 outline-none ${
+              sheet
+                ? 'inset-x-0 bottom-0 max-h-full rounded-t-2xl pb-[env(safe-area-inset-bottom)]'
+                : `${compact ? 'start-0 w-64' : 'inset-x-0'} bottom-full mb-2 max-h-[min(36rem,calc(100dvh-5.5rem))] rounded-xl`
+            }`}
           >
+            {sheet && view === 'main' && (
+              <button
+                type="button"
+                aria-label={tDash('nav.closeAccount', { defaultValue: 'Close account menu' })}
+                onClick={() => {
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+                className="focus-ring absolute end-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-secondary text-text-primary active:bg-bg-tertiary"
+              >
+                <X size={20} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
               {view === 'main' && (
                 <>
-                  <div className="flex items-center gap-3 px-2.5 pb-2.5 pt-1.5">
+                  <div className={`flex items-center gap-3 px-2.5 pb-2.5 pt-1.5 ${sheet ? 'pe-14' : ''}`}>
                     <Avatar src={avatarUrl} initial={getInitial(name)} size="lg" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-text-primary">{name}</p>
