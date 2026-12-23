@@ -6,3 +6,7 @@
 .vk-hl.is-compact .x { opacity: 0; transform: translateX(-60px); transition: opacity .16s ease, transform .45s cubic-bezier(.65, 0, .35, 1); }
 .vk-hl.is-compact .m { transform: translateX(-250px); transition-delay: .08s; }
 @media (prefers-reduced-motion: reduce) { .vk-hl * { transition: none !important; } }
+
+/* Phones and tablets: the mark is 34x24 (desktop stays 22px high). */
+.vk-hl-touch .vk-hl.is-compact { width: 34px; height: 24px; }
+.vk-hl-touch .vk-hl svg { width: 108px; height: 24px; }
