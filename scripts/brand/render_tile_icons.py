@@ -122,6 +122,7 @@ def shortcut_icon(name, size=96):
 
 
 def main():
+    raise SystemExit('Obsolete: retired V logo.')
     out = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
     if '--out' in sys.argv: out = os.path.abspath(sys.argv[sys.argv.index('--out') + 1])
     def save(rel, im, **kw):
