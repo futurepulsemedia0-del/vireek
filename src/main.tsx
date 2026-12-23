@@ -45,6 +45,7 @@ import './styles/a11y.css';
 import './styles/motion.css';
 import './styles/color-law.css';
 import './styles/reference-type.css';
+import './styles/sample-type.css';
 import './styles/print.css';
 
 const SupportAgent = lazy(() => import('@/components/support/SupportAgent').then((m) => ({ default: m.SupportAgent })));
