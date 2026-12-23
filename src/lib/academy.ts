@@ -31,7 +31,7 @@ export const ACADEMY_COURSES: AcademyCourse[] = [
     title: 'Running Your Day with Sarah',
     summary: 'The day-to-day dashboard skills that make the difference between "set up" and "actually using it".',
     lessons: [
-      { id: 'dispatch-board', title: 'Reading the Dispatch Board', minutes: 6, videoUrl: 'https://www.youtube.com/embed/REPLACE_ME_DISPATCH', description: 'How booked jobs move from "new" to "scheduled" to "done", and where to intervene.' },
+      { id: 'dispatch-board', title: 'Reading the Dispatch Board', minutes: 6, videoUrl: 'https://www.youtube.com/embed/REPLACE_ME_DISPATCH', description: 'How jobs move from scheduled to en route, in progress and completed, and where to step in.' },
       { id: 'price-book', title: 'Setting up your Live Price Book', minutes: 5, videoUrl: 'https://www.youtube.com/embed/REPLACE_ME_PRICEBOOK', description: 'Give Sarah real prices to quote on calls instead of promising a callback.' },
       { id: 'reviews-memberships', title: 'Reviews & memberships', minutes: 4, videoUrl: 'https://www.youtube.com/embed/REPLACE_ME_REVIEWS', description: 'Turning finished jobs into 5-star reviews and recurring membership revenue.' },
     ],
