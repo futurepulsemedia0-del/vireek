@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
 import { CASE_STUDIES, type CaseStudy } from '@/components/sections/CaseStudies';
 import { downloadCaseStudyPdf } from '@/lib/pdf';
+import { getStoryCopy } from '@/lib/storyCopy';
 
 // ============================================================
 // CONTENT
@@ -33,15 +34,8 @@ import { downloadCaseStudyPdf } from '@/lib/pdf';
 // than duplicating it, so the two never drift out of sync. Edit the data
 // there; this page (and the homepage section) will update automatically.
 //
-// HONESTY NOTE — read before publishing:
-// AboutPage.tsx states "No fake testimonials, invented customer counts, or
-// hidden pricing claims" as one of Vireek's stated values. The three
-// stories below are currently labeled as "early-access partner stories."
-// Before this page goes live, make sure that label is accurate — i.e.
-// these are real early customers who agreed to be named and quoted. If
-// they are illustrative/composite examples instead, keep the disclaimer
-// visible (as it is here) or swap in verified customer stories once you
-// have them, rather than removing the disclaimer while the names stay.
+// Wording about who is real comes from getStoryCopy() (PROVENANCE in
+// src/lib/customerStories.ts). Never hard-code a "real customer" claim here.
 
 const INDUSTRY_ICON: Record<string, typeof Droplets> = {
   Plumbing: Droplets,
@@ -52,11 +46,11 @@ const INDUSTRY_ICON: Record<string, typeof Droplets> = {
 const FAQ_ITEMS = [
   {
     q: 'Are these real businesses?',
-    a: 'These are early-access partner stories from home service businesses using Vireek during our founding contractor program \u2014 not composite or hypothetical examples. As the customer base grows, this page will be updated with more verified stories and, where possible, third-party review links.',
+    a: getStoryCopy().faqRealAnswer,
   },
   {
     q: 'How is "calls answered" measured?',
-    a: 'It reflects the percentage of inbound calls to a business\u2019s Vireek number that received a live response (from Sarah) rather than going to voicemail or ringing out, over the period referenced in each story.',
+    a: 'It reflects the percentage of inbound calls to a business\u2019s Vireek number that received a live response (from Sarah) rather than going to voicemail or ringing out, over the period referenced in a verified story. Figures in illustrative examples are not measurements.',
   },
   {
     q: 'Will my results look exactly like these?',
@@ -68,16 +62,11 @@ const FAQ_ITEMS = [
   },
 ];
 
-function parseDollarsPerMonth(value: string): number {
-  const match = value.replace(/,/g, '').match(/\$([0-9]+(?:\.[0-9]+)?)/);
-  return match ? parseFloat(match[1]) : 0;
-}
-
 function SEO() {
   useEffect(() => {
     const title = 'Case Studies | Vireek';
     const description =
-      'Real results from home service businesses using Vireek\u2019s AI voice receptionist: missed calls recovered, faster response times, and revenue saved \u2014 in plumbing, HVAC, and electrical.';
+      getStoryCopy().caseDescription;
     const previousTitle = document.title;
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     const previousContent = meta?.getAttribute('content') ?? null;
@@ -139,12 +128,12 @@ function StoryCard({ study, index }: { study: CaseStudy; index: number }) {
           </span>
           <div>
             <h3 className="text-lg font-bold text-text-primary sm:text-xl">{study.business}</h3>
-            <p className="text-sm text-text-secondary">{study.name} · {study.industry}</p>
+            <p className="text-sm text-text-secondary">{getStoryCopy().subtitle(study)}</p>
           </div>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-tertiary px-3.5 py-1.5 text-xs font-semibold text-text-secondary">
           <IndustryIcon className="h-3.5 w-3.5 text-accent" />
-          {study.industry}
+          {study.industry} · {getStoryCopy().badge(study)}
         </span>
       </div>
 
@@ -153,17 +142,19 @@ function StoryCard({ study, index }: { study: CaseStudy; index: number }) {
         <div className="flex flex-col">
           <p className={eyebrowClass()}>The Situation</p>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
-            Before Vireek, {study.business} was missing <strong className="text-text-primary">{study.before.callsMissed}</strong> calls,
-            with a typical response time of <strong className="text-text-primary">{study.before.responseTime}</strong> \u2014 costing
-            an estimated <strong className="text-text-primary">{study.before.revenueLost}</strong> in lost work.
+            {getStoryCopy().verified(study) ? 'Before Vireek' : 'In this scenario'}, {study.business} {getStoryCopy().verified(study) ? 'was missing' : 'misses'}{' '}
+            <strong className="text-text-primary">{study.before.callsMissed}</strong> calls, with a typical response time of{' '}
+            <strong className="text-text-primary">{study.before.responseTime}</strong> \u2014 an estimated{' '}
+            <strong className="text-text-primary">{study.before.revenueLost}</strong> in lost work.
           </p>
 
           <p className={`${eyebrowClass()} mt-6`}>The Result</p>
           <p className="mt-2 text-sm leading-relaxed text-text-secondary sm:text-base">
-            With Sarah answering every call, {study.business} now answers <strong className="text-text-primary">{study.after.callsAnswered}</strong> of
-            inbound calls with an <strong className="text-text-primary">{study.after.responseTime.toLowerCase()}</strong> response,
-            recovering roughly <strong className="text-text-primary">{study.after.revenueRecovered}</strong> that would otherwise have
-            gone to voicemail \u2014 or a competitor.
+            With Sarah answering every call, {study.business} {getStoryCopy().verified(study) ? 'now answers' : 'could answer'}{' '}
+            <strong className="text-text-primary">{study.after.callsAnswered}</strong> of inbound calls with an{' '}
+            <strong className="text-text-primary">{study.after.responseTime.toLowerCase()}</strong> response,{' '}
+            {getStoryCopy().verified(study) ? 'recovering' : 'potentially recovering'} roughly{' '}
+            <strong className="text-text-primary">{study.after.revenueRecovered}</strong> that would otherwise go to voicemail \u2014 or a competitor.
           </p>
 
           <div className="mt-6 flex-1 rounded-2xl bg-bg-tertiary/60 p-5">
@@ -172,7 +163,7 @@ function StoryCard({ study, index }: { study: CaseStudy; index: number }) {
               &ldquo;{study.quote}&rdquo;
             </p>
             <p className="mt-3 text-xs font-semibold text-text-secondary">
-              &mdash; {study.name}, {study.business}
+              &mdash; {getStoryCopy().attribution(study)}
             </p>
           </div>
 
@@ -202,7 +193,7 @@ function StoryCard({ study, index }: { study: CaseStudy; index: number }) {
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link to="/demo" className="flex-1">
                 <Button variant="secondary" size="sm" className="w-full">
-                  Get results like {study.business.split(' ')[0]}\u2019s <ArrowRight className="h-3.5 w-3.5" />
+                  Book a demo <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
               <Button
@@ -223,11 +214,6 @@ function StoryCard({ study, index }: { study: CaseStudy; index: number }) {
 }
 
 export function CaseStudiesPage() {
-  const totalRecoveredMonthly = useMemo(
-    () => CASE_STUDIES.reduce((sum, s) => sum + parseDollarsPerMonth(s.after.revenueRecovered), 0),
-    []
-  );
-
   return (
     <>
       <SEO />
@@ -246,23 +232,10 @@ export function CaseStudiesPage() {
                 Case Studies
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-text-secondary">
-                Early-access partner stories from home service businesses using Vireek \u2014 real missed calls,
-                real recovered revenue.
+                {getStoryCopy().caseIntro}
               </p>
             </motion.div>
 
-            {/* Aggregate stat */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE, delay: 0.1 }}
-              className="mx-auto mt-10 flex max-w-md items-center justify-center gap-3 rounded-2xl border border-success/25 bg-success-subtle px-6 py-5 shadow-card"
-            >
-              <DollarSign className="h-6 w-6 shrink-0 text-success" />
-              <span className="text-base font-bold text-success sm:text-lg">
-                ~${totalRecoveredMonthly.toLocaleString()}/mo recovered across these teams
-              </span>
-            </motion.div>
           </div>
         </section>
 
@@ -277,12 +250,11 @@ export function CaseStudiesPage() {
           >
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             <p className="text-sm leading-relaxed text-text-secondary">
-              These are illustrative examples of the kind of outcome Sarah is designed to produce \u2014 Vireek is
-              early-stage and doesn\u2019t publish invented customer counts or fabricated verified testimonials; see our{' '}
+              {getStoryCopy().banner} See our{' '}
               <Link to="/about" className="font-semibold text-accent hover:text-cta">
                 About page
-              </Link>{' '}
-              for that commitment. Want your business featured next?{' '}
+              </Link>
+              . Want your business featured next?{' '}
               <Link to="/demo" className="font-semibold text-accent hover:text-cta">
                 Book a demo
               </Link>
@@ -331,7 +303,7 @@ export function CaseStudiesPage() {
               Want your story here next?
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-text-secondary">
-              Join early, help shape the product, and see if Sarah can do for your business what she did for these teams.
+              Join early, help shape the product, and see what Sarah can do for your business.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
               <Link to="/demo">
