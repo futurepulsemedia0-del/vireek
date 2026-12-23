@@ -5,6 +5,7 @@ import {
   PhoneMissed, PhoneCall, Quote, ArrowRight,
 } from 'lucide-react';
 import { EASE, eyebrowClass, sectionHeadingClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
+import { getStoryCopy } from '@/lib/storyCopy';
 
 export interface CaseStudy {
   slug: string;
@@ -81,10 +82,12 @@ export function CaseStudies() {
         >
           <p className={eyebrowClass()}>{'Customer Stories'}</p>
           <h2 className={`${sectionHeadingClass()} text-2xl sm:text-3xl md:text-5xl`}>
-            Contractors Recover Lost Revenue With Vireek
+            How Vireek Helps Recover Missed-Call Revenue
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-text-secondary sm:mt-5 sm:text-base md:text-lg">
-            Illustrative examples of the difference Vireek is designed to make from day one.
+            {getStoryCopy().allVerified
+              ? 'How contractors use Vireek, published with their permission.'
+              : 'Illustrative examples of the difference Vireek is designed to make from day one.'}
           </p>
         </motion.div>
 
@@ -97,7 +100,7 @@ export function CaseStudies() {
         >
           {CASE_STUDIES.map((study) => (
             <motion.div
-              key={study.name}
+              key={study.slug}
               id={study.slug}
               variants={fadeUpItem}
               transition={{ duration: 0.5, ease: EASE }}
@@ -109,7 +112,7 @@ export function CaseStudies() {
                   {study.initials}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-text-primary">{study.name}</p>
+                  <p className="text-sm font-semibold text-text-primary">{getStoryCopy().person(study)}</p>
                   <p className="text-xs text-text-secondary">{study.business} · {study.industry}</p>
                 </div>
               </div>
@@ -152,7 +155,7 @@ export function CaseStudies() {
           transition={{ duration: 0.5, delay: 0.2, ease: EASE }}
           className="mt-6 text-center text-xs text-text-muted sm:mt-8"
         >
-          These are early-access partner stories. Want to be featured here? Join our founding contractor program.
+          {getStoryCopy().homeFootnote}
         </motion.p>
 
         <motion.div
