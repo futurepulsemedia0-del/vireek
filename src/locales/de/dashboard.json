@@ -234,6 +234,9 @@
     "signedOut": "Erfolgreich abgemeldet.",
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen",
+    "closeAccount": "Kontomenü schließen",
+    "overviewStyle": "Übersichtsstil",
+    "mobile": {"overview": "Übersicht", "jobs": "Aufträge", "calls": "Anrufe", "inbox": "Eingang", "menu": "Menü", "bottomNavigation": "Mobile Navigation"},
     "mainNavigation": "Hauptnavigation"
   },
   "account": {
