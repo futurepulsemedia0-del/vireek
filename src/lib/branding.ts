@@ -97,7 +97,7 @@ export const DEFAULT_FORM: BrandForm = {
 };
 
 export const COLOR_PRESETS: { name: string; primary: string; accent: string }[] = [
-  { name: 'Clay', primary: '#9F4223', accent: '#0071E3' },
+  { name: 'Petrol', primary: '#9F4223', accent: '#0071E3' },
   { name: 'Blue', primary: '#0058B3', accent: '#D97757' },
   { name: 'Green', primary: '#007228', accent: '#34C759' },
   { name: 'Blurple', primary: '#4C2BF2', accent: '#D97757' },
