@@ -4466,6 +4466,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/equipment" element={<Navigate to="/dashboard/equipment-health" replace />} />
         <Route
           path="/dashboard/equipment-health"
           element={
