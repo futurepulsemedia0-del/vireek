@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Inbox, LayoutDashboard, MoreHorizontal, PhoneCall, Wrench } from 'lucide-react';
+import { Inbox, LayoutDashboard, Menu, PhoneCall, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BOTTOM_NAV_ITEMS, getBottomNavActiveKey, type BottomNavKey } from '@/lib/mobileNav';
 import { tapHaptic } from '@/lib/pwa/tapHaptic';
@@ -52,7 +52,7 @@ export function MobileBottomNav({ onMore, moreOpen }: { onMore: () => void; more
   return (
     <nav
       aria-label={t('nav.mobile.bottomNavigation', { defaultValue: 'Mobile navigation' })}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-bg-secondary/90 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-xl lg:hidden print:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 font-sans border-t border-border/80 bg-bg-secondary/90 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-xl lg:hidden print:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-xl grid-cols-5 gap-1 px-1">
         {BOTTOM_NAV_ITEMS.map((item) => {
@@ -82,10 +82,11 @@ export function MobileBottomNav({ onMore, moreOpen }: { onMore: () => void; more
             }}
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
+            data-tour="menu-button"
             className={`${TAB_BASE} ${moreOpen ? 'text-accent' : 'text-text-secondary'}`}
           >
-            <TabIcon icon={MoreHorizontal} active={moreOpen} />
-            <span className="max-w-full truncate">{t('nav.mobile.more', { defaultValue: 'More' })}</span>
+            <TabIcon icon={Menu} active={moreOpen} />
+            <span className="max-w-full truncate">{t('nav.mobile.menu', { defaultValue: 'Menu' })}</span>
           </button>
         </li>
       </ul>
