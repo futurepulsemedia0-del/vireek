@@ -82,7 +82,7 @@ function TabletCta() {
   const { t } = useTranslation();
   if (useIsSignedIn()) return null;
   return (
-    <Link to="/signup" className="focus-ring hidden h-9 items-center rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent sm:flex">
+    <Link to="/signup" className="focus-ring relative hidden h-[28px] items-center rounded-full bg-accent px-[14px] text-[14px] font-semibold text-on-accent after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] sm:flex">
       {t('cta.startFreeTrial')}
     </Link>
   );
@@ -143,25 +143,25 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 hover:border-text-muted active:scale-95"
+      className="focus-ring relative flex h-[28px] min-h-0 w-[28px] shrink-0 items-center justify-center rounded-[8px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 after:absolute after:-inset-[8px] after:content-[''] hover:border-text-muted active:scale-95"
     >
       {/* Three 1.5px lines, 4px apart; the short one sits on the inline end, so it mirrors in RTL. */}
-      <span className="flex w-[18px] flex-col items-end gap-1" aria-hidden="true">
+      <span className="flex w-[14px] flex-col items-end gap-[3.5px]" aria-hidden="true">
         <motion.span
           initial={false}
-          animate={open ? { rotate: 45, y: 5.5 } : { rotate: 0, y: 0 }}
+          animate={open ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
-          className="block h-[1.5px] w-[18px] rounded-full bg-current"
+          className="block h-[1.5px] w-[14px] rounded-full bg-current"
         />
         <motion.span
           initial={false}
           animate={open ? { opacity: 0 } : { opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.15 }}
-          className="block h-[1.5px] w-[18px] rounded-full bg-current"
+          className="block h-[1.5px] w-[14px] rounded-full bg-current"
         />
         <motion.span
           initial={false}
-          animate={open ? { rotate: -45, y: -5.5, width: 18 } : { rotate: 0, y: 0, width: 12 }}
+          animate={open ? { rotate: -45, y: -5, width: 14 } : { rotate: 0, y: 0, width: 9 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
           className="block h-[1.5px] rounded-full bg-current"
         />
@@ -343,8 +343,8 @@ export function SiteHeader() {
         } ${scrolled ? (surface ? '' : 'bg-bg-primary') : 'bg-transparent'}`}
         style={scrolled && surface ? { backgroundColor: surface.color } : undefined}
       >
-        <div className="mx-auto max-w-7xl px-[34px] lg:px-[48px]">
-          <div ref={rowRef} className="relative flex h-16 items-center justify-between gap-4 lg:h-[5.25rem]">
+        <div className="mx-auto max-w-7xl px-[32px] lg:px-[48px]">
+          <div ref={rowRef} className="relative flex h-[84px] items-center justify-between gap-4">
             {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
             <div ref={logoRef} className="shrink-0">
               <Link
@@ -362,7 +362,7 @@ export function SiteHeader() {
               </div>
             )}
 
-            <div ref={actionsRef} className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div ref={actionsRef} className="flex shrink-0 items-center gap-[8px]">
               {desktop && showPhone && (
                 <Tooltip content={t('cta.talkToSarah')} side="bottom" delayMs={150}>
                   <a
@@ -381,7 +381,7 @@ export function SiteHeader() {
               ) : (
                 <>
                   <span className="hidden sm:inline-flex">
-                    <ThemeWaveToggle size="nav" rounded="full" />
+                    <ThemeWaveToggle size="header" rounded="lg" />
                     </span>
                   <TabletCta />
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
@@ -415,7 +415,7 @@ export function SiteHeader() {
               transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
               className="font-nav fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
             >
-              <div className="flex items-center justify-between border-b border-border px-[34px] pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
+              <div className="flex min-h-[84px] items-center justify-between border-b border-border px-[32px] pt-[env(safe-area-inset-top)]">
                 <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
                   <HeaderLogo compact />
                 </Link>
@@ -423,9 +423,9 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => closeDrawer(true)}
                   aria-label={t('menu.close')}
-                  className="focus-ring flex h-10 w-10 items-center justify-center rounded-[10px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 hover:border-text-muted active:scale-95"
+                  className="focus-ring relative flex h-[28px] min-h-0 w-[28px] items-center justify-center rounded-[8px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 after:absolute after:-inset-[8px] after:content-[''] hover:border-text-muted active:scale-95"
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18M6 6l12 12" />
                   </svg>
                 </button>
