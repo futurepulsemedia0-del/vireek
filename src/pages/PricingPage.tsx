@@ -21,16 +21,12 @@ import { resolvePlanTarget } from '@/lib/planOnboarding/checkoutTarget';
 import { useSEO } from '@/lib/seo';
 import {
   PRICING_PLANS,
-  PRICING_FAQS,
-  COMPARE_ROWS,
   COMPARE_VALUES,
   type BillingCycle,
   type PricingPlan,
-  type CompareRow,
 } from '@/lib/pricing';
 
 const CARD_PLANS = PRICING_PLANS.filter((p) => ['starter', 'professional', 'business'].includes(p.id));
-const SIDE_PLANS = PRICING_PLANS.filter((p) => p.id === 'free' || p.id === 'enterprise');
 const H2 = 'font-display text-3xl tracking-tight text-text-primary md:text-4xl';
 
 const monthlyPrice = (p: PricingPlan, billing: BillingCycle) =>
@@ -117,12 +113,6 @@ function Calculator({ billing, minutes, setMinutes, urgent, setUrgent, rows, bes
   );
 }
 
-function compareValue(p: PricingPlan, key: CompareRow['key']): string | boolean {
-  if (key === 'minutes' || key === 'seats' || key === 'locations') return p[key];
-  if (key === 'overage') return p.overage ?? false;
-  return COMPARE_VALUES[key]?.[p.id] ?? false;
-}
-
 export function PricingPage() {
   useSEO({
     title: 'Pricing \u2014 Simple, Transparent Plans | Vireek',
@@ -141,7 +131,6 @@ export function PricingPage() {
     },
   });
 
-  const { currency } = useCurrency();
   const defaultBilling = useExperiment('pricing_default_billing');
   const [billing, setBilling] = useState<BillingCycle>(defaultBilling as BillingCycle);
   const [minutes, setMinutes] = useState(500);
@@ -165,10 +154,9 @@ export function PricingPage() {
               Priced by the calls you actually get.
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg text-text-secondary">
-              Every plan includes 24/7 AI call answering. 14-day free trial on paid plans, no credit card required.
+              Every plan includes 24/7 AI call answering. Paid plans start with a 14-day free trial.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <CurrencySwitcher />
               <div role="group" aria-label="Billing period" className="inline-flex gap-1 rounded-full border border-border p-1">
                 {(['monthly', 'annual'] as const).map((cycle) => (
                   <button
@@ -187,90 +175,28 @@ export function PricingPage() {
           <Calculator {...{ billing, minutes, setMinutes, urgent, setUrgent, rows, bestId }} />
 
           <section aria-label="Plans" className="px-6 pb-16">
-            <div className="mx-auto max-w-5xl">
-              <div className="grid border-t-2 border-text-primary md:grid-cols-3">
-                {CARD_PLANS.map((plan) => {
-                  const best = plan.id === bestId;
-                  return (
-                    <article key={plan.id} className={`flex flex-col gap-5 border-b border-border p-6 ${best ? 'bg-bg-secondary' : ''}`}>
-                      <h3 className="font-display text-2xl text-text-primary">{plan.name}</h3>
-                      <p className="min-h-12 text-text-secondary">{plan.tagline}</p>
-                      <p className="text-text-secondary">
-                        <span className="text-5xl tabular-nums text-text-primary">{formatPrice(monthlyPrice(plan, billing), currency)}</span> /month
-                        <span className="mt-1 block text-sm">
-                          {billing === 'annual' ? `${formatPrice(plan.annual ?? 0, currency)} billed yearly` : 'Billed monthly'}
-                        </span>
-                      </p>
-                      <PlanButton plan={plan} billing={billing} primary={best} />
-                      <ul className="flex flex-col">
-                        {plan.features.map((f) => (
-                          <li key={f} className="border-t border-border py-3 text-sm text-text-primary">{f}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  );
-                })}
-              </div>
-              <div className="mt-10 grid gap-6 md:grid-cols-2">
-                {SIDE_PLANS.map((plan) => (
-                  <div key={plan.id} className="flex flex-col gap-4 rounded-2xl border border-border p-6">
-                    <h3 className="font-display text-2xl text-text-primary">
-                      {plan.name}, {plan.startingAt ? `from ${formatPrice(plan.startingAt, currency)}/month` : formatPrice(0, currency)}
-                    </h3>
-                    <p className="flex-1 text-text-secondary">{plan.tagline} {plan.minutes} included.</p>
-                    <PlanButton plan={plan} billing={billing} />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <PlanCards
+              billing={billing}
+              bestId={bestId}
+              renderButton={(plan, primary) => <PlanButton plan={plan} billing={billing} primary={primary} />}
+            />
           </section>
         </PricingModeSwitch>
 
         <section className="px-6 py-16">
           <div className="mx-auto max-w-5xl">
-            <h2 className={H2}>Compare the details</h2>
-            <div className="mt-8 overflow-x-auto">
-              <table className="w-full min-w-max border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b-2 border-text-primary text-text-primary">
-                    <th scope="col" className="py-4"><span className="sr-only">Feature</span></th>
-                    {PRICING_PLANS.map((p) => <th key={p.id} scope="col" className="px-3 py-4">{p.name}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARE_ROWS.map((row) => (
-                    <tr key={row.key} className="border-b border-border">
-                      <th scope="row" className="py-4 font-normal text-text-secondary">{row.label}</th>
-                      {PRICING_PLANS.map((p) => {
-                        const v = compareValue(p, row.key);
-                        return (
-                          <td key={p.id} className="px-3 py-4 text-text-primary">
-                            {v === true ? <Check aria-label="Included" className="h-5 w-5 text-success" />
-                              : v === false ? <Minus aria-label="Not included" className="h-4 w-4 text-graphic-muted" />
-                              : v}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <h2 className={`${H2} text-center`}>Compare plans</h2>
+            <CompareTable />
           </div>
         </section>
 
+        <CurrencyPanel billing={billing} />
+
         <section className="px-6 py-16">
           <div className="mx-auto max-w-3xl">
-            <h2 className={H2}>Before you start</h2>
-            <div className="mt-6">
-              {PRICING_FAQS.map((faq) => (
-                <details key={faq.q} className="border-b border-border">
-                  <summary className="focus-ring cursor-pointer py-5 text-lg text-text-primary">{faq.q}</summary>
-                  <p className="pb-5 leading-7 text-text-secondary">{faq.a}</p>
-                </details>
-              ))}
-            </div>
-            <p className="mt-8 text-sm text-text-secondary">
+            <h2 className={`${H2} text-center`}>Before you start</h2>
+            <PricingFaq />
+            <p className="mt-8 text-center text-sm text-text-secondary">
               More questions? <Link to="/faq" className="text-accent underline">Visit the full FAQ</Link> or{' '}
               <Link to="/contact" className="text-accent underline">contact us</Link>.
             </p>
