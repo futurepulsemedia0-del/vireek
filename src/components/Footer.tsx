@@ -28,6 +28,7 @@ import { SARAH_PHONE_DISPLAY } from '@/lib/homeContent';
 import { PlatformEndorsement, EndorsementStructuredData } from '@/components/brand/PlatformEndorsement';
 import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
+import { CurrencySwitcher } from '@/components/CurrencySwitcher';
 import { AppInstallCta } from '@/components/AppInstallCta';
 import { FooterLogo } from '@/components/brand/FooterLogo';
 import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
