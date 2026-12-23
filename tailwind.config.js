@@ -37,7 +37,11 @@ export default {
         'copy-lg': ['1.125rem', { lineHeight: '1.65', letterSpacing: '-0.006em' }],
         copy: ['1rem', { lineHeight: '1.6', letterSpacing: '-0.011em' }],
         note: ['0.8125rem', { lineHeight: '1.45' }],
-        'page-title': ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.014em', fontWeight: '600' }],
+        'page-title': ['1.5rem', { lineHeight: '1.3', letterSpacing: '-0.014em', fontWeight: '700' }],
+        xs: ['0.8125rem', { lineHeight: '1.45' }],
+        sm: ['0.9375rem', { lineHeight: '1.5' }],
+        base: ['1.0625rem', { lineHeight: '1.55' }],
+        lg: ['1.1875rem', { lineHeight: '1.55' }],
       },
       // Colours are GENERATED from scripts/color/palette.mjs (OKLCH source of truth) — see docs/design/COLOR_TOKENS.md.
       ...tailwindTheme,
