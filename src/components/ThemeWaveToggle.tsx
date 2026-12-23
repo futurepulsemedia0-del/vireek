@@ -3,8 +3,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { runThemeTransition } from '@/lib/themeTransition';
 
 /** `nav` = 36px, the same size as the header's menu button, so the two sit side by side on phones. */
-const SIZES = { sm: 'h-8 w-8', nav: 'h-9 w-9', md: 'h-10 w-10' } as const;
-const RADII = { xl: 'rounded-xl', full: 'rounded-full' } as const;
+const SIZES = { sm: 'h-8 w-8', nav: 'h-9 w-9', header: 'h-[28px] min-h-0 w-[28px] [&>svg]:!h-[16px] [&>svg]:!w-[16px]', md: 'h-10 w-10' } as const;
+const RADII = { xl: 'rounded-xl', full: 'rounded-full', lg: 'rounded-lg' } as const;
 
 /** Eight sun rays (radius 8 to 10.5 around the centre of the 24x24 icon), computed once. */
 const RAYS = Array.from({ length: 8 }, (_, i) => {
