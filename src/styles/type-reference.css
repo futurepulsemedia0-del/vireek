@@ -1,0 +1,48 @@
+/* Reference type scale. Import AFTER ./headings.css and BEFORE ./a11y.css. Footer is untouched. */
+
+/* ---- Public pages: headings ---- */
+main:has(~ footer[data-site-footer]) {
+  h1:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4rem); }
+  h2:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); }
+  h3:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem); }
+  h4:not(.sr-only, .text-xs, .text-sm, .text-base, .text-lg, #_) { font-size: 1.25rem; }
+}
+
+html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) {
+  h1:not(footer[data-site-footer] *, #_) { letter-spacing: -0.02em; line-height: 1.1; }
+  h2:not(footer[data-site-footer] *, #_) { letter-spacing: -0.014em; line-height: 1.2; }
+  h3:not(footer[data-site-footer] *, #_) { letter-spacing: -0.008em; line-height: 1.3; }
+  h4:not(footer[data-site-footer] *, #_) { letter-spacing: -0.004em; line-height: 1.35; }
+
+  /* ---- Public pages: reading text (20px / 1.55, ink) ---- */
+  main:has(~ footer[data-site-footer]) {
+    p:is(:not([class]), .text-base, .text-lg):not(#_),
+    li:is(:not([class]), .text-base, .text-lg):not(nav li, #_) {
+      font-size: 1.25rem;
+      line-height: 1.55;
+      letter-spacing: -0.003em;
+      word-spacing: var(--a11y-word-spacing, 0em);
+    }
+    p:is(:not([class]), .text-base, .text-lg, .text-text-secondary.leading-relaxed):not(.text-on-inverse, .bg-surface-inverse *, #_) {
+      color: rgb(var(--text-primary));
+    }
+    p.text-sm.leading-relaxed:not(#_) { font-size: 1.0625rem; line-height: 1.55; }
+    p:is(:not([class]), .text-base) + p:is(:not([class]), .text-base):not(#_) { margin-top: 1.2em; }
+    li:not([class]) + li:not([class]) { margin-top: 0.6em; }
+
+    /* Space around section titles */
+    :is(p, ul, ol) + h2:not([class*='mt-'], #_) { margin-top: 2.5rem; }
+    :is(p, ul, ol) + h3:not([class*='mt-'], #_) { margin-top: 2rem; }
+    :is(h2, h3) + p:not([class*='mt-'], #_) { margin-top: 1rem; }
+
+    @media (max-width: 640px) {
+      p:is(:not([class]), .text-base, .text-lg):not(#_),
+      li:is(:not([class]), .text-base, .text-lg):not(nav li, #_) { font-size: 1.125rem; }
+    }
+  }
+}
+
+/* ---- Everywhere (incl. dashboard): raise tiny hard-coded sizes ---- */
+.text-\[10px\], .text-\[11px\] { font-size: 0.75rem; }
+.text-\[12px\] { font-size: 0.8125rem; }
+.text-\[13px\] { font-size: 0.875rem; }
