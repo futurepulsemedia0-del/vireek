@@ -41,7 +41,7 @@ export const PRICING_PLANS: PricingPlan[] = [
     locations: '1 location',
     core: false,
     ctaLabel: 'Start free trial',
-    ctaHint: '$0 to start',
+    ctaHint: 'Card required. Cancel anytime before day 14',
     features: [
       '24/7 AI call answering',
       'Voicemail-to-text',
