@@ -5,8 +5,15 @@ import { FAMILY_NAMES, FAMILY_DEFS, buildScale, NEUTRAL_SCALE } from './palette.
 
 const v = (n) => `rgb(var(--${n}) / <alpha-value>)`;
 
+// Brand petrol ramp: `accent-*`, `cta-*` and legacy orange / violet shade classes all resolve to it.
+const PETROL_SCALE = {
+  50: '#EEF6F8', 100: '#E6F1F5', 200: '#C3DDE6', 300: '#9CCBDA', 400: '#5FA3BC', 500: '#2E86A3',
+  600: '#1D748F', 700: '#0B5C75', 800: '#08485C', 900: '#063544', 950: '#04232E',
+};
+const shadesOf = (name) => (name === 'accent' || name === 'cta' ? PETROL_SCALE : buildScale({ ...FAMILY_DEFS[name] }));
+
 function family(name) {
-  const shades = buildScale({ ...FAMILY_DEFS[name] });
+  const shades = shadesOf(name);
   const semantic = (def) => ({
     DEFAULT: v(def),
     hover: v(`${name}-hover`),
@@ -29,7 +36,7 @@ const pick = (kind) => Object.fromEntries(FAMILY_NAMES.map((n) => [n, fams[n][ki
 // markup can only ever render palette colours:  greys -> graphite , red/rose/pink -> danger ,
 // orange -> accent , amber/yellow -> warning , lime/green/emerald/teal -> success ,
 // cyan/sky/blue -> info , indigo/violet/purple/fuchsia -> cta .
-const scaleOf = (n) => buildScale({ ...FAMILY_DEFS[n] });
+const scaleOf = (n) => shadesOf(n);
 const LEGACY_MAP = { danger: ['red', 'rose', 'pink'], accent: ['orange'], warning: ['amber', 'yellow'], success: ['lime', 'green', 'emerald', 'teal'], info: ['cyan', 'sky', 'blue'], cta: ['indigo', 'violet', 'purple', 'fuchsia'] };
 const legacyPalette = {
   ...Object.fromEntries(['slate', 'gray', 'zinc', 'neutral', 'stone'].map((n) => [n, NEUTRAL_SCALE])),
