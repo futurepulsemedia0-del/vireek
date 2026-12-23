@@ -176,7 +176,7 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
     <section id="sample-call" aria-labelledby="sample-call-heading" className="border-t border-border py-10 sm:py-24">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className={container}>
-        <div className="grid gap-6 lg:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
           <div>
             <p className={eyebrow}>Sample call</p>
             <h2 id="sample-call-heading" className={`${h2} !mt-2 !text-[24px] sm:!mt-3 sm:!text-4xl`}>{clip.synthetic ? 'Hear how Sarah handles a call' : 'Hear Sarah answer a real call'}</h2>
@@ -188,21 +188,21 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
             <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] sm:mt-6 sm:gap-x-8 sm:text-sm">
               <div>
                 <dt className="text-text-secondary">Length</dt>
-                <dd className="font-semibold text-text-primary">{clip.durationLabel}</dd>
+                <dd className="text-[13px] font-semibold text-text-primary sm:text-sm">{clip.durationLabel}</dd>
               </div>
               <div>
                 <dt className="text-text-secondary">{clip.synthetic ? 'Created' : 'Recorded'}</dt>
-                <dd className="font-semibold text-text-primary">{recordedLabel}</dd>
+                <dd className="text-[13px] font-semibold text-text-primary sm:text-sm">{recordedLabel}</dd>
               </div>
               <div>
                 <dt className="text-text-secondary">Published</dt>
-                <dd className="font-semibold text-text-primary">{clip.synthetic ? 'Demo, AI voices' : 'With the caller’s consent'}</dd>
+                <dd className="text-[13px] font-semibold text-text-primary sm:text-sm">{clip.synthetic ? 'Demo, AI voices' : 'With the caller’s consent'}</dd>
               </div>
             </dl>
             <div className="mt-5 flex flex-col gap-2 sm:mt-8 sm:flex-row sm:gap-3">
               <ButtonAnchor href={PHONE_HREF} variant="ink" size="lg" onClick={() => trackHomeCta('tour_cta', { target: 'sample_call_phone' })}>
                 <Phone size={18} aria-hidden="true" />
-                Call Sarah: {SARAH_PHONE_DISPLAY}
+                <span>Call Sarah: <span className="whitespace-nowrap">{SARAH_PHONE_DISPLAY}</span></span>
               </ButtonAnchor>
               <ButtonLink to="/signup" variant="secondary" size="lg" onClick={() => trackHomeCta('tour_cta', { target: 'sample_call_trial' })}>
                 Start free trial
@@ -266,13 +266,13 @@ function SampleCallSection({ clip }: { clip: SampleCallData }) {
                   if (e.buttons === 1) seekFromPointer(e);
                 }}
                 onKeyDown={onSliderKey}
-                className="focus-ring flex h-12 min-w-0 flex-1 sm:h-16 cursor-pointer touch-pan-y items-center gap-[2px] rounded-lg"
+                className="focus-ring flex h-12 min-w-0 flex-1 sm:h-16 cursor-pointer touch-pan-y items-center gap-px overflow-hidden sm:gap-[2px] rounded-lg"
               >
                 {clip.peaks.map((p, i) => (
                   <span
                     key={i}
                     aria-hidden="true"
-                    className={`min-w-[2px] flex-1 rounded-full ${i / clip.peaks.length < fraction ? 'bg-cta' : 'bg-border'}`}
+                    className={`min-w-px flex-1 rounded-full sm:min-w-[2px] ${i / clip.peaks.length < fraction ? 'bg-cta' : 'bg-border'}`}
                     style={{ height: `${p}%` }}
                   />
                 ))}
