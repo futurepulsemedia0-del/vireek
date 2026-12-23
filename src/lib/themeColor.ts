@@ -1,6 +1,6 @@
 // Keeps <meta name="theme-color"> (browser chrome / PWA title bar) equal to the page's top surface for the ACTIVE theme.
 // Values come from the generated token file, so they can never drift from the CSS tokens.
-import { THEME_COLOR } from '@/styles/tokens.generated';
+import { THEME_COLORS as THEME_COLOR } from '@/lib/brand/brandConfig';
 
 export function applyThemeColor(theme: 'light' | 'dark'): void {
   if (typeof document === 'undefined') return;
