@@ -48,7 +48,7 @@ const STARTERS: { label: string; fix?: boolean }[] = [
   { label: 'Is my business data secure?' },
 ];
 
-const HIDDEN_ROUTES = /^\/(dashboard|staff|wallboard|kiosk)(\/|$)|^\/home(\/|$)/;
+const HIDDEN_ROUTES = /^\/(dashboard|staff|wallboard|kiosk|welcome-setup|onboarding|checkout|verify-email)(\/|$)|^\/home(\/|$)/;
 
 export function SupportAgent() {
   const { t } = useTranslation('common');
