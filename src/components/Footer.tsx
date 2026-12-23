@@ -728,7 +728,7 @@ export function Footer() {
 
           <div className="flex flex-col gap-1 border-t border-on-inverse/15 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 md:pe-20">
             <p>
-              © {new Date().getFullYear()} Vireek. {t('footer.rightsReserved')}
+              © {Math.max(2027, new Date().getFullYear())} Vireek. {t('footer.rightsReserved')}
             </p>
             <p className="flex min-h-touch items-center gap-2">
               <CreditCard className="h-4 w-4 text-on-inverse-muted" aria-hidden="true" />
