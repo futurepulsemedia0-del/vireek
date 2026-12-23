@@ -1,22 +1,30 @@
+import { moduleHrefs, type MenuChoice, type ModuleId } from './navModules';
+
 /**
- * Simple mode: what a brand-new owner sees (lean Today dashboard + a short menu). Pure and unit-tested.
- * Safe by construction: it only HIDES navigation entries (routes and permissions are untouched) and never applies to
- * accounts older than SIMPLE_MODE_DAYS, so existing customers keep the menu they know.
+ * The focused menu: the daily core, permanently. Everything else is an optional module the person switches on.
+ * Pure and unit-tested. It only HIDES navigation entries (routes and permissions are untouched). Accounts created
+ * before FOCUSED_DEFAULT_SINCE keep the full menu they know until they choose the focused one.
  */
 
-export const SIMPLE_MODE_DAYS = 14;
-export const SHOW_ALL_STORAGE_KEY = 'vireek.nav.showAll';
+export const FOCUSED_DEFAULT_SINCE = '2026-12-09T00:00:00Z';
 
-/** Overview + 11 destinations = 12 top-level entries. Every href must be both a route and a nav item (see simpleMode.test.ts). */
+/** The daily core. Every href must be both a route and a nav item (see simpleMode.test.ts). */
 export const SIMPLE_NAV_HREFS = [
   '/dashboard',
   '/dashboard/getting-started',
+  '/dashboard/sarah',
   '/dashboard/calls',
+  '/dashboard/inbox',
+  '/dashboard/voicemails',
   '/dashboard/calendar',
   '/dashboard/jobs',
   '/dashboard/customers',
+  '/dashboard/leads',
   '/dashboard/quotes',
   '/dashboard/price-book',
+  '/dashboard/invoicing',
+  '/dashboard/payments',
+  '/dashboard/business-profile',
   '/dashboard/phone-numbers',
   '/dashboard/team',
   '/dashboard/billing',
@@ -25,25 +33,33 @@ export const SIMPLE_NAV_HREFS = [
 
 const SIMPLE_SET: ReadonlySet<string> = new Set(SIMPLE_NAV_HREFS);
 
-export function filterToSimpleNav<T extends { href: string }>(items: readonly T[]): T[] {
-  return items.filter((i) => SIMPLE_SET.has(i.href));
+/** Core + switched-on modules + the page the person is on (so a deep link never loses its place in the menu). */
+export function filterToSimpleNav<T extends { href: string }>(
+  items: readonly T[],
+  modules: readonly ModuleId[] = [],
+  pathname = '',
+): T[] {
+  const extra = moduleHrefs(modules);
+  let current = '';
+  for (const { href } of items) {
+    const hit = pathname === href || pathname.startsWith(`${href}/`);
+    if (hit && href !== '/dashboard' && href.length > current.length) current = href;
+  }
+  return items.filter((i) => SIMPLE_SET.has(i.href) || extra.has(i.href) || i.href === current);
 }
 
 export interface SimpleModeInput {
-  isOwner: boolean;
-  /** profiles.created_at (ISO). Missing/invalid → not simple (fail toward the full menu). */
+  isTechnician: boolean;
+  /** profiles.created_at (ISO). Missing/invalid → full menu until the person chooses. */
   createdAt: string | null | undefined;
-  now?: number;
   /** Tenant has the `full_navigation` feature flag on. */
   fullNavigationFlag: boolean;
-  /** The person chose "Show all features". */
-  showEverything: boolean;
+  choice: MenuChoice | null;
 }
 
 export function isSimpleModeActive(i: SimpleModeInput): boolean {
-  if (!i.isOwner || i.fullNavigationFlag || i.showEverything) return false;
+  if (i.isTechnician || i.fullNavigationFlag) return false;
+  if (i.choice) return i.choice === 'focused';
   const created = i.createdAt ? Date.parse(i.createdAt) : Number.NaN;
-  if (!Number.isFinite(created)) return false;
-  const ageDays = ((i.now ?? Date.now()) - created) / 86_400_000;
-  return ageDays >= 0 && ageDays < SIMPLE_MODE_DAYS;
+  return Number.isFinite(created) && created >= Date.parse(FOCUSED_DEFAULT_SINCE);
 }
