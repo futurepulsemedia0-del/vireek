@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Sparkles,
-  ChevronUp,
   Plus,
   X,
   Loader as Loader2,
@@ -16,7 +15,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { EASE, viewport } from '@/lib/motion';
+import { EASE } from '@/lib/motion';
+import { RoadmapBoard } from '@/components/RoadmapBoard';
 import {
   fetchRoadmapItems,
   fetchMyVotedItemIds,
@@ -33,13 +33,6 @@ import {
 const inputClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-4 py-3 text-base text-text-primary placeholder:text-text-placeholder transition-colors focus-visible:border-accent';
 
-const FILTERS: Array<{ value: 'all' | Exclude<RoadmapStatus, 'declined'>; label: string }> = [
-  { value: 'all', label: 'All Ideas' },
-  { value: 'under_review', label: 'Under Review' },
-  { value: 'planned', label: 'Planned' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'shipped', label: 'Shipped' },
-];
 
 function SEO() {
   useEffect(() => {
@@ -73,7 +66,6 @@ export function RoadmapPage() {
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [votingId, setVotingId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['value']>('all');
 
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
@@ -113,10 +105,6 @@ export function RoadmapPage() {
     };
   }, [user]);
 
-  const filtered = useMemo(
-    () => (filter === 'all' ? items : items.filter((i) => i.status === filter)),
-    [items, filter]
-  );
 
   async function handleVote(item: RoadmapItem) {
     if (!user) {
@@ -285,79 +273,14 @@ export function RoadmapPage() {
           </section>
         )}
 
-        {/* Filters */}
-        <section className="px-6 pt-8">
-          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-2">
-            {FILTERS.map((f) => (
-              <button
-                key={f.value}
-                onClick={() => setFilter(f.value)}
-                className={`focus-ring rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                  filter === f.value
-                    ? 'border-accent/40 bg-accent/10 text-accent'
-                    : 'border-border bg-bg-secondary text-text-secondary hover:border-accent/30 hover:text-text-primary'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* List */}
         <section className="px-6 py-12 sm:py-16">
-          <div className="mx-auto max-w-3xl">
-            {loading ? (
-              <div className="flex justify-center py-16">
-                <Loader2 className="h-6 w-6 animate-spin text-accent" />
-              </div>
-            ) : filtered.length === 0 ? (
-              <p className="py-16 text-center text-sm text-text-secondary">No ideas in this category yet.</p>
-            ) : (
-              <ul className="space-y-4">
-                {filtered.map((item, idx) => {
-                  const voted = votedIds.has(item.id);
-                  const statusMeta =
-                    item.status === 'declined' ? { label: 'Not Planned' } : ROADMAP_STATUS_META[item.status];
-                  return (
-                    <motion.li
-                      key={item.id}
-                      initial={{ opacity: 0, y: 14 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={viewport}
-                      transition={{ duration: 0.4, ease: EASE, delay: Math.min(idx * 0.04, 0.2) }}
-                      className="flex items-start gap-4 rounded-2xl border border-border bg-bg-secondary/90 p-5 shadow-card dark:shadow-card-dark sm:p-6"
-                    >
-                      <button
-                        onClick={() => handleVote(item)}
-                        disabled={votingId === item.id}
-                        className={`focus-ring flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl border px-3 py-2.5 text-sm font-bold transition-colors disabled:opacity-50 ${
-                          voted
-                            ? 'border-accent/40 bg-accent/10 text-accent'
-                            : 'border-border bg-bg-primary text-text-secondary hover:border-accent/30 hover:text-accent'
-                        }`}
-                      >
-                        <ChevronUp className="h-4 w-4" />
-                        {item.votes_count}
-                      </button>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center rounded-full border border-border bg-bg-tertiary px-2.5 py-1 text-xs font-semibold text-text-secondary">
-                            {ROADMAP_CATEGORY_META[item.category].label}
-                          </span>
-                          <span className="inline-flex items-center rounded-full border border-accent/25 bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
-                            {statusMeta.label}
-                          </span>
-                        </div>
-                        <h3 className="mt-2.5 text-base font-semibold text-text-primary">{item.title}</h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">{item.description}</p>
-                      </div>
-                    </motion.li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+          {loading ? (
+            <div role="status" aria-label="Loading roadmap" className="flex justify-center py-16">
+              <Loader2 className="h-6 w-6 animate-spin text-accent" />
+            </div>
+          ) : (
+            <RoadmapBoard items={items} votedIds={votedIds} votingId={votingId} onVote={handleVote} />
+          )}
         </section>
       </main>
       <Footer />
