@@ -234,6 +234,9 @@
     "signedOut": "Sesión cerrada correctamente.",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
+    "closeAccount": "Cerrar menú de la cuenta",
+    "overviewStyle": "Estilo del resumen",
+    "mobile": {"overview": "Resumen", "jobs": "Trabajos", "calls": "Llamadas", "inbox": "Bandeja", "menu": "Menú", "bottomNavigation": "Navegación móvil"},
     "mainNavigation": "Navegación principal",
     "shortcuts": {
       "title": "Accesos directos",
