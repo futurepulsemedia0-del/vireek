@@ -83,7 +83,7 @@ void main(){
  float ink=clamp(tx.r+(g1-.5)*.4+(g2-.5)*.18,0.,1.);
  ink=smoothstep(.22,.78,ink);
  vec3 paper=vec3(.910,.902,.863)+(tx.b-.5)*.035;
- vec3 pale=vec3(.624,.773,.839),sky=vec3(.345,.600,.741),deep=vec3(.235,.494,.667);
+ vec3 pale=vec3(.612,.796,.855),sky=vec3(.310,.604,.702),deep=vec3(.114,.455,.561);
  vec3 blue=mix(pale,sky,smoothstep(.25,.75,tx.r+(g2-.5)*.5));
  blue=mix(blue,deep,tx.g);
  vec3 col=mix(paper,blue,ink);
