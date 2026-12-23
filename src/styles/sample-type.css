@@ -1,0 +1,97 @@
+/*
+ * Sample typography: one reading serif, one rhythm, one ink, everywhere.
+ * Import LAST among screen styles (after ./reference-type.css, before ./print.css).
+ * Fitted against the approved sample: opsz 24, weight 430, tracking -0.016em, leading 1.4.
+ * Font: Source Serif 4 instanced to opsz 24 and renamed (OFL, see public/fonts/LICENSE-vireek-read.txt).
+ * Removing the import in main.tsx restores the previous look.
+ */
+@font-face {
+  font-family: 'Vireek Read';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/vireek-read-latin-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Vireek Read';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/vireek-read-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Vireek Read';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/vireek-read-latin-ext-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Vireek Read';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/vireek-read-latin-ext-italic.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --vk-read-size: 1.125rem;
+  --vk-read-leading: 1.4;
+  --vk-read-weight: 430;
+  --vk-read-tracking: -0.016em;
+  --vk-read-stack: 'Vireek Read', 'Source Serif 4 Fallback', Georgia, 'Times New Roman', var(--font-native);
+}
+
+/* 1. Family variables, including the dashboard skins that carry their own copies. */
+html:root:root:root:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)),
+html:root:root:root:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation, .vr-lib):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  --font-sans: var(--vk-read-stack);
+  --font-serif: var(--vk-read-stack);
+  --font-display: var(--vk-read-stack);
+  --font-heading: var(--vk-read-stack);
+  --font-title-sans: var(--vk-read-stack);
+}
+
+/* 2. Every text element. Code, mono data, inline-styled fonts (signatures) and user accessibility fonts are left alone. */
+html:not(.a11y-readable-font, .a11y-dyslexia-font) body:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)),
+html:not(.a11y-readable-font, .a11y-dyslexia-font) body *:not(code, pre, kbd, samp, code *, pre *, .font-mono, .font-mono *, [style*='font'], [style*='font'] *):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  font-family: var(--vk-read-stack) !important;
+  font-optical-sizing: none;
+  font-kerning: normal;
+}
+
+/* 3. Spacing between letters and words. The user's accessibility spacing wins. */
+html:not(.a11y-ls) body:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)),
+html:not(.a11y-ls) body *:not(code, pre, kbd, samp, code *, pre *, .font-mono, .font-mono *):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  letter-spacing: var(--vk-read-tracking) !important;
+}
+html:not(.a11y-ws) body:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)),
+html:not(.a11y-ws) body *:not(code, pre, kbd, samp, code *, pre *):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  word-spacing: 0em !important;
+}
+
+/* 4. Reading text: size, leading, weight. Small UI labels keep their size. */
+html:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) body :is(p, li, dd, blockquote):not(:is(.text-xs, .text-sm, .text-note, .text-xl, .text-2xl, .text-3xl, .text-4xl, .text-5xl, [class*='text-['], [class*='text-display']), nav *, footer *, button *, table *, [role='menu'] *, [role='listbox'] *, .font-mono, #_):not(#_):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)),
+html:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) body main:has(~ footer[data-site-footer]) :is(p, li).text-sm.leading-relaxed:not(#_):not(#__):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  font-size: calc(var(--vk-read-size) * var(--a11y-font-scale, 1) * var(--native-font-scale, 1));
+  font-weight: var(--vk-read-weight);
+}
+html:not(.a11y-lh):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) body :is(p, li, dd, blockquote):not(nav *, footer *, button *, [role='menu'] *, #_):not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) {
+  line-height: var(--vk-read-leading) !important;
+}
+@media (max-width: 640px) {
+  :root { --vk-read-size: 1.0625rem; }
+}
+html:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh)) body :is(p, li):not([class]) + :is(p, li):not([class]):not(#_):not(#__) {
+  margin-top: 0.45em;
+}
+
+/* 5. One ink (#141413 on #FAF9F5, inverted in dark). High-contrast modes keep their own tokens. */
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast),
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation) {
+  --text-secondary: var(--text-primary);
+}
