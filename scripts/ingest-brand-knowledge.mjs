@@ -166,7 +166,7 @@ function chunksFromIndustries({ INDUSTRIES }) {
 function chunksFromGlossary({ GLOSSARY_TERMS }) {
   return GLOSSARY_TERMS.map((t) => ({
     source: 'glossary',
-    sourceUrl: `https://vireek.com/glossary/${t.slug}`,
+    sourceUrl: `https://vireek.com/glossary#${t.slug}`,
     title: t.term,
     content: `${t.term}: ${t.definition}`,
   }));
