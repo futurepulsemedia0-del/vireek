@@ -19,5 +19,7 @@ Deno.serve((req: Request) => {
   if (!supabaseUrl || !serviceKey) return new Response(JSON.stringify({ error: "server_error" }), { status: 500, headers: { "Content-Type": "application/json" } });
   const admin = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
-  return handleOAuthRequest(req, { admin, siteUrl });
+    // The issuer stays on SITE_URL. Only the consent page may move, and only to an exact known origin.
+  const authorizeOrigin = Deno.env.get("OAUTH_AUTHORIZE_ORIGIN");
+  return handleOAuthRequest(req, { admin, siteUrl, authorizeOrigin });
 });
