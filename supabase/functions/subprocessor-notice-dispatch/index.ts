@@ -15,11 +15,12 @@ import { authenticate, corsHeaders, cronAuthorized, json, readJson } from "../_s
 import { adminClient } from "../_shared/trust/vault.ts";
 import { renderNoticeEmail, type SubprocessorNotice } from "../../../src/lib/trustPack/notices.ts";
 import { isUuid } from "../../../src/lib/trustPack/regions.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const MAX_RECIPIENTS_PER_RUN = 500;
 
 async function send(to: string, mail: { subject: string; html: string; text: string }): Promise<boolean> {
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("subprocessor-notice", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: Deno.env.get("RESEND_FROM_EMAIL"), to, ...mail }),
