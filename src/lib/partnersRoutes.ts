@@ -14,7 +14,7 @@ export const PARTNERS_HOME_PATH = '/partner-portal';
 // /signup is deliberately absent: referral attribution is stored on vireek.com, so accounts are created there.
 const AUTH_PATHS: readonly string[] = [
   '/login', '/forgot-password', '/reset-password', '/verify-email', '/mfa', '/sso-login',
-  '/offline', '/offline.html', '/maintenance', '/error',
+  '/index.html', '/offline', '/offline.html', '/maintenance', '/error',
   '/legal/accept', '/legal/msa-acceptance',
 ];
 
