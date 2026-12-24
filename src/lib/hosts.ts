@@ -19,9 +19,10 @@ export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 export const CONSOLE_HOST = `console.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com: only redirects there, never serves a page. */
 export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
-
+/** Alias of the account page on the app host: only redirects there. */
+export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -60,6 +61,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'files', hostname: FILES_HOST, noindex: true, infrastructure: true },
   // Alias only (see decideDevelopersHost). It has no pages, assets or sitemap of its own.
   { id: 'developers', hostname: DEVELOPERS_HOST, noindex: false },
+  // Alias only (see decideAccountsHost).
+  { id: 'accounts', hostname: ACCOUNTS_HOST, noindex: true },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -221,6 +224,18 @@ function decideDevelopersHost(url: URL, isRead: boolean, enabled: ReadonlySet<Op
   const target = path === '/developers' ? '/' : path;
   return { action: 'alias', location: `https://platform.${PUBLIC_HOST}${target}${url.search}` };
 }
+/** The only addresses the accounts alias answers. Account management has no sub-pages. */
+const ACCOUNTS_PATHS: readonly string[] = ['/', '/account', '/dashboard/account'];
+
+/**
+ * accounts.vireek.com -> app.vireek.com/dashboard/account, keeping the query. The destination is a constant.
+ * Off until the app host is on too.
+ */
+function decideAccountsHost(url: URL, isRead: boolean, enabled: ReadonlySet<OptionalHostId>): HostDecision {
+  const path = url.pathname.replace(/(.)\/+$/, '$1');
+  if (!isRead || !enabled.has('app') || !ACCOUNTS_PATHS.includes(path)) return { action: 'alias', location: null };
+  return { action: 'alias', location: `https://${APP_HOST}/dashboard/account${url.search}` };
+}
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
@@ -246,6 +261,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
+  if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
