@@ -1,3 +1,4 @@
+import { mailFetch } from "../mail/sender.ts";
 // supabase/functions/_shared/executive-report/email.ts
 // Resend sender with a PDF attachment. (The shared sendEmail() has no
 // attachment support, so this is intentionally separate.)
@@ -16,7 +17,7 @@ export async function sendReportEmail(opts: {
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   if (!apiKey) return { ok: false, error: "Email isn't configured yet (missing RESEND_API_KEY)." };
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("executive-report", "https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
