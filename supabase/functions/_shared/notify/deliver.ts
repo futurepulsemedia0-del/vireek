@@ -1,4 +1,5 @@
 import { applyFooter, brandedFrom, type EmailBrand } from "../branding/brand.ts";
+import { mailFetch } from "../mail/sender.ts";
 // Shared SMS (Twilio) + email (Resend) senders for transactional
 // messages triggered outside a live call. Sarah's in-call SMS/email
 // goes through Vapi directly — this is only for things the app itself
@@ -54,7 +55,7 @@ export async function sendEmail(
   const platformFrom = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   if (!apiKey) return { ok: false, error: "Email isn't configured yet (missing RESEND_API_KEY)." };
   const body = brand ? applyFooter(html, text, brand) : { html, text };
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("notify", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
