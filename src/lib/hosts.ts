@@ -17,7 +17,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -26,9 +26,13 @@ export interface HostDefinition {
   readonly noindex: boolean;
   /** No pages: only the root redirect, robots.txt and a fixed list of files are answered. */
   readonly infrastructure?: boolean;
+  /** Second address of the public host: reads move there, nothing is served under this name. */
+  readonly aliasOfPublic?: boolean;
 }
 
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
+  // Off = the older 301 in worker/seo-routing.ts keeps applying. See docs/WWW_SUBDOMAIN.md.
+  { id: 'www', hostname: WWW_HOST, noindex: false, aliasOfPublic: true },
   { id: 'app', hostname: APP_HOST, noindex: true },
   { id: 'mail', hostname: MAIL_HOST, noindex: true, infrastructure: true },
   // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
@@ -105,6 +109,7 @@ export type HostDecision =
   | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
+  | { action: 'alias-redirect'; location: string }
   | TrustDecision
   | CareersDecision;
 
@@ -116,7 +121,11 @@ export function statusRedirectFor(url: URL, enabled: ReadonlySet<OptionalHostId>
   const path = STATUS_MOVES[url.pathname.replace(/\/+$/, '')];
   return path ? `https://status.${PUBLIC_HOST}${path}${url.search}${url.hash}` : null;
 }
-
+/** Same path and query on the public host, without a trailing slash. The target host is a constant. */
+function publicAliasLocation(url: URL): string {
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  return `https://${PUBLIC_HOST}${path}${url.search}`;
+}
 function legalSitemap(): string {
   // /legal/company is behind a build flag the Worker cannot see, so it is not advertised here.
   const urls = [LEGAL_HUB_PATH, ...LEGAL_PATHS.filter((p) => p !== '/legal/company')]
@@ -183,7 +192,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (moved) return { action: 'redirect', location: moved };
 
   const host = activeHost(url.hostname, enabled);
-  if (!host) {
+  // The alias follows the public host's moves first, so an old address is reached in one hop.
+  if (!host || host.aliasOfPublic) {
     // Before trust: both can claim the apex /sitemap.xml, and the Worker strips each enabled move from it.
     const careers = enabled.has('careers') && decideApexForCareers(url, isRead);
     if (careers) return careers;
@@ -194,6 +204,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (isRead && enabled.has('legal') && (name === PUBLIC_HOST || name === WWW_HOST) && isLegalPath(url.pathname)) {
       return { action: 'redirect', location: `${legalUrl(url.pathname)}${url.search}`, canBePermanent: true };
     }
+    // Writes keep their current handling: a redirected POST would silently become a GET.
+    if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn') return { action: 'default' };
