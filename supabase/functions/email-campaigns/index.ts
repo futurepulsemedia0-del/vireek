@@ -22,6 +22,7 @@ import {
 } from "../_shared/email-campaigns/engine.ts";
 import { firstNameOf, singleLine } from "../_shared/email-campaigns/render.ts";
 import { isValidEmail } from "../_shared/email-campaigns/audience.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -185,7 +186,7 @@ Deno.serve(async (req: Request) => {
           senderAddress: c.sender_address ?? "",
           unsubscribeUrl: `${siteUrl()}/email/unsubscribe/test`,
         });
-        const res = await fetch("https://api.resend.com/emails", {
+        const res = await mailFetch("email-campaigns", "https://api.resend.com/emails", {
           method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
           body: JSON.stringify({
