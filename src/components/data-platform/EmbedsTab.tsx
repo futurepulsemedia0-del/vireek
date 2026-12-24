@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { EmptyState } from '@/components/EmptyState';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { getScriptOrigin } from '@/lib/appOrigin';
 import { useToast } from '@/contexts/ToastContext';
 import {
   ApiError,
@@ -252,7 +253,7 @@ export function EmbedsTab({ data }: { data: DestinationData }) {
     );
   }
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = getScriptOrigin();
   const visible = data.embeds;
 
   return (
