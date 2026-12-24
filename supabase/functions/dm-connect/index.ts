@@ -11,6 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { graphRequest, telegramApi } from "../_shared/dmChannels/api.ts";
 import { isFacebookPageId, isPageAccessToken, isTelegramToken, toHex } from "../_shared/dmChannels/protocol.ts";
+import { registrationUrl } from "../_shared/http/hooksUrl.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -103,7 +104,7 @@ Deno.serve(async (req: Request) => {
     let providerError: string | null = null;
     if (channel === "telegram") {
       const hook = await telegramApi(token, "setWebhook", {
-        url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/telegram-webhook?c=${id}`,
+        url: `${registrationUrl(Deno.env.get("HOOKS_PUBLIC_BASE_URL"), Deno.env.get("SUPABASE_URL") ?? "", "/v1/telegram", "telegram-webhook")}?c=${id}`,
         secret_token: secret, allowed_updates: ["message"], max_connections: 40,
       });
       if (!hook.ok) providerError = hook.description ?? "Telegram refused the webhook.";
