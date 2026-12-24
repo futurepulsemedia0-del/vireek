@@ -12,6 +12,7 @@ import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
+import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { handleCdn } from './cdn'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
@@ -34,6 +35,8 @@ interface Env extends HooksEnv {
   ACCOUNTS_REDIRECT_STATUS?: string
   /** "301" makes security.vireek.com redirects permanent. Anything else keeps the reversible 302. */
   SECURITY_REDIRECT_STATUS?: string
+  /** "301" makes billing.vireek.com redirects permanent. Anything else keeps the reversible 302. */
+  BILLING_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -268,9 +271,12 @@ async function respond(request: Request, env: Env): Promise<Response> {
     }
     if (decision.action === 'legal-serve') return serveLegal(request, env, decision.assetPath, decision.canonical)
     if (decision.action === 'redirect' && 'canBePermanent' in decision && decision.canBePermanent) {
-      const status = url.hostname === SECURITY_HOSTNAME ? env.SECURITY_REDIRECT_STATUS : env.LEGAL_REDIRECT_STATUS
-      const permanent = status === '301'
+      const status =
+        url.hostname === SECURITY_HOSTNAME ? env.SECURITY_REDIRECT_STATUS
+        : url.hostname === BILLING_HOSTNAME ? env.BILLING_REDIRECT_STATUS
+        : env.LEGAL_REDIRECT_STATUS
       const headers = new Headers({ Location: decision.location })
+      if (url.hostname === BILLING_HOSTNAME) headers.set('X-Robots-Tag', 'noindex, nofollow')
       if (!permanent) headers.set('Cache-Control', 'no-store')
       return withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers }), url.pathname)
     }
