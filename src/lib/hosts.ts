@@ -4,6 +4,7 @@
 // Every optional host is OFF unless its id is listed in ENABLED_HOSTS (Worker) / VITE_ENABLED_HOSTS (build).
 
 import { TRUST_HOSTNAME, decideApexForTrust, decideTrustHost, type TrustDecision } from './trustRoutes.ts';
+import { LEGAL_HOST, LEGAL_HUB_PATH, LEGAL_PATHS, isLegalPath, legalUrl, stripTrailingSlash } from './legalRoutes.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -12,7 +13,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -30,6 +31,7 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
   { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
   { id: 'trust', hostname: TRUST_HOSTNAME, noindex: false },
+  { id: 'legal', hostname: LEGAL_HOST, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -40,6 +42,8 @@ export const APP_ROUTE_PREFIXES: readonly string[] = [
   '/dashboard', '/tech', '/staff', '/partner-portal', '/onboarding', '/welcome-setup',
   '/login', '/signup', '/forgot-password', '/reset-password', '/sso-login', '/verify-email', '/mfa',
   '/oauth/authorize', '/offline', '/offline.html', '/maintenance', '/error',
+  // Signed-in legal screens stay with the session.
+  '/legal/accept', '/legal/msa-acceptance',
 ];
 
 const APP_ASSET_DIRS: readonly string[] = ['/assets/', '/fonts/', '/icons/', '/brand/', '/images/', '/audio/', '/copy/'];
@@ -80,7 +84,9 @@ export function isAppHostPath(pathname: string): boolean {
 export type HostDecision =
   | { action: 'default' }
   | { action: 'serve'; noindex: boolean }
-  | { action: 'redirect'; location: string }
+  | { action: 'redirect'; location: string; canBePermanent?: boolean }
+  | { action: 'legal-serve'; assetPath: string; canonical: string | null }
+  | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
   | TrustDecision;
@@ -94,6 +100,66 @@ export function statusRedirectFor(url: URL, enabled: ReadonlySet<OptionalHostId>
   return path ? `https://status.${PUBLIC_HOST}${path}${url.search}${url.hash}` : null;
 }
 
+function legalSitemap(): string {
+  // /legal/company is behind a build flag the Worker cannot see, so it is not advertised here.
+  const urls = [LEGAL_HUB_PATH, ...LEGAL_PATHS.filter((p) => p !== '/legal/company')]
+    .map((p) => `  <url><loc>${legalUrl(p)}</loc></url>`)
+    .join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+/** legal.vireek.com: documents and their assets only. Everything else returns to the apex; writes are refused. */
+function decideLegalHost(url: URL, isRead: boolean): HostDecision {
+  const { pathname, search, origin } = url;
+  if (!isRead) return { action: 'not-found' };
+  if (pathname === '/robots.txt') {
+    return { action: 'robots', body: `User-agent: *\nAllow: /\nSitemap: ${legalUrl('/')}sitemap.xml\n` };
+  }
+  if (pathname === '/sitemap.xml') return { action: 'sitemap', body: legalSitemap() };
+  // .well-known is never redirected.
+  if (pathname.startsWith('/.well-known/')) {
+    return pathname === '/.well-known/security.txt'
+      ? { action: 'legal-serve', assetPath: pathname, canonical: null }
+      : { action: 'not-found' };
+  }
+  if (pathname === '/') return { action: 'legal-serve', assetPath: LEGAL_HUB_PATH, canonical: legalUrl('/') };
+
+  const clean = stripTrailingSlash(pathname);
+  if (clean === LEGAL_HUB_PATH) return { action: 'redirect', location: `${origin}/${search}`, canBePermanent: true };
+  if (LEGAL_PATHS.includes(clean)) {
+    return clean === pathname
+      ? { action: 'legal-serve', assetPath: clean, canonical: legalUrl(clean) }
+      : { action: 'redirect', location: `${origin}${clean}${search}`, canBePermanent: true };
+  }
+  if (isStaticFile(pathname)) return { action: 'legal-serve', assetPath: pathname, canonical: null };
+  return { action: 'redirect', location: `https://${PUBLIC_HOST}${pathname}${search}` };
+}
+
+export type LegalNavigation = { action: 'stay' } | { action: 'hub' } | { action: 'leave'; url: string };
+
+/** Client-side (SPA navigation) counterpart of the Worker rules. */
+export function legalNavigation(
+  hostname: string,
+  pathname: string,
+  search: string,
+  hash: string,
+  enabled: ReadonlySet<OptionalHostId>,
+): LegalNavigation {
+  if (!enabled.has('legal')) return { action: 'stay' };
+  const name = hostname.toLowerCase();
+  const clean = stripTrailingSlash(pathname);
+  if (name === LEGAL_HOST) {
+    if (clean === '/' || clean === LEGAL_HUB_PATH) return { action: 'hub' };
+    if (LEGAL_PATHS.includes(clean) || ['/offline', '/maintenance', '/error'].includes(clean)) return { action: 'stay' };
+    return { action: 'leave', url: `https://${PUBLIC_HOST}${pathname}${search}${hash}` };
+  }
+  // Preview deployments and localhost are never moved.
+  if ((name === PUBLIC_HOST || name === WWW_HOST) && isLegalPath(clean)) {
+    return { action: 'leave', url: `${legalUrl(clean)}${search}${hash}` };
+  }
+  return { action: 'stay' };
+}
+
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
@@ -101,10 +167,18 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
 
   const host = activeHost(url.hostname, enabled);
   if (!host) {
-    return (enabled.has('trust') && decideApexForTrust(url, isRead)) || { action: 'default' };
+    const trust = enabled.has('trust') && decideApexForTrust(url, isRead);
+    if (trust) return trust;
+    // Old apex addresses move to the legal host. Writes are never redirected.
+    const name = url.hostname.toLowerCase();
+    if (isRead && enabled.has('legal') && (name === PUBLIC_HOST || name === WWW_HOST) && isLegalPath(url.pathname)) {
+      return { action: 'redirect', location: `${legalUrl(url.pathname)}${url.search}`, canBePermanent: true };
+    }
+    return { action: 'default' };
   }
   if (host.id === 'status' || host.id === 'platform') return { action: 'default' };
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
+  if (host.id === 'legal') return decideLegalHost(url, isRead);
 
   const { pathname, search } = url;
 
