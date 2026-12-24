@@ -7,6 +7,7 @@
 import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { productIconPath } from './product-icons'
+import { handlePlatform } from './platform'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env {
@@ -156,6 +157,8 @@ async function route(request: Request, env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const platform = await handlePlatform(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
+    if (platform) return platform
     const url = new URL(request.url)
     const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
     if (decision.action === 'default') return route(request, env)
