@@ -3,6 +3,8 @@
 // Pure and dependency-free: it must run in the browser, in a Cloudflare Worker and under `node --test`.
 // Every optional host is OFF unless its id is listed in ENABLED_HOSTS (Worker) / VITE_ENABLED_HOSTS (build).
 
+import { TRUST_HOSTNAME, decideApexForTrust, decideTrustHost, type TrustDecision } from './trustRoutes.ts';
+
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
@@ -10,7 +12,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail'; 
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -24,14 +26,14 @@ export interface HostDefinition {
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'app', hostname: APP_HOST, noindex: true },
   { id: 'mail', hostname: MAIL_HOST, noindex: true, infrastructure: true },
+  // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
+  { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
+  { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
+  { id: 'trust', hostname: TRUST_HOSTNAME, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
 const INFRA_FILES: readonly string[] = ['/favicon.ico', '/favicon.svg', '/favicon-96x96.png', '/.well-known/security.txt'];
-  // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
-  { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
-  { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
-];
 
 /** Signed-in and auth routes the app host may serve (each entry also covers its sub-paths). */
 export const APP_ROUTE_PREFIXES: readonly string[] = [
@@ -63,12 +65,16 @@ export function activeHost(hostname: string, enabled: ReadonlySet<OptionalHostId
   return OPTIONAL_HOSTS.find((h) => h.hostname === name && enabled.has(h.id)) ?? null;
 }
 
+/** Build assets and root static files (sw.js, favicon.ico, site.webmanifest ...), never /book/x.json and the like. */
+function isStaticFile(pathname: string): boolean {
+  if (APP_ASSET_DIRS.some((d) => pathname.startsWith(d))) return true;
+  return pathname.lastIndexOf('/') === 0 && STATIC_EXT.test(pathname);
+}
+
 export function isAppHostPath(pathname: string): boolean {
   if (pathname.startsWith('/.well-known/')) return APP_WELL_KNOWN.includes(pathname);
   if (APP_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return true;
-  if (APP_ASSET_DIRS.some((d) => pathname.startsWith(d))) return true;
-  // Root-level files only (sw.js, favicon.ico, site.webmanifest ...), never /book/x.json and the like.
-  return pathname.lastIndexOf('/') === 0 && STATIC_EXT.test(pathname);
+  return isStaticFile(pathname);
 }
 
 export type HostDecision =
@@ -76,7 +82,9 @@ export type HostDecision =
   | { action: 'serve'; noindex: boolean }
   | { action: 'redirect'; location: string }
   | { action: 'robots'; body: string }
-  | { action: 'not-found' };
+  | { action: 'not-found' }
+  | TrustDecision;
+
 const STATUS_MOVES: Readonly<Record<string, string>> = { '/status': '/', '/status/unsubscribe': '/unsubscribe' };
 
 /** New address of an old status page on the public host, or null. Exact paths only: /status/v1/* is the API. */
@@ -85,15 +93,19 @@ export function statusRedirectFor(url: URL, enabled: ReadonlySet<OptionalHostId>
   const path = STATUS_MOVES[url.pathname.replace(/\/+$/, '')];
   return path ? `https://status.${PUBLIC_HOST}${path}${url.search}${url.hash}` : null;
 }
+
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
   if (moved) return { action: 'redirect', location: moved };
 
   const host = activeHost(url.hostname, enabled);
-  if (!host || host.id === 'status' || host.id === 'platform') return { action: 'default' };
+  if (!host) {
+    return (enabled.has('trust') && decideApexForTrust(url, isRead)) || { action: 'default' };
+  }
+  if (host.id === 'status' || host.id === 'platform') return { action: 'default' };
+  if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
 
-  const isRead = method === 'GET' || method === 'HEAD';
   const { pathname, search } = url;
 
   // Crawlers must be allowed to fetch pages, otherwise they never see the noindex header.
