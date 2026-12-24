@@ -14,6 +14,7 @@
 //   RESEND_API_KEY, RESEND_FROM_EMAIL ("Vireek <team@vireek.com>"), SITE_URL (default https://vireek.com)
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const CONSENT_TEXTS: Record<string, string> = {
   v1: "Yes, email me new Vireek articles and playbooks. I can unsubscribe at any time. See the Privacy Policy.",
@@ -275,7 +276,7 @@ async function sendConfirmationEmail(to: string, confirmUrl: string, unsubscribe
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <blog@resend.dev>";
   const html = buildConfirmationHtml(to, confirmUrl, unsubscribeUrl);
   const text = `Confirm your Vireek subscription\n\nThanks for your interest in Vireek articles and playbooks. Confirm your email address to finish subscribing:\n${confirmUrl}\n\nThis link expires in 48 hours. If you did not sign up, ignore this email (you will not be subscribed unless you confirm) or opt out: ${unsubscribeUrl}\n\nvireek.com`;
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("blog-newsletter", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [to], subject: "Confirm your Vireek subscription", html, text }),
