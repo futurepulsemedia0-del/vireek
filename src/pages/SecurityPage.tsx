@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Lock, Database, UserCog, Eye, ArrowRight } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { useSEO } from '@/lib/seo';
 import { DeepContent } from '@/components/marketing/DeepContent';
 import { SECURITY_DEEP } from '@/lib/deepContent/securityDeep';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -48,26 +48,11 @@ const PILLARS = [
 ];
 
 function SEO() {
-  useEffect(() => {
-    const title = 'Trust & Security | Vireek';
-    const description =
-      'How Vireek protects your business data: encryption, account isolation, role-based access, and data handling practices.';
-    const previousTitle = document.title;
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previousContent = meta?.getAttribute('content') ?? null;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'description');
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', description);
-    document.title = title;
-    return () => {
-      document.title = previousTitle;
-      if (previousContent === null) meta?.remove();
-      else meta?.setAttribute('content', previousContent);
-    };
-  }, []);
+  useSEO({
+    title: 'Trust & Security | Vireek',
+    description: 'How Vireek protects your business data: encryption, account isolation, role-based access, and data handling practices.',
+    canonical: 'https://vireek.com/security',
+  });
   return null;
 }
 
