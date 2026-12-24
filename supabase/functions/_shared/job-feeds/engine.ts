@@ -46,6 +46,8 @@ export interface FeedPosting {
 export interface FeedOptions {
   companyName: string;
   siteUrl: string;
+  /** Base URL of posting pages. Defaults to `${siteUrl}/careers`. */
+  jobPageBase?: string;
   /** LinkedIn numeric company id (from the Page admin URL). */
   linkedinCompanyId: string | null;
   /** Required by LinkedIn's feed schema for every job. */
@@ -143,8 +145,8 @@ const JOB_TYPE: Record<FeedBoard, Record<FeedPosting["employment_type"], string>
 };
 const WORKPLACE: Record<FeedPosting["location_type"], string> = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
 
-export function jobUrl(p: FeedPosting, board: FeedBoard, siteUrl: string): string {
-  return `${siteUrl}/careers/${p.slug}?utm_source=${board}&utm_medium=job_board&utm_campaign=syndication`;
+export function jobUrl(p: FeedPosting, board: FeedBoard, siteUrl: string, jobPageBase = `${siteUrl}/careers`): string {
+  return `${jobPageBase}/${p.slug}?utm_source=${board}&utm_medium=job_board&utm_campaign=syndication`;
 }
 
 // ---------- Readiness ----------
@@ -203,7 +205,7 @@ function classicJob(p: FeedPosting, board: FeedBoard, o: FeedOptions): string {
     tag("title", p.title) +
     tag("date", rfc822(p.published_at ?? p.created_at)) +
     tag("referencenumber", p.id) +
-    tag("url", jobUrl(p, board, o.siteUrl)) +
+    tag("url", jobUrl(p, board, o.siteUrl, o.jobPageBase)) +
     tag("company", o.companyName) +
     tag("city", p.city) +
     tag("state", p.region) +
@@ -226,7 +228,7 @@ function linkedinJob(p: FeedPosting, o: FeedOptions): string {
     tag("title", p.title) +
     tag("description", descriptionHtml(p)) +
     tag("location", locationString(p)) +
-    tag("applyUrl", jobUrl(p, "linkedin", o.siteUrl)) +
+    tag("applyUrl", jobUrl(p, "linkedin", o.siteUrl, o.jobPageBase)) +
     `    <jobtype>${JOB_TYPE.linkedin[p.employment_type]}</jobtype>\n` +
     `    <workplaceTypes>${WORKPLACE[p.location_type]}</workplaceTypes>\n` +
     (o.posterEmail ? `    <posterEmail>${xmlText(o.posterEmail)}</posterEmail>\n` : "")  +
