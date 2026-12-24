@@ -11,6 +11,8 @@
     "not_found_handling": "none"
   },
   "observability": { "enabled": true },
+  // Used only by hooks.vireek.com (worker/hooks.ts). namespace_id must be unique in the Cloudflare account.
+  "ratelimits": [{ "name": "HOOKS_RATE_LIMITER", "namespace_id": "7301", "simple": { "limit": 1200, "period": 60 } }],
   // Per-IP limit for files.vireek.com (worker/files.ts). namespace_id must be unique in the Cloudflare account.
   "ratelimits": [
     { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }
