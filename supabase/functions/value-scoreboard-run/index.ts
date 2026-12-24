@@ -16,7 +16,7 @@ import {
   type MonthWindow, type Scoreboard, type Subscription, type ValueEvent, type ValueReview,
 } from "../_shared/value-scoreboard/engine.ts";
 import { renderValueEmail } from "../_shared/value-scoreboard/render.ts";
-import { buildValuePdf } from "../_shared/value-scoreboard/pdf.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -125,7 +125,7 @@ async function sendEmail(opts: { to: string; subject: string; html: string; text
   if (!apiKey) return { ok: false, error: "Email isn't configured yet (missing RESEND_API_KEY)." };
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("value-scoreboard", "https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
