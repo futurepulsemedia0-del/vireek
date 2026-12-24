@@ -33,6 +33,7 @@ import {
   MAX_ROWS_PER_TABLE, SECRET_COLUMN_PATTERN, ExportTooLargeError, buildExportArchive, type ExportTable, type Row,
 } from "../_shared/compliance/dsarExport.ts";
 import { mapDsarDbError, validateCorrectionInput } from "../_shared/compliance/dsarCorrection.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 import {
   buildCorrectionDoneEmail, buildExportReadyEmail, buildRefusalEmail, exportBucketFor, exportObjectPath,
 } from "../_shared/compliance/dsarLifecycle.ts";
@@ -147,7 +148,7 @@ async function runExport(admin: SupabaseClient, requestId: string): Promise<Expo
     if (signErr || !signed?.signedUrl) return await giveUp("failed", "sign_failed");
 
     // 6. Tell the requester. If the email cannot be sent the request stays open and retryable.
-    const mail = buildExportReadyEmail({ name, reference, url: signed.signedUrl, sizeBytes: archive.bytes.length });
+    const mail = buildExportReadyEmail({ name, reference, url: brandFileUrl(signed.signedUrl, null), sizeBytes: archive.bytes.length });
     const sent = await sendEmail(email, mail.subject, mail.html, mail.text);
     if (!sent.ok) return await giveUp("failed", "email_failed");
 
@@ -325,7 +326,7 @@ Deno.serve(async (req: Request) => {
       const { db } = await openPlane(admin, d.matched_user_id, target);
       const { data: signed, error } = await db.storage.from(ex.bucket).createSignedUrl(ex.object_path, EXPORT_LINK_TTL_HOURS * 3600);
       if (error || !signed?.signedUrl) return fail("server_error", "Could not create a link.", 500);
-      const m = buildExportReadyEmail({ name: d.requester_name, reference: d.reference, url: signed.signedUrl, sizeBytes: Number(ex.bytes) });
+      const m = buildExportReadyEmail({ name: d.requester_name, reference: d.reference, url: brandFileUrl(signed.signedUrl, null), sizeBytes: Number(ex.bytes) });
       const sent = await sendEmail(d.requester_email, m.subject, m.html, m.text);
       if (!sent.ok) return fail("email_unavailable", "The email could not be sent.", 503);
       await admin.rpc("dsar_log_event", { p_dsar: requestId, p_event: "export_link_resent", p_detail: {}, p_actor: `staff:${staffId}` });
