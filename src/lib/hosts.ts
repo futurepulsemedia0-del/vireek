@@ -8,7 +8,7 @@ export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app';
+export type OptionalHostId = 'app' | 'status';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -17,7 +17,11 @@ export interface HostDefinition {
   readonly noindex: boolean;
 }
 
-export const OPTIONAL_HOSTS: readonly HostDefinition[] = [{ id: 'app', hostname: APP_HOST, noindex: true }];
+export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
+  { id: 'app', hostname: APP_HOST, noindex: true },
+  // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
+  { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
+];
 
 /** Signed-in and auth routes the app host may serve (each entry also covers its sub-paths). */
 export const APP_ROUTE_PREFIXES: readonly string[] = [
@@ -63,10 +67,21 @@ export type HostDecision =
   | { action: 'redirect'; location: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' };
+const STATUS_MOVES: Readonly<Record<string, string>> = { '/status': '/', '/status/unsubscribe': '/unsubscribe' };
 
+/** New address of an old status page on the public host, or null. Exact paths only: /status/v1/* is the API. */
+export function statusRedirectFor(url: URL, enabled: ReadonlySet<OptionalHostId>): string | null {
+  if (!enabled.has('status') || (url.hostname !== PUBLIC_HOST && url.hostname !== WWW_HOST)) return null;
+  const path = STATUS_MOVES[url.pathname.replace(/\/+$/, '')];
+  return path ? `https://status.${PUBLIC_HOST}${path}${url.search}${url.hash}` : null;
+}
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
+  const isRead = method === 'GET' || method === 'HEAD';
+  const moved = isRead ? statusRedirectFor(url, enabled) : null;
+  if (moved) return { action: 'redirect', location: moved };
+
   const host = activeHost(url.hostname, enabled);
-  if (!host) return { action: 'default' };
+  if (!host || host.id === 'status') return { action: 'default' };
 
   const isRead = method === 'GET' || method === 'HEAD';
   const { pathname, search } = url;
