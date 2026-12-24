@@ -17,6 +17,7 @@
 //   delete_item   remove every object of the item, then the item (reminders cascade)
 
 import { extractJson } from "../property-vision/normalize.ts";
+import { brandFileUrl } from "../filesLinks.ts";
 import {
   NAMEPLATE_PROMPT_VERSION, NAMEPLATE_RESPONSE_SCHEMA, NAMEPLATE_SYSTEM_PROMPT,
 } from "../property-vision/nameplate.ts";
@@ -72,7 +73,7 @@ function toBase64(buf: Uint8Array): string {
   return btoa(s);
 }
 
-interface Ctx { admin: Db; ownerId: string; customerId: string; env: HandlerDeps["env"]; fetch: typeof fetch; uuid: () => string }
+interface Ctx { admin: Db; ownerId: string; customerId: string; env: HandlerDeps["env"]; fetch: typeof fetch; uuid: () => string; req: Request }
 
 /** What the browser may know about a file. Never the storage path. */
 function fileView(f: Row) {
@@ -297,7 +298,7 @@ async function fileUrl(ctx: Ctx, body: Row) {
   const f = await ownFile(ctx, body);
   const { data, error } = await ctx.admin.storage.from(HOME_INVENTORY_BUCKET).createSignedUrl(f.storage_path, SIGNED_VIEW_SECONDS);
   if (error || !data?.signedUrl) throw new HttpError(502, "Could not open the file. Please try again.");
-  return json({ url: data.signedUrl, mime_type: f.mime_type, name: f.original_name ?? null, expires_in: SIGNED_VIEW_SECONDS });
+  return json({ url: brandFileUrl(data.signedUrl, ctx.req), mime_type: f.mime_type, name: f.original_name ?? null, expires_in: SIGNED_VIEW_SECONDS });
 }
 
 async function deleteFile(ctx: Ctx, body: Row) {
@@ -351,6 +352,7 @@ export async function handleHomeInventoryRequest(req: Request, deps: HandlerDeps
     if (!found?.customer_id || !found?.owner_id) return json({ error: "This link isn't valid, or the portal is turned off.", code: "unavailable" }, 404);
 
     const ctx: Ctx = {
+      req,
       admin, ownerId: found.owner_id as string, customerId: found.customer_id as string,
       env: deps.env, fetch: deps.fetch, uuid: deps.uuid ?? (() => crypto.randomUUID()),
     };
