@@ -6,6 +6,7 @@
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
@@ -196,7 +197,10 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, baseEnv: Env): Promise<Response> {
+    const sandbox = await handleSandbox(request, baseEnv, (r) => route(r, baseEnv), withVercelHeaders)
+    if (sandbox) return sandbox
+    const env = withSandboxSitemap(request, baseEnv)
     const partners = await handlePartners(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
     if (partners) return partners
     return withoutPartnersInSitemap(request, env.ENABLED_HOSTS, (r) => respond(r, env))
