@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { brandPublicUrl } from '@/lib/brandFileUrl';
 
 /**
  * Live Service Room — client library.
@@ -90,7 +91,7 @@ export async function fetchJobRoom(token: string): Promise<JobRoom | null> {
 
 /** Public storage path -> displayable URL for the job-room-photos bucket. */
 export function jobRoomPhotoUrl(path: string): string {
-  return supabase.storage.from('job-room-photos').getPublicUrl(path).data.publicUrl;
+  return brandPublicUrl(supabase.storage.from('job-room-photos').getPublicUrl(path).data.publicUrl);
 }
 
 // ============================================================
