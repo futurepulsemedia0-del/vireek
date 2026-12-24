@@ -16,6 +16,7 @@ import { safeError } from "../_shared/portal/redact.ts";
 import { portalKeys, sanitizeSecretInput, sealPortalSecrets } from "../_shared/portal/portalVault.ts";
 import { PORTAL_CHANNELS, type PortalChannel, type PortalState } from "../_shared/portal/stateMachine.ts";
 import { mailFetch } from "../_shared/mail/sender.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 type Row = Record<string, unknown>;
 const MAX_PDF = 8 * 1024 * 1024;
@@ -49,7 +50,7 @@ async function bytesHash(b: Uint8Array): Promise<string> {
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", b as BufferSource))].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-interface Ctx { admin: SupabaseClient; caller: SupabaseClient; userId: string; ownerId: string; isOwner: boolean }
+interface Ctx { admin: SupabaseClient; caller: SupabaseClient; userId: string; ownerId: string; isOwner: boolean; req: Request }
 
 async function authenticate(req: Request): Promise<Ctx> {
   const auth = req.headers.get("Authorization") ?? "";
@@ -62,7 +63,7 @@ async function authenticate(req: Request): Promise<Ctx> {
   const { data: can } = await caller.rpc("commercial_can_bill");
   if (!owner || can !== true) throw new HttpError(403, "billing_permission_required");
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
-  return { admin, caller, userId: u.user.id, ownerId: owner as string, isOwner: u.user.id === owner };
+  return { admin, caller, userId: u.user.id, ownerId: owner as string, isOwner: u.user.id === owner, req };
 }
 
 async function loadGate(ctx: Ctx, channel: PortalChannel, profileId: string) {
@@ -264,7 +265,7 @@ const handlers: Record<string, (ctx: Ctx, b: Row) => Promise<unknown>> = {
     const { data: ev } = await ctx.caller.from("portal_evidence").select("storage_path").eq("id", uuid(b.evidence_id)).maybeSingle();
     if (!ev) throw new HttpError(404, "not_found");
     const { data } = await ctx.admin.storage.from(BUCKET).createSignedUrl((ev as Row).storage_path as string, 120);
-    return { url: data?.signedUrl ?? null, expires_in: 120 };
+    return { url: data?.signedUrl ? brandFileUrl(data.signedUrl, ctx.req) : null, expires_in: 120 };
   },
 
   // 7. remittance: rule-based parse of text/CSV only. Anything else (PDF, image) is stored for manual review. Never auto-applies.
