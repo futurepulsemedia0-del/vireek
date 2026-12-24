@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ComplianceStatusPage } from '@/pages/ComplianceStatusPage';
 
 vi.mock('@/components/Header', () => ({ Header: () => null }));
+vi.mock('@/contexts/AccessibilityContext', () => ({ useAccessibility: () => ({ language: 'en' }) }));
 vi.mock('@/components/Footer', () => ({ Footer: () => null }));
 vi.mock('@/components/CookieConsent', () => ({ CookieConsent: () => null }));
 
