@@ -12,7 +12,7 @@ import {
   type EstimatorErrorKey,
   type EstimatorOptions,
 } from '@/lib/websiteEstimator';
-
+import { loaderUrl } from './cdnRoutes';
 export { normalizeDomain, parseDomains, readableTextColor };
 
 export type WidgetType = 'booking' | 'quote' | 'reviews' | 'estimator';
@@ -312,7 +312,7 @@ export function buildWidgetSnippet({ type, mode, origin, publicKey, supabaseUrl,
   if (mode === 'inline') lines.push(`<div data-vireek-widget="${escAttr(publicKey)}"></div>`);
   lines.push(
     '<script',
-    `  src="${escAttr(origin.replace(/\/$/, ''))}/website-widgets.js"`,
+    `  src="${escAttr(loaderUrl(origin, '/website-widgets.js'))}"`,
     `  data-key="${escAttr(publicKey)}"`,
     `  data-api="${escAttr(supabaseUrl.replace(/\/$/, ''))}"`,
     `  data-anon="${escAttr(supabaseAnonKey)}"`,
