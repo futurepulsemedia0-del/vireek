@@ -19,6 +19,7 @@ import type { Invoice } from '@/lib/invoices';
 import type { JobCostEntry, CostCategory } from '@/lib/jobCosting';
 import { addJobRoomPhoto, uploadJobRoomPhoto } from '@/lib/jobRoom';
 import { logActivityEvent } from '@/lib/activityLedger';
+import { brandPublicUrl } from '@/lib/brandFileUrl';
 
 // ============================================================
 // ACCESS (permission gate)
@@ -459,7 +460,7 @@ export function resolvePhotoUrl(value: string, publicUrlFor: (path: string) => s
 }
 
 export function jobPhotoUrl(value: string): string {
-  return resolvePhotoUrl(value, (path) => supabase.storage.from('job-room-photos').getPublicUrl(path).data.publicUrl);
+  return resolvePhotoUrl(value, (path) => brandPublicUrl(supabase.storage.from('job-room-photos').getPublicUrl(path).data.publicUrl));
 }
 
 // ============================================================
