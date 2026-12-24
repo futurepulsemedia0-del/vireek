@@ -2,6 +2,10 @@ import { useEffect } from 'react';
 import { useAccessibility } from '@/contexts/AccessibilityContext';
 import type { LanguageCode } from '@/lib/i18n';
 import { BRAND, ogUrlFor } from '@/lib/brand/brandConfig';
+import { parseEnabledHosts } from '@/lib/hosts';
+import { platformCanonical } from '@/lib/platformHost';
+
+const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
 
 export interface SEOConfig {
   title: string;
@@ -82,16 +86,17 @@ export function useSEO({ title, description, canonical, type = 'website', jsonLd
     clearPrerenderedHead();
     const currentLocale = OG_LOCALE_MAP[language] ?? 'en_US';
     const ogImage = ogUrlFor(canonical);
+    const pageUrl = platformCanonical(canonical, ENABLED_HOSTS);
     document.title = title;
 
     const cleanups = [
       upsertMeta('meta[name="description"]', 'name', 'description', description),
       upsertMeta('meta[name="robots"]', 'name', 'robots', 'index, follow'),
-      upsertLink('canonical', canonical),
+      upsertLink('canonical', pageUrl),
       upsertMeta('meta[property="og:title"]', 'property', 'og:title', title),
       upsertMeta('meta[property="og:description"]', 'property', 'og:description', description),
       upsertMeta('meta[property="og:type"]', 'property', 'og:type', type),
-      upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonical),
+      upsertMeta('meta[property="og:url"]', 'property', 'og:url', pageUrl),
       upsertMeta('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_NAME),
       upsertMeta('meta[property="og:image"]', 'property', 'og:image', ogImage),
       upsertMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1200'),
