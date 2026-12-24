@@ -173,6 +173,7 @@ async function pushVia(
 async function handleRoute(admin: SupabaseClient, notificationId: string, secret: string) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const siteUrl = (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
+  const appBase = (Deno.env.get("APP_URL") || siteUrl).replace(/\/$/, "");
   const functionsBase = `${supabaseUrl.replace(/\/$/, "")}/functions/v1`;
 
   const { data: n, error: nErr } = await admin
@@ -275,7 +276,7 @@ async function handleRoute(admin: SupabaseClient, notificationId: string, secret
     title: n.title,
     message: n.message,
     severity,
-    openUrl: `${siteUrl}${n.action_url || "/dashboard"}`,
+    openUrl: `${appBase}${n.action_url || "/dashboard"}`,
     ackUrl,
   };
 
