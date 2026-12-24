@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, ClipboardCheck, Loader2, MinusCircle, Send } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { useSEO } from '@/lib/seo';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -34,23 +35,11 @@ const DESCRIPTION =
   "Vireek's current SOC 2, HIPAA and PCI DSS status, stated plainly, plus how to request security documentation for your vendor review.";
 
 function SEO() {
-  useEffect(() => {
-    const previousTitle = document.title;
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previousContent = meta?.getAttribute('content') ?? null;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'description');
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', DESCRIPTION);
-    document.title = 'Compliance Status | Vireek';
-    return () => {
-      document.title = previousTitle;
-      if (previousContent === null) meta?.remove();
-      else meta?.setAttribute('content', previousContent);
-    };
-  }, []);
+  useSEO({
+    title: 'Compliance Status | Vireek',
+    description: DESCRIPTION,
+    canonical: 'https://vireek.com/trust/compliance',
+  });
   return null;
 }
 
