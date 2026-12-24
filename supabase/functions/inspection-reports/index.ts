@@ -33,6 +33,7 @@ import {
   type ReportPhoto,
 } from "../_shared/inspection/reportEngine.ts";
 import { buildReportFeed, type JobChecklistRow } from "../_shared/inspection/checklistEngine.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 import {
   MEASUREMENT_IMAGE_BUCKET,
   buildMeasurementSnapshot,
@@ -150,7 +151,7 @@ Deno.serve(async (req: Request) => {
       const paths = photos.filter((p) => p.bucket === bucket).map((p) => p.path);
       if (paths.length === 0) continue;
       const { data } = await admin.storage.from(bucket).createSignedUrls(paths, SIGNED_URL_TTL);
-      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(`${bucket}/${row.path}`, row.signedUrl);
+      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(`${bucket}/${row.path}`, brandFileUrl(row.signedUrl, req));
     }
     return photos.map((p) => ({ ...p, url: urls.get(`${p.bucket}/${p.path}`) ?? null }));
   }
@@ -168,14 +169,14 @@ Deno.serve(async (req: Request) => {
     const urls = new Map<string, string>();
     if (withImage.length > 0) {
       const { data } = await admin.storage.from(MEASUREMENT_IMAGE_BUCKET).createSignedUrls(withImage.map((m) => m.image!.path), SIGNED_URL_TTL);
-      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(row.path, row.signedUrl);
+      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(row.path, brandFileUrl(row.signedUrl, req));
     }
     return items.map((m) => ({ ...m, image_url: m.image ? urls.get(m.image.path) ?? null : null }));
   }
   async function signedPdfUrl(path: string | null) {
     if (!path) return null;
     const { data } = await admin.storage.from(PDF_BUCKET).createSignedUrl(path, SIGNED_URL_TTL);
-    return data?.signedUrl ?? null;
+    return data?.signedUrl ? brandFileUrl(data.signedUrl, req) : null;
   }
 
   async function detail(id: string) {
