@@ -15,6 +15,7 @@ import { currentTrustMode } from '@/lib/trustHost';
 import { rewriteTrustUrls } from '@/lib/trustRoutes';
 import { parseEnabledHosts } from '@/lib/hosts';
 import { platformCanonical } from '@/lib/platformHost';
+import { partnersCanonical } from '@/lib/partnersRoutes';
 
 const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
 
@@ -102,7 +103,7 @@ export function useSEO({ title, description, canonical: declared, type = 'websit
     const onTrust = currentTrustMode() === 'on-trust';
     const publicUrl = (value: string) => (onTrust ? rewriteTrustUrls(value) : value);
     const href = publicUrl(canonical);
-    const pageUrl = platformCanonical(canonical, ENABLED_HOSTS);
+    const pageUrl = partnersCanonical(platformCanonical(canonical, ENABLED_HOSTS), ENABLED_HOSTS);
     document.title = title;
 
     const cleanups = [
@@ -143,7 +144,7 @@ export function useSEO({ title, description, canonical: declared, type = 'websit
     // Emit real, reciprocal hreflang only once locale URLs exist (docs/i18n/decision-report.md, section 7).
       const script = document.createElement('script');
       script.type = 'application/ld+json';
-      script.text = publicUrl(JSON.stringify(schema));
+      script.text = partnersCanonical(publicUrl(JSON.stringify(schema)), ENABLED_HOSTS);
       document.head.appendChild(script);
       return script;
     });
