@@ -22,6 +22,7 @@ import {
   PlaygroundResult,
   API_BASE,
 } from '@/lib/sandbox';
+import { isTestKey } from '@/lib/sandboxRoutes';
 
 function StatusBadge({ result }: { result: PlaygroundResult | null }) {
   if (!result) return null;
@@ -37,7 +38,7 @@ function StatusBadge({ result }: { result: PlaygroundResult | null }) {
   );
 }
 
-export function ApiPlayground() {
+export function ApiPlayground({ testOnly = false }: { testOnly?: boolean }) {
   const [endpointId, setEndpointId] = useState(SANDBOX_ENDPOINTS[0].id);
   const [apiKey, setApiKey] = useState(() => loadStoredKey());
   const [resourceId, setResourceId] = useState('');
@@ -65,13 +66,15 @@ export function ApiPlayground() {
   }, [resolvedPath, endpoint.hasId, limit]);
 
   const curl = useMemo(
-    () => buildCurl({ method: endpoint.method, url: fullUrl, apiKey }),
-    [endpoint.method, fullUrl, apiKey],
+    // On the sandbox a live key is never echoed into a copyable command.
+    () => buildCurl({ method: endpoint.method, url: fullUrl, apiKey: testOnly && !isTestKey(apiKey) ? 'vrk_test_YOUR_KEY' : apiKey }),
+    [endpoint.method, fullUrl, apiKey, testOnly],
   );
 
   const onKeyChange = (v: string) => {
     setApiKey(v);
-    saveStoredKey(v);
+    // A refused live key is not written to storage either (empty string clears it).
+    saveStoredKey(testOnly && !isTestKey(v) ? '' : v);
   };
 
   const run = useCallback(async () => {
@@ -83,7 +86,19 @@ export function ApiPlayground() {
         latencyMs: 0,
         body: null,
         raw: '',
-        error: 'Paste a valid API key (vrk_live_…) first. Create one under Settings → API Keys.',
+        error: `Paste a valid API key (${testOnly ? 'vrk_test_' : 'vrk_live_'}…) first. Create one under Settings → API Keys.`,
+      });
+      return;
+    }
+    if (testOnly && !isTestKey(apiKey)) {
+      setResult({
+        ok: false,
+        status: 0,
+        statusText: 'Test key required',
+        latencyMs: 0,
+        body: null,
+        raw: '',
+        error: 'The sandbox accepts test keys (vrk_test_…) only. Nothing was sent.',
       });
       return;
     }
@@ -112,7 +127,7 @@ export function ApiPlayground() {
     });
     setResult(res);
     setLoading(false);
-  }, [apiKey, endpoint, resourceId, limit]);
+  }, [apiKey, endpoint, resourceId, limit, testOnly]);
 
   const copy = async (what: 'key' | 'curl' | 'body', text: string) => {
     await navigator.clipboard.writeText(text);
@@ -129,7 +144,9 @@ export function ApiPlayground() {
         <div>
           <h3 className="text-sm font-semibold text-text-primary">API Playground</h3>
           <p className="text-xs text-text-secondary">
-            Live requests against <code className="font-mono text-[11px]">api-v1</code> — your real data, real scopes.
+            {testOnly ? 'Test keys only, synthetic data, from ' : 'Live requests against '}
+            <code className="font-mono text-[11px]">api-v1</code>
+            {testOnly ? '.' : ' — your real data, real scopes.'}
           </p>
         </div>
       </div>
@@ -197,7 +214,7 @@ export function ApiPlayground() {
                 autoComplete="off"
                 value={apiKey}
                 onChange={(e) => onKeyChange(e.target.value)}
-                placeholder="vrk_live_…"
+                placeholder={testOnly ? 'vrk_test_…' : 'vrk_live_…'}
                 className="w-full rounded-xl border border-border bg-bg-primary px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-placeholder focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
               />
               <Button
