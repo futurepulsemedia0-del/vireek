@@ -6,7 +6,7 @@
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
-import { productIconPath } from './product-icons'
+import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { handlePlatform } from './platform'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
@@ -155,6 +155,25 @@ async function route(request: Request, env: Env): Promise<Response> {
   return withVercelHeaders(res, pathname)
 }
 
+/** Same request with another path and no validators: a 304 has no body to rewrite. */
+function bodyRequest(request: Request, pathname: string): Request {
+  const url = new URL(request.url)
+  url.pathname = pathname
+  const headers = new Headers(request.headers)
+  headers.delete('if-none-match')
+  headers.delete('if-modified-since')
+  return new Request(url.toString(), { method: request.method, headers })
+}
+
+async function rewriteBody(res: Response, edit: (text: string) => string): Promise<Response> {
+  const headers = new Headers(res.headers)
+  headers.delete('content-length')
+  headers.delete('etag')
+  headers.delete('last-modified')
+  const body = res.body ? edit(await res.text()) : null
+  return new Response(body, { status: res.status, headers })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const platform = await handlePlatform(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
@@ -163,12 +182,26 @@ export default {
     const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
     if (decision.action === 'default') return route(request, env)
 
+    // Public trust-host pages: serve the existing prerendered page under its clean URL.
+    if (decision.action === 'serve' && !decision.noindex) {
+      const assetPath = 'assetPath' in decision ? decision.assetPath : undefined
+      if (!assetPath) return route(request, env)
+      const page = await route(bodyRequest(request, assetPath), env)
+      return rewriteBody(page, rewriteTrustUrls)
+    }
+    if (decision.action === 'apex-sitemap') {
+      const map = await route(bodyRequest(request, url.pathname), env)
+      return map.ok ? rewriteBody(map, stripMovedFromSitemap) : map
+    }
+
     let res: Response
     if (decision.action === 'redirect') {
       // 302 + no-store keeps a host rollback immediate: browsers must not cache the move.
       res = new Response(null, { status: 302, headers: { Location: decision.location, 'Cache-Control': 'no-store' } })
     } else if (decision.action === 'robots') {
       res = new Response(decision.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+    } else if (decision.action === 'sitemap') {
+      res = new Response(decision.body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
     } else if (decision.action === 'not-found') {
       res = new Response('Not found', { status: 404 })
     } else {
@@ -178,7 +211,7 @@ export default {
     const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
         // A moved public page must stay crawlable so search engines can follow it to the new host.
     if (decision.action !== 'redirect' || !decision.location.startsWith('https://status.')) {
-      out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      if (!('index' in decision)) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
     }
     return out
   },
