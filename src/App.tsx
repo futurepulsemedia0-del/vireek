@@ -740,6 +740,7 @@ const StaffAccessReviewPage = lazy(() => import('@/pages/admin/StaffAccessReview
 const StaffPentestProgramPage = lazy(() => import('@/pages/admin/StaffPentestProgramPage').then((m) => ({ default: m.StaffPentestProgramPage })));
 const StaffVoiceObservabilityPage = lazy(() => import('@/pages/admin/StaffVoiceObservabilityPage').then((m) => ({ default: m.StaffVoiceObservabilityPage })));
 const OfflinePage = lazy(() => import('@/pages/OfflinePage').then((m) => ({ default: m.OfflinePage })));
+import { StatusHostRedirect } from '@/components/status/StatusHostRedirect';
 const StatusUnsubscribePage = lazy(() => import('@/pages/StatusUnsubscribePage').then((m) => ({ default: m.StatusUnsubscribePage })));
 const CaseStudiesPage = lazy(() => import('@/pages/CaseStudiesPage').then((m) => ({ default: m.CaseStudiesPage })));
 const ChangelogPage = lazy(() => import('@/pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })));
@@ -1345,8 +1346,8 @@ function AppRoutes() {
         <Route path="/integrations" element={<IntegrationsHubPage />} />
         <Route path="/integrations/:slug" element={<IntegrationDetailPage />} />
         <Route path="/offline" element={<OfflinePage />} />
-        <Route path="/status" element={<StatusPage />} />
-        <Route path="/status/unsubscribe" element={<StatusUnsubscribePage />} />
+        element={<StatusHostRedirect><StatusPage /></StatusHostRedirect>}
+        element={<StatusHostRedirect><StatusUnsubscribePage /></StatusHostRedirect>}
         <Route path="/email/unsubscribe/:token" element={<EmailUnsubscribePage />} />
         <Route path="/winback/unsubscribe/:token" element={<WinbackUnsubscribePage />} />
         <Route path="/maintenance" element={<MaintenancePage />} />
