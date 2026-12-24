@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { useToast } from '@/contexts/ToastContext';
 import { maskToken, normalizeAddress, validateAddress, webhookUrl, type DirectMailSettings } from '@/lib/directMail';
 import { saveReturnAddress, updateProvider } from '@/lib/directMailApi';
+import { getWebhookUrl } from '@/lib/appOrigin';
 
 interface Props {
   settings: DirectMailSettings;
@@ -27,7 +28,7 @@ export function SetupPanel({ settings, onChange, onReload }: Props) {
   });
   const [addrErrors, setAddrErrors] = useState<string[]>([]);
 
-  const hookUrl = webhookUrl(String(import.meta.env.VITE_SUPABASE_URL ?? ''), settings.webhook_token);
+  const hookUrl = getWebhookUrl(webhookUrl(String(import.meta.env.VITE_SUPABASE_URL ?? ''), settings.webhook_token));
 
   const run = async (key: string, action: () => Promise<void>, success: string) => {
     setBusy(key);
