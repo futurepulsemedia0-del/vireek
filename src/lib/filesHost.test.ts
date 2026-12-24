@@ -39,6 +39,15 @@ describe('toFilesUrl', () => {
   });
 });
 
+describe('toFilesUrl for public objects', () => {
+  const url = `${SB}/storage/v1/object/public/b/x.png`;
+  it('moves them only when asked', () => {
+    expect(toFilesUrl(url, ctx, 'public')).toBe(url.replace(SB, FILES_ORIGIN));
+    expect(toFilesUrl(url, { ...ctx, hostname: 'portal.customer.test' }, 'public')).toBe(url);
+    expect(toFilesUrl(signed, ctx, 'public')).toBe(signed);
+  });
+});
+
 describe('installFilesLinks', () => {
   const fake = () => ({
     from: (_bucket: string) => ({
