@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { CONSOLE_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
@@ -25,6 +25,8 @@ interface Env extends HooksEnv {
   LEGAL_REDIRECT_STATUS?: string
   /** "301" makes www -> apex permanent once ENABLED_HOSTS lists "www". Anything else keeps the reversible 302. */
   WWW_REDIRECT_STATUS?: string
+  /** "301" makes console -> platform permanent. Anything else keeps the reversible 302. */
+  CONSOLE_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -165,7 +167,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   const res = await serveStatic(request, env, pathname)
   return withVercelHeaders(res, pathname)
 }
-/** www -> apex. Cache-Control is set last so that no path rule from vercel.json can make the move stick. */
+Alias host -> its fixed target.. Cache-Control is set last so that no path rule from vercel.json can make the move stick. */
 function aliasRedirect(location: string, pathname: string, status: string | undefined): Response {
   const permanent = status === '301'
   const res = withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers: { Location: location } }), pathname)
@@ -234,7 +236,10 @@ async function respond(request: Request, env: Env): Promise<Response> {
     const enabled = parseEnabledHosts(env.ENABLED_HOSTS)
     const decision = decideHost(url, request.method, enabled)
     if (decision.action === 'default') return route(request, env)
-    if (decision.action === 'alias-redirect') return aliasRedirect(decision.location, url.pathname, env.WWW_REDIRECT_STATUS)
+    if (decision.action === 'alias-redirect') {
+      const status = url.hostname === CONSOLE_HOST ? env.CONSOLE_REDIRECT_STATUS : env.WWW_REDIRECT_STATUS
+      return aliasRedirect(decision.location, url.pathname, status)
+    }
     if (decision.action === 'legal-serve') return serveLegal(request, env, decision.assetPath, decision.canonical)
     if (decision.action === 'redirect' && 'canBePermanent' in decision && decision.canBePermanent) {
       const permanent = env.LEGAL_REDIRECT_STATUS === '301'
