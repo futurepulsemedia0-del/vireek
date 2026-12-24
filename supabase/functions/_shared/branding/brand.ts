@@ -2,7 +2,7 @@
 // Pure composition (composeEmailBrand / brandedFrom / applyFooter) is unit-tested;
 // loadEmailBrand is the only part that touches the database.
 
-import { isValidEmail, normalizeLocalPart, sanitizeSenderName, sanitizeSignature } from "../messaging/emailSettings.ts";
+import { isPlatformDomain, isValidEmail, normalizeLocalPart, sanitizeSenderName, sanitizeSignature } from "../messaging/emailSettings.ts";
 
 /** Keep in sync with public.brand_plan_is_white_label() and src/lib/whiteLabel.ts. */
 export const WHITE_LABEL_PLANS = ["business", "enterprise"];
@@ -51,7 +51,7 @@ export function composeEmailBrand(i: BrandInputs): EmailBrand {
 
   const domain = (i.email?.sender_domain ?? "").trim().toLowerCase();
   const fromAddress =
-    i.email?.domain_status === "verified" && domain
+    i.email?.domain_status === "verified" && domain && !isPlatformDomain(domain)
       ? `${normalizeLocalPart(i.email?.sender_local_part ?? "") ?? "hello"}@${domain}`
       : null;
 
