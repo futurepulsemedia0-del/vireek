@@ -9,7 +9,7 @@ describe('parseEnabledHosts', () => {
   it('is empty by default and ignores unknown ids', () => {
     expect(off.size).toBe(0);
     expect(parseEnabledHosts('APP , nope').has('app')).toBe(true);
-    expect(parseEnabledHosts('status,*').size).toBe(0);
+    expect(parseEnabledHosts('nope,*').size).toBe(0);
   });
 });
 
