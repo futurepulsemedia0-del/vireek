@@ -25,6 +25,7 @@ import {
   sanitizeDisplayName,
 } from "../_shared/quote-video/engine.ts";
 import { createMeetingToken, DailyError, joinUrl } from "../_shared/quote-video/daily.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -148,7 +149,7 @@ Deno.serve(async (req: Request) => {
       const { data: signed } = await admin.storage
         .from(QUOTE_VIDEO_BUCKET)
         .createSignedUrls(videos.map((v) => v.storage_path), SIGNED_URL_TTL_SECONDS);
-      for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, row.signedUrl);
+      for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, brandFileUrl(row.signedUrl, req));
     }
 
     const live = canCustomerJoin(await loadLive(), now);
