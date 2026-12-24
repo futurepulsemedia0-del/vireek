@@ -23,6 +23,8 @@ interface Env extends HooksEnv {
   ENABLED_HOSTS?: string
   /** "301" makes apex -> legal redirects permanent. Anything else keeps the reversible 302. */
   LEGAL_REDIRECT_STATUS?: string
+  /** "301" makes www -> apex permanent once ENABLED_HOSTS lists "www". Anything else keeps the reversible 302. */
+  WWW_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -163,7 +165,14 @@ async function route(request: Request, env: Env): Promise<Response> {
   const res = await serveStatic(request, env, pathname)
   return withVercelHeaders(res, pathname)
 }
-
+/** www -> apex. Cache-Control is set last so that no path rule from vercel.json can make the move stick. */
+function aliasRedirect(location: string, pathname: string, status: string | undefined): Response {
+  const permanent = status === '301'
+  const res = withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers: { Location: location } }), pathname)
+  // A permanent redirect is still cached for one hour only, which bounds the time a rollback needs.
+  res.headers.set('Cache-Control', permanent ? 'public, max-age=3600' : 'no-store')
+  return res
+}
 /** Same request with another path and no validators: a 304 has no body to rewrite. */
 function bodyRequest(request: Request, pathname: string): Request {
   const url = new URL(request.url)
@@ -225,6 +234,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
     const enabled = parseEnabledHosts(env.ENABLED_HOSTS)
     const decision = decideHost(url, request.method, enabled)
     if (decision.action === 'default') return route(request, env)
+    if (decision.action === 'alias-redirect') return aliasRedirect(decision.location, url.pathname, env.WWW_REDIRECT_STATUS)
     if (decision.action === 'legal-serve') return serveLegal(request, env, decision.assetPath, decision.canonical)
     if (decision.action === 'redirect' && 'canBePermanent' in decision && decision.canBePermanent) {
       const permanent = env.LEGAL_REDIRECT_STATUS === '301'
