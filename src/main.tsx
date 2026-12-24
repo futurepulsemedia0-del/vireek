@@ -3,6 +3,7 @@ import { safeLazy as lazy } from '@/lib/safeLazy';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { DataRouterShell } from '@/components/system/DataRouterShell';
+import { LegalHostBoundary } from '@/components/legal/LegalHostBoundary';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ToastProvider } from '@/contexts/ToastContext';
 import { UndoProvider } from '@/contexts/UndoContext';
@@ -83,7 +84,9 @@ createRoot(document.getElementById('root')!).render(
                           <ErrorBoundary>
                             <AppLockGate>
                               <ConnectivityShell>
-                                <App />
+                                <LegalHostBoundary>
+                                  <App />
+                                </LegalHostBoundary>
                               </ConnectivityShell>
                             </AppLockGate>
                             <WidgetBoundary>
