@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   readonly VITE_GA4_MEASUREMENT_ID?: string;
   readonly VITE_SENTRY_DSN?: string;
   readonly VITE_APP_HOSTS?: string;
+  /** Optional hosts that are live, e.g. "app". Must match the Worker's ENABLED_HOSTS. */
+  readonly VITE_ENABLED_HOSTS?: string;
   readonly VITE_LANDING_CNAME_TARGET?: string;
   readonly VITE_MAP_STYLE_URL?: string;
   readonly VITE_GOOGLE_CLIENT_ID?: string;
