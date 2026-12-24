@@ -27,6 +27,7 @@ import { CookieConsent } from '@/components/CookieConsent';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
 import { fetchOpenPostings } from '@/lib/careersApi';
+import { careersHref } from '@/lib/careersHost';
 import { EMPLOYMENT_TYPE_LABELS, LOCATION_TYPE_LABELS, type JobPosting } from '@/lib/careers';
 
 const CAREERS_EMAIL = 'ali@vireek.com';
@@ -157,7 +158,7 @@ function RoleCard({ role }: { role: JobPosting }) {
           {EMPLOYMENT_TYPE_LABELS[role.employment_type]}
         </span>
       </div>
-      <Link to={`/careers/${role.slug}`} className="mt-6">
+      <Link to={careersHref(`/careers/${role.slug}`)} className="mt-6">
         <Button variant="primary" size="sm" className="w-full">
           View role &amp; apply
           <ArrowRight size={16} />
@@ -189,18 +190,38 @@ function OpenRolesEmptyState() {
   );
 }
 
+function OpenRolesErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Card className="mx-auto max-w-2xl text-center">
+      <div role="alert">
+        <h3 className="text-lg font-semibold text-text-primary">We couldn't load open roles</h3>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-text-secondary">
+          This is a problem on our side or with your connection. It does not mean there are no openings.
+        </p>
+      </div>
+      <Button variant="secondary" size="md" className="mt-6" onClick={onRetry}>
+        Try again
+      </Button>
+    </Card>
+  );
+}
+
 export function CareersPage() {
   const [roles, setRoles] = useState<JobPosting[]>([]);
   const [rolesLoading, setRolesLoading] = useState(true);
+  const [rolesFailed, setRolesFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    setRolesLoading(true);
+    setRolesFailed(false);
     fetchOpenPostings()
       .then((rows) => {
         if (!cancelled) setRoles(rows);
       })
       .catch(() => {
-        // The page must never break because roles failed to load: it falls back to the empty state.
+        if (!cancelled) setRolesFailed(true);
       })
       .finally(() => {
         if (!cancelled) setRolesLoading(false);
@@ -208,7 +229,7 @@ export function CareersPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
   return (
     <>
       <SEO />
@@ -404,6 +425,8 @@ export function CareersPage() {
                     <div key={i} className="h-56 animate-pulse rounded-2xl bg-bg-tertiary" />
                   ))}
                 </div>
+              ) : rolesFailed ? (
+                <OpenRolesErrorState onRetry={() => setAttempt((n) => n + 1)} />
               ) : roles.length === 0 ? (
                 <OpenRolesEmptyState />
               ) : (
