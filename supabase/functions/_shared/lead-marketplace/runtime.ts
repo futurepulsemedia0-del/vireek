@@ -13,7 +13,7 @@ import type {
   EventPatch, EventRow, IngestStore, NewEvent, NewFailedEvent, NewLead, Responders, SendResult, SourceRow, TenantInfo,
 } from "./types.ts";
 import type { IngestDeps } from "./ingest.ts";
-
+import { mailFetch } from "../mail/sender.ts";
 const SOURCE_COLS = "id,user_id,provider,enabled,auto_respond_enabled,default_cost_cents,booking_url,timezone,sms_quiet_hours";
 const EVENT_COLS = "id,user_id,provider,lead_id,status,auto_respond_status,attempt_count,received_at,parsed";
 
@@ -90,7 +90,7 @@ async function sendResendEmail(admin: SupabaseClient, a: Parameters<Responders["
   if (!apiKey) return { ok: false, reason: "NOT_CONFIGURED", detail: "RESEND_API_KEY missing" };
   const fromAddress = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   const bareFrom = fromAddress.includes("<") ? fromAddress.split("<").pop()!.replace(">", "") : fromAddress;
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("lead-marketplace", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
