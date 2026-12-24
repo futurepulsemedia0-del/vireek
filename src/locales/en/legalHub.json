@@ -1,0 +1,15 @@
+{
+  "title": "Legal Center",
+  "intro": "Every Vireek agreement and policy in one place.",
+  "englishNote": "The documents are published in English.",
+  "updated": "Updated",
+  "msaTitle": "Accept the Master Services Agreement",
+  "msaRead": "Read the full agreement",
+  "msaSignIn": "Sign in to accept this agreement",
+  "groups": {
+    "agreements": "Agreements and billing",
+    "privacy": "Privacy and data",
+    "usage": "Using the service",
+    "company": "Company and rights"
+  }
+}
