@@ -73,6 +73,8 @@ Deno.serve(async (req: Request) => {
   const built = buildFeed(board, rows, {
     companyName: COMPANY,
     siteUrl: SITE,
+    // Set only after careers.vireek.com is live; unset keeps the old URLs (which then redirect).
+    jobPageBase: Deno.env.get("CAREERS_HOST_ENABLED") === "true" ? "https://careers.vireek.com/jobs" : undefined,
     linkedinCompanyId: cfg.linkedin_company_id,
     posterEmail: cfg.poster_email,
     buildDate: latest ? new Date(latest) : new Date(0),
