@@ -636,6 +636,8 @@ const AcceptableUsePage = lazy(() => import('@/pages/AcceptableUsePage').then((m
 const LegalDocPage = lazy(() => import('@/pages/LegalDocPage').then((m) => ({ default: m.LegalDocPage })));
 const ResponsibleAiPage = lazy(() => import('@/pages/ResponsibleAiPage').then((m) => ({ default: m.ResponsibleAiPage })));
 const MsaPage = lazy(() => import('@/pages/MsaPage').then((m) => ({ default: m.MsaPage })));
+const LegalHubPage = lazy(() => import('@/pages/LegalHubPage').then((m) => ({ default: m.LegalHubPage })));
+const MsaAcceptancePage = lazy(() => import('@/pages/MsaAcceptancePage').then((m) => ({ default: m.MsaAcceptancePage })));
 const AiDisclosurePage = lazy(() => import('@/pages/AiDisclosurePage').then((m) => ({ default: m.AiDisclosurePage })));
 const OpenVoiceBenchmarkPage = lazy(() => import('@/pages/OpenVoiceBenchmarkPage').then((m) => ({ default: m.OpenVoiceBenchmarkPage })));
 const StaffOpenVoiceBenchmarkPage = lazy(() => import('@/pages/StaffOpenVoiceBenchmarkPage').then((m) => ({ default: m.StaffOpenVoiceBenchmarkPage })));
@@ -1197,6 +1199,8 @@ function AppRoutes() {
         <Route path="/network" element={<NetworkPage />} />
         <Route path="/trademark-policy" element={<TrademarkPolicyPage />} />
         <Route path="/legal/company" element={<CompanyPage />} />
+        <Route path="/legal" element={<LegalHubPage />} />
+        <Route path="/legal/msa-acceptance" element={<ProtectedRoute><MsaAcceptancePage /></ProtectedRoute>} />
         <Route path="/dmca" element={<DmcaPage />} />
         <Route path="/vulnerability-disclosure" element={<VulnerabilityDisclosurePage />} />
         <Route path="/ccpa" element={<CcpaPage />} />
