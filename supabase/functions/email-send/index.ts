@@ -8,7 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { buildFromAddress, buildInboundAddress, composeOutboundText, resolveReplyTo } from "../_shared/messaging/emailSettings.ts";
 import { gateOutbound } from "../_shared/messaging/quietHours.ts";
 import { loadEmailBrand } from "../_shared/branding/brand.ts";
-
+import { mailFetch } from "../_shared/mail/sender.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -64,7 +64,7 @@ const { conversationId, subject, body, overrideReason } = await req.json();
   const brand = await loadEmailBrand(admin, userId);
   const replyTo = resolveReplyTo(es?.reply_to_email, buildInboundAddress(profile?.inbound_email_token, inboundDomain));
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("inbox", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
