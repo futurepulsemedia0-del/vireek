@@ -9,7 +9,7 @@
 //   CORS_ALLOWED_ORIGINS          e.g. https://vireek.com,https://app.vireek.com
 //   CORS_PREVIEW_ORIGIN_PATTERNS  e.g. https://vireek-*.vercel.app   (one "*" = ONE DNS label, https only)
 //   CORS_ALLOW_LOCALHOST=true     adds http://localhost:* / http://127.0.0.1:* (dev only; never set in production)
-// SITE_URL's origin is always allowed. Nothing configured => only SITE_URL (fail closed, never "*").
+// The SITE_URL and APP_URL origins are always allowed. Nothing configured => no origin (fail closed, never "*").
 
 const BASE_ALLOW_HEADERS = "Content-Type, Authorization, X-Client-Info, Apikey";
 
@@ -45,8 +45,11 @@ function splitList(v: string): string[] {
 
 export function allowedOrigins(): Set<string> {
   const out = new Set<string>();
-  const site = normalizeOrigin(envGet("SITE_URL"));
-  if (site) out.add(site);
+  // Exact origins only. APP_URL is the dashboard host once it differs from the public site.
+  for (const name of ["SITE_URL", "APP_URL"]) {
+    const origin = normalizeOrigin(envGet(name));
+    if (origin) out.add(origin);
+  }
   for (const o of splitList(envGet("CORS_ALLOWED_ORIGINS"))) {
     if (o === "*" || o.includes("*")) continue; // wildcards are never accepted here
     const n = normalizeOrigin(o);
