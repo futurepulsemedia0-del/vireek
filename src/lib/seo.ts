@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { useAccessibility } from '@/contexts/AccessibilityContext';
 import type { LanguageCode } from '@/lib/i18n';
 import { BRAND, ogUrlFor } from '@/lib/brand/brandConfig';
+import { currentTrustMode } from '@/lib/trustHost';
+import { rewriteTrustUrls } from '@/lib/trustRoutes';
 import { parseEnabledHosts } from '@/lib/hosts';
 import { platformCanonical } from '@/lib/platformHost';
 
@@ -86,17 +88,21 @@ export function useSEO({ title, description, canonical, type = 'website', jsonLd
     clearPrerenderedHead();
     const currentLocale = OG_LOCALE_MAP[language] ?? 'en_US';
     const ogImage = ogUrlFor(canonical);
+    // On trust.vireek.com the canonical, og:url and JSON-LD point at the clean URL. The OG image stays on the apex.
+    const onTrust = currentTrustMode() === 'on-trust';
+    const publicUrl = (value: string) => (onTrust ? rewriteTrustUrls(value) : value);
+    const href = publicUrl(canonical);
     const pageUrl = platformCanonical(canonical, ENABLED_HOSTS);
     document.title = title;
 
     const cleanups = [
       upsertMeta('meta[name="description"]', 'name', 'description', description),
       upsertMeta('meta[name="robots"]', 'name', 'robots', 'index, follow'),
-      upsertLink('canonical', pageUrl),
+      upsertLink('canonical', publicUrl(pageUrl)),
       upsertMeta('meta[property="og:title"]', 'property', 'og:title', title),
       upsertMeta('meta[property="og:description"]', 'property', 'og:description', description),
       upsertMeta('meta[property="og:type"]', 'property', 'og:type', type),
-      upsertMeta('meta[property="og:url"]', 'property', 'og:url', pageUrl),
+      upsertMeta('meta[property="og:url"]', 'property', 'og:url', publicUrl(pageUrl)),
       upsertMeta('meta[property="og:site_name"]', 'property', 'og:site_name', SITE_NAME),
       upsertMeta('meta[property="og:image"]', 'property', 'og:image', ogImage),
       upsertMeta('meta[property="og:image:width"]', 'property', 'og:image:width', '1200'),
@@ -127,7 +133,7 @@ export function useSEO({ title, description, canonical, type = 'website', jsonLd
     // Emit real, reciprocal hreflang only once locale URLs exist (docs/i18n/decision-report.md, section 7).
       const script = document.createElement('script');
       script.type = 'application/ld+json';
-      script.text = JSON.stringify(schema);
+      script.text = publicUrl(JSON.stringify(schema));
       document.head.appendChild(script);
       return script;
     });
