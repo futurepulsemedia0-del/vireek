@@ -7,6 +7,8 @@ import { resilientFetch } from '@/lib/net/resilientFetch';
 import { createReauthFetch } from '@/lib/session/reauthFetch';
 import { reauthGate } from '@/lib/session/reauthGate';
 import { installSignOutIntent } from '@/lib/session/signOutIntent';
+import { installFilesLinks } from '@/lib/filesHost';
+import { parseEnabledHosts } from '@/lib/hosts';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -41,6 +43,12 @@ export const supabase = createClient(
   },
 );
 
+// files.vireek.com: signed links move to the brand domain only when "files" is in VITE_ENABLED_HOSTS.
+installFilesLinks(supabase.storage, {
+  supabaseUrl,
+  enabled: parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined).has('files'),
+  hostname: typeof window === 'undefined' ? '' : window.location.hostname,
+});
 tokenProvider = async () => (await supabase.auth.getSession()).data.session?.access_token ?? null;
 installSignOutIntent(supabase.auth);
 export interface Profile {
