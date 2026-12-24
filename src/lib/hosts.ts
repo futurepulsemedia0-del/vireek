@@ -15,9 +15,11 @@ export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
 /** Sends transactional mail (DNS records only). Not a website: see docs/MAIL_SUBDOMAIN.md. */
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
+/** Second address of platform.vireek.com. Redirect only: see docs/CONSOLE_SUBDOMAIN.md. */
+export const CONSOLE_HOST = `console.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -31,6 +33,8 @@ export interface HostDefinition {
 }
 
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
+  // Redirects only while "platform" is enabled as well.
+  { id: 'console', hostname: CONSOLE_HOST, noindex: false },
   // Off = the older 301 in worker/seo-routing.ts keeps applying. See docs/WWW_SUBDOMAIN.md.
   { id: 'www', hostname: WWW_HOST, noindex: false, aliasOfPublic: true },
   { id: 'app', hostname: APP_HOST, noindex: true },
@@ -126,6 +130,18 @@ function publicAliasLocation(url: URL): string {
   const path = url.pathname.replace(/\/+$/, '') || '/';
   return `https://${PUBLIC_HOST}${path}${url.search}`;
 }
+/** console.vireek.com: reads move to the same path on the platform host, which then applies its own rules. */
+function decideConsoleHost(url: URL, isRead: boolean, enabled: ReadonlySet<OptionalHostId>): HostDecision {
+  // Never send visitors to a host that is not live.
+  if (!enabled.has('platform')) return { action: 'default' };
+  // Writes and .well-known files are never redirected. Only security.txt is answered here.
+  if (url.pathname.startsWith('/.well-known/')) {
+    return isRead && url.pathname === '/.well-known/security.txt' ? { action: 'serve', noindex: true } : { action: 'not-found' };
+  }
+  if (!isRead) return { action: 'not-found' };
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  return { action: 'alias-redirect', location: `https://platform.${PUBLIC_HOST}${path}${url.search}` };
+}
 function legalSitemap(): string {
   // /legal/company is behind a build flag the Worker cannot see, so it is not advertised here.
   const urls = [LEGAL_HUB_PATH, ...LEGAL_PATHS.filter((p) => p !== '/legal/company')]
@@ -208,6 +224,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
+  if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn') return { action: 'default' };
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
