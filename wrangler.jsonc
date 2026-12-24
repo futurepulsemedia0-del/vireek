@@ -11,6 +11,10 @@
     "not_found_handling": "none"
   },
   "observability": { "enabled": true },
+  // Per-IP limit for files.vireek.com (worker/files.ts). namespace_id must be unique in the Cloudflare account.
+  "ratelimits": [
+    { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }
+  ],
   "routes": [
     { "pattern": "vireek.com", "custom_domain": true },
     { "pattern": "www.vireek.com", "custom_domain": true },
