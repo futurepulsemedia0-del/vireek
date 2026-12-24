@@ -13,7 +13,7 @@ import { exchangeCode, listCandidates } from '../_shared/agent-readiness/gbpConn
 import type { GbpFetch } from '../_shared/agent-readiness/gbpClient.ts';
 
 Deno.serve(async (req: Request) => {
-  const siteUrl = (Deno.env.get('SITE_URL') || 'https://vireek.com').replace(/\/$/, '');
+  const siteUrl = ((Deno.env.get('APP_URL') || Deno.env.get('SITE_URL')) || 'https://vireek.com').replace(/\/$/, '');
   const back = (status: string, reason?: string): Response => {
     const dest = new URL(`${siteUrl}/dashboard/agent-readiness`);
     dest.searchParams.set('gbp', status);
