@@ -68,11 +68,9 @@ Deno.serve(async (req: Request) => {
   }
 
   const expectedSecret = Deno.env.get("STATUS_NOTIFY_WEBHOOK_SECRET");
-  if (expectedSecret) {
-    const providedSecret = req.headers.get("X-Webhook-Secret");
-    if (providedSecret !== expectedSecret) {
-      return jsonResponse({ success: false, error: "Unauthorized" }, 401);
-    }
+  if (!expectedSecret || req.headers.get("X-Webhook-Secret") !== expectedSecret) {
+    return jsonResponse({ success: false, error: "Unauthorized" }, 401);
+  }
   }
 
   let payload: NotifyPayload;
@@ -118,6 +116,10 @@ Deno.serve(async (req: Request) => {
 
   const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek Status <status@resend.dev>";
   const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
+  // Set STATUS_SITE_URL=https://status.vireek.com once that host is live; unset keeps today's links.
+  const statusHost = (Deno.env.get("STATUS_SITE_URL") || "").replace(/\/$/, "");
+  const statusUrl = statusHost || `${siteUrl}/status`;
+  const unsubscribeBase = statusHost ? `${statusHost}/unsubscribe` : `${siteUrl}/status/unsubscribe`;
   const impactLabel = impact === "major" ? "Major impact" : "Minor impact";
   // Multi-paragraph summaries (blank-line separated) render as separate paragraphs; a one-line summary is unchanged.
   const summaryHtml = summary
@@ -134,13 +136,13 @@ Deno.serve(async (req: Request) => {
   // If this list grows into the thousands, switch to Resend's batch
   // send endpoint instead of looping one request per subscriber.
   for (const subscriber of subscribers) {
-    const unsubscribeUrl = `${siteUrl}/status/unsubscribe?token=${subscriber.unsubscribe_token}`;
+    const unsubscribeUrl = `${unsubscribeBase}?token=${subscriber.unsubscribe_token}`;
     const html = `
       <div style="font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1c1b15;">
         <p style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #73726c; margin: 0 0 16px;">Vireek Status &middot; ${escapeHtml(impactLabel)}</p>
         <h1 style="font-size: 22px; margin: 0 0 16px;">${escapeHtml(title)}</h1>
         ${summaryHtml}
-        <a href="${siteUrl}/status"
+        <a href="${statusUrl}"
            style="display: inline-block; margin-top: 24px; padding: 12px 24px; background: #1C1B15; color: #ffffff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">
           View live status
         </a>
@@ -150,7 +152,7 @@ Deno.serve(async (req: Request) => {
         </p>
       </div>
     `;
-    const text = `${title}\n\n${summary}\n\nView live status: ${siteUrl}/status\n\nStatus: ${status}. Unsubscribe: ${unsubscribeUrl}`;
+    const text = `${title}\n\n${summary}\n\nView live status: ${statusUrl}\n\nStatus: ${status}. Unsubscribe: ${unsubscribeUrl}`;
 
     try {
       const res = await fetch("https://api.resend.com/emails", {
