@@ -1,0 +1,15 @@
+{
+  "title": "法務情報",
+  "intro": "Vireek の契約とポリシーをまとめて確認できます。",
+  "englishNote": "各文書は英語で公開しています。",
+  "updated": "更新日",
+  "msaTitle": "基本サービス契約に同意する",
+  "msaRead": "契約の全文を読む",
+  "msaSignIn": "同意するにはサインインしてください",
+  "groups": {
+    "agreements": "契約と請求",
+    "privacy": "プライバシーとデータ",
+    "usage": "サービスの利用",
+    "company": "会社と権利"
+  }
+}
