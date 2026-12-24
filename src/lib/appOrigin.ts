@@ -5,6 +5,7 @@
 
 import { isNative } from '@/lib/native/platform';
 import { parseEnabledHosts, publicOriginFor } from '@/lib/hosts';
+import { CDN_ORIGIN, scriptOriginFor } from '@/lib/cdnRoutes';
 
 const PUBLIC_ORIGIN = ((import.meta.env.VITE_PUBLIC_APP_ORIGIN as string | undefined) || 'https://vireek.com').replace(/\/+$/, '');
 const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
@@ -12,4 +13,11 @@ const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as st
 export function getPublicOrigin(): string {
   if (isNative() || typeof window === 'undefined') return PUBLIC_ORIGIN;
     return publicOriginFor(window.location.origin, window.location.hostname, ENABLED_HOSTS, PUBLIC_ORIGIN);
+}
+
+/** Origin written into install snippets for customer websites (cdn.vireek.com once that host is enabled). */
+export function getScriptOrigin(): string {
+  const cdn = ENABLED_HOSTS.has('cdn');
+  if (typeof window === 'undefined') return cdn ? CDN_ORIGIN : PUBLIC_ORIGIN;
+  return scriptOriginFor(window.location.origin, window.location.hostname, cdn, isNative());
 }
