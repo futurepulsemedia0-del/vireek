@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { careersHref } from '@/lib/careersHost';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Button } from '@/components/ui/Button';
@@ -237,7 +238,9 @@ function PostingFormDialog({ posting, onClose, onSaved }: PostingFormDialogProps
               helperText={
                 slugLocked
                   ? 'Locked after publishing so public links never break.'
-                  : `vireek.com/careers/${values.slug || '…'}`
+                  : careersHref(`/careers/${values.slug || '…'}`).startsWith('https://')
+                    ? `careers.vireek.com/jobs/${values.slug || '…'}`
+                    : `vireek.com/careers/${values.slug || '…'}`
               }
             />
             <Input
@@ -444,7 +447,7 @@ function PostingCard({ posting, stats, busy, onApplicants, onEdit, onSetStatus, 
               <>
                 {' · '}
                 <a
-                  href={`/careers/${posting.slug}`}
+                  href={careersHref(`/careers/${posting.slug}`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
