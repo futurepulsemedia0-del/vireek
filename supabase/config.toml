@@ -196,3 +196,7 @@ verify_jwt = false
 
 [functions.demo-chat]
 verify_jwt = false
+
+# Inbound mail (Resend Svix signature or shared secret, checked inside the function; see docs/inbound-email.md)
+[functions.email-webhook]
+verify_jwt = false
