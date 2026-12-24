@@ -14,6 +14,10 @@ dist-ssr
 
 # Env files
 .env
+staging/supabase.secrets.env
+dist-staging
+.staging-build
+wrangler.staging.generated.json
 .env.local
 .env.*.local
 
