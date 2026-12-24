@@ -5,6 +5,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { logSensitiveRead } from "../_shared/privacy/readLog.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -66,5 +67,5 @@ Deno.serve(async (req: Request) => {
     .createSignedUrl(data.storage_path, TTL_SECONDS, { download: data.file_name ?? true });
   if (signed.error || !signed.data?.signedUrl) return reply(502, { error: "Couldn't open the document." });
 
-  return reply(200, { url: signed.data.signedUrl, file_name: data.file_name, expires_in: TTL_SECONDS });
+  return reply(200, { url: brandFileUrl(signed.data.signedUrl, req), file_name: data.file_name, expires_in: TTL_SECONDS });
 });
