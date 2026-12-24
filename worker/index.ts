@@ -173,7 +173,10 @@ export default {
     }
 
     const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
-    out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+        // A moved public page must stay crawlable so search engines can follow it to the new host.
+    if (decision.action !== 'redirect' || !decision.location.startsWith('https://status.')) {
+      out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    }
     return out
   },
 }
