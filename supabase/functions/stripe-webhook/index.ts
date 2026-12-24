@@ -66,7 +66,7 @@ import {
   disputeToReinstatementArgs,
   invoiceToEarnArgs,
 } from "../_shared/partner-commission/stripeMapping.ts";
-import { buildTrialEndingEmail } from "../_shared/billing/trialEmail.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 import {
   applyCheckoutSession,
   applyInvoicePaid,
@@ -169,7 +169,7 @@ async function sendEmail(params: { to: string; subject: string; html: string; te
   }
   const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek Billing <onboarding@resend.dev>";
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("billing", "https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${resendApiKey}`,
