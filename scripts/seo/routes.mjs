@@ -3,12 +3,24 @@ import { Buffer } from 'node:buffer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { loadEnv } from 'vite';
 import { loadBlog } from '../blog/pipeline.mjs';
 import { isEndorsementEnabled } from './platformFlag.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(__dirname, '..', '..');
 export const SITE_URL = 'https://vireek.com';
+
+// Single source of the legal paths is src/lib/legalRoutes.ts (no imports, so it can be transpiled in place).
+const legalSource = readFileSync(path.join(ROOT, 'src/lib/legalRoutes.ts'), 'utf8');
+const legalCode = (await esbuild.transform(legalSource, { loader: 'ts' })).code;
+const legalRoutes = await import(`data:text/javascript,${encodeURIComponent(legalCode)}`);
+
+/** Same switch Vite uses at build time (.env files or the process environment). */
+export function isLegalHostEnabled() {
+  const raw = loadEnv('production', ROOT, 'VITE_').VITE_ENABLED_HOSTS ?? '';
+  return raw.split(',').map((s) => s.trim().toLowerCase()).includes('legal');
+}
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -25,7 +37,7 @@ export const STATIC_PUBLIC_PATHS = [
   '/security', '/trust', '/integrations', '/status', '/case-studies', '/changelog', '/roadmap',
   '/accessibility', '/accessibility/conformance', '/careers', '/talent', '/culture', '/press', '/brand',
   '/partners', '/affiliate', '/referral', '/beta', '/webinars', '/roi', '/system-requirements',
-  '/sitemap',
+  '/sitemap', '/legal',
   '/call-recording-consent', '/data-retention', '/billing-terms', '/disclaimer',
   '/limitation-of-liability', '/intellectual-property', '/incident-response', '/export-control',
   '/agent-readiness', '/ai-disclosure', '/contact-sales', '/cost-index', '/customers', '/data-request', '/dmca', '/events',
@@ -64,7 +76,7 @@ export const PRIVATE_EXACT = [
   '/supplier-portal', '/supplier-portal/apply', '/talent/me', '/marketing/canvassing', '/accounting/fixed-assets',
   '/data-room', '/dev/colors', '/dev/design-system', '/dev/emails', '/dev/interpreter', '/dev/loading', '/home/*',
   // Single-purpose customer links (token in the query string): never indexed.
-  '/cancel-contract',
+  '/cancel-contract', '/legal/accept', '/legal/msa-acceptance',
 ];
 
 /** Exact private pages that robots.txt should also disallow (the rest are just kept out of the sitemap). */
@@ -92,7 +104,10 @@ export function classifyRoute(p) {
   return null;
 }
 
-export const canonicalFor = (p) => (p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p}`);
+export const canonicalFor = (p) => {
+  if (isLegalHostEnabled() && legalRoutes.isLegalPath(p)) return legalRoutes.legalUrl(p);
+  return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p}`;
+};
 
 export function appRoutePaths() {
   const src = readFileSync(path.join(ROOT, 'src/App.tsx'), 'utf8');
