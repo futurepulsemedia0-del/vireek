@@ -1,0 +1,15 @@
+{
+  "title": "Centro legal",
+  "intro": "Todos los acuerdos y políticas de Vireek en un solo lugar.",
+  "englishNote": "Los documentos se publican en inglés.",
+  "updated": "Actualizado",
+  "msaTitle": "Aceptar el Acuerdo Marco de Servicios",
+  "msaRead": "Leer el acuerdo completo",
+  "msaSignIn": "Inicia sesión para aceptar este acuerdo",
+  "groups": {
+    "agreements": "Acuerdos y facturación",
+    "privacy": "Privacidad y datos",
+    "usage": "Uso del servicio",
+    "company": "Empresa y derechos"
+  }
+}
