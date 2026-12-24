@@ -131,7 +131,7 @@ export const ENDORSEMENT_EXACT_PATHS: readonly string[] = [
   '/press', '/brand', '/partners', '/affiliate', '/referral', '/beta', '/webinars', '/roi',
   '/system-requirements', '/sitemap',
   // legal pages that are platform-owned but not in the sitemap list
-  '/legal/company', '/impressum', '/msa', '/ai-disclosure', '/dmca', '/sms-terms', '/data-request',
+  '/legal', '/legal/company', '/impressum', '/msa', '/ai-disclosure', '/dmca', '/sms-terms', '/data-request',
 ];
 
 export const ENDORSEMENT_PATH_PREFIXES: readonly string[] = [
