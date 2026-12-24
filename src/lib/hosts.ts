@@ -9,6 +9,7 @@ import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type Careers
 import { HOOKS_HOSTNAME } from './hooksRoutes.ts';
 import { CDN_HOSTNAME } from './cdnRoutes.ts';
 import { FILES_HOST } from './filesHost.ts';
+import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -22,7 +23,7 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -63,6 +64,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'developers', hostname: DEVELOPERS_HOST, noindex: false },
   // Alias only (see decideAccountsHost).
   { id: 'accounts', hostname: ACCOUNTS_HOST, noindex: true },
+  // Alias of trust.vireek.com/security, no pages of its own (rules in ./securityRoutes.ts). Needs 'trust' too.
+  { id: 'security', hostname: SECURITY_HOSTNAME, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -265,7 +268,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
-
+  // The destination only exists while the trust host is live; until then this host changes nothing.
+  if (host.id === 'security') return enabled.has('trust') ? decideSecurityHost(url, isRead) : { action: 'default' };
   const { pathname, search } = url;
 
   // Crawlers must be allowed to fetch pages, otherwise they never see the noindex header.
