@@ -15,6 +15,7 @@ import { parseRemittanceText, matchRemittance } from "../_shared/portal/remittan
 import { safeError } from "../_shared/portal/redact.ts";
 import { portalKeys, sanitizeSecretInput, sealPortalSecrets } from "../_shared/portal/portalVault.ts";
 import { PORTAL_CHANNELS, type PortalChannel, type PortalState } from "../_shared/portal/stateMachine.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 type Row = Record<string, unknown>;
 const MAX_PDF = 8 * 1024 * 1024;
@@ -174,7 +175,7 @@ const handlers: Record<string, (ctx: Ctx, b: Row) => Promise<unknown>> = {
     if (!apiKey) failure = "email_not_configured";
     else {
       try {
-        const res = await fetch("https://api.resend.com/emails", { method: "POST",
+        const res = await mailFetch("portal", "https://api.resend.com/emails", { method: "POST",
           headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": String(sub.idempotency_key).slice(0, 64) },
           body: JSON.stringify({ from: Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>", to: [to], subject,
             text: `Please find attached invoice ${String((inv as Row).invoice_number)}${po ? ` for PO ${po}` : ""}.\nSent on behalf of ${company}.`,
