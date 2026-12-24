@@ -1,0 +1,15 @@
+{
+  "title": "Centre juridique",
+  "intro": "Tous les contrats et politiques de Vireek au même endroit.",
+  "englishNote": "Les documents sont publiés en anglais.",
+  "updated": "Mis à jour",
+  "msaTitle": "Accepter le contrat-cadre de services",
+  "msaRead": "Lire le contrat complet",
+  "msaSignIn": "Connectez-vous pour accepter ce contrat",
+  "groups": {
+    "agreements": "Contrats et facturation",
+    "privacy": "Confidentialité et données",
+    "usage": "Utilisation du service",
+    "company": "Société et droits"
+  }
+}
