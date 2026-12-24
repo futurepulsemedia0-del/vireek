@@ -18,6 +18,7 @@ import { renderStatementEmail } from "../_shared/money-recovered/render.ts";
 import { buildStatementPdf } from "../_shared/money-recovered/pdf.ts";
 import { handlePilotOwner, runPilotSweep } from "./pilot.ts";
 import { parsePilotResults, renderPilotBlock } from "../_shared/pilot-results/engine.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -167,7 +168,7 @@ async function sendMail(opts: {
   if (!apiKey) return { ok: false, error: "Email isn't configured yet (missing RESEND_API_KEY)." };
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("money-recovered", "https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
