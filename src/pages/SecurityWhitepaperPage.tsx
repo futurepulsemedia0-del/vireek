@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, FileText, Loader2, ShieldCheck } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { useSEO } from '@/lib/seo';
 import { CookieConsent } from '@/components/CookieConsent';
 import { Button } from '@/components/ui/Button';
 import { EASE } from '@/lib/motion';
@@ -18,24 +19,11 @@ import {
 } from '@/lib/securityWhitepaper';
 
 function SEO() {
-  useEffect(() => {
-    const title = `${WHITEPAPER.shortTitle} | Vireek`;
-    const previousTitle = document.title;
-    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    const previousContent = meta?.getAttribute('content') ?? null;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.setAttribute('name', 'description');
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', WHITEPAPER.description);
-    document.title = title;
-    return () => {
-      document.title = previousTitle;
-      if (previousContent === null) meta?.remove();
-      else meta?.setAttribute('content', previousContent);
-    };
-  }, []);
+  useSEO({
+    title: `${WHITEPAPER.shortTitle} | Vireek`,
+    description: WHITEPAPER.description,
+    canonical: 'https://vireek.com/security/whitepaper',
+  });
   return null;
 }
 
