@@ -181,7 +181,7 @@ Deno.serve(async (req: Request) => {
     const { data: st } = await userClient.from('invoice_outcome_statements').select('id,period,snapshot,content_hash').eq('id', body.statementId).maybeSingle();
     if (!st || !isSnapshot(st.snapshot)) return json({ error: 'not_found' }, 404);
     if ((await snapshotHash(st.snapshot)) !== st.content_hash) return json({ error: 'snapshot_hash_mismatch' }, 409);
-    const baseUrl = Deno.env.get('PUBLIC_APP_URL') ?? 'https://app.vireek.com';
+    const baseUrl = (Deno.env.get('APP_URL') || Deno.env.get('PUBLIC_APP_URL')) ?? 'https://app.vireek.com';
     const bytes = buildOutcomeStatementPdf(jsPDF as never, st.snapshot, { statementId: st.id as string, companyName: 'Your business', baseUrl });
     return json({ filename: outcomeStatementFilename(st.period as string), base64: toBase64(bytes) });
   }
