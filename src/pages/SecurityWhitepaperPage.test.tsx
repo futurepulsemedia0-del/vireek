@@ -7,6 +7,7 @@ import { SECTIONS } from '@/lib/securityWhitepaper';
 const pdf = vi.hoisted(() => ({ downloadSecurityWhitepaperPdf: vi.fn() }));
 
 vi.mock('@/lib/securityWhitepaperPdf', () => pdf);
+vi.mock('@/contexts/AccessibilityContext', () => ({ useAccessibility: () => ({ language: 'en' }) }));
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/components/Footer', () => ({ Footer: () => null }));
 vi.mock('@/components/CookieConsent', () => ({ CookieConsent: () => null }));
