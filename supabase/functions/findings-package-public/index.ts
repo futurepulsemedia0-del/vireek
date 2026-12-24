@@ -13,6 +13,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isUuid, parseResponseBody, shareState, sortFindings } from "../_shared/findings/engine.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -90,7 +91,7 @@ Deno.serve(async (req: Request) => {
     const urls = new Map<string, string>();
     if (paths.length) {
       const { data: signed } = await admin.storage.from(BUCKET).createSignedUrls(paths, TTL);
-      for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, row.signedUrl);
+      for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, brandFileUrl(row.signedUrl, req));
     }
 
     const { data: owner } = await admin.from("profiles").select("company_name").eq("id", pkg.user_id).maybeSingle();
