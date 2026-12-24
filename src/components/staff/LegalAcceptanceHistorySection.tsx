@@ -7,6 +7,9 @@ import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordMsaAcceptance } from '@/lib/legalEvidenceApi';
+import { APP_HOST, PUBLIC_HOST, parseEnabledHosts } from '@/lib/hosts';
+import { LEGAL_HOST } from '@/lib/legalRoutes';
+import { useLegalHubT } from '@/i18n/legalHubNamespace';
 
 export function MsaAcceptanceCard() {
   const { session, loading } = useAuth();
@@ -15,8 +18,22 @@ export function MsaAcceptanceCard() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useLegalHubT();
 
   if (loading) return null;
+
+  // The legal host has no session (separate origin), so acceptance happens on the signed-in origin.
+  const hosts = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
+  if (hosts.has('legal') && window.location.hostname === LEGAL_HOST) {
+    const origin = `https://${hosts.has('app') ? APP_HOST : PUBLIC_HOST}`;
+    return (
+      <p className="mx-auto mt-10 max-w-3xl px-6 text-sm">
+        <a className="focus-ring rounded font-medium text-accent underline" href={`${origin}/legal/msa-acceptance`}>
+          {t('msaSignIn')}
+        </a>
+      </p>
+    );
+  }
 
   const submit = async () => {
     if (!authority || busy) return;
