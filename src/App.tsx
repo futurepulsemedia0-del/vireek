@@ -61,6 +61,7 @@ const DashboardPage = lazy(() => import('@/pages/OverviewSwitchPage').then((m) =
 const OnboardingConciergePage = lazy(() => import('@/pages/OnboardingConciergePage').then((m) => ({ default: m.OnboardingConciergePage })));
 const OnboardingGuidePage = lazy(() => import('@/pages/OnboardingGuidePage').then((m) => ({ default: m.OnboardingGuidePage })));
 const AcademyPage = lazy(() => import('@/pages/AcademyPage').then((m) => ({ default: m.AcademyPage })));
+const AcademyHubPage = lazy(() => import('@/pages/AcademyHubPage').then((m) => ({ default: m.AcademyHubPage })));
 const AcademyCertificatePage = lazy(() => import('@/pages/AcademyCertificatePage').then((m) => ({ default: m.AcademyCertificatePage })));
 const CommunityPage = lazy(() => import('@/pages/CommunityPage').then((m) => ({ default: m.CommunityPage })));
 const CommunityForumPage = lazy(() => import('@/pages/CommunityForumPage').then((m) => ({ default: m.CommunityForumPage })));
@@ -919,7 +920,7 @@ function AppRoutes() {
         {DocumentsGalleryPage && <Route path="/dev/documents" element={<Suspense fallback={<RouteFallback />}><DocumentsGalleryPage /></Suspense>} />}
         {TokensPreview && <Route path="/dev/tokens" element={<Suspense fallback={<RouteFallback />}><TokensPreview /></Suspense>} />}
        {InterpreterPlayground && <Route path="/dev/interpreter" element={<Suspense fallback={<RouteFallback />}><InterpreterPlayground /></Suspense>} />}
-        element={<PlatformHome fallback={<HomeTargetGate><HomePage /></HomeTargetGate>}><DevelopersPage /></PlatformHome>}
+                <Route path="/" element={<PlatformHome fallback={<HomeTargetGate><HomePage /></HomeTargetGate>}><DevelopersPage /></PlatformHome>} />
         <Route path="/login" element={<LoginPage />} />
         {/*
           /forgot-password and /reset-password are intentionally plain,
@@ -1356,8 +1357,8 @@ function AppRoutes() {
         <Route path="/integrations" element={<IntegrationsHubPage />} />
         <Route path="/integrations/:slug" element={<IntegrationDetailPage />} />
         <Route path="/offline" element={<OfflinePage />} />
-        element={<StatusHostRedirect><StatusPage /></StatusHostRedirect>}
-        element={<StatusHostRedirect><StatusUnsubscribePage /></StatusHostRedirect>}
+        <Route path="/status" element={<StatusHostRedirect><StatusPage /></StatusHostRedirect>} />
+        <Route path="/status/unsubscribe" element={<StatusHostRedirect><StatusUnsubscribePage /></StatusHostRedirect>} />
         <Route path="/email/unsubscribe/:token" element={<EmailUnsubscribePage />} />
         <Route path="/winback/unsubscribe/:token" element={<WinbackUnsubscribePage />} />
         <Route path="/maintenance" element={<MaintenancePage />} />
@@ -5452,7 +5453,6 @@ function App() {
             <SandboxHostGate><AppRoutes /></SandboxHostGate>
           </PartnersHostGate>
            </CareersHostGate>
-        </TrustHostGate>
         </TrustHostGate>
         <UpdatePrompt />
         <NetworkStatusStrip />
