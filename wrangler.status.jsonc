@@ -1,0 +1,5 @@
+{
+  "name": "vireek-status",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./dist-status", "not_found_handling": "404-page" }
+}
