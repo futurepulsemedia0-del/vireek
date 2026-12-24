@@ -1,4 +1,5 @@
 import { CustomDomainGate } from '@/components/CustomDomainGate';
+import { TrustHostGate } from '@/components/TrustHostGate';
 import { PlanFeatureGate } from '@/components/PlanFeatureGate';
 import { PdfBrandSync } from '@/components/PdfBrandSync';
 import { GrowthAttributionSync } from '@/components/GrowthAttributionSync';
@@ -5438,7 +5439,9 @@ function App() {
       <AriaLiveRegion />
       <CustomDomainGate>
         <PdfBrandSync />
-        <AppRoutes />
+        <TrustHostGate>
+          <AppRoutes />
+        </TrustHostGate>
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
