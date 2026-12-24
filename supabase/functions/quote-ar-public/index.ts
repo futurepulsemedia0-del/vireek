@@ -12,6 +12,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { QUOTE_AR_BUCKET, SIGNED_URL_TTL_SECONDS, isUuid, parseEventBody } from "../_shared/quote-ar/engine.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -91,7 +92,7 @@ Deno.serve(async (req: Request) => {
     const paths = previews.flatMap((p) => (p.usdz_path ? [p.glb_path, p.usdz_path] : [p.glb_path]));
     const { data: signed } = await admin.storage.from(QUOTE_AR_BUCKET).createSignedUrls(paths, SIGNED_URL_TTL_SECONDS);
     const urls = new Map<string, string>();
-    for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, row.signedUrl);
+    for (const row of signed ?? []) if (row.signedUrl && row.path) urls.set(row.path, brandFileUrl(row.signedUrl, req));
 
     return json({
       quote_status: previews[0].quote_status,
