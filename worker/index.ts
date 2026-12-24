@@ -6,6 +6,7 @@
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { handlePlatform } from './platform'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
@@ -14,6 +15,8 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
+  /** "301" makes apex -> legal redirects permanent. Anything else keeps the reversible 302. */
+  LEGAL_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -174,6 +177,23 @@ async function rewriteBody(res: Response, edit: (text: string) => string): Promi
   return new Response(body, { status: res.status, headers })
 }
 
+/** Serve a legal page or asset from the same build, with canonical/og:url pointing at the legal host. */
+async function serveLegal(request: Request, env: Env, assetPath: string, canonical: string | null): Promise<Response> {
+  const requestedPath = new URL(request.url).pathname
+  // Assets keep their validators; pages drop them because their body is rewritten.
+  const res = await serveStatic(canonical ? bodyRequest(request, assetPath) : request, env, assetPath)
+  const isHtml = (res.headers.get('content-type') ?? '').includes('text/html')
+  if (!canonical || !isHtml || res.status !== 200) return withVercelHeaders(res, requestedPath)
+
+  const page = await rewriteBody(res, (html) =>
+    html
+      .replace(/<link\b[^>]*\brel="canonical"[^>]*>/gi, '')
+      .replace(/<meta\b[^>]*\bproperty="og:url"[^>]*>/gi, '')
+      .replace(/<\/head>/i, `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"></head>`),
+  )
+  return withVercelHeaders(page, requestedPath)
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const platform = await handlePlatform(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
@@ -181,6 +201,13 @@ export default {
     const url = new URL(request.url)
     const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
     if (decision.action === 'default') return route(request, env)
+    if (decision.action === 'legal-serve') return serveLegal(request, env, decision.assetPath, decision.canonical)
+    if (decision.action === 'redirect' && 'canBePermanent' in decision && decision.canBePermanent) {
+      const permanent = env.LEGAL_REDIRECT_STATUS === '301'
+      const headers = new Headers({ Location: decision.location })
+      if (!permanent) headers.set('Cache-Control', 'no-store')
+      return withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers }), url.pathname)
+    }
 
     // Public trust-host pages: serve the existing prerendered page under its clean URL.
     if (decision.action === 'serve' && !decision.noindex) {
@@ -211,7 +238,8 @@ export default {
     const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
         // A moved public page must stay crawlable so search engines can follow it to the new host.
     if (decision.action !== 'redirect' || !decision.location.startsWith('https://status.')) {
-      if (!('index' in decision)) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      // The legal host is public and stays indexable.
+      if (!('index' in decision) && url.hostname !== LEGAL_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
     }
     return out
   },
