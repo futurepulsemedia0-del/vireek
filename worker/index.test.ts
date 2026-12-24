@@ -1,0 +1,68 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import worker from './index';
+
+const assets = {
+  async fetch(req: Request) {
+    const { pathname } = new URL(req.url);
+    if (pathname === '/index.html') return new Response('home', { status: 200 });
+    if (pathname === '/_spa.html') return new Response('<head><link rel="canonical" href="x"></head>shell', { status: 200 });
+    return new Response('nf', { status: 404 });
+  },
+};
+
+const call = (url: string, method = 'GET', ENABLED_HOSTS?: string) =>
+  worker.fetch(new Request(url, { method }), { ASSETS: assets, ENABLED_HOSTS });
+
+const snapshot = async (r: Response) => ({ status: r.status, headers: [...r.headers].sort(), body: await r.text() });
+
+beforeEach(() => vi.stubGlobal('fetch', vi.fn(async () => new Response('upstream'))));
+afterEach(() => vi.unstubAllGlobals());
+
+describe('default (no ENABLED_HOSTS)', () => {
+  it('treats app.vireek.com exactly like the apex for every path and method', async () => {
+    for (const path of ['/', '/pricing', '/dashboard', '/oauth/token', '/robots.txt']) {
+      for (const method of ['GET', 'HEAD', 'POST']) {
+        const apex = await snapshot(await call(`https://vireek.com${path}`, method));
+        const app = await snapshot(await call(`https://app.vireek.com${path}`, method));
+        expect(app).toEqual(apex);
+        expect(apex.headers.some(([k]) => k === 'x-robots-tag' && path === '/')).toBe(false);
+      }
+    }
+  });
+});
+
+describe('ENABLED_HOSTS=app', () => {
+  const on = (url: string, method = 'GET') => call(url, method, 'app');
+
+  it('serves the dashboard with security headers and noindex', async () => {
+    const r = await on('https://app.vireek.com/dashboard');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(r.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
+    expect(r.headers.get('strict-transport-security')).toContain('max-age=');
+  });
+
+  it('redirects public pages with an uncached 302', async () => {
+    const r = await on('https://app.vireek.com/pricing?a=1');
+    expect(r.status).toBe(302);
+    expect(r.headers.get('location')).toBe('https://vireek.com/pricing?a=1');
+    expect(r.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('never proxies Supabase routes from the app host', async () => {
+    expect((await on('https://app.vireek.com/oauth/token', 'POST')).status).toBe(404);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps the apex proxy and pages unchanged', async () => {
+    expect((await on('https://vireek.com/oauth/token', 'POST')).status).toBe(200);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect((await on('https://vireek.com/')).headers.get('x-robots-tag')).toBeNull();
+  });
+
+  it('answers robots.txt itself and has no sitemap', async () => {
+    expect(await (await on('https://app.vireek.com/robots.txt')).text()).toContain('Allow: /');
+    expect((await on('https://app.vireek.com/sitemap.xml')).status).toBe(404);
+  });
+});
