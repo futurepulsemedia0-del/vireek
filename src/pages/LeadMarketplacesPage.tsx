@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonCardList, FadeIn } from '@/components/Skeleton';
 import { exportToCsv } from '@/lib/csvExport';
+import { getWebhookUrl } from '@/lib/appOrigin';
 import {
   MARKETPLACES,
   SLA_SECONDS,
@@ -86,7 +87,7 @@ function SourceCard({
   const [saving, setSaving] = useState(false);
   const [confirmRotate, setConfirmRotate] = useState(false);
 
-  const webhookUrl = config ? buildWebhookUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined, config.webhook_token) : null;
+  const webhookUrl = config ? getWebhookUrl(buildWebhookUrl(import.meta.env.VITE_SUPABASE_URL as string | undefined, config.webhook_token)) : null;
   const alias = buildEmailAlias(inboundToken, import.meta.env.VITE_INBOUND_EMAIL_DOMAIN as string | undefined, provider);
 
   const copy = async (text: string, what: string) => {
