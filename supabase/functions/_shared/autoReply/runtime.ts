@@ -14,6 +14,7 @@ import { routeChat } from "../ai-core/router.ts";
 import { runInputGuardrails, runOutputGuardrails } from "../ai-core/guardrails.ts";
 import { sendCompliantSms } from "../messaging/sendSms.ts";
 import { parseModelOutput, sanitizeKeywords, type Channel } from "./decision.ts";
+import { mailFetch } from "../mail/sender.ts";
 import {
   processInboundAutoReply,
   type AutoReplyDeps,
@@ -202,7 +203,7 @@ export async function deliverReply(
   const subject = (conv.subject ?? "Your message").replace(/^(re:\s*)+/i, "");
   const finalSubject = `Re: ${subject}`;
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("auto-reply", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
