@@ -3,7 +3,7 @@
  * The embed script (public/dni.js) and the database (20280102093000_dynamic_number_insertion.sql) enforce the
  * same limits; keep the three in sync.
  */
-
+import { loaderUrl } from './cdnRoutes';
 export const LIMITS = { maxNumbers: 100, maxRules: 50, maxDomains: 20, minLease: 5, maxLease: 1440, defaultLease: 30 } as const;
 
 export type NumberKind = 'source' | 'pool';
@@ -217,7 +217,7 @@ export function buildSnippet({ origin, publicKey, supabaseUrl, supabaseAnonKey, 
   const lines = [
     '<!-- Vireek call tracking -->',
     '<script',
-    `  src="${escAttr(origin.replace(/\/$/, ''))}/dni.js"`,
+    `  src="${escAttr(loaderUrl(origin, '/dni.js'))}"`,
     `  data-key="${escAttr(publicKey)}"`,
     `  data-api="${escAttr(supabaseUrl.replace(/\/$/, ''))}"`,
     `  data-anon="${escAttr(supabaseAnonKey)}"`,
