@@ -4,10 +4,12 @@
 // (https://localhost or capacitor://localhost), which customers cannot open.
 
 import { isNative } from '@/lib/native/platform';
+import { parseEnabledHosts, publicOriginFor } from '@/lib/hosts';
 
 const PUBLIC_ORIGIN = ((import.meta.env.VITE_PUBLIC_APP_ORIGIN as string | undefined) || 'https://vireek.com').replace(/\/+$/, '');
+const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
 
 export function getPublicOrigin(): string {
   if (isNative() || typeof window === 'undefined') return PUBLIC_ORIGIN;
-  return window.location.origin;
+    return publicOriginFor(window.location.origin, window.location.hostname, ENABLED_HOSTS, PUBLIC_ORIGIN);
 }
