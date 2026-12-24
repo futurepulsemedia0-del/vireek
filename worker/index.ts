@@ -8,6 +8,7 @@ import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
+import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
@@ -196,6 +197,13 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const partners = await handlePartners(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
+    if (partners) return partners
+    return withoutPartnersInSitemap(request, env.ENABLED_HOSTS, (r) => respond(r, env))
+  },
+}
+
+async function respond(request: Request, env: Env): Promise<Response> {
     const platform = await handlePlatform(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
     if (platform) return platform
     const url = new URL(request.url)
@@ -242,5 +250,4 @@ export default {
       if (!('index' in decision) && url.hostname !== LEGAL_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
     }
     return out
-  },
 }
