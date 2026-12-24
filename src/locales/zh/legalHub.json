@@ -1,0 +1,15 @@
+{
+  "title": "法律中心",
+  "intro": "在一处查看 Vireek 的全部协议和政策。",
+  "englishNote": "文件以英文发布。",
+  "updated": "更新日期",
+  "msaTitle": "接受主服务协议",
+  "msaRead": "阅读协议全文",
+  "msaSignIn": "请登录后接受本协议",
+  "groups": {
+    "agreements": "协议与账单",
+    "privacy": "隐私与数据",
+    "usage": "服务使用",
+    "company": "公司与权利"
+  }
+}
