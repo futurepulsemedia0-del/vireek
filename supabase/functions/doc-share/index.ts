@@ -3,6 +3,7 @@
 // Every outcome is written to document_access_log. Secrets never leave the database.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { TOKEN_RE, clientIp, hmacHex, pbkdf2Hex, sha256Hex, timingSafeEqualHex } from "../_shared/doc-share/crypto.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,7 +71,7 @@ Deno.serve(async (req: Request) => {
     if (error || !signed?.signedUrl) return json({ error: "unavailable" }, 404);
 
     await log("share_view", "ok");
-    return json({ url: signed.signedUrl, file_name: ver.file_name, mime_type: ver.mime_type, size_bytes: ver.size_bytes, expires_at: link.expires_at });
+    return json({ url: brandFileUrl(signed.signedUrl, req), file_name: ver.file_name, mime_type: ver.mime_type, size_bytes: ver.size_bytes, expires_at: link.expires_at });
   } catch (e) {
     console.error("doc-share error", e instanceof Error ? e.message : "unknown");
     return json({ error: "unavailable" }, 500);
