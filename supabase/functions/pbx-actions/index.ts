@@ -10,6 +10,7 @@ import { isValidE164 } from "../_shared/pbx/logic.ts";
 import { EMERGENCY_BLOCK_MESSAGE, isEmergencyDialBlocked } from "../_shared/telecom/emergencyNumbers.ts";
 import { mintVoiceToken } from "../_shared/pbx/twilio.ts";
 import { logSensitiveRead, ReadLogError } from "../_shared/privacy/readLog.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 import {
   FALLBACK_HOLD_MUSIC, callerIdFor, clientIdentity, confSid, createLeg, endLeg, loadSettings,
@@ -56,7 +57,7 @@ Deno.serve(async (req: Request) => {
         throw e;
       }
       const { data: signed } = await admin.storage.from("pbx-media").createSignedUrl(path, 120);
-      return signed ? json({ url: signed.signedUrl }) : json({ error: "Could not sign URL" }, 502);
+      return signed ? json({ url: brandFileUrl(signed.signedUrl, req) }) : json({ error: "Could not sign URL" }, 502);
     }
 
     const { data: me } = await admin.from("pbx_extensions").select("*").eq("account_owner_id", owner).eq("user_id", user.id).maybeSingle();
