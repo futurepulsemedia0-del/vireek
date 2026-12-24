@@ -66,3 +66,35 @@ describe('ENABLED_HOSTS=app', () => {
     expect((await on('https://app.vireek.com/sitemap.xml')).status).toBe(404);
   });
 });
+describe('ENABLED_HOSTS=trust', () => {
+  const env = {
+    ENABLED_HOSTS: 'trust',
+    ASSETS: {
+      fetch: async (r: Request) => {
+        const p = new URL(r.url).pathname;
+        if (p === '/trust/index.html') return new Response('<link rel="canonical" href="https://vireek.com/trust">');
+        if (p === '/sitemap.xml') return new Response('<urlset><url><loc>https://vireek.com/trust</loc></url></urlset>');
+        return new Response('nf', { status: 404 });
+      },
+    },
+  };
+  const get = (url: string) => worker.fetch(new Request(url), env);
+
+  it('serves the trust page at the root with a rewritten canonical, headers and no noindex', async () => {
+    const res = await get('https://trust.vireek.com/');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('href="https://trust.vireek.com"');
+    expect(res.headers.get('X-Robots-Tag')).toBeNull();
+    expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+  });
+
+  it('answers 302 no-store from the apex and cleans the apex sitemap', async () => {
+    const moved = await get('https://vireek.com/trust/compliance?a=1');
+    expect([moved.status, moved.headers.get('Location'), moved.headers.get('Cache-Control')]).toEqual([
+      302,
+      'https://trust.vireek.com/compliance?a=1',
+      'no-store',
+    ]);
+    expect(await (await get('https://vireek.com/sitemap.xml')).text()).toBe('<urlset></urlset>');
+  });
+});
