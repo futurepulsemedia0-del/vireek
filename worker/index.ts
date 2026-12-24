@@ -5,11 +5,14 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
+import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { productIconPath } from './product-icons'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> }
+  /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
+  ENABLED_HOSTS?: string
 }
 interface Rewrite {
   source: string
@@ -127,28 +130,50 @@ async function serveStatic(request: Request, env: Env, pathname: string): Promis
   return serveShell(env, url.origin, pathname)
 }
 
+async function route(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  const { pathname } = url
+  const isRead = request.method === 'GET' || request.method === 'HEAD'
+
+  // Redirect reads only: a 301 would turn a POST (e.g. /oauth/token) into a GET.
+  if (isRead) {
+    const apex = wwwRedirect(url)
+    const moved = trailingSlashRedirect(new URL(apex ?? url)) ?? apex
+    if (moved) return withVercelHeaders(Response.redirect(moved, 301), pathname)
+  }
+
+  const target = matchProxy(pathname, url.search)
+  if (target) {
+    const upstream = await fetch(new Request(target, request))
+    return withVercelHeaders(upstream, pathname)
+  }
+
+  if (!isRead) return new Response('Method not allowed', { status: 405 })
+
+  const res = await serveStatic(request, env, pathname)
+  return withVercelHeaders(res, pathname)
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
-    const { pathname } = url
-    const isRead = request.method === 'GET' || request.method === 'HEAD'
+    const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
+    if (decision.action === 'default') return route(request, env)
 
-    // Redirect reads only: a 301 would turn a POST (e.g. /oauth/token) into a GET.
-    if (isRead) {
-      const apex = wwwRedirect(url)
-      const moved = trailingSlashRedirect(new URL(apex ?? url)) ?? apex
-      if (moved) return withVercelHeaders(Response.redirect(moved, 301), pathname)
+    let res: Response
+    if (decision.action === 'redirect') {
+      // 302 + no-store keeps a host rollback immediate: browsers must not cache the move.
+      res = new Response(null, { status: 302, headers: { Location: decision.location, 'Cache-Control': 'no-store' } })
+    } else if (decision.action === 'robots') {
+      res = new Response(decision.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+    } else if (decision.action === 'not-found') {
+      res = new Response('Not found', { status: 404 })
+    } else {
+      res = await route(request, env)
     }
 
-    const target = matchProxy(pathname, url.search)
-    if (target) {
-      const upstream = await fetch(new Request(target, request))
-      return withVercelHeaders(upstream, pathname)
-    }
-
-    if (!isRead) return new Response('Method not allowed', { status: 405 })
-
-    const res = await serveStatic(request, env, productIconPath(url.hostname, pathname))
-    return withVercelHeaders(res, pathname)
+    const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    return out
   },
 }
