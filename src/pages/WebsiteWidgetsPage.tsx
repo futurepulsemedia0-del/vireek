@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
+import { getScriptOrigin } from '@/lib/appOrigin';
 import { WidgetPreview } from '@/components/websiteWidgets/WidgetPreview';
 import { EstimatorOptionsCard } from '@/components/websiteWidgets/EstimatorOptionsCard';
 import { getEstimatorIssues, type CatalogItem } from '@/lib/websiteEstimator';
@@ -211,7 +212,7 @@ export function WebsiteWidgetsPage() {
     return buildWidgetSnippet({
       type: active,
       mode: row.display_mode,
-      origin: window.location.origin,
+      origin: getScriptOrigin(),
       publicKey: row.public_key,
       supabaseUrl: (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '',
       supabaseAnonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '',
