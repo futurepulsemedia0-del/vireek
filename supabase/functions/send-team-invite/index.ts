@@ -14,6 +14,7 @@
 //   supabase functions deploy send-team-invite
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -157,7 +158,7 @@ Deno.serve(async (req: Request) => {
 
     const text = `${inviterName} added you as a ${roleLabel} on their Vireek account (${companyName}).\n\nAccept your invite: ${inviteUrl}\n\nUse ${memberEmail} to sign in or sign up so it links automatically. If you weren't expecting this, ignore this email.`;
 
-    const resendResponse = await fetch("https://api.resend.com/emails", {
+    const resendResponse = await mailFetch("team-invite", "https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${resendApiKey}`,
