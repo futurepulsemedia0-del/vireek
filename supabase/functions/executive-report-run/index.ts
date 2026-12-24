@@ -17,6 +17,7 @@ import { logSensitiveRead } from "../_shared/privacy/readLog.ts";
 import { applyToJson } from "../_shared/dlp/scanner.ts";
 import { describeFindings } from "../_shared/dlp/policy.ts";
 import { loadDlpPolicy, recordDlpEvent } from "../_shared/dlp/store.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 import type {
   Commentary, ExecutiveMetrics, ReportData, ReportPeriod, ReportSettings,
 } from "../_shared/executive-report/types.ts";
@@ -269,7 +270,7 @@ async function runSweep(admin: Admin) {
   return { due: due.length, processed, sent: sentCount, failures: failures.length };
 }
 
-async function handleOwner(admin: Admin, userId: string, userEmail: string | null, body: Record<string, unknown>) {
+async function handleOwner(admin: Admin, userId: string, userEmail: string | null, body: Record<string, unknown>, req: Request) {
   const action = String(body.action ?? "");
   if (!["preview", "send_test", "send_now"].includes(action)) return json({ error: "Unknown action." }, 400);
 
@@ -326,6 +327,7 @@ async function handleOwner(admin: Admin, userId: string, userEmail: string | nul
       return json({ error: "Not available" }, 503);
     }
     pdfUrl = await signedUrl(admin, fresh.pdf_path);
+    if (pdfUrl) pdfUrl = brandFileUrl(pdfUrl, req);
   }
   return json({ report: { ...fresh, pdf_url: pdfUrl }, delivery });
 }
@@ -352,7 +354,7 @@ Deno.serve(async (req: Request) => {
     });
     const { data: { user } } = await authClient.auth.getUser();
     if (!user) return json({ error: "Unauthorized." }, 401);
-    return await handleOwner(admin, user.id, user.email ?? null, body);
+    return await handleOwner(admin, user.id, user.email ?? null, body, req);
   } catch (e) {
     console.error(JSON.stringify({ event: "exec_report_failed", error: e instanceof Error ? e.message : String(e) }));
     return json({ error: "Executive report run failed." }, 500);
