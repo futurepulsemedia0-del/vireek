@@ -105,7 +105,9 @@ Chain order and task routing: `_shared/ai-core/registry.ts`. A provider without 
 | `SINCH_WEBHOOK_SECRET` | `rich-webhook` signature check | a random string; also enter it on the Sinch webhook |
 | `RESEND_API_KEY` | `notify/deliver.ts`, `email-send`, `send-team-invite`, `notify-status-subscribers`, `stripe-webhook` | resend.com → API keys |
 | `RESEND_FROM_EMAIL` | same | e.g. `"Vireek <noreply@yourdomain.com>"` (verified domain) |
-| `INBOUND_EMAIL_DOMAIN` | `email-send`, `email-webhook` | Domain whose inbound mail is routed to `email-webhook`; tenants get `<profiles.inbound_email_token>@<domain>` |
+| `INBOUND_EMAIL_DOMAIN` | `email-send`, `email-settings`, `email-webhook` | Domain whose inbound mail is routed to `email-webhook` (production: `in.vireek.com`); tenants get `<profiles.inbound_email_token>@<domain>`. Setup: `docs/inbound-email.md` |
+| `RESEND_INBOUND_WEBHOOK_SECRET` | `email-webhook` | Signing secret (`whsec_…`) of the Resend `email.received` webhook. Not the same value as `RESEND_WEBHOOK_SECRET` |
+| `EMAIL_WEBHOOK_SECRET` | `email-webhook` | Only for a custom relay. `openssl rand -hex 32` |
 | `STATUS_NOTIFY_WEBHOOK_SECRET` | `notify-status-subscribers` | Optional but recommended: callers must send `X-Webhook-Secret`. `openssl rand -hex 32` |
 | `ESCALATION_WEBHOOK_SECRET` | `escalate-emergency` | Optional: if set, callers must send `X-Webhook-Secret` |
 | `WHATSAPP_VERIFY_TOKEN` | `whatsapp-webhook` | Any string; enter the same value as "Verify Token" in the Meta webhook setup |
