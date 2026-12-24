@@ -13,7 +13,7 @@
   "observability": { "enabled": true },
   "routes": [
     { "pattern": "vireek.com", "custom_domain": true },
-    {     { "pattern": "www.vireek.com", "custom_domain": true },
-    { "pattern": "platform.vireek.com", "custom_domain": true }, "custom_domain": true }
+    { "pattern": "www.vireek.com", "custom_domain": true },
+    { "pattern": "platform.vireek.com", "custom_domain": true }
   ]
 }
