@@ -9,6 +9,7 @@ import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
+import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
@@ -211,7 +212,8 @@ async function respond(request: Request, env: Env): Promise<Response> {
     const platform = await handlePlatform(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
     if (platform) return platform
     const url = new URL(request.url)
-    const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
+    const enabled = parseEnabledHosts(env.ENABLED_HOSTS)
+    const decision = decideHost(url, request.method, enabled)
     if (decision.action === 'default') return route(request, env)
     if (decision.action === 'legal-serve') return serveLegal(request, env, decision.assetPath, decision.canonical)
     if (decision.action === 'redirect' && 'canBePermanent' in decision && decision.canBePermanent) {
@@ -221,16 +223,26 @@ async function respond(request: Request, env: Env): Promise<Response> {
       return withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers }), url.pathname)
     }
 
-    // Public trust-host pages: serve the existing prerendered page under its clean URL.
+    // Public trust and careers pages: serve the existing prerendered page under its clean URL.
     if (decision.action === 'serve' && !decision.noindex) {
       const assetPath = 'assetPath' in decision ? decision.assetPath : undefined
       if (!assetPath) return route(request, env)
       const page = await route(bodyRequest(request, assetPath), env)
-      return rewriteBody(page, rewriteTrustUrls)
+      return rewriteBody(page, url.hostname === CAREERS_HOSTNAME ? rewriteCareersUrls : rewriteTrustUrls)
     }
     if (decision.action === 'apex-sitemap') {
       const map = await route(bodyRequest(request, url.pathname), env)
-      return map.ok ? rewriteBody(map, stripMovedFromSitemap) : map
+      if (!map.ok) return map
+      return rewriteBody(map, (xml) => {
+        const trimmed = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml
+        return enabled.has('careers') ? stripCareersFromSitemap(trimmed) : trimmed
+      })
+    }
+    // Same source as /sitemap-careers.xml on the apex (the careers-sitemap function), with careers-host URLs.
+    if (decision.action === 'careers-sitemap') {
+      const source = new URL('/sitemap-careers.xml', url.origin)
+      const map = await route(new Request(source.toString(), { method: request.method }), env)
+      return map.ok ? rewriteBody(map, rewriteCareersUrls) : map
     }
 
     let res: Response
