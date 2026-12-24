@@ -13,7 +13,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -34,6 +34,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'legal', hostname: LEGAL_HOST, noindex: false },
   // Routed by worker/partners.ts (rules in ./partnersRoutes.ts).
   { id: 'partners', hostname: `partners.${PUBLIC_HOST}`, noindex: false },
+  // Routed by worker/sandbox.ts (rules in ./sandboxRoutes.ts).
+  { id: 'sandbox', hostname: `sandbox.${PUBLIC_HOST}`, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -178,7 +180,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     }
     return { action: 'default' };
   }
-  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners') return { action: 'default' };
+  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox') return { action: 'default' };
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
 
