@@ -6,6 +6,7 @@
 import { TRUST_HOSTNAME, decideApexForTrust, decideTrustHost, type TrustDecision } from './trustRoutes.ts';
 import { LEGAL_HOST, LEGAL_HUB_PATH, LEGAL_PATHS, isLegalPath, legalUrl, stripTrailingSlash } from './legalRoutes.ts';
 import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type CareersDecision } from './careersRoutes.ts';
+import { HOOKS_HOSTNAME } from './hooksRoutes.ts';
 import { CDN_HOSTNAME } from './cdnRoutes.ts';
 import { FILES_HOST } from './filesHost.ts';
 
@@ -16,7 +17,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -41,6 +42,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'sandbox', hostname: `sandbox.${PUBLIC_HOST}`, noindex: false },
   // Rules in ./careersRoutes.ts.
   { id: 'careers', hostname: CAREERS_HOSTNAME, noindex: false },
+  // Webhook paths are answered by worker/hooks.ts (rules in ./hooksRoutes.ts); the rest is infrastructure.
+  { id: 'hooks', hostname: HOOKS_HOSTNAME, noindex: true, infrastructure: true },
   // Customer-site scripts. Routed by worker/cdn.ts (rules in ./cdnRoutes.ts); other paths are the R2 bucket.
   { id: 'cdn', hostname: CDN_HOSTNAME, noindex: true },
   // Storage pass-through in worker/files.ts; this entry covers root, robots.txt and icons.
