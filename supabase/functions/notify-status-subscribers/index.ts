@@ -28,6 +28,7 @@
 //   supabase functions deploy notify-status-subscribers
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -155,7 +156,7 @@ Deno.serve(async (req: Request) => {
     const text = `${title}\n\n${summary}\n\nView live status: ${statusUrl}\n\nStatus: ${status}. Unsubscribe: ${unsubscribeUrl}`;
 
     try {
-      const res = await fetch("https://api.resend.com/emails", {
+      const res = await mailFetch("status-notify", "https://api.resend.com/emails", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
