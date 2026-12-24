@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { brandPublicUrl } from '@/lib/brandFileUrl';
 
 /**
  * Branding & white-label — client library.
@@ -286,7 +287,7 @@ export function brandCssVars(primary: string, accent: string): Record<string, st
 
 export function logoPublicUrl(path: string | null): string | null {
   if (!path) return null;
-  return supabase.storage.from(BRAND_BUCKET).getPublicUrl(path).data.publicUrl;
+  return brandPublicUrl(supabase.storage.from(BRAND_BUCKET).getPublicUrl(path).data.publicUrl);
 }
 
 export function formatSmsPreview(label: string, body: string): string {
