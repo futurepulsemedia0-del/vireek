@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  boardConfigIssues, buildFeed, cdata, isFeedBoard, postingFeedIssues, salaryText, validateBoardSettings, xmlText,
+  boardConfigIssues, buildFeed, cdata, isFeedBoard, jobUrl, postingFeedIssues, salaryText, validateBoardSettings, xmlText,
   type FeedOptions, type FeedPosting,
 } from './engine';
 
@@ -107,5 +107,12 @@ describe('readiness', () => {
     expect(validateBoardSettings({ companyId: '', posterEmail: '' })).toEqual({});
     expect(boardConfigIssues('linkedin', { linkedinCompanyId: null, posterEmail: null })).toHaveLength(2);
     expect(boardConfigIssues('indeed', { linkedinCompanyId: null, posterEmail: null })).toEqual([]);
+  });
+});
+describe('jobUrl base', () => {
+  const p = { slug: 'ops' } as Parameters<typeof jobUrl>[0];
+  it('keeps the old URL by default and uses the careers host when given', () => {
+    expect(jobUrl(p, 'indeed', 'https://vireek.com')).toContain('https://vireek.com/careers/ops?');
+    expect(jobUrl(p, 'indeed', 'https://vireek.com', 'https://careers.vireek.com/jobs')).toContain('https://careers.vireek.com/jobs/ops?');
   });
 });
