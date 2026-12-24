@@ -33,7 +33,7 @@ import {
   type RangePreset,
 } from "../_shared/reports/engine.ts";
 import { buildReportEmail, safeDisplayName, toCsv } from "../_shared/reports/email.ts";
-
+import { mailFetch } from "../_shared/mail/sender.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -161,7 +161,7 @@ async function sendOne(
 ): Promise<RecipientResult> {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch("https://api.resend.com/emails", {
+      const res = await mailFetch("scheduled-reports", "https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({
