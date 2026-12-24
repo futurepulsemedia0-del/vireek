@@ -18,6 +18,7 @@ import { CORS, isUuid, jsonRes, readJsonBody } from '../_shared/sidecar/http.ts'
 import { columnsOf, rowsToCsv, rowsToJson, safeFileStem } from '../_shared/sidecar/exportFormat.ts';
 import { exportOrder, planExport, verifyCompleteness, type FkRow, type InventoryRow, type PlanEntry } from '../_shared/sidecar/inventory.ts';
 import { ZipWriter } from '../_shared/sidecar/zip.ts';
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 type Admin = SupabaseClient;
 type Row = Record<string, unknown>;
@@ -231,7 +232,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const { data: signed, error } = await admin.storage.from(BUCKET).createSignedUrl(j.file_path, SIGNED_URL_TTL_SECONDS, { download: `vireek-data-export-${new Date().toISOString().slice(0, 10)}.zip` });
     if (error || !signed?.signedUrl) return jsonRes({ error: 'sign_failed' }, 500);
     await admin.from('export_jobs').update({ download_count: Number(j.download_count ?? 0) + 1, last_downloaded_at: new Date().toISOString() }).eq('id', jobId).eq('user_id', ownerId);
-    return jsonRes({ url: signed.signedUrl, expires_in: SIGNED_URL_TTL_SECONDS });
+    return jsonRes({ url: brandFileUrl(signed.signedUrl, req), expires_in: SIGNED_URL_TTL_SECONDS });
   }
   return jsonRes({ error: 'unknown_action' }, 400);
 });
