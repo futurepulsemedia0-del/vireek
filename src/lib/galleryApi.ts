@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { buildZipBlob } from '@/lib/zip';
+import { brandPublicUrl } from '@/lib/brandFileUrl';
 import {
   GALLERY_FETCH_LIMIT,
   LEGACY_BUCKET,
@@ -67,7 +68,7 @@ export async function signPaths(
 }
 
 export function legacyPublicUrl(path: string): string {
-  return supabase.storage.from(LEGACY_BUCKET).getPublicUrl(path).data.publicUrl;
+  return brandPublicUrl(supabase.storage.from(LEGACY_BUCKET).getPublicUrl(path).data.publicUrl);
 }
 
 /** Full-size URL for one item (signed for gallery photos, public for legacy). */
