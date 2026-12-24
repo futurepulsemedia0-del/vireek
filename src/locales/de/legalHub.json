@@ -1,0 +1,15 @@
+{
+  "title": "Rechtliches",
+  "intro": "Alle Verträge und Richtlinien von Vireek an einem Ort.",
+  "englishNote": "Die Dokumente werden auf Englisch veröffentlicht.",
+  "updated": "Stand",
+  "msaTitle": "Rahmendienstvertrag annehmen",
+  "msaRead": "Vollständigen Vertrag lesen",
+  "msaSignIn": "Zum Annehmen anmelden",
+  "groups": {
+    "agreements": "Verträge und Abrechnung",
+    "privacy": "Datenschutz und Daten",
+    "usage": "Nutzung des Dienstes",
+    "company": "Unternehmen und Rechte"
+  }
+}
