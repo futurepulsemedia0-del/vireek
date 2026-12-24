@@ -60,7 +60,7 @@ export function normalizeDomain(input: string): string | null {
   let d = String(input ?? "").trim().toLowerCase();
   d = d.replace(/^[a-z]+:\/\//, "").replace(/^.*@/, "").split(/[/?#:]/)[0].replace(/\.$/, "");
   if (!DOMAIN_RE.test(d)) return null;
-  if (BLOCKED_DOMAINS.has(d) || d.endsWith(".vireek.com")) return null;
+  if (BLOCKED_DOMAINS.has(d) || isPlatformDomain(d)) return null;
   return d;
 }
 
