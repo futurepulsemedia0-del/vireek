@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { DEVELOPERS_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, DEVELOPERS_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
@@ -29,6 +29,8 @@ interface Env extends HooksEnv {
   CONSOLE_REDIRECT_STATUS?: string
   /** "301" makes developers -> platform permanent. Anything else keeps the reversible 302. */
   DEVELOPERS_REDIRECT_STATUS?: string
+  /** Same, for accounts -> app account page. */
+  ACCOUNTS_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -215,11 +217,12 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 /** developers.vireek.com. Returns null for every other host and while the alias is switched off. */
 function handleDevelopersAlias(request: Request, env: Env): Response | null {
   const url = new URL(request.url)
-  if (url.hostname !== DEVELOPERS_HOST) return null
+  if (url.hostname !== DEVELOPERS_HOST && url.hostname !== ACCOUNTS_HOST) return null
   const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
   if (decision.action !== 'alias') return null
 
-  const permanent = env.DEVELOPERS_REDIRECT_STATUS === '301'
+  const status = url.hostname === ACCOUNTS_HOST ? env.ACCOUNTS_REDIRECT_STATUS : env.DEVELOPERS_REDIRECT_STATUS
+  const permanent = status === '301'
   const res = decision.location
     ? new Response(null, { status: permanent ? 301 : 302, headers: { Location: decision.location } })
     : new Response('Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex' } })
