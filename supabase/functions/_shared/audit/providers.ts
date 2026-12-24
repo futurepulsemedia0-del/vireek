@@ -7,7 +7,7 @@ import { timingSafeEqual } from "./crypto.ts";
 import type { RawCallReport } from "./outcome.ts";
 import type { BotCheck, CallProvider, LineLookup, Mailer, OtpProvider, PlaceResult } from "./ports.ts";
 import { buildVapiAuditCall } from "./script.ts";
-
+import { mailFetch } from "../mail/sender.ts";
 const TIMEOUT_MS = 10_000;
 async function http(url: string, init: RequestInit & { timeoutMs?: number } = {}): Promise<Response> {
   const ctl = new AbortController();
@@ -51,10 +51,10 @@ export function twilioLookup(o: { accountSid: string; authToken: string }): Line
 export function resendMailer(o: { apiKey: string; from: string; replyTo?: string }): Mailer {
   return {
     async send(m) {
-      const r = await http("https://api.resend.com/emails", {
+      const r = await mailFetch("audit", "https://api.resend.com/emails", {
         method: "POST", headers: { Authorization: `Bearer ${o.apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: o.from, to: [m.to], subject: m.subject, html: m.html, text: m.text, headers: m.headers, ...(o.replyTo ? { reply_to: o.replyTo } : {}) }),
-      });
+      }, http);
       if (!r.ok) throw new Error(`resend_${r.status}`);
       const j = await r.json().catch(() => ({}));
       return { id: typeof j.id === "string" ? j.id : null };
