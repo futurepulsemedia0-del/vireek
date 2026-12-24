@@ -4,7 +4,7 @@
 // nothing is sent unless ANALYTICS_DIGEST_MODE=live AND RESEND_API_KEY is set.
 
 import { CUSTOMER_METRICS, type Anomaly, type KpiValues, type MetricId } from "./customerKpis.ts";
-
+import { mailFetch } from "../mail/sender.ts";
 export interface DigestMessage { to: string; subject: string; html: string; text: string }
 export interface DigestMailer { send(m: DigestMessage): Promise<{ ok: boolean; id?: string; error?: string }> }
 
@@ -60,11 +60,11 @@ export class ResendMailer implements DigestMailer {
   }
   async send(m: DigestMessage) {
     try {
-      const res = await this.fetchImpl("https://api.resend.com/emails", {
+      const res = await mailFetch("analytics-digest", "https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
         body: JSON.stringify({ from: this.from, to: [m.to], subject: m.subject, html: m.html, text: m.text }),
-      });
+      }, this.fetchImpl);
       if (!res.ok) return { ok: false, error: `provider status ${res.status}` };
       const j = await res.json().catch(() => ({}));
       return { ok: true, id: typeof j?.id === "string" ? j.id : undefined };
