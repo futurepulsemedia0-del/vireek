@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { BackButton } from '@/components/ui/BackButton';
 import { useSEO } from '@/lib/seo';
+import { parseEnabledHosts } from '@/lib/hosts';
+import { isSandboxHost, sandboxCanonical } from '@/lib/sandboxRoutes';
 import {
   EASE,
   eyebrowClass,
@@ -28,6 +30,8 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { ApiPlayground } from '@/components/sandbox/ApiPlayground';
 import { SyntheticEventsPanel } from '@/components/sandbox/SyntheticEventsPanel';
+
+const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
 
 const FEATURES = [
   {
@@ -52,13 +56,14 @@ function SEO() {
     title: 'Sandbox — Test Environment | Vireek',
     description:
       'Test Vireek API integrations against live endpoints and synthetic webhook payloads in a developer sandbox — before you go live.',
-    canonical: 'https://vireek.com/sandbox',
+    canonical: sandboxCanonical(ENABLED_HOSTS),
   });
   return null;
 }
 
 export function SandboxPage() {
   const { session } = useAuth();
+  const testOnly = isSandboxHost(window.location.hostname, ENABLED_HOSTS);
 
   return (
     <>
@@ -125,7 +130,12 @@ export function SandboxPage() {
               viewport={viewport}
               className="grid gap-6 sm:grid-cols-3"
             >
-              {FEATURES.map(({ icon: Icon, title, body }) => (
+              {FEATURES.map(({ icon: Icon, title, body: defaultBody }, index) => {
+                const body =
+                  testOnly && index === 0
+                    ? 'Send requests with a test key (vrk_test_). Responses are synthetic; your account records are never read.'
+                    : defaultBody;
+                return (
                 <motion.div key={title} variants={fadeUpItem} transition={{ duration: 0.4, ease: EASE }}>
                   <Card className="h-full border-border bg-bg-secondary/60 p-6">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/10 text-accent">
@@ -135,7 +145,8 @@ export function SandboxPage() {
                     <p className="mt-2 text-sm leading-relaxed text-text-secondary">{body}</p>
                   </Card>
                 </motion.div>
-              ))}
+                );
+              })}
             </motion.div>
           </div>
         </section>
@@ -146,12 +157,14 @@ export function SandboxPage() {
             <div>
               <h2 className={sectionHeadingClass()}>Try it now</h2>
               <p className={`mt-2 max-w-2xl ${bodyClass()}`}>
-                Paste a key with the scopes you need. Requests go to the live{' '}
+                {testOnly
+                  ? 'Paste a test key (vrk_test_). Requests are logged and count toward the key’s limits. They go to the '
+                  : 'Paste a key with the scopes you need. Requests go to the live '}
                 <code className="rounded bg-bg-tertiary px-1.5 py-0.5 font-mono text-[12px]">api-v1</code>{' '}
-                edge function — the same surface your production code will call.
+                edge function — the same API your production code will call.
               </p>
             </div>
-            <ApiPlayground />
+            <ApiPlayground testOnly={testOnly} />
             <SyntheticEventsPanel />
           </div>
         </section>
