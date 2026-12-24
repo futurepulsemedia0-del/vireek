@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { AuthBanner, AuthSubmitButton, AuthLinkButton } from '@/components/auth/AuthParts';
 import { supabase } from '@/lib/supabase';
+import { authHomePath } from '@/lib/partnersHost';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { markSignupAcceptance, recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
 import { TurnstileWidget, turnstileEnabled } from '@/components/auth/TurnstileWidget';
@@ -35,7 +36,7 @@ export function EmailOtpFlow({ mode, onCodeSent, agreed = false, onMissingAgreem
         options: {
           shouldCreateUser: signup,
           ...captcha,
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          emailRedirectTo: `${window.location.origin}${authHomePath()}`,
           data: signup ? signupMetadata(deepLinkFromSearch(window.location.search) ?? readDeepLink()) : undefined,
         },
       });
