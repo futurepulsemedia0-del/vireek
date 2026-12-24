@@ -15,6 +15,7 @@ export const PARTNERS_HOME_PATH = '/partner-portal';
 const AUTH_PATHS: readonly string[] = [
   '/login', '/forgot-password', '/reset-password', '/verify-email', '/mfa', '/sso-login',
   '/offline', '/offline.html', '/maintenance', '/error',
+  '/legal/accept', '/legal/msa-acceptance',
 ];
 
 const trim = (p: string): string => p.replace(/\/+$/, '') || '/';
