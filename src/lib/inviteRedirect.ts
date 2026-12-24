@@ -1,3 +1,5 @@
+import { authHomePath } from '@/lib/partnersHost';
+
 // Lets the existing /login and /signup flows (with their full OTP /
 // email-confirmation steps) send a person back to the invite they started
 // from, instead of always landing on /dashboard.
@@ -54,5 +56,5 @@ export function consumePostAuthRedirect(): string {
   } catch {
     // Storage can be unavailable — fall through to the default.
   }
-  return '/dashboard';
+  return authHomePath();
 }
