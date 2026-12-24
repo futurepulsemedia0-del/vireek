@@ -17,9 +17,11 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 /** Second address of platform.vireek.com. Redirect only: see docs/CONSOLE_SUBDOMAIN.md. */
 export const CONSOLE_HOST = `console.${PUBLIC_HOST}`;
+/** Alias of platform.vireek.com: only redirects there, never serves a page. */
+export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -56,6 +58,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'cdn', hostname: CDN_HOSTNAME, noindex: true },
   // Storage pass-through in worker/files.ts; this entry covers root, robots.txt and icons.
   { id: 'files', hostname: FILES_HOST, noindex: true, infrastructure: true },
+  // Alias only (see decideDevelopersHost). It has no pages, assets or sitemap of its own.
+  { id: 'developers', hostname: DEVELOPERS_HOST, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -113,6 +117,8 @@ export type HostDecision =
   | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
+  /** location null = refused (404). */
+  | { action: 'alias'; location: string | null }
   | { action: 'alias-redirect'; location: string }
   | TrustDecision
   | CareersDecision;
@@ -201,7 +207,20 @@ export function legalNavigation(
   }
   return { action: 'stay' };
 }
-
+/**
+ * developers.vireek.com -> platform.vireek.com with the same path and query. The destination origin is a
+ * constant, so nothing in the request can change where this points. Off until the platform host is on too.
+ */
+function decideDevelopersHost(url: URL, isRead: boolean, enabled: ReadonlySet<OptionalHostId>): HostDecision {
+  // A redirected write would silently become a GET, so writes are refused.
+  if (!isRead || !enabled.has('platform')) return { action: 'alias', location: null };
+  const path = url.pathname.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1');
+  // .well-known files vouch for the host that serves them; only the security contact is forwarded.
+  if (path.startsWith('/.well-known/') && path !== '/.well-known/security.txt') return { action: 'alias', location: null };
+  // platform.vireek.com shows the developer home at "/", so /developers goes there in one hop.
+  const target = path === '/developers' ? '/' : path;
+  return { action: 'alias', location: `https://platform.${PUBLIC_HOST}${target}${url.search}` };
+}
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
@@ -226,6 +245,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   }
   if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn') return { action: 'default' };
+  if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
