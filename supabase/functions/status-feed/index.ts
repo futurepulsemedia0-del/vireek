@@ -26,15 +26,16 @@ function esc(s: string): string {
 }
 
 function atom(incidents: FeedIncident[], siteUrl: string): string {
+  const page = Deno.env.get("STATUS_SITE_URL") || `${siteUrl}/status`;
   const updated = incidents[0]?.started_at ?? new Date().toISOString();
   const entries = incidents.map((i) => {
     const last = i.updates[0];
     return `<entry><id>urn:vireek:incident:${esc(i.id)}</id><title>${esc(`[${i.status}] ${i.title}`)}</title>` +
       `<updated>${esc(last?.at ?? i.started_at)}</updated><published>${esc(i.started_at)}</published>` +
-      `<link href="${esc(siteUrl)}/status"/><summary>${esc(last?.message ?? i.summary)}</summary></entry>`;
+      `<link href="${esc(page)}"/><summary>${esc(last?.message ?? i.summary)}</summary></entry>`;
   }).join("");
   return `<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><id>urn:vireek:status</id>` +
-    `<title>Vireek Status</title><updated>${esc(updated)}</updated><link href="${esc(siteUrl)}/status"/>${entries}</feed>`;
+    `<title>Vireek Status</title><updated>${esc(updated)}</updated><link href="${esc(page)}"/>${entries}</feed>`;
 }
 
 Deno.serve(async (req: Request) => {
