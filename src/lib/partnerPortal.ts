@@ -2,6 +2,8 @@
 // and src/pages/PartnerApplyPage.tsx). Table/RPC names come from
 // supabase/migrations/20261203000000_partner_portal.sql.
 
+import { getPublicOrigin } from '@/lib/appOrigin';
+
 /** 'affiliate' | 'agency' are the original tiers; further slugs come from partner_tier_definitions. */
 export type PartnerTier = 'affiliate' | 'agency' | (string & Record<never, never>);
 export type PartnerStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
@@ -102,7 +104,8 @@ export function clearPartnerReferralCode() {
 }
 
 export function buildReferralLink(code: string): string {
-  return `${window.location.origin}/r/${code}`;
+  // Referral links always live on the public site, where the click and the signup share storage.
+  return `${getPublicOrigin()}/r/${code}`;
 }
 
 export function formatCents(cents: number): string {
