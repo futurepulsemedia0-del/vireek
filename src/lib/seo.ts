@@ -2,6 +2,15 @@ import { useEffect } from 'react';
 import { useAccessibility } from '@/contexts/AccessibilityContext';
 import type { LanguageCode } from '@/lib/i18n';
 import { BRAND, ogUrlFor } from '@/lib/brand/brandConfig';
+import { parseEnabledHosts } from '@/lib/hosts';
+import { isLegalPath, legalUrl } from '@/lib/legalRoutes';
+
+/** Legal pages declare apex canonicals; move them when the legal host is enabled for this build. */
+export function resolveCanonical(canonical: string, enabledRaw: string | undefined): string {
+  if (!parseEnabledHosts(enabledRaw).has('legal') || !canonical.startsWith(`${BRAND.siteUrl}/`)) return canonical;
+  const path = canonical.slice(BRAND.siteUrl.length);
+  return isLegalPath(path) ? legalUrl(path) : canonical;
+}
 import { currentTrustMode } from '@/lib/trustHost';
 import { rewriteTrustUrls } from '@/lib/trustRoutes';
 import { parseEnabledHosts } from '@/lib/hosts';
@@ -80,7 +89,8 @@ function clearPrerenderedHead() {
   document.head.querySelectorAll('[data-ssg]').forEach((el) => el.remove());
 }
 /** Page-specific SEO metadata for the SPA. Restores previous values on unmount. */
-export function useSEO({ title, description, canonical, type = 'website', jsonLd }: SEOConfig) {
+export function useSEO({ title, description, canonical: declared, type = 'website', jsonLd }: SEOConfig) {
+  const canonical = resolveCanonical(declared, import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
   const { language } = useAccessibility();
 
   useEffect(() => {
