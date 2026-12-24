@@ -8,7 +8,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 import { resolveSegmentMembers, SegmentFilter } from "../marketing/segments.ts";
 import { analyzeAudience, AudienceAnalysis, Contact, normalizeEmail } from "./audience.ts";
 import { extractLinks, firstNameOf, renderEmail, singleLine } from "./render.ts";
-
+import { mailFetch } from "../mail/sender.ts";
 // deno-lint-ignore no-explicit-any
 type Admin = SupabaseClient<any, "public", any>;
 
@@ -285,7 +285,7 @@ type BatchResult = { kind: "ok"; ids: string[] } | { kind: "retry"; error: strin
 
 async function postBatch(apiKey: string, emails: ResendEmail[]): Promise<BatchResult> {
   try {
-    const res = await fetch("https://api.resend.com/emails/batch", {
+    const res = await mailFetch("email-campaigns", "https://api.resend.com/emails/batch", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(emails),
@@ -306,7 +306,7 @@ async function postBatch(apiKey: string, emails: ResendEmail[]): Promise<BatchRe
 
 async function postSingle(apiKey: string, email: ResendEmail): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("email-campaigns", "https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(email),
