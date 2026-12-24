@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vireek System Status</title>
+<meta name="description" content="Current Vireek service status, 90-day history, incidents and scheduled maintenance.">
+<link rel="canonical" href="https://status.vireek.com/">
+<meta property="og:title" content="Vireek System Status">
+<meta property="og:url" content="https://status.vireek.com/">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Current Vireek service status, history and incidents.">
+<meta property="og:image" content="https://vireek.com/og-image.png">
+<link rel="icon" href="../public/brand/vireek-symbol-color.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><a href="https://vireek.com"><img src="../public/brand/vireek-symbol-color.svg" alt="Vireek" height="28"></a><span data-t="status">Status</span></header>
+<main>
+  <h1 id="overall" role="status" data-t="checking">Checking current status</h1>
+  <p id="meta"></p>
+  <section id="notices" hidden><h2 data-t="team">From our team</h2><div></div></section>
+  <section id="incidents" hidden><h2 data-t="incidents">Active incidents</h2><div></div></section>
+  <section id="maintenance" hidden><h2 data-t="planned">Scheduled maintenance</h2><div></div></section>
+  <section id="components" hidden><h2 data-t="services">Services, last 90 days</h2><div></div></section>
+  <section id="history" hidden><h2 data-t="past">Past incidents</h2><div></div></section>
+  <section id="subscribe"><h2 data-t="emailMe">Email me about incidents</h2>
+    <form><input type="email" name="email" required autocomplete="email" aria-label="Email address" placeholder="you@company.com"><button type="submit" data-t="subscribe">Subscribe</button></form>
+    <p id="msg" role="status"></p></section>
+  <noscript><p>Turn on JavaScript to see live status, or email ali@vireek.com.</p></noscript>
+</main>
+<footer><a href="mailto:ali@vireek.com" data-t="report">Report a problem</a></footer>
+<script type="module" src="./main.ts"></script>
+<script type="module" src="./subscribe.ts"></script>
+</body>
+</html>
