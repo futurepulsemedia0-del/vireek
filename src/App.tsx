@@ -1,5 +1,6 @@
 import { CustomDomainGate } from '@/components/CustomDomainGate';
 import { TrustHostGate } from '@/components/TrustHostGate';
+import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
 import { PlanFeatureGate } from '@/components/PlanFeatureGate';
 import { PdfBrandSync } from '@/components/PdfBrandSync';
@@ -5446,7 +5447,7 @@ function App() {
         <PdfBrandSync />
         <TrustHostGate>
           <PartnersHostGate>
-            <AppRoutes />
+            <SandboxHostGate><AppRoutes /></SandboxHostGate>
           </PartnersHostGate>
         </TrustHostGate>
         <UpdatePrompt />
