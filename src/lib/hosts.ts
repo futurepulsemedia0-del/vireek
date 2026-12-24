@@ -8,7 +8,7 @@ export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status';
+export type OptionalHostId = 'app' | 'status' | 'platform';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -21,6 +21,7 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'app', hostname: APP_HOST, noindex: true },
   // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
   { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
+  { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
 ];
 
 /** Signed-in and auth routes the app host may serve (each entry also covers its sub-paths). */
@@ -81,7 +82,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (moved) return { action: 'redirect', location: moved };
 
   const host = activeHost(url.hostname, enabled);
-  if (!host || host.id === 'status') return { action: 'default' };
+  if (!host || host.id === 'status' || host.id === 'platform') return { action: 'default' };
 
   const isRead = method === 'GET' || method === 'HEAD';
   const { pathname, search } = url;
