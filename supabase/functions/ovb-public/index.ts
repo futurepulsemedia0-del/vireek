@@ -9,6 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { createRun } from "../_shared/ovb/runtime.ts";
 import { BUNDLE_LIMITS, parseBundle, sha256Hex, type ScenarioDef } from "../_shared/ovb/logic.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -48,7 +49,7 @@ Deno.serve(async (req: Request) => {
       const { data: rr } = await admin.from("ovb_run_results").select("recording_path, recording_public").eq("run_id", run.id).eq("scenario_id", sc.id).maybeSingle();
       if (!rr?.recording_public || !rr.recording_path) return json({ error: "NOT_FOUND" }, 404);
       const { data: signed } = await admin.storage.from("ovb-recordings").createSignedUrl(rr.recording_path, 3600);
-      return signed?.signedUrl ? json({ url: signed.signedUrl, expires_in: 3600 }) : json({ error: "NOT_FOUND" }, 404);
+      return signed?.signedUrl ? json({ url: brandFileUrl(signed.signedUrl, req), expires_in: 3600 }) : json({ error: "NOT_FOUND" }, 404);
     }
 
     if (body.action === "submit_bundle") {
