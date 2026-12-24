@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, DEVELOPERS_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
@@ -13,6 +13,7 @@ import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
+import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
 import { handleCdn } from './cdn'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
@@ -37,6 +38,8 @@ interface Env extends HooksEnv {
   SECURITY_REDIRECT_STATUS?: string
   /** "301" makes billing.vireek.com redirects permanent. Anything else keeps the reversible 302. */
   BILLING_REDIRECT_STATUS?: string
+  /** "301" makes auth.vireek.com redirects permanent. Anything else keeps the reversible 302. */
+  AUTH_REDIRECT_STATUS?: string
 }
 interface Rewrite {
   source: string
@@ -177,7 +180,8 @@ async function route(request: Request, env: Env): Promise<Response> {
   const res = await serveStatic(request, env, pathname)
   return withVercelHeaders(res, pathname)
 }
-Alias host -> its fixed target.. Cache-Control is set last so that no path rule from vercel.json can make the move stick. */
+
+/** Alias host -> its fixed target. Cache-Control is set last so that no path rule from vercel.json can make the move stick. */
 function aliasRedirect(location: string, pathname: string, status: string | undefined): Response {
   const permanent = status === '301'
   const res = withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers: { Location: location } }), pathname)
@@ -185,6 +189,7 @@ function aliasRedirect(location: string, pathname: string, status: string | unde
   res.headers.set('Cache-Control', permanent ? 'public, max-age=3600' : 'no-store')
   return res
 }
+
 /** Same request with another path and no validators: a 304 has no body to rewrite. */
 function bodyRequest(request: Request, pathname: string): Request {
   const url = new URL(request.url)
@@ -220,6 +225,7 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
   )
   return withVercelHeaders(page, requestedPath)
 }
+
 /** developers.vireek.com. Returns null for every other host and while the alias is switched off. */
 function handleDevelopersAlias(request: Request, env: Env): Response | null {
   const url = new URL(request.url)
@@ -237,6 +243,7 @@ function handleDevelopersAlias(request: Request, env: Env): Response | null {
   out.headers.set('Cache-Control', decision.location && permanent ? 'public, max-age=3600' : 'no-store')
   return out
 }
+
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
     // First: webhooks must not pass through redirects, rewrites or page headers.
@@ -274,9 +281,11 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const status =
         url.hostname === SECURITY_HOSTNAME ? env.SECURITY_REDIRECT_STATUS
         : url.hostname === BILLING_HOSTNAME ? env.BILLING_REDIRECT_STATUS
+        : url.hostname === AUTH_HOSTNAME ? env.AUTH_REDIRECT_STATUS
         : env.LEGAL_REDIRECT_STATUS
+      const permanent = status === '301'
       const headers = new Headers({ Location: decision.location })
-      if (url.hostname === BILLING_HOSTNAME) headers.set('X-Robots-Tag', 'noindex, nofollow')
+      if (url.hostname === BILLING_HOSTNAME || url.hostname === AUTH_HOSTNAME) headers.set('X-Robots-Tag', 'noindex, nofollow')
       if (!permanent) headers.set('Cache-Control', 'no-store')
       return withVercelHeaders(new Response(null, { status: permanent ? 301 : 302, headers }), url.pathname)
     }
