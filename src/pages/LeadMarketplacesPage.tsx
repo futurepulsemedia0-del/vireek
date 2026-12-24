@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { SkeletonCardList, FadeIn } from '@/components/Skeleton';
 import { exportToCsv } from '@/lib/csvExport';
 import { getWebhookUrl } from '@/lib/appOrigin';
+import { getWebhookUrl } from '@/lib/appOrigin';
 import {
   MARKETPLACES,
   SLA_SECONDS,
