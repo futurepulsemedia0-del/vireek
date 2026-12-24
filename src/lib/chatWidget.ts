@@ -2,7 +2,7 @@
  * Website Chat Widget — pure domain logic (no I/O, fully unit-tested).
  * The embed script (public/chat-widget.js) mirrors getWidgetStatus() — keep the two in sync.
  */
-
+import { loaderUrl } from './cdnRoutes';
 export type WidgetPosition = 'left' | 'right';
 export type WidgetTheme = 'light' | 'dark' | 'auto';
 export type HoursMode = 'always' | 'scheduled';
@@ -226,7 +226,7 @@ export function buildEmbedSnippet({ origin, publicKey, supabaseUrl, supabaseAnon
   return [
     '<!-- Vireek chat widget -->',
     '<script',
-    `  src="${esc(origin.replace(/\/$/, ''))}/chat-widget.js"`,
+    `  src="${esc(loaderUrl(origin, '/chat-widget.js'))}"`,
     `  data-key="${esc(publicKey)}"`,
     `  data-api="${esc(supabaseUrl.replace(/\/$/, ''))}"`,
     `  data-anon="${esc(supabaseAnonKey)}"`,
