@@ -5,6 +5,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Card } from '@/components/ui/Card';
+import { getScriptOrigin } from '@/lib/appOrigin';
 import {
   FIELD_LABELS,
   LIMITS,
@@ -175,7 +176,7 @@ export function DynamicNumbersPage() {
 
   const snippet = useMemo(
     () => settings ? buildSnippet({
-      origin: typeof window !== 'undefined' ? window.location.origin : '',
+      origin: getScriptOrigin(),
       publicKey: settings.public_key,
       supabaseUrl: (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '',
       supabaseAnonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '',
