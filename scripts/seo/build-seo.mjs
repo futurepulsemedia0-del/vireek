@@ -4,7 +4,7 @@
 import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { ROOT, SITE_URL, appRoutesManifest, canonicalFor, collectRoutes, robotsDisallowRules } from './routes.mjs';
+import { ROOT, SITE_URL, appRoutesManifest, canonicalFor, collectRoutes, isLegalHostEnabled, robotsDisallowRules } from './routes.mjs';
 
 const DIST = path.join(ROOT, 'dist');
 const fail = (msg) => {
@@ -52,7 +52,9 @@ const spaShell = path.join(DIST, '_spa.html');
 if (!existsSync(spaShell)) copyFileSync(indexHtml, spaShell);
 
 const routes = await collectRoutes();
-const main = routes.filter((r) => r.kind !== 'location');
+// With the legal host on, its pages are listed only in that host's own sitemap (still prerendered below).
+const movedToLegal = (r) => isLegalHostEnabled() && canonicalFor(r.path).startsWith('https://legal.');
+const main = routes.filter((r) => r.kind !== 'location' && !movedToLegal(r));
 const locations = routes.filter((r) => r.kind === 'location');
 if (main.length > 50000 || locations.length > 50000) fail('sitemap exceeds the 50,000 URL limit — split it.');
 
