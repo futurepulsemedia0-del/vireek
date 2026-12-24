@@ -1,0 +1,28 @@
+:root{color-scheme:light dark;--bg:#faf9f6;--fg:#1c1b19;--mut:#66635c;--line:#e4e1d9;--brand:#203AD8;--ok:#1f7a4d;--warn:#9a6700;--bad:#b42318;--live:#D6582A;--none:#d6d3cb}
+@media (prefers-color-scheme:dark){:root{--bg:#161719;--fg:#f1efea;--mut:#a5a29a;--line:#303236;--brand:#8c9bff;--ok:#55c48a;--warn:#e0ac3c;--bad:#ff7b6e;--none:#3b3d42}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:760px;margin:auto;padding:20px}
+header,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+a{color:var(--brand)}
+a:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.2;margin:32px 0 4px;border-inline-start:6px solid var(--none);padding-inline-start:16px}
+h1[data-s=operational]{border-color:var(--ok)}h1[data-s=degraded]{border-color:var(--warn)}h1[data-s=outage]{border-color:var(--bad)}h1[data-s=maintenance]{border-color:var(--live)}
+h2{font-size:1.1rem;margin:40px 0 8px}
+p{margin:4px 0;overflow-wrap:anywhere}
+#meta,small{color:var(--mut)}
+article{border-top:1px solid var(--line);padding:16px 0}
+article h3{font-size:1rem;margin:0}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.operational{color:var(--ok)}.degraded{color:var(--warn)}.outage{color:var(--bad)}.maintenance{color:var(--live)}
+.bars{display:flex;gap:1px;height:28px;margin-top:8px}
+.bars i{flex:1;background:var(--none)}
+.bars i.operational{background:var(--ok)}.bars i.degraded{background:var(--warn)}.bars i.outage{background:var(--bad)}
+footer{border-top:1px solid var(--line);margin-top:48px}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+form[hidden]{display:none}
+input,button{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit}
+input{flex:1;min-width:220px}
+button{background:#203AD8;border-color:#203AD8;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+input:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
