@@ -7,6 +7,7 @@
 import vercel from '../vercel.json'
 import { decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
+import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
@@ -16,7 +17,7 @@ import { handlePlatform } from './platform'
 import { handleFiles } from './files'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
-interface Env {
+interface Env extends HooksEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
@@ -201,6 +202,9 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
+    // First: webhooks must not pass through redirects, rewrites or page headers.
+    const hooks = await handleHooks(request, baseEnv)
+    if (hooks) return hooks
     const files = await handleFiles(request, baseEnv)
     if (files) return files
     const cdn = await handleCdn(request, baseEnv.ENABLED_HOSTS, (r) => route(r, baseEnv), withVercelHeaders)
