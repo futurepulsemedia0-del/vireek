@@ -284,6 +284,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
         : url.hostname === AUTH_HOSTNAME ? env.AUTH_REDIRECT_STATUS
         : env.LEGAL_REDIRECT_STATUS
       const permanent = status === '301'
+      const permanent = status === '301'
       const headers = new Headers({ Location: decision.location })
       if (url.hostname === BILLING_HOSTNAME || url.hostname === AUTH_HOSTNAME) headers.set('X-Robots-Tag', 'noindex, nofollow')
       if (!permanent) headers.set('Cache-Control', 'no-store')
