@@ -1,5 +1,7 @@
 # Email deliverability checklist (SPF / DKIM / DMARC)
 
+Moving the From address to `mail.vireek.com` is staged per stream: follow [MAIL_SUBDOMAIN.md](MAIL_SUBDOMAIN.md).
+
 Vireek sends transactional mail through Resend (`_shared/notify/deliver.ts`, secrets `RESEND_API_KEY`, `RESEND_FROM_EMAIL`).
 Do these once per sending domain. **None of this can be verified from the repository** — it lives in your DNS and Resend dashboard.
 
@@ -12,7 +14,7 @@ Do these once per sending domain. **None of this can be verified from the reposi
 - [ ] Wait for "Verified" in Resend before changing `RESEND_FROM_EMAIL`.
 
 ## 2. DMARC
-- [ ] `_dmarc.<domain>` `TXT`: start with `v=DMARC1; p=none; rua=mailto:dmarc@<your-domain>; adkim=s; aspf=s`.
+- [ ] `_dmarc.<domain>` `TXT`: start with `v=DMARC1; p=none; rua=mailto:dmarc@<your-domain>; adkim=s; aspf=r`. Keep `aspf=r`: a return-path on a subdomain of the From domain fails strict SPF alignment.
 - [ ] Review the aggregate reports for 2–4 weeks; every legitimate sender must pass SPF **or** DKIM *aligned* with the From domain.
 - [ ] Move to `p=quarantine`, then `p=reject` once reports are clean.
 
