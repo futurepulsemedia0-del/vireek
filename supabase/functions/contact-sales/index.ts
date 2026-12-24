@@ -9,6 +9,7 @@
 // Deploy: supabase functions deploy contact-sales
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
@@ -60,7 +61,7 @@ async function notifySales(lead: {
     .map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v)}</td></tr>`)
     .join("")}</table>`;
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("contact-sales", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
