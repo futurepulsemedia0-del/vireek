@@ -16,7 +16,7 @@ import {
   buildMonthlyStatementPdf, buildSnapshot, canonicalJson, dueMonths, formatMoneyPlain, isSnapshot, statementFilename, type ConfirmationTotals, type StatementSnapshot,
 } from "../_shared/results-plan/monthlyStatement.ts";
 import type { StatementLine } from "../_shared/results-plan/statement.ts";
-
+import { mailFetch } from "../_shared/mail/sender.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -113,7 +113,7 @@ async function sendMail(to: string, subject: string, html: string, text: string,
   if (!apiKey) return { ok: false, error: "Email isn't configured yet (missing RESEND_API_KEY)." };
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("results-plan", "https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [to], subject, html, text, attachments: [{ filename, content: toBase64(pdf) }] }),
     });
