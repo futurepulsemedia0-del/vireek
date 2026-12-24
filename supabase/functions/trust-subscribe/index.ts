@@ -14,6 +14,7 @@ import { corsHeaders, json, readJson } from "../_shared/trust/http.ts";
 import { adminClient } from "../_shared/trust/vault.ts";
 import { escapeHtml } from "../../../src/lib/trustPack/notices.ts";
 import { isUuid } from "../../../src/lib/trustPack/regions.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const RESEND_COOLDOWN_MS = 10 * 60_000;
@@ -22,7 +23,7 @@ async function sendEmail(to: string, subject: string, html: string, text: string
   const key = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("RESEND_FROM_EMAIL");
   if (!key || !from) return false;
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("trust-subscribe", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to, subject, html, text }),
