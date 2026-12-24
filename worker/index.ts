@@ -10,6 +10,7 @@ import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
+import { handleCdn } from './cdn'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { handleFiles } from './files'
@@ -202,6 +203,8 @@ export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
     const files = await handleFiles(request, baseEnv)
     if (files) return files
+    const cdn = await handleCdn(request, baseEnv.ENABLED_HOSTS, (r) => route(r, baseEnv), withVercelHeaders)
+    if (cdn) return cdn
     const sandbox = await handleSandbox(request, baseEnv, (r) => route(r, baseEnv), withVercelHeaders)
     if (sandbox) return sandbox
     const env = withSandboxSitemap(request, baseEnv)
