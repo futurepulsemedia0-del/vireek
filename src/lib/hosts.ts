@@ -6,6 +6,7 @@
 import { TRUST_HOSTNAME, decideApexForTrust, decideTrustHost, type TrustDecision } from './trustRoutes.ts';
 import { LEGAL_HOST, LEGAL_HUB_PATH, LEGAL_PATHS, isLegalPath, legalUrl, stripTrailingSlash } from './legalRoutes.ts';
 import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type CareersDecision } from './careersRoutes.ts';
+import { FILES_HOST } from './filesHost.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -14,7 +15,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -39,6 +40,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'sandbox', hostname: `sandbox.${PUBLIC_HOST}`, noindex: false },
   // Rules in ./careersRoutes.ts.
   { id: 'careers', hostname: CAREERS_HOSTNAME, noindex: false },
+  // Storage pass-through in worker/files.ts; this entry covers root, robots.txt and icons.
+  { id: 'files', hostname: FILES_HOST, noindex: true, infrastructure: true },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
