@@ -34,14 +34,14 @@ export interface FilesLinkContext {
   readonly hostname: string;
 }
 
-/** The same object on files.vireek.com, or the input unchanged. */
-export function toFilesUrl(url: string, ctx: FilesLinkContext): string {
+/** The same object on files.vireek.com, or the input unchanged. Signed links only unless "public" is asked for. */
+export function toFilesUrl(url: string, ctx: FilesLinkContext, kind: 'sign' | 'public' = 'sign'): string {
   if (!ctx.enabled || !ctx.supabaseUrl || !APP_HOSTNAMES.has(ctx.hostname.toLowerCase())) return url;
   try {
     const source = new URL(url);
     if (source.origin !== new URL(ctx.supabaseUrl).origin) return url;
-    // Signed links only: public URLs are stored in the database by some callers and must not change.
-    if (filesObjectKind(source.pathname) !== 'sign') return url;
+    // "public" is opt-in: some callers store public URLs in the database and those must not change.
+    if (filesObjectKind(source.pathname) !== kind) return url;
     return `${FILES_ORIGIN}${source.pathname}${source.search}`;
   } catch {
     return url;
