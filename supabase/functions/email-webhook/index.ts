@@ -1,20 +1,30 @@
-// Inbound email webhook for the Unified Communications Inbox's Email
-// channel. Point your inbound-email provider (Resend Inbound, Postmark
-// Inbound Webhook, or SendGrid Inbound Parse) at this function's URL.
+// Inbound mail for the tenant aliases "<profiles.inbound_email_token>[+tag]@<INBOUND_EMAIL_DOMAIN>".
 //
-// NOT LIVE-VERIFIED: the three providers above do NOT share one payload
-// shape. This function expects the already-normalized shape below —
-// { to, from, from_name?, subject?, text?, html? } — so add a ~5-line
-// adapter at the top of the try block that reads your chosen provider's
-// actual webhook body and maps it to this shape. Verify field names
-// against that provider's current docs before going live.
+// Two accepted senders, both at the same URL:
+//   1. Resend Inbound (email.received), authenticated by its Svix signature
+//      (RESEND_INBOUND_WEBHOOK_SECRET). The body is fetched with RESEND_API_KEY.
+//   2. A custom relay posting { to, from, from_name?, subject?, text?, html?, headers?, message_id? }
+//      with EMAIL_WEBHOOK_SECRET as ?secret= or the x-webhook-secret header.
 //
-// Routing: "to" must be the tenant's inbound alias,
-// "<profiles.inbound_email_token>@<INBOUND_EMAIL_DOMAIN>" — that's how a
-// reply gets matched back to the right business.
+// A failed delivery answers 5xx so the sender retries; retries are deduplicated per message and tenant.
+// Setup (MX, secrets, rollback): docs/inbound-email.md
+//
+// Deploy: supabase functions deploy email-webhook --no-verify-jwt
 
-import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 import { checkSharedSecret } from "../_shared/http/core.ts";
+import { guardPublic } from "../_shared/http/publicGuardDeno.ts";
+import { dbWebhookEventStore, runOnce, sha256Hex } from "../_shared/http/webhookGuard.ts";
+import { verifySvix } from "../_shared/email-campaigns/svix.ts";
+import {
+  type AliasTarget,
+  fetchReceivedEmail,
+  fromRelayPayload,
+  fromResend,
+  type InboundEmail,
+  MAX_BODY_BYTES,
+  selectAliases,
+} from "../_shared/inbound-email/core.ts";
 import { runAutoReplyInBackground } from "../_shared/autoReply/runtime.ts";
 import { handleMarketplaceEmail } from "../_shared/lead-marketplace/emailEntry.ts";
 import { createDeps } from "../_shared/lead-marketplace/runtime.ts";
@@ -27,46 +37,15 @@ function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
-Deno.serve(async (req: Request) => {
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-   if (!checkSharedSecret(Deno.env.get("EMAIL_WEBHOOK_SECRET"), new URL(req.url).searchParams.get("secret"))) {
-    return json({ error: "Unauthorized" }, 401);
-  }
+/** Stores one message for one tenant. Throws only while nothing user-visible has been written. */
+async function deliver(admin: SupabaseClient, mail: InboundEmail, ownerId: string, localPart: string): Promise<Response> {
+    const { from, fromName, subject, text, html } = mail;
+    const profile = { id: ownerId };
 
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { persistSession: false } },
-  );
-
-  try {
-    // ---- provider adapter goes here; see file header ----
-    const payload = await req.json();
-    const to = String(payload.to ?? "").toLowerCase().trim();
-    const from = String(payload.from ?? "").toLowerCase().trim();
-    const fromName = payload.from_name ? String(payload.from_name) : null;
-    const subject = payload.subject ? String(payload.subject) : null;
-    const text = String(payload.text ?? "");
-    const html = payload.html ? String(payload.html) : null;
-    // ---- end provider adapter ----
-
-    const localPart = to.split("@")[0] ?? "";
-    const token = localPart.split("+")[0];
-    if (!token || !from) return json({ received: true });
-
-    const { data: profile } = await admin
-      .from("profiles")
-      .select("id")
-      .eq("inbound_email_token", token)
-      .maybeSingle();
-
-    if (!profile) {
-    const { data: es } = await admin.from("email_settings").select("inbound_enabled").eq("user_id", profile.id).maybeSingle();
+    const { data: es, error: esError } = await admin.from("email_settings").select("inbound_enabled").eq("user_id", profile.id).maybeSingle();
+    if (esError) throw new Error(`email_settings lookup failed: ${esError.message}`);
     if (es && es.inbound_enabled === false) {
-      console.error(JSON.stringify({ event: "email_webhook_inbound_disabled", to }));
-      return json({ received: true });
-    }
-      console.error(JSON.stringify({ event: "email_webhook_unknown_alias", to }));
+      console.warn(JSON.stringify({ event: "email_webhook_inbound_disabled", ownerId }));
       return json({ received: true });
     }
 
@@ -104,39 +83,141 @@ Deno.serve(async (req: Request) => {
       receivedAtMs: Date.now(),
     });
     if (marketplace.handled) return json({ received: true });
-    const { data: conversation } = await admin
+    const { data: conversation, error: conversationError } = await admin
       .from("email_conversations")
       .upsert(
-        { user_id: profile.id, customer_email: from, customer_name: fromName, subject, unread: true, last_message_at: new Date().toISOString() },
+        // customer_name only when known, so a nameless reply never erases a stored name.
+        { user_id: profile.id, customer_email: from, ...(fromName ? { customer_name: fromName } : {}), subject, unread: true, last_message_at: new Date().toISOString() },
         { onConflict: "user_id,customer_email" },
       )
       .select("id")
       .single();
 
-    if (!conversation) throw new Error("Failed to upsert email_conversations");
+    if (conversationError || !conversation) throw new Error("Failed to upsert email_conversations");
 
-    const { data: inboundMsg } = await admin.from("email_messages").insert({
+    const { data: inboundMsg, error: messageError } = await admin.from("email_messages").insert({
       conversation_id: conversation.id,
       direction: "inbound",
       subject,
       body_text: text || "(no text content)",
       body_html: html,
     }).select("id").single();
+    if (messageError || !inboundMsg) throw new Error("Failed to insert email_messages");
 
-    await recordLanguageFromMessage(admin, profile.id, { email: from }, text);
-    const ownDomain = Deno.env.get("INBOUND_EMAIL_DOMAIN");
-    if (inboundMsg && !(ownDomain && from.endsWith(`@${ownDomain.toLowerCase()}`))) {
-      await runAutoReplyInBackground(admin, {
-        userId: profile.id, channel: "email", conversationId: conversation.id,
-        inboundMessageId: inboundMsg.id, text, subject, senderAddress: from,
-        headers: payload.headers && typeof payload.headers === "object" ? payload.headers : null,
-        customerLabel: fromName || from,
-      });
+    // The message is stored: nothing below may fail the request, or a retry would duplicate it.
+    try {
+      await recordLanguageFromMessage(admin, profile.id, { email: from }, text);
+      const ownDomain = Deno.env.get("INBOUND_EMAIL_DOMAIN")?.trim().toLowerCase();
+      // No auto-reply to our own aliases (loop) or to a sender that failed DMARC (spoofed: backscatter).
+      if (mail.dmarc !== "fail" && !(ownDomain && from.endsWith(`@${ownDomain}`))) {
+        await runAutoReplyInBackground(admin, {
+          userId: profile.id, channel: "email", conversationId: conversation.id,
+          inboundMessageId: inboundMsg.id, text, subject, senderAddress: from,
+          headers: mail.headers,
+          customerLabel: fromName || from,
+        });
+      }
+    } catch (e) {
+      console.error(JSON.stringify({ event: "email_webhook_followup_failed", error: e instanceof Error ? e.message : String(e) }));
     }
 
     return json({ received: true });
+}
+
+/** Routes one message to every tenant alias among its recipients, exactly once per (dedupeKey, tenant). */
+async function route(admin: SupabaseClient, mail: InboundEmail, targets: AliasTarget[], dedupeKey: string | null): Promise<Response> {
+  if (!targets.length) {
+    console.warn(JSON.stringify({ event: "email_webhook_no_alias_recipient" }));
+    return json({ received: true });
+  }
+  let status = 200;
+  for (const { token, localPart } of targets) {
+    const { data: profile, error } = await admin.from("profiles").select("id").eq("inbound_email_token", token).maybeSingle();
+    if (error) throw new Error(`profile lookup failed: ${error.message}`);
+    if (!profile) {
+      // The token is a capability: never log it.
+      console.warn(JSON.stringify({ event: "email_webhook_unknown_alias" }));
+      continue;
+    }
+    const handle = () => deliver(admin, mail, profile.id, localPart);
+    const res = dedupeKey
+      ? await runOnce({ store: dbWebhookEventStore(admin), provider: "email-inbound", eventId: `${dedupeKey}:${profile.id}` }, handle)
+      : await handle();
+    if (res.status >= 400) status = Math.max(status, res.status);
+  }
+  return status === 200 ? json({ received: true }) : json({ error: "Delivery incomplete" }, status);
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (Number(req.headers.get("content-length") ?? "0") > MAX_BODY_BYTES) return json({ error: "Payload too large" }, 413);
+
+  // Only failed authentication is rate limited, so real mail is never throttled.
+  const unauthorized = async () =>
+    (await guardPublic(req, { endpoint: "email-webhook-auth", limit: 30, windowSeconds: 60, failClosed: false })) ??
+      json({ error: "Unauthorized" }, 401);
+
+  const svixId = req.headers.get("svix-id");
+  if (!svixId) {
+    const provided = req.headers.get("x-webhook-secret") ?? new URL(req.url).searchParams.get("secret");
+    if (!checkSharedSecret(Deno.env.get("EMAIL_WEBHOOK_SECRET"), provided)) return await unauthorized();
+  }
+
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: "Payload too large" }, 413);
+
+    if (svixId) {
+      const secret = Deno.env.get("RESEND_INBOUND_WEBHOOK_SECRET");
+      const authentic = !!secret && await verifySvix(
+        secret,
+        { id: svixId, timestamp: req.headers.get("svix-timestamp"), signature: req.headers.get("svix-signature") },
+        raw,
+      );
+      if (!authentic) return await unauthorized();
+    }
+
+    let payload: { type?: unknown; data?: { email_id?: unknown }; message_id?: unknown };
+    try {
+      payload = JSON.parse(raw);
+    } catch {
+      return json({ error: "Invalid JSON" }, 400);
+    }
+    if (!payload || typeof payload !== "object") return json({ error: "Invalid JSON" }, 400);
+
+    const domain = Deno.env.get("INBOUND_EMAIL_DOMAIN")?.trim().toLowerCase();
+    let mail: InboundEmail | null;
+    let dedupeKey: string | null = null;
+
+    if (svixId) {
+      if (payload.type !== "email.received") return json({ received: true });
+      const apiKey = Deno.env.get("RESEND_API_KEY");
+      if (!domain || !apiKey) {
+        console.error(JSON.stringify({ event: "email_webhook_not_configured" }));
+        return json({ error: "Inbound email is not configured" }, 503);
+      }
+      const emailId = String(payload.data?.email_id ?? "");
+      // Do not spend an API call on mail that is not addressed to the inbound domain.
+      const preview = fromResend(payload.data, {});
+      if (preview && !selectAliases(preview.recipients, domain).length) return json({ received: true });
+      mail = fromResend(payload.data, await fetchReceivedEmail(emailId, apiKey));
+      dedupeKey = `resend:${emailId}`;
+    } else {
+      mail = fromRelayPayload(payload);
+      const messageId = typeof payload.message_id === "string" ? payload.message_id.trim() : "";
+      if (messageId) dedupeKey = `relay:${await sha256Hex(messageId)}`;
+    }
+
+    if (!mail) return json({ received: true });
+
+    const admin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      { auth: { persistSession: false } },
+    );
+    return await route(admin, mail, selectAliases(mail.recipients, domain), dedupeKey);
   } catch (error) {
     console.error(JSON.stringify({ event: "email_webhook_failed", error: error instanceof Error ? error.message : String(error) }));
-    return json({ received: true });
+    return json({ error: "Temporary failure" }, 500);
   }
 });
