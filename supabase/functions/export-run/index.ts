@@ -41,6 +41,7 @@ import { readGateStatus } from "../_shared/privacy/readLog.ts";
 import { applyToRows } from "../_shared/dlp/scanner.ts";
 import { describeFindings } from "../_shared/dlp/policy.ts";
 import { loadDlpPolicy, recordDlpEvent } from "../_shared/dlp/store.ts";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
@@ -390,7 +391,7 @@ Deno.serve(async (req: Request) => {
       .eq("id", job.id);
     await audit(caller, ownerId, "export_downloaded", job.id);
 
-    return json({ url: signed.signedUrl, file_name: fileName, expires_in: SIGNED_URL_TTL_SECONDS });
+    return json({ url: brandFileUrl(signed.signedUrl, req), file_name: fileName, expires_in: SIGNED_URL_TTL_SECONDS });
   }
 
   return json({ error: 'Unknown action. Use "create", "download" or "delete".' }, 400);
