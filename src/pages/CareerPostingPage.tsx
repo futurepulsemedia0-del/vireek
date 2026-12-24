@@ -35,6 +35,7 @@ import {
   type JobPosting,
 } from '@/lib/careers';
 import { fetchOpenPostingBySlug, submitApplication } from '@/lib/careersApi';
+import { careersHref } from '@/lib/careersHost';
 
 type LoadState = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -138,7 +139,7 @@ function ApplicationForm({ slug, roleTitle }: { slug: string; roleTitle: string 
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
           Thanks for applying for {roleTitle}. We read every application ourselves and will reply by email.
         </p>
-        <Link to="/careers" className="mt-6 inline-block">
+        <Link to={careersHref('/careers')} className="mt-6 inline-block">
           <Button variant="secondary" size="sm">
             See other roles
           </Button>
@@ -365,7 +366,7 @@ export function CareerPostingPage() {
       <main className="min-h-screen bg-bg-primary px-6 pb-24 pt-28">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <BackButton fallback="/careers" label="All roles" />
+            <BackButton fallback={careersHref('/careers')} label="All roles" />
           </div>
 
           {state === 'loading' && (
@@ -395,7 +396,7 @@ export function CareerPostingPage() {
               icon={Briefcase}
               title="This role isn't open anymore"
               description="The position may have been filled or taken down. Take a look at what we're hiring for right now."
-              action={{ label: 'See open roles', onClick: () => navigate('/careers') }}
+              action={{ label: 'See open roles', onClick: () => navigate(careersHref('/careers')) }}
             />
           )}
 
