@@ -63,7 +63,7 @@ const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 const env = (k: string) => Deno.env.get(k) ?? "";
-const siteUrl = () => (env("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
+const siteUrl = () => ((env("APP_URL") || env("SITE_URL")) || "https://vireek.com").replace(/\/$/, "");
 const redirectUri = () => `${env("SUPABASE_URL")}/functions/v1/chat-integrations`;
 const isProvider = (v: unknown): v is ChatProvider => v === "slack" || v === "teams";
 
