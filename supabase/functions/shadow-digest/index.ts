@@ -13,6 +13,7 @@ import { timingSafeEqualStr } from "../_shared/voice-hardening/webhookAuth.ts";
 import { computeReportPayload, loadBusinessCtx, type TrialRow } from "../_shared/shadow/runtime.ts";
 import { DIGEST_MAX_ATTEMPTS } from "../_shared/shadow/digest.ts";
 import { runDigest, type DigestPorts, type DigestTrial } from "../_shared/shadow/digestRun.ts";
+import { mailFetch } from "../_shared/mail/sender.ts";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey, X-Shadow-Cron-Secret" };
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
@@ -22,7 +23,7 @@ async function sendMail(to: string, subject: string, html: string, text: string)
   if (!apiKey) return { ok: false, error: "missing RESEND_API_KEY" };
   const from = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await mailFetch("shadow-digest", "https://api.resend.com/emails", {
       method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: [to], subject, html, text }),
     });
