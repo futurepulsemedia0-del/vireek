@@ -13,7 +13,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isValidPackage, referenceEmail, splitName } from "../_shared/talent-network/engine.ts";
-
+import { mailFetch } from "../_shared/mail/sender.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -54,7 +54,7 @@ async function sendReference(admin: ReturnType<typeof createClient>, userId: str
   const t = data as { token: string; referee_email: string; referee_name: string; worker_name: string };
 
   const mail = referenceEmail({ refereeName: t.referee_name, workerName: t.worker_name, url: `${site}/talent/reference/${t.token}` });
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("talent-network", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from, to: [t.referee_email], subject: mail.subject, html: mail.html, text: mail.text }),
