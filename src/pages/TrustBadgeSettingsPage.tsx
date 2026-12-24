@@ -14,6 +14,7 @@ import {
   addBadgeDomain, fetchLoaderSri, friendlyBadgeError, getBadgeState, removeBadgeDomain, saveBadgeSettings, verifyBadgeDomain,
   type BadgeState,
 } from '@/lib/trustBadge/api';
+import { getScriptOrigin } from '@/lib/appOrigin';
 
 const LABEL = 'Trust Badge';
 const LIVE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -115,7 +116,8 @@ export function TrustBadgeSettingsPage() {
   const save = (patch: Parameters<typeof saveBadgeSettings>[0], key = 'save') => run(key, async () => { apply(await saveBadgeSettings(patch)); toast('Saved', 'success'); });
 
   const origin = typeof window !== 'undefined' ? window.location.origin : 'https://vireek.com';
-  const snippetOpts = { origin, slug: state?.settings.public_slug ?? '', variant, theme, size, palette, lang, sri } as const;
+  const scriptOrigin = getScriptOrigin();
+  const snippetOpts = { origin: scriptOrigin, slug: state?.settings.public_slug ?? '', variant, theme, size, palette, lang, sri } as const;
   const snippet = useMemo(() => (platform === 'react' ? buildReactSnippet(snippetOpts) : buildScriptSnippet(snippetOpts)), [platform, snippetOpts.slug, variant, theme, size, palette, lang, sri, origin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!canManage) {
@@ -240,7 +242,7 @@ export function TrustBadgeSettingsPage() {
           <div className="flex items-center gap-2"><CopyBtn value={snippet} label="install code" />{!sri && <span className="text-xs text-text-secondary">Integrity hash unavailable; snippet works without it.</span>}</div>
           {platform !== 'react' ? <ol className="list-decimal space-y-1 pl-5 text-sm text-text-secondary">{STEPS[platform].map((t) => <li key={t}>{t}</li>)}</ol>
             : <p className="text-sm text-text-secondary">Render <code>{'<VireekBadge />'}</code> where the badge should appear. Server-rendered frameworks: it mounts on the client only.</p>}
-          <p className="text-xs text-text-secondary">Strict Content-Security-Policy on your site? Allow <code>{origin}</code> in script-src and connect-src. Need to wait for cookie consent? Add <code>data-consent="wait"</code> and call <code>window.dispatchEvent(new Event('vireek-badge-consent'))</code> after consent.</p>
+          <p className="text-xs text-text-secondary">Strict Content-Security-Policy on your site? Allow <code>{scriptOrigin}</code> in script-src and connect-src. Need to wait for cookie consent? Add <code>data-consent="wait"</code> and call <code>window.dispatchEvent(new Event('vireek-badge-consent'))</code> after consent.</p>
         </Card>
       </div>
 
