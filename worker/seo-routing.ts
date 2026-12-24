@@ -1,8 +1,10 @@
 // Pure, dependency-free routing helpers for worker/index.ts (unit-tested in scripts/seo/worker-routing.test.mjs).
 // Kept free of Cloudflare types so it can run under plain Node.
 
-export const APEX_HOST = 'vireek.com'
-export const WWW_HOST = `www.${APEX_HOST}`
+import { PUBLIC_HOST, WWW_HOST } from '../src/lib/hosts.ts'
+
+export const APEX_HOST = PUBLIC_HOST
+export { WWW_HOST }
 
 /** www.vireek.com -> https://vireek.com (same path + query). Returns null when no redirect is needed. */
 export function wwwRedirect(url: URL): string | null {
