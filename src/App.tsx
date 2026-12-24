@@ -741,6 +741,7 @@ const StaffPentestProgramPage = lazy(() => import('@/pages/admin/StaffPentestPro
 const StaffVoiceObservabilityPage = lazy(() => import('@/pages/admin/StaffVoiceObservabilityPage').then((m) => ({ default: m.StaffVoiceObservabilityPage })));
 const OfflinePage = lazy(() => import('@/pages/OfflinePage').then((m) => ({ default: m.OfflinePage })));
 import { StatusHostRedirect } from '@/components/status/StatusHostRedirect';
+import { PlatformHome, PlatformRedirect } from '@/components/platform/PlatformGate';
 const StatusUnsubscribePage = lazy(() => import('@/pages/StatusUnsubscribePage').then((m) => ({ default: m.StatusUnsubscribePage })));
 const CaseStudiesPage = lazy(() => import('@/pages/CaseStudiesPage').then((m) => ({ default: m.CaseStudiesPage })));
 const ChangelogPage = lazy(() => import('@/pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })));
@@ -904,6 +905,7 @@ function AppRoutes() {
     <DashboardShellSwitch enabled={shellOn} fallback={<RouteLoadingFallback />}>
     <Suspense fallback={<RouteLoadingFallback />}>
       <GoogleOneTap />
+      <PlatformRedirect />
       <Routes>
         {LoadingDemo && <Route path="/dev/loading" element={<Suspense fallback={<RouteFallback />}><LoadingDemo /></Suspense>} />}
         {DesignSystemPage && <Route path="/dev/design-system" element={<Suspense fallback={<RouteFallback />}><DesignSystemPage /></Suspense>} />}
@@ -911,7 +913,7 @@ function AppRoutes() {
         {DocumentsGalleryPage && <Route path="/dev/documents" element={<Suspense fallback={<RouteFallback />}><DocumentsGalleryPage /></Suspense>} />}
         {TokensPreview && <Route path="/dev/tokens" element={<Suspense fallback={<RouteFallback />}><TokensPreview /></Suspense>} />}
        {InterpreterPlayground && <Route path="/dev/interpreter" element={<Suspense fallback={<RouteFallback />}><InterpreterPlayground /></Suspense>} />}
-        <Route path="/" element={<HomeTargetGate><HomePage /></HomeTargetGate>} />
+        element={<PlatformHome fallback={<HomeTargetGate><HomePage /></HomeTargetGate>}><DevelopersPage /></PlatformHome>}
         <Route path="/login" element={<LoginPage />} />
         {/*
           /forgot-password and /reset-password are intentionally plain,
