@@ -11,6 +11,8 @@
 // status strings are mapped defensively below, but re-check
 // https://resend.com/docs/api-reference/domains before going live.
 
+import { PUBLIC_HOST } from "../../../../src/lib/hosts.ts";
+
 export type DomainStatus = "not_started" | "pending" | "verified" | "failed";
 export type RecordStatus = "verified" | "pending" | "failed" | "not_started";
 
@@ -40,8 +42,14 @@ const LOCAL_PART_RE = /^[a-z0-9](?:[a-z0-9._-]{0,62}[a-z0-9])?$/;
 // Domains a tenant must never claim as their sender domain.
 const BLOCKED_DOMAINS = new Set([
   "gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com", "icloud.com",
-  "aol.com", "proton.me", "protonmail.com", "resend.dev", "vireek.com",
+  "aol.com", "proton.me", "protonmail.com", "resend.dev",
 ]);
+
+/** vireek.com and every subdomain (mail.vireek.com, ...) send platform mail: never claimable by a tenant. */
+export const isPlatformDomain = (domain: string): boolean => {
+  const d = domain.trim().toLowerCase().replace(/\.$/, "");
+  return d === PUBLIC_HOST || d.endsWith(`.${PUBLIC_HOST}`);
+};
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_RE.test(value.trim());
