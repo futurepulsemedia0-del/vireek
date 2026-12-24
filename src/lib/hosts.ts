@@ -6,19 +6,28 @@
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
+/** Sends transactional mail (DNS records only). Not a website: see docs/MAIL_SUBDOMAIN.md. */
+export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail'; 
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
   readonly hostname: string;
   /** Every response from this host carries X-Robots-Tag and no sitemap is served. */
   readonly noindex: boolean;
+  /** No pages: only the root redirect, robots.txt and a fixed list of files are answered. */
+  readonly infrastructure?: boolean;
 }
 
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'app', hostname: APP_HOST, noindex: true },
+  { id: 'mail', hostname: MAIL_HOST, noindex: true, infrastructure: true },
+];
+
+/** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
+const INFRA_FILES: readonly string[] = ['/favicon.ico', '/favicon.svg', '/favicon-96x96.png', '/.well-known/security.txt'];
   // Served by its own static deployment (wrangler.status.jsonc). Enabling it only moves the old /status URLs.
   { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
   { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
@@ -90,6 +99,12 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   // Crawlers must be allowed to fetch pages, otherwise they never see the noindex header.
   if (pathname === '/robots.txt') return { action: 'robots', body: 'User-agent: *\nAllow: /\n' };
   if (/^\/sitemap[\w-]*\.xml$/.test(pathname)) return { action: 'not-found' };
+  if (host.infrastructure) {
+    if (!isRead) return { action: 'not-found' };
+    // The query is dropped on purpose: nothing a mail link carries should be forwarded from here.
+    if (pathname === '/') return { action: 'redirect', location: `https://${PUBLIC_HOST}/` };
+    return INFRA_FILES.includes(pathname) ? { action: 'serve', noindex: host.noindex } : { action: 'not-found' };
+  }
   if (isRead && pathname === '/') return { action: 'redirect', location: `${url.origin}/dashboard${search}` };
   if (isAppHostPath(pathname)) return { action: 'serve', noindex: host.noindex };
   // A redirected POST would silently become a GET, so writes are refused instead.
