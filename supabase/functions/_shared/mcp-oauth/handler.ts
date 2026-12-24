@@ -30,14 +30,21 @@ const hex16 = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map((
 
 export interface RpcClient { rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: { code?: string; message?: string } | null }> }
 
-export async function handleOAuthRequest(req: Request, deps: { admin: RpcClient; siteUrl: string }): Promise<Response> {
+const CONSENT_ORIGINS = new Set(['https://vireek.com', 'https://app.vireek.com']);
+/** Exact allowlist: a bad or missing value falls back to the issuer, never to an arbitrary host. */
+export function consentOrigin(configured: string | undefined, issuer: string): string {
+  const value = (configured ?? '').trim().replace(/\/$/, '');
+  return CONSENT_ORIGINS.has(value) ? value : issuer;
+}
+
+export async function handleOAuthRequest(req: Request, deps: { admin: RpcClient; siteUrl: string; authorizeOrigin?: string }): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const { admin, siteUrl } = deps;
   const path = new URL(req.url).pathname.replace(/^\/(functions\/v1\/)?mcp-oauth/, "").replace(/\/+$/, "") || "/";
 
   if (req.method === "GET" && path === "/metadata") {
     return json(authorizationServerMetadata({
-      issuer: siteUrl, authorizationEndpoint: `${siteUrl}/oauth/authorize`, tokenEndpoint: `${siteUrl}/oauth/token`,
+      issuer: siteUrl, authorizationEndpoint: `${consentOrigin(deps.authorizeOrigin, siteUrl)}/oauth/authorize`, tokenEndpoint: `${siteUrl}/oauth/token`,
       registrationEndpoint: `${siteUrl}/oauth/register`, revocationEndpoint: `${siteUrl}/oauth/revoke`,
     }), 200, { "Cache-Control": "public, max-age=300" });
   }
