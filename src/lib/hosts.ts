@@ -9,6 +9,7 @@ import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type Careers
 import { HOOKS_HOSTNAME } from './hooksRoutes.ts';
 import { CDN_HOSTNAME } from './cdnRoutes.ts';
 import { FILES_HOST } from './filesHost.ts';
+import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
 
@@ -24,7 +25,7 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -69,6 +70,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'security', hostname: SECURITY_HOSTNAME, noindex: false },
   // Alias of the billing screens on the app host (rules in ./billingRoutes.ts). Needs 'app' too.
   { id: 'billing', hostname: BILLING_HOSTNAME, noindex: true },
+  // Redirect-only alias of the app host's auth screens. Rules in ./authHost.ts; needs "app" to be enabled too.
+  { id: 'auth', hostname: AUTH_HOSTNAME, noindex: true },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -280,6 +283,9 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   // Crawlers must be allowed to fetch pages, otherwise they never see the noindex header.
   if (pathname === '/robots.txt') return { action: 'robots', body: 'User-agent: *\nAllow: /\n' };
   if (/^\/sitemap[\w-]*\.xml$/.test(pathname)) return { action: 'not-found' };
+  if (host.id === 'auth') {
+    return decideAuthHost(url, isRead, enabled.has('app') ? `https://${APP_HOST}` : null, INFRA_FILES);
+  }
   if (host.infrastructure) {
     if (!isRead) return { action: 'not-found' };
     // The query is dropped on purpose: nothing a mail link carries should be forwarded from here.
