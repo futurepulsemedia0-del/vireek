@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Code2, Copy, MessageCircle, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { getScriptOrigin } from '@/lib/appOrigin';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
 import { ChatWidgetPreview, type PreviewState, type PreviewTheme } from '@/components/chatWidget/ChatWidgetPreview';
@@ -149,7 +150,7 @@ export function ChatWidgetSettingsPage() {
   const snippet = useMemo(() => {
     if (!row) return '';
     return buildEmbedSnippet({
-      origin: window.location.origin,
+      origin: getScriptOrigin(),
       publicKey: row.public_key,
       supabaseUrl: (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '',
       supabaseAnonKey: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '',
