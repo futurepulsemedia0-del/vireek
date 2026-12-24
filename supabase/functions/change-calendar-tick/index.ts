@@ -15,7 +15,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { composeReminderEmail, REMINDER_KINDS, type ReminderItem } from "../../../src/lib/changeCalendar.ts";
-
+import { mailFetch } from "../_shared/mail/sender.ts";
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -30,7 +30,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 async function send(to: string, mail: { subject: string; html: string; text: string }): Promise<boolean> {
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await mailFetch("change-calendar", "https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${Deno.env.get("RESEND_API_KEY")}`, "Content-Type": "application/json" },
     body: JSON.stringify({ from: Deno.env.get("RESEND_FROM_EMAIL"), to, ...mail }),
