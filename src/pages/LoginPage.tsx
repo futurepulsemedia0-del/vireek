@@ -33,6 +33,7 @@ import { requestPhoneSignInCode, verifyPhoneSignInCode, type PhoneDestination } 
 import { PasskeyError, isConditionalUiAvailable, isPasskeySupported, signInWithPasskey } from '@/lib/passkeys';
 import { checkDeviceTrusted, registerTrustedDevice } from '@/lib/deviceTrust';
 import { consumePostAuthRedirect } from '@/lib/inviteRedirect';
+import { authHomePath } from '@/lib/partnersHost';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -228,7 +229,7 @@ export function LoginPage() {
         email: email.trim(),
         options: {
           shouldCreateUser: false,
-          emailRedirectTo: `${window.location.origin}/dashboard`,
+          emailRedirectTo: `${window.location.origin}${authHomePath()}`,
         },
       });
       if (error) throw error;
@@ -246,7 +247,7 @@ export function LoginPage() {
     try {
       const { error } = await supabase.auth.signInWithOtp({
         email: pendingEmail,
-        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}/dashboard` },
+        options: { shouldCreateUser: false, emailRedirectTo: `${window.location.origin}${authHomePath()}` },
       });
       if (error) return { success: false, error: error.message };
       return { success: true };
@@ -321,7 +322,7 @@ export function LoginPage() {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/dashboard` },
+        options: { redirectTo: `${window.location.origin}${authHomePath()}` },
       });
       if (error) throw error;
     } catch (err) {
