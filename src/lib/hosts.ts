@@ -5,6 +5,7 @@
 
 import { TRUST_HOSTNAME, decideApexForTrust, decideTrustHost, type TrustDecision } from './trustRoutes.ts';
 import { LEGAL_HOST, LEGAL_HUB_PATH, LEGAL_PATHS, isLegalPath, legalUrl, stripTrailingSlash } from './legalRoutes.ts';
+import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type CareersDecision } from './careersRoutes.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -13,7 +14,7 @@ export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -36,6 +37,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'partners', hostname: `partners.${PUBLIC_HOST}`, noindex: false },
   // Routed by worker/sandbox.ts (rules in ./sandboxRoutes.ts).
   { id: 'sandbox', hostname: `sandbox.${PUBLIC_HOST}`, noindex: false },
+  // Rules in ./careersRoutes.ts.
+  { id: 'careers', hostname: CAREERS_HOSTNAME, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -93,7 +96,8 @@ export type HostDecision =
   | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
-  | TrustDecision;
+  | TrustDecision
+  | CareersDecision;
 
 const STATUS_MOVES: Readonly<Record<string, string>> = { '/status': '/', '/status/unsubscribe': '/unsubscribe' };
 
@@ -171,6 +175,9 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
 
   const host = activeHost(url.hostname, enabled);
   if (!host) {
+    // Before trust: both can claim the apex /sitemap.xml, and the Worker strips each enabled move from it.
+    const careers = enabled.has('careers') && decideApexForCareers(url, isRead);
+    if (careers) return careers;
     const trust = enabled.has('trust') && decideApexForTrust(url, isRead);
     if (trust) return trust;
     // Old apex addresses move to the legal host. Writes are never redirected.
@@ -183,6 +190,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox') return { action: 'default' };
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
+  if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
 
   const { pathname, search } = url;
 
