@@ -8,6 +8,7 @@
 // DEPLOYMENT: supabase functions deploy job-summary-public --no-verify-jwt
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { brandFileUrl } from "../_shared/filesLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,7 +64,7 @@ Deno.serve(async (req: Request) => {
       const paths = (summary.photos ?? []).filter((p) => p.bucket === bucket).map((p) => p.path);
       if (paths.length === 0) continue;
       const { data } = await admin.storage.from(bucket).createSignedUrls(paths, TTL);
-      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(`${bucket}/${row.path}`, row.signedUrl);
+      for (const row of data ?? []) if (row.signedUrl && row.path) urls.set(`${bucket}/${row.path}`, brandFileUrl(row.signedUrl, req));
     }
     const photos = (summary.photos ?? [])
       .map((p) => ({ url: urls.get(`${p.bucket}/${p.path}`) ?? null, kind: p.kind, caption: p.caption }))
