@@ -12,6 +12,7 @@ import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
+import { handleFiles } from './files'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env {
@@ -199,6 +200,8 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
+    const files = await handleFiles(request, baseEnv)
+    if (files) return files
     const sandbox = await handleSandbox(request, baseEnv, (r) => route(r, baseEnv), withVercelHeaders)
     if (sandbox) return sandbox
     const env = withSandboxSitemap(request, baseEnv)
