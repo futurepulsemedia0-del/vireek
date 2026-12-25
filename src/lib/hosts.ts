@@ -30,8 +30,10 @@ export const CONSOLE_HOST = `console.${PUBLIC_HOST}`;
 export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
+/** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
+export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support' | 'integrations';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -76,6 +78,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'developers', hostname: DEVELOPERS_HOST, noindex: false },
   // Alias only (see decideAccountsHost).
   { id: 'accounts', hostname: ACCOUNTS_HOST, noindex: true },
+  // Alias only (see decideDocsHost). Needs 'platform' too.
+  { id: 'docs', hostname: DOCS_HOST, noindex: false },
   // Alias of trust.vireek.com/security, no pages of its own (rules in ./securityRoutes.ts). Needs 'trust' too.
   { id: 'security', hostname: SECURITY_HOSTNAME, noindex: false },
   // Alias of the billing screens on the app host (rules in ./billingRoutes.ts). Needs 'app' too.
@@ -333,6 +337,25 @@ function decideAccountsHost(url: URL, isRead: boolean, enabled: ReadonlySet<Opti
   if (!isRead || !enabled.has('app') || !ACCOUNTS_PATHS.includes(path)) return { action: 'alias', location: null };
   return { action: 'alias', location: `https://${APP_HOST}/dashboard/account${url.search}` };
 }
+/** Addresses that keep their own path on the platform host. Everything else lands under /docs. */
+const DOCS_SAME_PATHS: readonly string[] = [
+  '/sdks', '/developers/quickstarts', '/developers/api-basics', '/developers/api-reference',
+  '/developers/webhooks', '/developers/cli', '/developers/changelog',
+  '/robots.txt', '/sitemap.xml', '/favicon.ico', '/favicon.svg', '/.well-known/security.txt',
+];
+
+/** docs.vireek.com -> platform.vireek.com/docs. The destination origin is a constant: no open redirect. */
+function decideDocsHost(url: URL, isRead: boolean, enabled: ReadonlySet<OptionalHostId>): HostDecision {
+  if (!isRead || !enabled.has('platform')) return { action: 'alias', location: null };
+  const path = url.pathname.replace(/\/{2,}/g, '/').replace(/(.)\/$/, '$1');
+  if (path.startsWith('/.well-known/') && path !== '/.well-known/security.txt') return { action: 'alias', location: null };
+  let target = `/docs${path}`;
+  if (path === '/') target = '/docs';
+  else if (path === '/developers') target = '/';
+  else if (path === '/docs' || path.startsWith('/docs/') || DOCS_SAME_PATHS.includes(path)) target = path;
+  return { action: 'alias', location: `https://platform.${PUBLIC_HOST}${target}${url.search}` };
+}
+
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
@@ -363,6 +386,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
+  if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'integrations') return decideIntegrationsHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
