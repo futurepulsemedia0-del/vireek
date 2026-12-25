@@ -26,6 +26,7 @@ import { BootDismiss } from '@/components/loading/BootDismiss';
 import { initNativeRuntime } from '@/lib/native/lifecycle';
 import { RegionalProvider } from '@/contexts/RegionalContext';
 import { isNative } from '@/lib/native/platform';
+import { onSitesHost } from '@/lib/sitesHost';
 import { hideNativeSplash } from '@/lib/native/shell';
 import { initInstallPrompt } from '@/lib/pwa/installPrompt';
 import { initSentry } from '@/lib/sentry';
@@ -51,6 +52,9 @@ import './styles/print.css';
 
 const SupportAgent = lazy(() => import('@/components/support/SupportAgent').then((m) => ({ default: m.SupportAgent })));
 const LiveChatWidget = lazy(() => import('@/components/LiveChatWidget').then((m) => ({ default: m.LiveChatWidget })));
+const SitesApp = lazy(() => import('@/sites/SitesApp').then((m) => ({ default: m.SitesApp })));
+// The customer-page domain renders its own small app: see src/sites/SitesApp.tsx.
+const sitesDocument = onSitesHost();
 
 installBootWatchdog(); // launch safety net: stuck boot loader / blank #root → recovery panel with Reload
 installMotionRuntime(); // data-motion روی <html> (OS + Accessibility Center) + توقف انیمیشن‌ها در تب پنهان
@@ -59,12 +63,21 @@ initSentry();
 installChunkRecovery();
 installErrorBuffer();
 initNativeRuntime();
-initInstallPrompt(); // must run at boot: beforeinstallprompt fires only once, early
+if (!sitesDocument) initInstallPrompt(); // must run at boot: beforeinstallprompt fires only once, early
 
 // Register the push-notification service worker eagerly.
-if (!isNative()) registerServiceWorker();
+if (!isNative() && !sitesDocument) registerServiceWorker();
 
-createRoot(document.getElementById('root')!).render(
+const root = createRoot(document.getElementById('root')!);
+if (sitesDocument)
+  root.render(
+    <StrictMode>
+      <Suspense fallback={null}>
+        <SitesApp />
+      </Suspense>
+    </StrictMode>,
+  );
+else root.render(
   <StrictMode>
     <RootErrorBoundary>
       <DataRouterShell>
