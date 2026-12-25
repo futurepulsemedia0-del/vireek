@@ -87,8 +87,10 @@ export function ogUrlFor(canonicalOrPath: string): string {
   if (/^https?:\/\//i.test(canonicalOrPath)) {
     try {
       const u = new URL(canonicalOrPath);
-      if (u.host !== BRAND.domain && u.host !== `www.${BRAND.domain}`) return `${BRAND.siteUrl}${DEFAULT_OG_PATH}`;
-      pathname = u.pathname;
+      const support = u.host === `support.${BRAND.domain}`;
+      if (!support && u.host !== BRAND.domain && u.host !== `www.${BRAND.domain}`) return `${BRAND.siteUrl}${DEFAULT_OG_PATH}`;
+      // The help host serves /help/* at its root, so it shares those pages' OG images.
+      pathname = support ? `/help${u.pathname === '/' ? '' : u.pathname}` : u.pathname;
     } catch {
       return `${BRAND.siteUrl}${DEFAULT_OG_PATH}`;
     }
