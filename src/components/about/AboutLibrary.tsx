@@ -36,7 +36,7 @@ function Block({ block }: { block: DeepBlock }) {
     case 'table':
       return (
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={block.caption}>
-          <table className="w-full min-w-[32rem] border-collapse text-start text-sm">
+          <table className="w-full border-collapse text-start text-sm">
             <caption className="pb-3 text-start font-semibold text-text-primary">{block.caption}</caption>
             <thead>
               <tr>
