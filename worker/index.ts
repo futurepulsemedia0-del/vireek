@@ -16,6 +16,7 @@ import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
 import { handleCdn } from './cdn'
+import { handleMcp } from './mcp'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { handleFiles } from './files'
@@ -272,6 +273,8 @@ export default {
     if (files) return files
     const cdn = await handleCdn(request, baseEnv.ENABLED_HOSTS, (r) => route(r, baseEnv), withVercelHeaders)
     if (cdn) return cdn
+    const mcp = await handleMcp(request, baseEnv.ENABLED_HOSTS, (r) => route(r, baseEnv))
+    if (mcp) return mcp
     const sandbox = await handleSandbox(request, baseEnv, (r) => route(r, baseEnv), withVercelHeaders)
     if (sandbox) return sandbox
     const env = withSandboxSitemap(request, baseEnv)
