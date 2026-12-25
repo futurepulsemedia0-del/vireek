@@ -5,6 +5,7 @@ import { IntegrationsHostGate } from '@/components/IntegrationsHostGate';
 import { CareersHostGate } from '@/components/CareersHostGate';
 import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
+import { SitesHostGate } from '@/components/SitesHostGate';
 import { PlanFeatureGate } from '@/components/PlanFeatureGate';
 import { PdfBrandSync } from '@/components/PdfBrandSync';
 import { GrowthAttributionSync } from '@/components/GrowthAttributionSync';
@@ -5452,10 +5453,9 @@ function App() {
         <TrustHostGate>
            <CareersHostGate>
           <PartnersHostGate>
-            <SandboxHostGate><AppRoutes /></SandboxHostGate>
+            <SandboxHostGate><SitesHostGate><AppRoutes /></SitesHostGate></SandboxHostGate>
           </PartnersHostGate>
            </CareersHostGate>
-        </TrustHostGate>
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
