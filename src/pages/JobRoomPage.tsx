@@ -16,6 +16,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { NoSurpriseCustomerPanel } from '@/components/NoSurpriseCustomerPanel';
 import { minutesRemaining } from '@/lib/liveTracking';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { formatWarrantyStatus, formatPortalDate } from '@/lib/customerPortal';
 import {
   fetchJobRoom,
@@ -189,7 +190,7 @@ export function JobRoomPage() {
                   </div>
                   {room.quote.status === 'sent' && (
                     <a
-                      href={`${window.location.origin}/quote/${room.quote.quote_token}`}
+                      href={`${getCustomerLinkOrigin()}/quote/${room.quote.quote_token}`}
                       className="focus-ring mt-4 block rounded-lg bg-accent py-2.5 text-center text-sm font-semibold text-on-accent transition-opacity hover:opacity-90"
                     >
                       Review &amp; approve
