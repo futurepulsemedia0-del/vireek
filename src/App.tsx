@@ -1,4 +1,5 @@
 import { CustomDomainGate } from '@/components/CustomDomainGate';
+import { PortalHostGate } from '@/components/PortalHostGate';
 import { SupportHostGate } from '@/components/support-host/SupportHostGate';
 import { TrustHostGate } from '@/components/TrustHostGate';
 import { IntegrationsHostGate } from '@/components/IntegrationsHostGate';
@@ -5448,6 +5449,7 @@ function App() {
     <>
       {/* WCAG 4.1.3: the one global live region that announce() (toasts, loading buttons, dashboard grid) writes into. */}
       <AriaLiveRegion />
+      <PortalHostGate>
       <CustomDomainGate>
         <PdfBrandSync />
         <TrustHostGate>
@@ -5459,6 +5461,7 @@ function App() {
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
+      </PortalHostGate>
     </>
   );
 }
