@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import QRCode from 'qrcode';
 import { CalendarClock, Copy, Check, ExternalLink } from 'lucide-react';
+import { pageOrigin } from '@/lib/sitesHost';
 
 interface BookingLinkCardProps {
   slug: string;
@@ -13,7 +14,7 @@ interface BookingLinkCardProps {
 export function BookingLinkCard({ slug, enabled, onSlugChange, onEnabledChange }: BookingLinkCardProps) {
   const [copied, setCopied] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const bookingUrl = slug ? `${window.location.origin}/book/${slug}` : '';
+  const bookingUrl = slug ? `${pageOrigin('book')}/book/${slug}` : '';
   const embedSnippet = slug ? `<iframe src="${bookingUrl}?embed=1&src=website" width="420" height="640" style="border:none;" title="Book an appointment"></iframe>` : '';
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export function BookingLinkCard({ slug, enabled, onSlugChange, onEnabledChange }
       <div className="mt-4">
         <label className="mb-1.5 block text-xs font-medium text-text-secondary">Your booking link</label>
         <div className="flex items-center gap-2 rounded-xl border border-border bg-bg-primary px-3 py-2.5">
-          <span className="text-xs text-text-secondary">{window.location.origin}/book/</span>
+          <span className="text-xs text-text-secondary">{pageOrigin('book')}/book/</span>
           <input value={slug} onChange={(e) => onSlugChange(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} placeholder="your-business-name" className="flex-1 bg-transparent text-sm text-text-primary focus:outline-none" />
         </div>
       </div>
