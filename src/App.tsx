@@ -736,7 +736,7 @@ const NoSurpriseApprovePage = lazy(() => import('@/pages/NoSurpriseApprovePage')
 const RemoteResolutionRoomPage = lazy(() => import('@/pages/RemoteResolutionRoomPage').then((m) => ({ default: m.RemoteResolutionRoomPage })));
 const RemoteResolutionPage = lazy(() => import('@/pages/RemoteResolutionPage').then((m) => ({ default: m.RemoteResolutionPage })));
 const CustomerStoriesPage = lazy(() => import('@/pages/CustomerStoriesPage').then((m) => ({ default: m.CustomerStoriesPage })));
-const CalculatorPage = lazy(() => import('@/pages/CalculatorPage').then((m) => ({ default: m.CalculatorPage })));
+const CalculatorPage = lazy(() => import('@/pages/CalculatorLedgerPage').then((m) => ({ default: m.CalculatorLedgerPage })));
 const AuditLandingPage = lazy(() => import('@/pages/AuditLandingPage').then((m) => ({ default: m.AuditLandingPage })));
 const AuditReportPage = lazy(() => import('@/pages/AuditReportPage').then((m) => ({ default: m.AuditReportPage })));
 const AuditUnsubscribePage = lazy(() => import('@/pages/AuditUnsubscribePage').then((m) => ({ default: m.AuditUnsubscribePage })));
