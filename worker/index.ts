@@ -20,9 +20,10 @@ import { handleMcp } from './mcp'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { handleFiles } from './files'
+import { handleSites, type SitesEnv } from './sites'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
-interface Env extends HooksEnv {
+interface Env extends HooksEnv, SitesEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
@@ -269,6 +270,9 @@ export default {
     // Before the other handlers: the alias host must not let /partners or /sandbox be claimed by them.
     const alias = handleDevelopersAlias(request, baseEnv)
     if (alias) return alias
+    // Owns its whole domain and the old /lp and /book addresses; a no-op for every other request.
+    const sites = await handleSites(request, baseEnv, withVercelHeaders)
+    if (sites) return sites
     const files = await handleFiles(request, baseEnv)
     if (files) return files
     const cdn = await handleCdn(request, baseEnv.ENABLED_HOSTS, (r) => route(r, baseEnv), withVercelHeaders)
