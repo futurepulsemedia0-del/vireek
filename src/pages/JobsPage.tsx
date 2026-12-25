@@ -34,6 +34,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { getRescheduleLink } from '@/lib/reschedule';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { checkConstitution } from '@/lib/constitution';
 import { getTrackingLink, setJobEta, pushTechnicianLocation, QUICK_ETA_OPTIONS } from '@/lib/liveTracking';
 import { getJobRoomLink } from '@/lib/jobRoom';
@@ -1389,7 +1390,7 @@ export function JobsPage() {
         .single();
       if (error || !created) throw error ?? new Error('review request not created');
 
-      const reviewLink = `${window.location.origin}/review/${(created as { review_token: string }).review_token}`;
+      const reviewLink = `${getCustomerLinkOrigin()}/review/${(created as { review_token: string }).review_token}`;
       const businessName = profile?.company_name || 'us';
       const firstName = job.customer_name.split(' ')[0];
       const message = `Hi ${firstName}, thanks for choosing ${businessName}! How did we do? It takes 30 seconds: ${reviewLink}`;
