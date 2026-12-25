@@ -8,6 +8,8 @@ import {
   describeRedirect, errorRedirect, isHighRisk, parseAuthorizeParams, resourceIsOurs, savePending, successRedirect, takePending, clearPending,
   type AuthorizeRequest, type OAuthScope,
 } from '@/lib/oauthConsent';
+import { parseEnabledHosts } from '@/lib/hosts';
+import { MCP_ORIGIN } from '@/lib/mcpRoutes';
 
 type View =
   | { kind: 'loading' }
@@ -16,6 +18,7 @@ type View =
   | { kind: 'redirecting' };
 
 const ISSUER = (): string => window.location.origin;
+const BRANDED_MCP = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined).has('mcp') ? MCP_ORIGIN : undefined;
 
 /** OAuth authorization endpoint for the MCP server: the owner reviews and approves (or denies) one app. */
 function ConsentScreen() {
@@ -45,7 +48,7 @@ function ConsentScreen() {
         if (data?.redirectable) { leave(errorRedirect(req, code, ISSUER(), data?.description)); return; }
         setView({ kind: 'error', code }); return;
       }
-      if (!resourceIsOurs(req.resource, import.meta.env.VITE_SUPABASE_URL as string)) {
+      if (!resourceIsOurs(req.resource, import.meta.env.VITE_SUPABASE_URL as string, BRANDED_MCP)) {
         leave(errorRedirect(req, 'invalid_target', ISSUER(), 'resource must be the Vireek MCP server')); return;
       }
       setSelected(req.scopes);
