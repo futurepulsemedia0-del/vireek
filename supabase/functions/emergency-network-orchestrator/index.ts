@@ -32,6 +32,7 @@
 // Deploy:  supabase functions deploy emergency-network-orchestrator
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { sendSms } from "../_shared/notify/deliver.ts";
 import { recordAiDecision, recordAiDecisionOutcome } from "../_shared/governance/aiDecisionRecorder.ts";
@@ -212,7 +213,7 @@ async function getJob(c: Ctx): Promise<JobRow | null> {
 
 function trackingUrl(c: Ctx, job: JobRow | null): string | null {
   if (!c.allowTracking || !job?.reschedule_token) return null;
-  return `${c.siteUrl}/track/${job.reschedule_token}`;
+  return `${customerSiteUrl(c.siteUrl)}/track/${job.reschedule_token}`;
 }
 
 // ---------------------------------------------------------------------------
