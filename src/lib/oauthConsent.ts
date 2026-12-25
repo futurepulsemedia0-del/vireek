@@ -47,8 +47,9 @@ export function parseAuthorizeParams(search: string | URLSearchParams): ParseRes
 }
 
 /** The resource must be this project's MCP server (audience binding). */
-export function resourceIsOurs(resource: string, supabaseUrl: string): boolean {
-  return canonicalResource(resource) !== null && resourceMatches(resource, `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/mcp-server`);
+export function resourceIsOurs(resource: string, supabaseUrl: string, brandedRoot?: string): boolean {
+  const roots = [`${supabaseUrl.replace(/\/+$/, '')}/functions/v1/mcp-server`, ...(brandedRoot ? [brandedRoot] : [])];
+  return canonicalResource(resource) !== null && roots.some((root) => resourceMatches(resource, root));
 }
 
 /** RFC 6749 §4.1.2.1 error redirect with RFC 9207 `iss`. Only call for a redirect URI the server has validated. */
