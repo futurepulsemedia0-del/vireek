@@ -16,6 +16,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 
 // ============================================================
 // TYPES
@@ -212,7 +213,7 @@ export async function createSignatureRequest(input: CreateSignatureRequestInput)
 }
 
 export function getSignLink(signerToken: string): string {
-  return `${window.location.origin}/sign/${signerToken}`;
+  return `${getCustomerLinkOrigin()}/sign/${signerToken}`;
 }
 
 // ============================================================
