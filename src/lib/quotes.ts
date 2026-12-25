@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { formatCentsIn } from '@/lib/regional';
 
 export interface QuoteLineItem {
@@ -45,7 +46,7 @@ export function formatCents(cents: number, currency?: string | null): string {
 }
 
 export function getQuoteLink(token: string): string {
-  return `${window.location.origin}/quote/${token}`;
+  return `${getCustomerLinkOrigin()}/quote/${token}`;
 }
 
 export const QUOTE_STATUS_LABELS: Record<string, string> = {
