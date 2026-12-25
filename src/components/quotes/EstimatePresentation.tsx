@@ -380,7 +380,6 @@ export function EstimatePresentation({
     setSelectedAddonIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   const deposit = selectedTotals ? depositCents(grandTotal, depositPercent) : 0;
-  const monthly = selectedTotals ? monthlyPaymentCents(grandTotal) : 0;
 
   const validUntil = quote.valid_until
     ? new Date(quote.valid_until).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -446,7 +445,7 @@ export function EstimatePresentation({
           <span className="font-semibold text-text-primary">
             Financing available{quote.financing_partner_name ? ` through ${quote.financing_partner_name}` : ''}.
           </span>{' '}
-          {quote.financing_note || `Roughly ${formatCents(monthly)}/month over 24 months, subject to approval.`}
+          {quote.financing_note || 'Ask about monthly payment terms, subject to approval.'}
         </p>
       )}
 
