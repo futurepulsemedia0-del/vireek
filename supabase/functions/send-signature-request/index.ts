@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { sendEmail } from "../_shared/notify/deliver.ts";
 import { sendGuardedSms } from "../_shared/messaging/gatedSend.ts";
 
@@ -110,7 +111,7 @@ Deno.serve(async (req: Request) => {
     const results: { signer_id: string; sign_url: string; email_sent: boolean; sms_sent: boolean }[] = [];
 
     for (const signer of signers) {
-      const signUrl = `${siteUrl}/sign/${signer.signer_token}`;
+      const signUrl = `${customerSiteUrl(siteUrl)}/sign/${signer.signer_token}`;
       let emailSent = false;
       let smsSent = false;
 
