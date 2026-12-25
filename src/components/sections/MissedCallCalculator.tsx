@@ -176,7 +176,10 @@ export function MissedCallCalculator() {
             <CalcSlider
               label="Total calls per week"
               value={callsPerWeek}
-              onChange={setCallsPerWeek}
+              onChange={(v) => {
+                setCallsPerWeek(v);
+                setMissedPerWeek((missed) => Math.min(missed, v));
+              }}
               min={10}
               max={200}
               step={5}
@@ -187,7 +190,7 @@ export function MissedCallCalculator() {
               value={missedPerWeek}
               onChange={setMissedPerWeek}
               min={1}
-              max={100}
+              max={Math.min(100, callsPerWeek)}
               step={1}
               format={(v) => `${v} calls`}
             />
