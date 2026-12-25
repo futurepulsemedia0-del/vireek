@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useSEO } from '@/lib/seo';
+import { currentIntegrationsMode } from '@/lib/integrationHost';
 import { EASE, eyebrowClass, sectionHeadingClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { INTEGRATIONS } from '@/lib/integrations';
 import {
@@ -53,6 +54,12 @@ export function IntegrationsHubPage() {
       .sort((a, b) => (a.status === b.status ? 0 : a.status === 'live' ? -1 : 1));
   }, [search, activeCategory]);
 
+  // integrations.vireek.com has its own storage, so nobody is signed in there: voting happens on the roadmap.
+  function askToSignIn(message: string) {
+    if (currentIntegrationsMode() === 'on-host') window.location.assign('https://vireek.com/roadmap');
+    else toast(message, 'info');
+  }
+
   const [requests, setRequests] = useState<RoadmapItem[]>([]);
   const [votedIds, setVotedIds] = useState<Set<string>>(new Set());
   const [votingId, setVotingId] = useState<string | null>(null);
@@ -93,7 +100,7 @@ export function IntegrationsHubPage() {
 
   async function handleToggleVote(item: RoadmapItem) {
     if (!user) {
-      toast('Sign in to vote for an integration', 'info');
+      askToSignIn('Sign in to vote for an integration');
       return;
     }
     if (votingId) return;
@@ -125,7 +132,7 @@ export function IntegrationsHubPage() {
   async function handleRequestSubmit(e: FormEvent) {
     e.preventDefault();
     if (!user) {
-      toast('Sign in to request an integration', 'info');
+      askToSignIn('Sign in to request an integration');
       return;
     }
     const title = requestTitle.trim();
