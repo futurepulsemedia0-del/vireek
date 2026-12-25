@@ -9,6 +9,7 @@ import { reauthGate } from '@/lib/session/reauthGate';
 import { installSignOutIntent } from '@/lib/session/signOutIntent';
 import { installFilesLinks } from '@/lib/filesHost';
 import { parseEnabledHosts } from '@/lib/hosts';
+import { onSitesHost } from '@/lib/sitesHost';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -21,6 +22,9 @@ if (!isSupabaseConfigured) {
   // eslint-disable-next-line no-console
   console.error('[Vireek] VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing — set them in your hosting environment variables and redeploy.');
 }
+
+// The customer-page domain never signs anyone in: nothing is stored there and no token is read from the URL.
+const publicOnly = onSitesHost();
 
 export const supabase = createClient(
   supabaseUrl || 'https://missing-env.invalid',
@@ -35,9 +39,9 @@ export const supabase = createClient(
     },
     auth: {
       ...(isNative() ? { storage: nativeAuthStorage } : {}),
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
+      persistSession: !publicOnly,
+      autoRefreshToken: !publicOnly,
+      detectSessionInUrl: !publicOnly,
       experimental: { passkey: true },
     },
   },
