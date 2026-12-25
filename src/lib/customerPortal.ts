@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { pt, portalLocale } from '@/lib/portalI18n';
 import { WORKFLOW_PORTAL_LABELS, type WorkflowStatus } from '@/lib/jobWorkflow';
 
@@ -78,7 +79,7 @@ export interface PortalBundle {
 }
 
 export function getPortalLink(token: string): string {
-  return `${window.location.origin}/portal/${token}`;
+  return `${getCustomerLinkOrigin()}/portal/${token}`;
 }
 
 export function getRescheduleLink(token: string): string {
@@ -151,6 +152,7 @@ export const JOB_STATUS_LABELS: Record<PortalJob['job_status'], string> = {
   in_progress: 'In progress',
   cancelled: 'Cancelled',
   completed: 'Completed',
+  no_show: 'No-show',
   ...WORKFLOW_PORTAL_LABELS,
 };
 
