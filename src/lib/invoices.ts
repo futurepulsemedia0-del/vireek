@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { softDeleteRecords } from '@/lib/trash';
 import { calculateQuoteTotals, formatCents, type QuoteLineItem } from '@/lib/quotes';
 
@@ -60,7 +61,7 @@ export function isOverdue(invoice: Pick<Invoice, 'due_date' | 'status'>): boolea
 }
 
 export function getInvoiceLink(token: string): string {
-  return `${window.location.origin}/invoice/${token}`;
+  return `${getCustomerLinkOrigin()}/invoice/${token}`;
 }
 
 export async function fetchInvoices(): Promise<Invoice[]> {
