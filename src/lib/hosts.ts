@@ -16,6 +16,7 @@ import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
+export const SUPPORT_HOST = `support.${PUBLIC_HOST}`;
 /** Sends transactional mail (DNS records only). Not a website: see docs/MAIL_SUBDOMAIN.md. */
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 /** Second address of platform.vireek.com. Redirect only: see docs/CONSOLE_SUBDOMAIN.md. */
@@ -25,7 +26,7 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -70,6 +71,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'security', hostname: SECURITY_HOSTNAME, noindex: false },
   // Alias of the billing screens on the app host (rules in ./billingRoutes.ts). Needs 'app' too.
   { id: 'billing', hostname: BILLING_HOSTNAME, noindex: true },
+  // Public help center: /help moves to the root of this host.
+  { id: 'support', hostname: SUPPORT_HOST, noindex: false },
   // Redirect-only alias of the app host's auth screens. Rules in ./authHost.ts; needs "app" to be enabled too.
   { id: 'auth', hostname: AUTH_HOSTNAME, noindex: true },
 ];
@@ -129,11 +132,87 @@ export type HostDecision =
   | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
+  /** Help page: serve the prerendered file of the apex path `source`. */
+  | { action: 'page'; source: string }
+  | { action: 'file'; path: string }
   /** location null = refused (404). */
   | { action: 'alias'; location: string | null }
   | { action: 'alias-redirect'; location: string }
   | TrustDecision
   | CareersDecision;
+
+/** "/help" -> "/", "/help/x" -> "/x" (trailing slashes dropped). null for every other path. */
+export function supportPathFor(pathname: string): string | null {
+  const match = pathname.match(/^\/help(?:\/([^/]*))?\/*$/);
+  return match ? `/${match[1] ?? ''}` : null;
+}
+
+/** Canonical URL of a help path (may carry a #hash) for this build. */
+export function helpCanonical(path: string, enabled: ReadonlySet<OptionalHostId>): string {
+  const [pathname, hash] = path.split('#');
+  const clean = enabled.has('support') ? supportPathFor(pathname) : null;
+  const base = clean === null ? `https://${PUBLIC_HOST}${pathname}` : `https://${SUPPORT_HOST}${clean}`;
+  return hash ? `${base}#${hash}` : base;
+}
+
+const isPublicHostname = (hostname: string) => hostname === PUBLIC_HOST || hostname === WWW_HOST;
+
+/** Apex /help -> support host. Reads only; browsers keep the #hash across the redirect. */
+function helpMove(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision | null {
+  const clean = supportPathFor(url.pathname);
+  const move = enabled.has('support') && clean !== null && isPublicHostname(url.hostname.toLowerCase()) && (method === 'GET' || method === 'HEAD');
+  return move ? { action: 'redirect', location: `https://${SUPPORT_HOST}${clean}${url.search}` } : null;
+}
+
+function decideSupport(url: URL, method: string): HostDecision {
+  const { pathname, search } = url;
+  // Writes are never redirected: nothing on this host accepts them.
+  if (method !== 'GET' && method !== 'HEAD') return { action: 'not-found' };
+  if (pathname === '/robots.txt') {
+    return { action: 'robots', body: `User-agent: *\nAllow: /\n\nSitemap: https://${SUPPORT_HOST}/sitemap.xml\n` };
+  }
+  if (pathname === '/sitemap.xml') return { action: 'file', path: '/sitemap-support.xml' };
+  if (/^\/sitemap[\w-]*\.xml$/.test(pathname)) return { action: 'not-found' };
+  if (pathname.startsWith('/.well-known/')) {
+    return pathname === '/.well-known/security.txt' ? { action: 'serve', noindex: false } : { action: 'not-found' };
+  }
+  const moved = supportPathFor(pathname) ?? (pathname.length > 1 && pathname.endsWith('/') ? pathname.replace(/\/+$/, '') || '/' : null);
+  if (moved !== null && moved !== pathname) return { action: 'redirect', location: `${url.origin}${moved}${search}` };
+  if (pathname === '/') return { action: 'page', source: '/help' };
+  if (/^\/[a-z0-9-]+$/.test(pathname)) return { action: 'page', source: `/help${pathname}` };
+  if (isStaticFile(pathname)) return { action: 'serve', noindex: false };
+  return { action: 'redirect', location: `https://${PUBLIC_HOST}${pathname}${search}` };
+}
+
+export type ClientHostAction =
+  | { kind: 'pass' }
+  | { kind: 'help' }
+  | { kind: 'rewrite'; to: string }
+  | { kind: 'leave'; url: string };
+
+/**
+ * In-app navigation counterpart of decideHost (the Worker never sees SPA navigations).
+ * `initial` = first document load: the Worker already routed it, so never bounce it again (no loops).
+ */
+export function clientHostAction(o: {
+  hostname: string;
+  pathname: string;
+  search: string;
+  hash: string;
+  initial: boolean;
+  enabled: ReadonlySet<OptionalHostId>;
+}): ClientHostAction {
+  const hostname = o.hostname.toLowerCase();
+  const clean = supportPathFor(o.pathname);
+  if (activeHost(hostname, o.enabled)?.id !== 'support') {
+    return o.enabled.has('support') && clean !== null && isPublicHostname(hostname)
+      ? { kind: 'leave', url: `https://${SUPPORT_HOST}${clean}${o.search}${o.hash}` }
+      : { kind: 'pass' };
+  }
+  if (clean !== null) return { kind: 'rewrite', to: `${clean}${o.search}${o.hash}` };
+  if (o.initial || /^\/[a-z0-9-]*$/.test(o.pathname)) return { kind: 'help' };
+  return { kind: 'leave', url: `https://${PUBLIC_HOST}${o.pathname}${o.search}${o.hash}` };
+}
 
 const STATUS_MOVES: Readonly<Record<string, string>> = { '/status': '/', '/status/unsubscribe': '/unsubscribe' };
 
@@ -264,6 +343,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
       return { action: 'redirect', location: `${legalUrl(url.pathname)}${url.search}`, canBePermanent: true };
     }
     // Writes keep their current handling: a redirected POST would silently become a GET.
+    const help = helpMove(url, method, enabled);
+    if (help) return help;
     if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
@@ -273,6 +354,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
+  if (host.id === 'support') return decideSupport(url, method);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
   // The destination only exists while the trust host is live; until then this host changes nothing.
   if (host.id === 'security') return enabled.has('trust') ? decideSecurityHost(url, isRead) : { action: 'default' };
