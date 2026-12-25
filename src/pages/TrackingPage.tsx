@@ -37,20 +37,6 @@ export function TrackingPage() {
     };
   }, [token]);
 
-  useEffect(() => {
-    if (!tracking) {
-      setRemaining(null);
-      return;
-    }
-    const tick = () => setRemaining(minutesRemaining(tracking.eta_minutes, tracking.eta_set_at));
-    tick();
-    const interval = setInterval(tick, 30000);
-    return () => clearInterval(interval);
-  }, [tracking]);
-
-  const hasLocation =
-    tracking && tracking.technician_lat !== null && tracking.technician_lng !== null;
-
   return (
     <div className="flex min-h-screen flex-col bg-bg-primary">
       <Header />
@@ -71,55 +57,7 @@ export function TrackingPage() {
             </div>
           )}
 
-          {tracking && (
-            <div className="rounded-2xl border border-border bg-bg-secondary p-6 shadow-card dark:shadow-card-dark">
-              <p className="text-xs font-medium text-text-secondary">{tracking.business_name ?? 'Your service'}</p>
-              <h1 className="mt-1 text-xl font-bold text-text-primary">
-                {tracking.service_type ?? 'Service visit'}
-              </h1>
-
-              {tracking.job_status === 'en_route' && remaining !== null ? (
-                <div className="mt-5 flex items-center gap-4 rounded-2xl border border-accent/30 bg-accent/5 p-5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent text-on-accent">
-                    <Clock size={22} />
-                  </span>
-                  <div>
-                    <p className="text-2xl font-bold text-text-primary">
-                      {remaining > 0 ? `${remaining} min` : 'Arriving now'}
-                    </p>
-                    <p className="text-xs text-text-secondary">Estimated time of arrival</p>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-border/60 p-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-bg-tertiary text-text-secondary">
-                    <Wrench size={18} />
-                  </span>
-                  <p className="text-sm text-text-primary">{STATUS_COPY[tracking.job_status]}</p>
-                </div>
-              )}
-
-              {tracking.technician_name && (
-                <p className="mt-4 text-sm text-text-secondary">
-                  Technician: <span className="font-medium text-text-primary">{tracking.technician_name}</span>
-                </p>
-              )}
-
-              {hasLocation && (
-                <div className="mt-5 overflow-hidden rounded-2xl border border-border">
-                  <iframe
-                    title="Technician location"
-                    className="h-64 w-full"
-                    loading="lazy"
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${tracking.technician_lng! - 0.02}%2C${tracking.technician_lat! - 0.02}%2C${tracking.technician_lng! + 0.02}%2C${tracking.technician_lat! + 0.02}&layer=mapnik&marker=${tracking.technician_lat}%2C${tracking.technician_lng}`}
-                  />
-                  <p className="flex items-center gap-1.5 px-3 py-2 text-[11px] text-text-secondary">
-                    <MapPin size={11} /> Location updates automatically every {POLL_MS / 1000}s
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
+          {tracking && token && <OnMyWayView tracking={tracking} token={token} />}
 
           {tracking && token && <HomeownerPwaCard token={token} jobStatus={tracking.job_status} />}
         </div>
