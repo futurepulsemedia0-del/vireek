@@ -4,18 +4,18 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { EmptyState } from '@/components/EmptyState';
 import { CookieConsent } from '@/components/CookieConsent';
-import { ArticleRow, StoryCard } from '@/components/blog/BlogHubCards';
+import { ArticleRow, ROW_GRID, StoryCard } from '@/components/blog/BlogHubCards';
 import { NewsletterSignup } from '@/components/blog/NewsletterSignup';
 import { BLOG_POSTS, SITE_URL, categoryUrl, filterPosts, getCategoryBySlug, paginate, type BlogCategory } from '@/lib/blogContent';
 import { BLOG_TOPICS, getTopic, topicOfCategory } from '@/lib/blogTopics';
 import { blogIndexJsonLd, breadcrumbJsonLd, categoryJsonLd } from '@/lib/blogSeo';
 import { useSEO } from '@/lib/seo';
 
-const PER_PAGE = 20;
+const PER_PAGE = 24;
 const truncate = (s: string, max = 157) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')}…`);
 const tab = (active: boolean) =>
   `focus-ring inline-flex min-h-11 items-center rounded-control px-4 text-sm font-medium transition-colors ${active ? 'bg-text-primary text-bg-primary' : 'text-text-secondary hover:bg-bg-secondary hover:text-text-primary'}`;
-const field = 'focus-ring min-h-11 rounded-control border border-border bg-bg-primary px-3 text-sm text-text-primary';
+const field = 'focus-ring min-h-11 rounded-control border border-border bg-bg-primary px-2 text-[11px] text-text-primary md:h-6 md:min-h-0';
 
 function Hub({ category }: { category?: BlogCategory }) {
   const [params, setParams] = useSearchParams();
@@ -49,7 +49,10 @@ function Hub({ category }: { category?: BlogCategory }) {
     const found = filterPosts({ q, tag }, scoped);
     return oldest ? [...found].reverse() : found;
   }, [q, tag, scoped, oldest]);
-  const { items, page, pages } = paginate(list, Number(params.get('page')) || 1, PER_PAGE);
+  const { page } = paginate(list, Number(params.get('page')) || 1, PER_PAGE);
+  const [more, setMore] = useState(0);
+  useEffect(() => setMore(0), [q, tag, oldest, topic?.id]);
+  const items = list.slice(0, (page + more) * PER_PAGE);
 
   // The editorial top section only appears on the unfiltered front page.
   const showStories = !category && !topic && !q && !tag && !oldest && page === 1;
@@ -76,14 +79,6 @@ function Hub({ category }: { category?: BlogCategory }) {
     canonical: `${SITE_URL}${base}${!q && !tag && !topic?.id && page > 1 ? `?page=${page}` : ''}`,
     jsonLd,
   });
-
-  const pageHref = (n: number) => {
-    const next = new URLSearchParams(params);
-    if (n > 1) next.set('page', String(n));
-    else next.delete('page');
-    const qs = next.toString();
-    return qs ? `${base}?${qs}` : base;
-  };
 
   return (
     <>
@@ -124,22 +119,25 @@ function Hub({ category }: { category?: BlogCategory }) {
             </>
           )}
 
-          <section aria-labelledby="all-h" className={showStories ? 'pt-24' : 'pt-10'}>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <h2 id="all-h" className="font-heading text-3xl font-semibold tracking-tight text-text-primary">{topic && !category ? topic.name : 'All articles'}</h2>
-              <form role="search" onSubmit={(e) => e.preventDefault()} className="flex flex-wrap gap-2">
-                <input type="search" aria-label="Search articles" placeholder="Search articles" value={draft} onChange={(e) => setDraft(e.target.value)} className={`${field} w-full sm:w-64`} />
-                <select aria-label="Sort articles" value={oldest ? 'oldest' : 'newest'} onChange={(e) => update('sort', e.target.value === 'oldest' ? 'oldest' : '')} className={field}>
-                  <option value="newest">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                </select>
-              </form>
-            </div>
-            <p role="status" aria-live="polite" className="mt-4 text-sm text-text-secondary">
+          <section aria-labelledby="all-h" className={`mx-[calc(50%_-_min(660px,50vw_-_1.5rem))] ${showStories ? 'pt-24' : 'pt-10'}`}>
+            <h2 id="all-h" className="font-heading text-[40px] font-semibold leading-[48px] tracking-tight text-text-primary">{topic && !category ? topic.name : 'All articles'}</h2>
+            <p role="status" aria-live="polite" className="mt-6 font-mono text-[10px] uppercase leading-4 tracking-wider text-text-secondary">
               {`${list.length} article${list.length === 1 ? '' : 's'}${tag ? ` tagged “${tag}”` : ''}`}
             </p>
+            <form role="search" onSubmit={(e) => e.preventDefault()} className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border pt-5">
+              <select aria-label="Sort articles" value={oldest ? 'oldest' : 'newest'} onChange={(e) => update('sort', e.target.value === 'oldest' ? 'oldest' : '')} className={`${field} md:w-[104px]`}>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+              <input type="search" aria-label="Search articles" placeholder="Search articles" value={draft} onChange={(e) => setDraft(e.target.value)} className={`${field} w-full sm:w-40`} />
+            </form>
             {items.length > 0 ? (
-              <ul className="mt-3 border-b border-border">{items.map((p) => <ArticleRow key={p.slug} post={p} />)}</ul>
+              <>
+                <div aria-hidden="true" className={`mt-10 hidden border-b border-border pb-3 font-mono text-[10px] uppercase leading-4 tracking-wider text-text-secondary ${ROW_GRID}`}>
+                  <span>Title</span><span>Description</span><span>Category</span><span>Date</span>
+                </div>
+                <ul className="mt-6 md:mt-0">{items.map((p) => <ArticleRow key={p.slug} post={p} />)}</ul>
+              </>
             ) : (
               <EmptyState
                 title="No articles found"
@@ -149,12 +147,10 @@ function Hub({ category }: { category?: BlogCategory }) {
                 className="mt-3"
               />
             )}
-            {pages > 1 && (
-              <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-4 text-sm font-medium">
-                {page > 1 && <Link to={pageHref(page - 1)} rel="prev" className={tab(false)}>Previous</Link>}
-                <span className="text-text-secondary">Page {page} of {pages}</span>
-                {page < pages && <Link to={pageHref(page + 1)} rel="next" className={tab(false)}>Next</Link>}
-              </nav>
+            {items.length < list.length && (
+              <div className="mt-16 flex justify-center">
+                <button type="button" onClick={() => setMore((m) => m + 1)} className={`${field} px-4`}>See more ↓</button>
+              </div>
             )}
           </section>
 
