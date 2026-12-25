@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 import { liveEtaMinutes } from '@/lib/dispatchIntelligence';
 
 /**
@@ -39,7 +40,7 @@ export interface JobTracking {
 }
 
 export function getTrackingLink(token: string): string {
-  return `${window.location.origin}/track/${token}`;
+  return `${getCustomerLinkOrigin()}/track/${token}`;
 }
 
 export async function fetchJobTracking(token: string): Promise<JobTracking | null> {
