@@ -11,6 +11,7 @@ import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
+import { INTEGRATIONS_HOSTNAME, rewriteIntegrationUrls, stripIntegrationsFromSitemap } from '../src/lib/integrationRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
@@ -310,14 +311,19 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const assetPath = 'assetPath' in decision ? decision.assetPath : undefined
       if (!assetPath) return route(request, env)
       const page = await route(bodyRequest(request, assetPath), env)
-      return rewriteBody(page, url.hostname === CAREERS_HOSTNAME ? rewriteCareersUrls : rewriteTrustUrls)
+      const rewrite =
+        url.hostname === CAREERS_HOSTNAME ? rewriteCareersUrls
+        : url.hostname === INTEGRATIONS_HOSTNAME ? rewriteIntegrationUrls
+        : rewriteTrustUrls
+      return rewriteBody(page, rewrite)
     }
     if (decision.action === 'apex-sitemap') {
       const map = await route(bodyRequest(request, url.pathname), env)
       if (!map.ok) return map
       return rewriteBody(map, (xml) => {
         const trimmed = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml
-        return enabled.has('careers') ? stripCareersFromSitemap(trimmed) : trimmed
+        const withoutCareers = enabled.has('careers') ? stripCareersFromSitemap(trimmed) : trimmed
+        return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutCareers) : withoutCareers
       })
     }
     // Same source as /sitemap-careers.xml on the apex (the careers-sitemap function), with careers-host URLs.
@@ -349,7 +355,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
         // A moved public page must stay crawlable so search engines can follow it to the new host.
     if (decision.action !== 'redirect' || !/^https:\/\/(status|support)\./.test(decision.location)) {
       // The legal host is public and stays indexable.
-      if (!('index' in decision) && url.hostname !== LEGAL_HOST && url.hostname !== SUPPORT_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow') nofollow')
+      if (!('index' in decision) && url.hostname !== LEGAL_HOST && url.hostname !== SUPPORT_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
     }
     return out
 }
