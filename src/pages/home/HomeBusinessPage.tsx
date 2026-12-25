@@ -4,7 +4,7 @@ import { ArrowLeft, ExternalLink, FileText, Phone } from 'lucide-react';
 import { fetchBusiness, getDocumentUrl, HomeownerApiError } from '@/lib/homeowner/api';
 import { formatDate, formatDateTime, formatMoney, invoiceStatusLabel, splitJobs } from '@/lib/homeowner/format';
 import type { BusinessDetail, HomeEquipment, HomeInvoice, HomeJob, ScopeKey } from '@/lib/homeowner/types';
-import { getPublicOrigin } from '@/lib/appOrigin';
+import { getCustomerLinkOrigin, getPublicOrigin } from '@/lib/appOrigin';
 import { passportUrl, warrantyState } from '@/lib/equipmentPassport';
 import { GRADE_STYLES, windowLabel } from '@/lib/homeHealth';
 import { Badge, Card, cx, ErrorNote, openExternal, PrimaryButton, SecondaryButton, Spinner } from './ui';
@@ -90,7 +90,7 @@ function InvoicesPanel({ invoices }: { invoices: HomeInvoice[] }) {
                     <SecondaryButton
                       aria-label={isDue ? 'View and pay invoice' : 'View invoice'}
                       className="min-h-[36px] px-3 py-1.5 text-xs"
-                      onClick={() => openExternal(`${origin}/invoice/${i.invoice_token}`)}
+                      onClick={() => openExternal(`${getCustomerLinkOrigin()}/invoice/${i.invoice_token}`)}
                     >
                       {isDue ? 'Pay' : 'View'}
                     </SecondaryButton>
