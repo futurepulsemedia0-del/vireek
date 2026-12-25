@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
@@ -157,6 +157,21 @@ async function serveStatic(request: Request, env: Env, pathname: string): Promis
   return serveShell(env, url.origin, pathname)
 }
 
+/** Help page on the support host: the prerendered file of the apex path `source`. */
+async function servePage(env: Env, url: URL, method: string, source: string): Promise<Response> {
+  const res = await env.ASSETS.fetch(new Request(`${url.origin}${source}/index.html`, { method }))
+  if (res.status !== 404) return res
+  // No file. A real site page belongs on the apex (never /help/*, so this cannot loop); anything else is a help 404.
+  if (source !== '/help') {
+    const manifest = await loadManifest(env, url.origin)
+    if (manifest && compileAppRoutes(manifest)(url.pathname)) {
+      const location = `https://${PUBLIC_HOST}${url.pathname}${url.search}`
+      return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } })
+    }
+  }
+  return serveShell(env, url.origin, source)
+}
+
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url)
   const { pathname } = url
@@ -284,7 +299,6 @@ async function respond(request: Request, env: Env): Promise<Response> {
         : url.hostname === AUTH_HOSTNAME ? env.AUTH_REDIRECT_STATUS
         : env.LEGAL_REDIRECT_STATUS
       const permanent = status === '301'
-      const permanent = status === '301'
       const headers = new Headers({ Location: decision.location })
       if (url.hostname === BILLING_HOSTNAME || url.hostname === AUTH_HOSTNAME) headers.set('X-Robots-Tag', 'noindex, nofollow')
       if (!permanent) headers.set('Cache-Control', 'no-store')
@@ -321,6 +335,10 @@ async function respond(request: Request, env: Env): Promise<Response> {
       res = new Response(decision.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
     } else if (decision.action === 'sitemap') {
       res = new Response(decision.body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } })
+    } else if (decision.action === 'page') {
+      res = await servePage(env, url, request.method, decision.source)
+    } else if (decision.action === 'file') {
+      res = await env.ASSETS.fetch(new Request(`${url.origin}${decision.path}`, request))
     } else if (decision.action === 'not-found') {
       res = new Response('Not found', { status: 404 })
     } else {
@@ -329,9 +347,9 @@ async function respond(request: Request, env: Env): Promise<Response> {
 
     const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
         // A moved public page must stay crawlable so search engines can follow it to the new host.
-    if (decision.action !== 'redirect' || !decision.location.startsWith('https://status.')) {
+    if (decision.action !== 'redirect' || !/^https:\/\/(status|support)\./.test(decision.location)) {
       // The legal host is public and stays indexable.
-      if (!('index' in decision) && url.hostname !== LEGAL_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+      if (!('index' in decision) && url.hostname !== LEGAL_HOST && url.hostname !== SUPPORT_HOST) out.headers.set('X-Robots-Tag', 'noindex, nofollow') nofollow')
     }
     return out
 }
