@@ -23,6 +23,7 @@
 // Deploy: supabase functions deploy home-health-agent --no-verify-jwt
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { authorizeAgentAction, recordAgentActionOutcome } from "../_shared/governance/agentGovernance.ts";
 import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { sendGatedEmail } from "../_shared/messaging/gatedSend.ts";
@@ -288,7 +289,7 @@ async function processAccount(admin: Admin, userId: string, equipment: Row[], si
           await advance(admin, action, { quote_id: quote.id });
         }
 
-        const link = `${siteUrl}/quote/${quote.quote_token}`;
+        const link = `${customerSiteUrl(siteUrl)}/quote/${quote.quote_token}`;
         const first = String(customer.name ?? "there").split(" ")[0];
         const window = action.window_min_months && action.window_max_months ? `in about ${action.window_min_months}–${action.window_max_months} months` : "soon";
         const need = action.action_type === "replacement_planning" ? "replacement" : "service";
