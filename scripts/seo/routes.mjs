@@ -104,7 +104,16 @@ export function classifyRoute(p) {
   return null;
 }
 
+/** Same switch Vite uses at build time, like isLegalHostEnabled. */
+export function supportHostEnabled() {
+  const raw = loadEnv('production', ROOT, 'VITE_').VITE_ENABLED_HOSTS ?? '';
+  return raw.split(',').map((s) => s.trim().toLowerCase()).includes('support');
+}
+
+export const isHelpPath = (p) => p === '/help' || p.startsWith('/help/');
+
 export const canonicalFor = (p) => {
+  if (supportHostEnabled() && isHelpPath(p)) return `https://support.vireek.com${p.slice('/help'.length) || '/'}`;
   if (isLegalHostEnabled() && legalRoutes.isLegalPath(p)) return legalRoutes.legalUrl(p);
   return p === '/' ? `${SITE_URL}/` : `${SITE_URL}${p}`;
 };
