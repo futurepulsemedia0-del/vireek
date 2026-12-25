@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { isPortalSurface } from '@/lib/portalHost';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageCircle, X, Send, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
@@ -137,6 +138,7 @@ export function LiveChatWidget() {
     [conversation, visitorId, name, email, location.pathname, sending],
   );
 
+  if (isPortalSurface(location.pathname)) return null; // customer pages: no Vireek chat, no token in chat logs
   if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/kiosk') || /^\/home(\/|$)/.test(location.pathname)) return null;
 
   return (
