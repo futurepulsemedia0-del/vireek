@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isOnPortalHost } from '@/lib/portalHost';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -580,6 +581,10 @@ function BottomButton({ onClick, children }: { onClick: () => void; children: Re
 /* ------------------------------------------------------------------ */
 
 export function Footer() {
+  return isOnPortalHost() ? null : <SiteFooter />;
+}
+
+function SiteFooter() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   // The homepage already ends with its own final call to action.
