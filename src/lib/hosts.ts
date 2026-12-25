@@ -12,6 +12,10 @@ import { FILES_HOST } from './filesHost.ts';
 import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
+import { rewriteTrustUrls, stripMovedFromSitemap } from './trustRoutes.ts';
+import {
+  INTEGRATIONS_HOSTNAME, decideApexForIntegrations, decideIntegrationsHost, rewriteIntegrationUrls, stripIntegrationsFromSitemap,
+} from './integrationRoutes.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -26,7 +30,7 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support' | 'integrations';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -50,6 +54,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'status', hostname: `status.${PUBLIC_HOST}`, noindex: false },
   { id: 'platform', hostname: `platform.${PUBLIC_HOST}`, noindex: false },
   { id: 'trust', hostname: TRUST_HOSTNAME, noindex: false },
+  // Public integration catalog (rules in ./integrationRoutes.ts).
+  { id: 'integrations', hostname: INTEGRATIONS_HOSTNAME, noindex: false },
   { id: 'legal', hostname: LEGAL_HOST, noindex: false },
   // Routed by worker/partners.ts (rules in ./partnersRoutes.ts).
   { id: 'partners', hostname: `partners.${PUBLIC_HOST}`, noindex: false },
@@ -337,6 +343,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (careers) return careers;
     const trust = enabled.has('trust') && decideApexForTrust(url, isRead);
     if (trust) return trust;
+    const integrations = enabled.has('integrations') && decideApexForIntegrations(url, isRead);
+    if (integrations) return integrations;
     // Old apex addresses move to the legal host. Writes are never redirected.
     const name = url.hostname.toLowerCase();
     if (isRead && enabled.has('legal') && (name === PUBLIC_HOST || name === WWW_HOST) && isLegalPath(url.pathname)) {
@@ -353,6 +361,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
+  if (host.id === 'integrations') return decideIntegrationsHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'support') return decideSupport(url, method);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
@@ -380,7 +389,17 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (!isRead) return { action: 'not-found' };
   return { action: 'redirect', location: `https://${PUBLIC_HOST}${pathname}${search}` };
 }
+/** Canonical, og:url and JSON-LD of a page served on a public subdomain. */
+export function rewriteHostUrls(hostname: string, text: string): string {
+  if (hostname === TRUST_HOSTNAME) return rewriteTrustUrls(text);
+  return hostname === INTEGRATIONS_HOSTNAME ? rewriteIntegrationUrls(text) : text;
+}
 
+/** The apex sitemap must not list URLs that now redirect. */
+export function stripApexSitemap(xml: string, enabled: ReadonlySet<OptionalHostId>): string {
+  const withoutTrust = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml;
+  return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutTrust) : withoutTrust;
+}
 /** Origin for links that leave the product (emails, SMS, QR, NFC, embeds). Never an enabled private host. */
 export function publicOriginFor(
   currentOrigin: string,
