@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { isPortalSurface } from '@/lib/portalHost';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -79,7 +80,7 @@ export function ConsentManager() {
   }, [announcement]);
 
   // --- Banner timing: never at first paint, never on excluded routes, never right after a dismissal. ---
-  const bannerAllowed = !pathname.startsWith('/wallboard/') && pathname !== '/kiosk' && !pathname.startsWith('/kiosk/');
+  const bannerAllowed = !isPortalSurface(pathname) && !pathname.startsWith('/wallboard/') && pathname !== '/kiosk' && !pathname.startsWith('/kiosk/');
   const eligible = consent.needsPrompt && bannerAllowed && !dismissed;
   const revealed = useBannerReveal(eligible);
   const wantBanner = eligible && revealed && !centerOpen;
