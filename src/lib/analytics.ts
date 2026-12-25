@@ -4,6 +4,7 @@
  */
 
 import { CATEGORY_FOOTPRINT, deleteCookiesMatching, onCategoryChange } from '@/lib/consent/engine';
+import { isPortalSurface } from '@/lib/portalHost';
 import { clampPageTitle, sanitizePageUrl, sanitizeEvent, type EventArgs, type EventName, type EventProblem } from '@/lib/analyticsEvents';
 
 declare global {
@@ -38,6 +39,7 @@ function setGaDisabled(disabled: boolean) {
 
 function loadGaScript() {
   if (!GA_ID) return;
+  if (isPortalSurface(window.location.pathname)) return; // the script reads the address bar itself
   ensureDataLayer();
   setGaDisabled(false);
 
@@ -93,6 +95,10 @@ export function trackPageview(path: string, title?: string) {
   if (/^\/wallboard\//.test(path)) return; // never send secret TV tokens to GA
   if (/^\/kiosk(\/|$)/.test(path)) return; // shared staff tablet: no analytics
   if (/^\/audit\/./.test(path)) return; // report/unsubscribe URLs carry private tokens
+  const surface = isPortalSurface(path.split('?')[0]);
+  if (consentGranted) setGaDisabled(surface); // also silences gtag's automatic hits
+  if (surface) return;
+  if (consentGranted && !scriptLoaded) loadGaScript();
   if (!consentGranted || !GA_ID) return;
   ensureDataLayer();
   const url = sanitizePageUrl(path, window.location.origin);
@@ -117,7 +123,7 @@ export function trackRegisteredEvent(name: string, params?: Record<string, unkno
 }
 
 function sendEvent(name: string, params: Record<string, unknown> | undefined) {
-  if (!consentGranted || !GA_ID) return;
+  if (!consentGranted || !GA_ID || isPortalSurface(window.location.pathname)) return;
   const problems: EventProblem[] = [];
   const event = sanitizeEvent(name, params, problems);
   if (import.meta.env.DEV) for (const p of problems) console.error(`[analytics] ${p.event}: ${p.detail}`);
