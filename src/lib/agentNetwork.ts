@@ -1,4 +1,5 @@
-import { supabase } from '@/lib/supabase';
+import { parseEnabledHosts } from './hosts';
+import { MCP_ORIGIN } from './mcpRoutes';
 
 /**
  * Vireek Agent Network — dashboard client library.
@@ -93,13 +94,21 @@ function randomHex(byteLength: number): string {
   return bytesToHex(bytes.buffer);
 }
 
-export function mcpEndpointUrl(): string {
+const BRANDED_MCP = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined).has('mcp');
+
+/** Always the Supabase address: the A2A endpoint is not served by the branded host. */
+function mcpServerUrl(): string {
   const base = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
   return `${base.replace(/\/$/, '')}/functions/v1/mcp-server`;
 }
 
+/** The address customers give their MCP client. */
+export function mcpEndpointUrl(): string {
+  return BRANDED_MCP ? `${MCP_ORIGIN}/mcp` : mcpServerUrl();
+}
+
 export function agentCardUrl(): string {
-  return `${mcpEndpointUrl()}/a2a/agent-card`;
+  return `${mcpServerUrl()}/a2a/agent-card`;
 }
 
 /** Ready-to-paste config for MCP clients that accept a remote HTTP server with headers. */
