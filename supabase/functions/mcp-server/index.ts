@@ -33,8 +33,9 @@ import {
 } from "../_shared/agent-network/tools.ts";
 import { runCheckAvailability } from "../_shared/booking/mcpHandler.ts";
 import { batchCost, corsHeadersFor, originAllowed, parseAllowedOrigins, protocolHeaderValid } from "../_shared/agent-network/guards.ts";
-import { ACCESS_PREFIX, DEFAULT_SCOPES, protectedResourceMetadata, resourceMatches, wwwAuthenticate } from "../_shared/mcp-oauth/core.ts";
-
+import {
+  ACCESS_PREFIX, DEFAULT_SCOPES, MCP_VIA_HEADER, mcpRoots, protectedResourceMetadata, resourceMatches, wwwAuthenticate,
+} from "../_shared/mcp-oauth/core.ts";
 const MAX_BODY_BYTES = 64 * 1024;
 const AGENT_SOURCE = "mcp-server";
 const GATE_V2 = Deno.env.get("AGENT_NET_GATE_V2") === "1";
@@ -696,7 +697,8 @@ async function handleRequest(req: Request): Promise<Response> {
 
   const path = new URL(req.url).pathname.replace(/^\/mcp-server/, "").replace(/\/+$/, "") || "/";
   const isCard = ["/a2a/agent-card", "/agent-card", "/.well-known/agent-card.json"].includes(path);
-
+  // The same server answers at its Supabase address and, once MCP_PUBLIC_URL is set, at the branded one.
+  const roots = mcpRoots(`${supabaseUrl}/functions/v1/mcp-server`, Deno.env.get("MCP_PUBLIC_URL"), req.headers.get(MCP_VIA_HEADER));
   if (req.method === "GET" && isCard) {
     return json(buildAgentCard({ endpointUrl: `${supabaseUrl}/functions/v1/mcp-server/a2a`, siteUrl }), 200, { "Cache-Control": "public, max-age=300" });
   }
@@ -704,9 +706,8 @@ async function handleRequest(req: Request): Promise<Response> {
   // RFC 9728 protected-resource metadata. "<root>/.well-known/oauth-protected-resource[/mcp]": the suffix selects which
   // resource identifier (".../mcp-server" or ".../mcp-server/mcp") is echoed, because the metadata must match the URL the client used.
   if (req.method === "GET" && /^\/\.well-known\/oauth-protected-resource(\/mcp)?$/.test(path)) {
-    const root = `${supabaseUrl}/functions/v1/mcp-server`;
-    return json(
-      protectedResourceMetadata(path.endsWith("/mcp") ? `${root}/mcp` : root, siteUrl),
+      return json(
+      protectedResourceMetadata(path.endsWith("/mcp") ? `${roots.advertised}/mcp` : roots.advertised, siteUrl),
       200, { "Cache-Control": "public, max-age=300" },
     );
   }
@@ -725,8 +726,7 @@ async function handleRequest(req: Request): Promise<Response> {
   // ---- Authenticate ----
   const authHeader = req.headers.get("Authorization") ?? "";
   const rawKey = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  const serverRoot = `${supabaseUrl}/functions/v1/mcp-server`;
-  const resourceMetadataUrl = `${serverRoot}/.well-known/oauth-protected-resource${path === "/mcp" ? "/mcp" : ""}`;
+  const resourceMetadataUrl = `${roots.advertised}/.well-known/oauth-protected-resource${path === "/mcp" ? "/mcp" : ""}`;
   const unauthorized = (msg: string, invalidToken = false) =>
     json({ error: msg }, 401, {
       "WWW-Authenticate": wwwAuthenticate({ resourceMetadataUrl, scope: invalidToken ? undefined : DEFAULT_SCOPES, error: invalidToken ? "invalid_token" : undefined }),
@@ -754,8 +754,7 @@ async function handleRequest(req: Request): Promise<Response> {
     }
     return unauthorized(isOAuth ? "Invalid, revoked or expired access token" : "Invalid, revoked or expired agent key", isOAuth);
   }
-  if (isOAuth && !resourceMatches(gate.resource, serverRoot)) return unauthorized("Token audience does not match this resource", true);
-
+  if (isOAuth && !roots.accepted.some((root) => resourceMatches(gate.resource, root))) return unauthorized("Token audience does not match this resource", true);
   const ctx: Ctx = {
     admin, ownerId: gate.user_id, clientId: gate.client_id, clientName: gate.name,
     scopes: Array.isArray(gate.scopes) ? gate.scopes : [], protocol, siteUrl,
