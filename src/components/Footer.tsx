@@ -31,7 +31,7 @@ import { getEndorsementLineForPath } from '@/lib/brand/platformEndorsement';
 import { openAccessibilityCenter } from '@/lib/uiEvents';
 import { AppInstallCta } from '@/components/AppInstallCta';
 import { FooterLogo } from '@/components/brand/FooterLogo';
-import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
+import { FooterThemeSwitcher } from '@/components/FooterThemeSwitcher';
 import {
   ACCORDION_ROWS,
   CONTACT_EMAIL,
@@ -706,9 +706,6 @@ function SiteFooter() {
             </div>
             {/* md:pe-20 keeps both rows clear of the floating chat launcher at the bottom-right */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="dark hidden text-text-primary lg:inline-flex [@media(pointer:coarse)]:!hidden">
-               <ThemeWaveToggle size="sm" rounded="full" />
-               </span>
               <AppInstallCta
                 variant="compact"
                 className="[&_a]:!h-8 [&_a]:!rounded-lg [&_a]:!border-on-inverse/25 [&_a]:!bg-transparent [&_a]:!px-2.5 [&_a]:!text-xs [&_a]:!text-on-inverse-muted [&_button]:relative [&_button]:!h-8 [&_button]:!min-h-0 [&_button]:!rounded-lg [&_button]:!border-on-inverse/25 [&_button]:!bg-transparent [&_button]:!px-2.5 [&_button]:!text-xs [&_button]:!text-on-inverse-muted [&_button]:after:absolute [&_button]:after:inset-x-0 [&_button]:after:-inset-y-1.5 [&_button]:after:content-[''] [&_a]:relative [&_a]:after:absolute [&_a]:after:inset-x-0 [&_a]:after:-inset-y-1.5 [&_a]:after:content-[''] [&_svg]:!h-3.5 [&_svg]:!w-3.5"
@@ -730,10 +727,15 @@ function SiteFooter() {
             <p>
               © {Math.max(2027, new Date().getFullYear())} Vireek. {t('footer.rightsReserved')}
             </p>
-            <p className="flex min-h-touch items-center gap-2">
-              <CreditCard className="h-4 w-4 text-on-inverse-muted" aria-hidden="true" />
-              {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <p className="flex min-h-touch items-center gap-2">
+                <CreditCard className="h-4 w-4 text-on-inverse-muted" aria-hidden="true" />
+                {t('footer.securePayments', { defaultValue: 'Secure payments powered by Stripe' })}
+              </p>
+              <span className="hidden lg:inline-flex [@media(pointer:coarse)]:!hidden">
+                <FooterThemeSwitcher />
+              </span>
+            </div>
           </div>
         </div>
       </div>
