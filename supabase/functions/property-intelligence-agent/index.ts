@@ -24,6 +24,7 @@
 // Deploy: supabase functions deploy property-intelligence-agent --no-verify-jwt
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { authorizeAgentAction, recordAgentActionOutcome } from "../_shared/governance/agentGovernance.ts";
 import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { sendGatedEmail } from "../_shared/messaging/gatedSend.ts";
@@ -368,7 +369,7 @@ async function processAccount(admin: Admin, userId: string, siteUrl: string, cou
             await advance(admin, mission, { quote_id: quote.id });
           }
 
-          const link = `${siteUrl}/quote/${quote.quote_token}`;
+          const link = `${customerSiteUrl(siteUrl)}/quote/${quote.quote_token}`;
           const first = String(customer.name ?? "there").split(" ")[0];
           const pct = Math.round(Number(mission.probability) * 100);
           const days = `${pred.horizon_days_min}–${pred.horizon_days_max} days`;
