@@ -75,7 +75,24 @@ export function resourceMatches(tokenResource: unknown, serverRoot: string): boo
   if (!tr || !root) return false;
   return tr === root || tr === `${root}/mcp`;
 }
+// ---------------------------------------------------------------- branded address (mcp.vireek.com)
 
+export const BRANDED_MCP_ORIGIN = 'https://mcp.vireek.com';
+/** Set by the Cloudflare Worker. It only chooses between two fixed addresses, so forging it gains nothing. */
+export const MCP_VIA_HEADER = 'x-vireek-host';
+export const MCP_VIA_VALUE = 'mcp';
+
+/**
+ * Which resource identifiers this server answers to. `configured` is the MCP_PUBLIC_URL secret: unless it is exactly
+ * the branded origin, only the internal (Supabase) address exists. The internal address is always accepted.
+ */
+export function mcpRoots(internalRoot: string, configured: string | undefined, via: string | null): { advertised: string; accepted: string[] } {
+  const enabled = (configured ?? '').trim().replace(/\/$/, '') === BRANDED_MCP_ORIGIN;
+  return {
+    advertised: enabled && via === MCP_VIA_VALUE ? BRANDED_MCP_ORIGIN : internalRoot,
+    accepted: enabled ? [internalRoot, BRANDED_MCP_ORIGIN] : [internalRoot],
+  };
+}
 // ---------------------------------------------------------------- PKCE
 
 const B64URL = /^[A-Za-z0-9_-]+$/;
