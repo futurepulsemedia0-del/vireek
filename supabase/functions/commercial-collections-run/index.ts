@@ -8,6 +8,7 @@
 // Idempotent: every (invoice, step, kind) is claimed once in commercial_followups before acting.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { sendEmail } from "../_shared/notify/deliver.ts";
 import { invoiceRecipientEmails, resolveContactRecipients } from "../_shared/customers/contactRecipients.ts";
 import { resolveCustomerLanguage } from "../_shared/i18n/customerLanguage.ts";
@@ -126,7 +127,7 @@ Deno.serve(async (req: Request) => {
         }
         const { data: inv } = await admin.from("invoices").select("invoice_token").eq("id", r.invoice_id).eq("user_id", r.user_id).maybeSingle();
         if (!inv) { await admin.rpc("commercial_complete_followup", { p_invoice_id: r.invoice_id, p_step_day: action.stepDay, p_kind: "reminder", p_status: "skipped", p_error: "Invoice not found." }); continue; }
-        const link = `${siteUrl}/invoice/${inv.invoice_token}`;
+        const link = `${customerSiteUrl(siteUrl)}/invoice/${inv.invoice_token}`;
         const L = (k: Parameters<typeof renderTemplate>[0]) => renderTemplate(k, language);
         const biz = business || L("invoice.email.fallbackBusiness");
         const subject = renderTemplate(overdue ? "invoice.email.subject.overdue" : "invoice.email.subject.reminder", language, { number: r.invoice_number, business: biz });
