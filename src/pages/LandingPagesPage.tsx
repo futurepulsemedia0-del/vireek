@@ -55,6 +55,7 @@ import {
   validateCustomDomain,
   validateDraft,
 } from '@/lib/landingPageUtils';
+import { SITES, pageOrigin } from '@/lib/sitesHost';
 import type {
   CtaMode,
   DraftErrors,
@@ -67,7 +68,8 @@ import type {
 type Tab = 'pages' | 'domains' | 'analytics';
 type ToastFn = ReturnType<typeof useToast>['toast'];
 
-const APP_HOSTS = parseAppHosts(import.meta.env.VITE_APP_HOSTS);
+// The customer-page domain cannot be claimed as someone's own custom domain.
+const APP_HOSTS = [...parseAppHosts(import.meta.env.VITE_APP_HOSTS), ...(SITES ? [SITES.host] : [])];
 const CNAME_TARGET = import.meta.env.VITE_LANDING_CNAME_TARGET ?? 'cname.vercel-dns.com';
 const A_RECORD = '76.76.21.21';
 
@@ -792,7 +794,7 @@ function AnalyticsPanel({
   const maxVisitors = Math.max(1, ...data.daily.map((d) => d.visitors));
   const linkPage = pages.find((p) => p.id === linkPageId) ?? pages.find((p) => p.status === 'published');
   const trackedLink = linkPage
-    ? buildTrackedLink(getPageUrl(linkPage, domains, window.location.origin), { source, medium, campaign })
+    ? buildTrackedLink(getPageUrl(linkPage, domains, pageOrigin('lp')), { source, medium, campaign })
     : '';
 
   return (
@@ -1003,7 +1005,7 @@ export function LandingPagesPage() {
     void loadAll();
   }, [loadAll]);
 
-  const origin = window.location.origin;
+  const origin = pageOrigin('lp');
 
   const handleToggle = async (page: LandingPage) => {
     if (!accountOwnerId) return;
