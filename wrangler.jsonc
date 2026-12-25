@@ -17,6 +17,8 @@
     { "name": "HOOKS_RATE_LIMITER", "namespace_id": "7301", "simple": { "limit": 1200, "period": 60 } },
     { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }
   ],
+  // Customer-page domain (worker/sites.ts): add it and its www name here only after the zone exists in
+  // Cloudflare, otherwise the deploy fails. See docs/SITES_DOMAIN.md.
   "routes": [
     { "pattern": "vireek.com", "custom_domain": true },
     { "pattern": "www.vireek.com", "custom_domain": true },
