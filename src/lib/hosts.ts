@@ -1,3 +1,4 @@
+src/lib/hosts.ts
 // src/lib/hosts.ts
 // Single registry of Vireek hostnames. Read by the SPA (link origins) and by worker/ (routing).
 // Pure and dependency-free: it must run in the browser, in a Cloudflare Worker and under `node --test`.
@@ -13,6 +14,7 @@ import { FILES_HOST } from './filesHost.ts';
 import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
+import { SITES_PLANNED_HOSTNAME } from './sitesRoutes.ts';
 import { rewriteTrustUrls, stripMovedFromSitemap } from './trustRoutes.ts';
 import {
   INTEGRATIONS_HOSTNAME, decideApexForIntegrations, decideIntegrationsHost, rewriteIntegrationUrls, stripIntegrationsFromSitemap,
@@ -33,7 +35,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -84,6 +86,9 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'security', hostname: SECURITY_HOSTNAME, noindex: false },
   // Alias of the billing screens on the app host (rules in ./billingRoutes.ts). Needs 'app' too.
   { id: 'billing', hostname: BILLING_HOSTNAME, noindex: true },
+  // Customer pages on their own domain. Routed by worker/sites.ts (rules in ./sitesRoutes.ts). The live name
+  // comes from SITES_HOST; this entry records the reserved one.
+  { id: 'sites', hostname: SITES_PLANNED_HOSTNAME, noindex: false },
   // Public help center: /help moves to the root of this host.
   { id: 'support', hostname: SUPPORT_HOST, noindex: false },
   // Redirect-only alias of the app host's auth screens. Rules in ./authHost.ts; needs "app" to be enabled too.
@@ -382,8 +387,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
-  if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
-  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp') return { action: 'default' };
+    if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
+  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp' || host.id === 'sites') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
