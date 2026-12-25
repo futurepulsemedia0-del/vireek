@@ -15,7 +15,8 @@ import { currentTrustMode } from '@/lib/trustHost';
 import { rewriteTrustUrls } from '@/lib/trustRoutes';
 import { currentCareersMode } from '@/lib/careersHost';
 import { rewriteCareersUrls } from '@/lib/careersRoutes';
-import { parseEnabledHosts } from '@/lib/hosts';
+import { currentIntegrationsMode } from '@/lib/integrationHost';
+import { rewriteIntegrationUrls } from '@/lib/integrationRoutes';
 import { platformCanonical } from '@/lib/platformHost';
 import { partnersCanonical } from '@/lib/partnersRoutes';
 
@@ -104,9 +105,12 @@ export function useSEO({ title, description, canonical: declared, type = 'websit
     // On trust.vireek.com the canonical, og:url and JSON-LD point at the clean URL. The OG image stays on the apex.
     const onTrust = currentTrustMode() === 'on-trust';
     const onCareers = currentCareersMode() === 'on-careers';
-    const publicUrl = (value: string) =>
-      onTrust ? rewriteTrustUrls(value) : onCareers ? rewriteCareersUrls(value) : value;
-    const href = publicUrl(canonical);
+    const onCatalog = currentIntegrationsMode() === 'on-host';
+    const publicUrl = (value: string) => {
+      if (onTrust) return rewriteTrustUrls(value);
+      if (onCareers) return rewriteCareersUrls(value);
+      return onCatalog ? rewriteIntegrationUrls(value) : value;
+    };
     const pageUrl = partnersCanonical(platformCanonical(canonical, ENABLED_HOSTS), ENABLED_HOSTS);
     document.title = title;
 
