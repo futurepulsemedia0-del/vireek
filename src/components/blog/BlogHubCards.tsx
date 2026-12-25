@@ -32,13 +32,19 @@ export function StoryCard({ post, size }: { post: BlogPostMeta; size: keyof type
   );
 }
 
+export const ROW_GRID = 'md:grid md:grid-cols-[minmax(0,408fr)_minmax(0,358fr)_minmax(0,296fr)_minmax(0,258fr)]';
+const fade = 'md:overflow-hidden md:whitespace-nowrap md:pr-2 md:[mask-image:linear-gradient(to_right,black_85%,transparent)]';
+const shortDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
 export function ArticleRow({ post }: { post: BlogPostMeta }) {
   return (
-    <li className="border-t border-border">
-      <Link to={`/blog/${post.slug}`} className="focus-ring group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 text-sm md:grid-cols-[1fr_14rem_8rem]">
-        <span className="col-span-2 text-base font-semibold text-text-primary group-hover:underline md:col-span-1">{post.title}</span>
-        <span className="text-text-secondary">{categoryName(post)}</span>
-        <time dateTime={post.publishedAt} className="text-text-secondary">{formatDate(post.publishedAt)}</time>
+    <li className="border-b border-border">
+      <Link to={`/blog/${post.slug}`} className={`focus-ring group flex flex-col gap-1 py-3 text-[11px] leading-4 text-text-secondary md:h-10 md:items-center md:gap-0 md:py-0 ${ROW_GRID}`}>
+        <span className={`text-sm font-semibold text-text-primary group-hover:underline md:text-[11px] ${fade}`}>{post.title}</span>
+        <span className={`hidden md:block ${fade}`}>{post.description}</span>
+        <span>{categoryName(post)}</span>
+        <time dateTime={post.publishedAt}>{shortDate(post.publishedAt)}</time>
       </Link>
     </li>
   );
