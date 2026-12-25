@@ -12,6 +12,7 @@
 //     queued for later: a text that is not sendable right now is skipped, not sent hours late.
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../customerLinks.ts";
 import { sendCompliantSms } from "../messaging/sendSms.ts";
 import {
   estimateEtaMinutes, formatEtaMinutes, haversineMeters, parseZone, pickZoneJob, planActions, renderEtaMessage, stepZones,
@@ -192,7 +193,7 @@ export class ZoneTracker {
       this.techName(),
     ]);
     const siteUrl = (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
-    const link = biz?.allow_live_tracking && row.reschedule_token ? `Track live: ${siteUrl}/track/${row.reschedule_token}` : "";
+    const link = biz?.allow_live_tracking && row.reschedule_token ? `Track live: ${customerSiteUrl(siteUrl)}/track/${row.reschedule_token}` : "";
     const eta = estimateEtaMinutes(haversineMeters(fix, { lat: job.lat, lng: job.lng }), fix.speedMph);
     const body = renderEtaMessage(zone.automations.eta_text?.template, {
       customer: String(row.customer_name ?? "").trim().split(/\s+/)[0] || "there",
