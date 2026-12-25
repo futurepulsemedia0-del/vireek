@@ -8,6 +8,7 @@ import { LEGAL_HOST, LEGAL_HUB_PATH, LEGAL_PATHS, isLegalPath, legalUrl, stripTr
 import { CAREERS_HOSTNAME, decideApexForCareers, decideCareersHost, type CareersDecision } from './careersRoutes.ts';
 import { HOOKS_HOSTNAME } from './hooksRoutes.ts';
 import { CDN_HOSTNAME } from './cdnRoutes.ts';
+import { MCP_HOSTNAME } from './mcpRoutes.ts';
 import { FILES_HOST } from './filesHost.ts';
 import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
@@ -30,7 +31,7 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 /** Alias of the account page on the app host: only redirects there. */
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn'  | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support' | 'integrations';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts'| 'security' | 'billing' | 'auth' | 'support' | 'integrations';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -67,6 +68,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'hooks', hostname: HOOKS_HOSTNAME, noindex: true, infrastructure: true },
   // Customer-site scripts. Routed by worker/cdn.ts (rules in ./cdnRoutes.ts); other paths are the R2 bucket.
   { id: 'cdn', hostname: CDN_HOSTNAME, noindex: true },
+  // MCP and OAuth front door. Routed by worker/mcp.ts (rules in ./mcpRoutes.ts).
+  { id: 'mcp', hostname: MCP_HOSTNAME, noindex: true },
   // Storage pass-through in worker/files.ts; this entry covers root, robots.txt and icons.
   { id: 'files', hostname: FILES_HOST, noindex: true, infrastructure: true },
   // Alias only (see decideDevelopersHost). It has no pages, assets or sitemap of its own.
@@ -357,7 +360,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     return { action: 'default' };
   }
   if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
-  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn') return { action: 'default' };
+  if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
