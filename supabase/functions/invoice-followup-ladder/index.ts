@@ -13,6 +13,7 @@
 // - Also syncs overdue/rejected invoices into revenue_recovery_events (a2c_sync_recovery_events).
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { sendEmail } from "../_shared/notify/deliver.ts";
 import { invoiceRecipientEmails, resolveContactRecipients } from "../_shared/customers/contactRecipients.ts";
 import { resolveCustomerLanguage } from "../_shared/i18n/customerLanguage.ts";
@@ -112,7 +113,7 @@ Deno.serve(async (req: Request) => {
         const lead = L("invoice.email.lead.reminder");
         const balanceLabel = formatMoney(Number(c.balance_cents) / 100, language);
         const dueLine = c.due_date ? renderTemplate("invoice.email.due", language, { date: formatDate(c.due_date, language) }) : "";
-        const link = `${siteUrl}/invoice/${c.invoice_token}`;
+        const link = `${customerSiteUrl(siteUrl)}/invoice/${c.invoice_token}`;
         const text = `${greeting}\n\n${lead}\n\n${L("invoice.email.label.invoice")} ${c.invoice_number}\n${L("invoice.email.label.balance")}: ${balanceLabel}\n${dueLine}\n\n${L("invoice.email.viewHere")} ${link}\n\n${L("invoice.email.signoff")}\n${business}`;
         const html = `<div ${htmlLangAttrs(language)} style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:520px;margin:0 auto;color:#141413;text-align:${textAlignStart(language)}">
 <p>${escapeHtml(greeting)}</p><p>${escapeHtml(lead)}</p>
