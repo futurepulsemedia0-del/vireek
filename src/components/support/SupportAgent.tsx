@@ -48,12 +48,14 @@ const STARTERS: { label: string; fix?: boolean }[] = [
   { label: 'Is my business data secure?' },
 ];
 
+import { isPortalSurface } from '@/lib/portalHost';
+
 const HIDDEN_ROUTES = /^\/(dashboard|staff|wallboard|kiosk|welcome-setup|onboarding|checkout|verify-email)(\/|$)|^\/home(\/|$)/;
 
 export function SupportAgent() {
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
-  const hidden = HIDDEN_ROUTES.test(pathname);
+  const hidden = HIDDEN_ROUTES.test(pathname) || isPortalSurface(pathname);
   const reduced = usePrefersReducedMotion();
   const d = useSupportDiagnostics(!hidden);
   const { user } = useAuth();
