@@ -1,4 +1,5 @@
 import { getPartner } from "../_shared/financing-partners/registry.ts";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { adminClient, authenticate, corsHeaders, isUuid, json, logEvent, readJson, statusForError } from "../_shared/financing-partners/http.ts";
 
 Deno.serve(async (req: Request) => {
@@ -43,7 +44,7 @@ Deno.serve(async (req: Request) => {
         amountCents: created.amount_cents,
         currency: created.currency ?? "USD",
         description: "Home service quote",
-        returnUrl: quote?.quote_token ? `${siteUrl}/quote/${quote.quote_token}` : siteUrl,
+        returnUrl: quote?.quote_token ? `${customerSiteUrl(siteUrl)}/quote/${quote.quote_token}` : siteUrl,
       });
     } catch (e) {
       await admin.rpc("fin_fail_offer", { p_offer: created.offer_id, p_reason: "partner_error" });
