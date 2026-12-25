@@ -43,7 +43,7 @@ import {
 type Tab = 'jobs' | 'quotes' | 'equipment' | 'referral' | 'request' | 'profile';
 
 function JobStatusBadge({ status }: { status: PortalBundle['jobs'][number]['job_status'] }) {
-  const colors: Record<typeof status, string> = {
+  const colors: Partial<Record<typeof status, string>> = {
     scheduled: 'bg-accent/10 text-accent',
     en_route: 'bg-warning-subtle text-warning',
     in_progress: 'bg-warning-subtle text-warning',
@@ -51,7 +51,7 @@ function JobStatusBadge({ status }: { status: PortalBundle['jobs'][number]['job_
     cancelled: 'bg-bg-tertiary text-text-secondary',
   };
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${colors[status]}`}>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${colors[status] ?? 'bg-bg-tertiary text-text-secondary'}`}>
       {JOB_STATUS_LABELS[status]}
     </span>
   );
