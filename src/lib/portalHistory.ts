@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { getCustomerLinkOrigin } from '@/lib/appOrigin';
 
 /**
  * Customer Portal — Full History (/portal/:token/history) — client library.
@@ -107,7 +108,7 @@ export function isValidPortalToken(token: string | undefined | null): token is s
 }
 
 export function getPortalHistoryLink(token: string): string {
-  return `${window.location.origin}/portal/${token}/history`;
+  return `${getCustomerLinkOrigin()}/portal/${token}/history`;
 }
 
 export function getInvoiceLink(invoiceToken: string): string {
