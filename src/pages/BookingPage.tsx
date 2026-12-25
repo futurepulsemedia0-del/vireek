@@ -5,6 +5,8 @@ import { CalendarClock, CheckCircle2, AlertCircle, Tag } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { validateBookingPromo, promoReasonMessage, type BookingPromoResult } from '@/lib/promoCodes';
 import { Footer } from '@/components/Footer';
+import { onSitesHost } from '@/lib/sitesHost';
+import { SitesFooter } from '@/sites/SitesFooter';
 import { recordRescueLinkClick } from '@/lib/rescueLinkTracking';
 import { fetchBookingBusiness, fetchBookedWindow, submitPublicBooking, generateAvailableSlots, fetchBookingServiceDurations, BookingBusinessInfo } from '@/lib/onlineBooking';
 import { fetchCapacitySlots } from '@/lib/capacityBookingApi';
@@ -200,6 +202,15 @@ const canSubmit = useMemo(
   );
 
   if (embed) return <div className="flex min-h-screen items-center justify-center bg-transparent p-4">{content}</div>;
+  // No product header or footer on the customer domain: their links lead to sign-in and marketing pages.
+  if (onSitesHost()) {
+    return (
+      <div className="flex min-h-screen flex-col bg-bg-primary">
+        <main className="flex flex-1 items-center justify-center px-4 py-16">{content}</main>
+        <SitesFooter />
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-screen flex-col bg-bg-primary">
       <Header />
