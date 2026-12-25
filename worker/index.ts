@@ -339,7 +339,10 @@ async function respond(request: Request, env: Env): Promise<Response> {
     let res: Response
     if (decision.action === 'redirect') {
       // 302 + no-store keeps a host rollback immediate: browsers must not cache the move.
-      res = new Response(null, { status: 302, headers: { Location: decision.location, 'Cache-Control': 'no-store' } })
+      const permanent = 'permanent' in decision && decision.permanent === true
+      // A bounded max-age keeps even a 301 recoverable.
+      const headers = { Location: decision.location, 'Cache-Control': permanent ? 'max-age=3600' : 'no-store' }
+      res = new Response(null, { status: permanent ? 301 : 302, headers })
     } else if (decision.action === 'robots') {
       res = new Response(decision.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
     } else if (decision.action === 'sitemap') {
