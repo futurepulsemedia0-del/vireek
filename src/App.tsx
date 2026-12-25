@@ -782,7 +782,7 @@ const HiringPage = lazy(() => import('@/pages/admin/HiringPage').then((m) => ({ 
 const CulturePage = lazy(() => import('@/pages/CulturePage').then((m) => ({ default: m.CulturePage })));
 const PressPage = lazy(() => import('@/pages/PressPage').then((m) => ({ default: m.PressPage })));
 const DevColorsPage = lazy(() => import('@/pages/DevColorsPage').then((m) => ({ default: m.DevColorsPage })));
-const BrandGuidelinesPage = lazy(() => import('@/pages/BrandGuidelinesPage').then((m) => ({ default: m.BrandGuidelinesPage })));
+const BrandGuidelinesPage = lazy(() => import('@/pages/brand/BrandPage').then((m) => ({ default: m.BrandPage })));
 const PartnersPage = lazy(() => import('@/pages/PartnersPage').then((m) => ({ default: m.PartnersPage })));
 const QuickstartsPage = lazy(() => import('@/pages/QuickstartsPage').then((m) => ({ default: m.QuickstartsPage })));
 const AffiliatePage = lazy(() => import('@/pages/AffiliatePage').then((m) => ({ default: m.AffiliatePage })));
