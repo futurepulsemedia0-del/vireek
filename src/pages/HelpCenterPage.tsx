@@ -7,6 +7,7 @@ import { CookieConsent } from '@/components/CookieConsent';
 import { logHelpSearchMiss } from '@/lib/feedback/api';
 import { HELP_ARTICLES, searchHelpArticles } from '@/lib/helpArticles';
 import { HELP_CATEGORIES } from '@/lib/helpContent';
+import { helpUrl } from '@/lib/helpUrl';
 import { highlightParts, loadRecentSearches, pushRecent, saveRecentSearches } from '@/lib/helpCenter';
 import { INDUSTRIES } from '@/lib/industries';
 import { useSEO } from '@/lib/seo';
@@ -28,7 +29,7 @@ function useHubSEO() {
   useSEO({
     title: 'Help Center — Vireek Docs & Support',
     description: 'Guides for Vireek setup, call handling, billing, integrations, security and troubleshooting.',
-    canonical: 'https://vireek.com/help',
+    canonical: helpUrl('/help'),
   });
   useEffect(() => {
     const schemas = [
@@ -40,7 +41,7 @@ function useHubSEO() {
           '@type': 'ItemList',
           numberOfItems: HELP_ARTICLES.length,
           itemListElement: HELP_ARTICLES.map((a, i) => ({
-            '@type': 'ListItem', position: i + 1, name: a.title, url: `https://vireek.com/help/${a.slug}`,
+            '@type': 'ListItem', position: i + 1, name: a.title, url: helpUrl(`/help/${a.slug}`),
           })),
         },
       },
@@ -49,7 +50,7 @@ function useHubSEO() {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vireek.com/' },
-          { '@type': 'ListItem', position: 2, name: 'Help Center', item: 'https://vireek.com/help' },
+          { '@type': 'ListItem', position: 2, name: 'Help Center', item: helpUrl('/help') },
         ],
       },
     ];
