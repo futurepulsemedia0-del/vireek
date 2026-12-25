@@ -12,6 +12,7 @@ import { MobileNav } from '@/components/header/MobileNav';
 import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
 import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { HeaderAccount } from '@/components/header/HeaderAccount';
+import { HeaderTryMenu } from '@/components/header/HeaderTryMenu';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
 import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
@@ -74,17 +75,6 @@ function DesktopActions() {
         <ArrowRight size={13} className="relative transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
       </Link>
     </>
-  );
-}
-
-/** Compact sign-up shortcut for tablet widths, where the desktop actions are hidden. */
-function TabletCta() {
-  const { t } = useTranslation();
-  if (useIsSignedIn()) return null;
-  return (
-    <Link to="/signup" className="focus-ring relative hidden h-[28px] items-center rounded-full bg-accent px-[14px] text-[14px] font-semibold text-on-accent after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] sm:flex">
-      {t('cta.startFreeTrial')}
-    </Link>
   );
 }
 
@@ -186,6 +176,7 @@ export function SiteHeader() {
   const headerRef = useRef<HTMLElement>(null);
   const surface = useHeaderSurface(headerRef, pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [tryOpen, setTryOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
@@ -289,7 +280,10 @@ export function SiteHeader() {
 
   // The drawer only exists in the menu-button layout; close it if the desktop layout takes over.
   useEffect(() => {
-    if (desktop) setDrawerOpen(false);
+        if (desktop) {
+      setDrawerOpen(false);
+      setTryOpen(false);
+    }
   }, [desktop]);
 
   // Escape closes; Tab is trapped inside the drawer (list re-read on every keypress,
@@ -384,7 +378,10 @@ export function SiteHeader() {
                     <ThemeWaveToggle size="header" rounded="lg" />
                     </span>
                   <TabletCta />
-                  <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => setDrawerOpen((v) => !v)} />
+                  <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => {
+                    setTryOpen(false);
+                    setDrawerOpen((v) => !v);
+                  }} />
                 </>
               )}
             </div>
