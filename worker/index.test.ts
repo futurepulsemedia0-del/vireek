@@ -98,3 +98,22 @@ describe('ENABLED_HOSTS=trust', () => {
     expect(await (await get('https://vireek.com/sitemap.xml')).text()).toBe('<urlset></urlset>');
   });
 });
+describe('ENABLED_HOSTS=integrations', () => {
+  const env = {
+    ENABLED_HOSTS: 'integrations',
+    ASSETS: {
+      fetch: async (r: Request) =>
+        new URL(r.url).pathname === '/integrations/stripe/index.html'
+          ? new Response('<link rel="canonical" href="https://vireek.com/integrations/stripe">')
+          : new Response('nf', { status: 404 }),
+    },
+  };
+
+  it('serves a detail page at its clean URL and redirects the old one', async () => {
+    const page = await worker.fetch(new Request('https://integrations.vireek.com/stripe'), env);
+    expect(await page.text()).toContain('href="https://integrations.vireek.com/stripe"');
+    expect(page.headers.get('X-Robots-Tag')).toBeNull();
+    const old = await worker.fetch(new Request('https://vireek.com/integrations/stripe'), env);
+    expect([old.status, old.headers.get('Location')]).toEqual([302, 'https://integrations.vireek.com/stripe']);
+  });
+});
