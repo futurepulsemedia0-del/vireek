@@ -1,6 +1,7 @@
 import { CustomDomainGate } from '@/components/CustomDomainGate';
 import { SupportHostGate } from '@/components/support-host/SupportHostGate';
 import { TrustHostGate } from '@/components/TrustHostGate';
+import { IntegrationsHostGate } from '@/components/IntegrationsHostGate';
 import { CareersHostGate } from '@/components/CareersHostGate';
 import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
