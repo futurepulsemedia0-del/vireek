@@ -1,0 +1,53 @@
+/* Opening statement. Every selector is prefixed with .vk-statement so nothing leaks into the rest of the site. */
+
+/* Lead face only. The continuation uses the Newsreader already declared in src/styles/fonts.css. */
+@font-face {
+  font-family: 'Vireek Statement';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+.vk-statement {
+  --st-paper: #faf9f5; /* color-ok: fixed editorial ivory, independent of the site palette */
+  --st-ink: #141413; /* color-ok: fixed editorial near-black */
+  background: var(--st-paper);
+  color: var(--st-ink);
+  /* top: fixed header height + air */
+  padding: calc(4.25rem + clamp(1.75rem, 2.7vw, 3.25rem)) clamp(1.25rem, 4.1vw, 5rem) clamp(2rem, 3.9vw, 4.75rem);
+}
+
+.dark .vk-statement {
+  --st-paper: #141413; /* color-ok: inverse of the light pair */
+  --st-ink: #faf9f5; /* color-ok: inverse of the light pair */
+}
+
+.vk-statement-text {
+  max-width: 27em; /* keeps the same four-line shape on wide screens */
+  margin: 0;
+  font-family: 'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  font-size: clamp(1.75rem, 3.15vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.22;
+  text-wrap: pretty;
+  animation: vk-statement-in 1.4s cubic-bezier(0.3, 0.4, 0.3, 1) 0.3s both;
+}
+
+.vk-statement-text strong {
+  font-family: 'Vireek Statement', 'Vireek Sans', system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* The statement now clears the header, so the sky hero must not add that space again. */
+.vk-statement + .sky-hero { padding-top: 0; }
+
+@keyframes vk-statement-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-statement-text { animation: none; }
+}
