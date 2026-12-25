@@ -9,6 +9,7 @@ import { HelpSearch } from '@/components/HelpSearch';
 import { HelpFeedback } from '@/components/HelpFeedback';
 import { useSEO } from '@/lib/seo';
 import { parseHelpBody } from '@/lib/helpBody';
+import { helpUrl } from '@/lib/helpUrl';
 import { HELP_CATEGORIES } from '@/lib/helpContent';
 import {
   HELP_ARTICLES, getHelpArticle, getHelpCategory, getRelatedHelpArticles, type HelpArticleRecord,
@@ -17,7 +18,7 @@ import {
 const SITE = 'https://vireek.com';
 
 function ArticleSEO({ article }: { article: HelpArticleRecord }) {
-  const url = `${SITE}/help/${article.slug}`;
+  const url = helpUrl(`/help/${article.slug}`);
   const jsonLd = useMemo(
     () => [
       {
@@ -36,8 +37,8 @@ function ArticleSEO({ article }: { article: HelpArticleRecord }) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Help Center', item: `${SITE}/help` },
-          { '@type': 'ListItem', position: 3, name: article.categoryName, item: `${SITE}/help#${article.categoryId}` },
+          { '@type': 'ListItem', position: 2, name: 'Help Center', item: helpUrl('/help') },
+          { '@type': 'ListItem', position: 3, name: article.categoryName, item: helpUrl(`/help#${article.categoryId}`) },
           { '@type': 'ListItem', position: 4, name: article.title, item: url },
         ],
       },
