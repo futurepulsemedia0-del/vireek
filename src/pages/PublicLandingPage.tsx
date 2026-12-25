@@ -22,6 +22,8 @@ import {
   resolveAttribution,
   sanitizeReferrer,
 } from '@/lib/landingPageUtils';
+import { onSitesHost } from '@/lib/sitesHost';
+import { SitesFooter } from '@/sites/SitesFooter';
 import type { Attribution, SubmitFailure } from '@/lib/landingPageUtils';
 
 const FAILURE_COPY: Record<SubmitFailure, string> = {
@@ -107,7 +109,8 @@ export function PublicLandingPage({ host }: { host?: string }) {
     if (!page) return;
     const current: Attribution = parseAttributionFromSearch(window.location.search);
     const referrer = sanitizeReferrer(document.referrer, window.location.hostname);
-    if (referrer) current.referrer = referrer;
+    // On the customer domain, vireek.com is still our own traffic (old links, dashboard previews).
+    if (referrer && !(onSitesHost() && referrer.split('/')[0] === 'vireek.com')) current.referrer = referrer;
     const resolved = resolveAttribution(current, loadStoredAttribution(page.id));
     if (hasAttribution(current)) storeAttribution(page.id, current);
     attributionRef.current = resolved;
@@ -520,7 +523,11 @@ export function PublicLandingPage({ host }: { host?: string }) {
         </section>
       </main>
 
-      <footer className="pb-8 text-center text-xs text-text-secondary">Powered by Vireek</footer>
+      {onSitesHost() ? (
+        <SitesFooter />
+      ) : (
+        <footer className="pb-8 text-center text-xs text-text-secondary">Powered by Vireek</footer>
+      )}
 
       {!done && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg-primary/95 p-3 backdrop-blur md:hidden">
