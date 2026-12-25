@@ -9,6 +9,7 @@
 // role because clients have no INSERT policy on invoice_reminders/audit_log.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { customerSiteUrl } from "../_shared/customerLinks.ts";
 import { sendEmail } from "../_shared/notify/deliver.ts";
 import { invoiceRecipientEmails, resolveContactRecipients } from "../_shared/customers/contactRecipients.ts";
 import { resolveCustomerLanguage } from "../_shared/i18n/customerLanguage.ts";
@@ -137,7 +138,7 @@ Deno.serve(async (req: Request) => {
     const balance = Math.max(0, total - net);
 
     const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
-    const link = `${siteUrl}/invoice/${invoice.invoice_token}`;
+    const link = `${customerSiteUrl(siteUrl)}/invoice/${invoice.invoice_token}`;
 const language = await resolveCustomerLanguage(admin, ownerId, { customerId: invoice.customer_id, phone: invoice.customer_phone, email: to });
     const L = (key: Parameters<typeof renderTemplate>[0]) => renderTemplate(key, language);
     const business = companyName || L("invoice.email.fallbackBusiness");
