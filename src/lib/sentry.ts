@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/react';
 import { isNative } from '@/lib/native/platform';
 import { scrubBreadcrumb, scrubSentryEvent } from '@/lib/sentryScrub';
+import { isPortalSurface } from '@/lib/portalHost';
 
 const DSN = import.meta.env.VITE_SENTRY_DSN;
 
@@ -28,6 +29,8 @@ export function initSentry() {
     sendDefaultPii: false,
     beforeBreadcrumb: (b) => scrubBreadcrumb(b),
     beforeSend: (event) => scrubSentryEvent(event),
+    // Performance traces carry URLs in their spans; none are sent from token pages.
+    beforeSendTransaction: (event) => (isPortalSurface(window.location.pathname) ? null : scrubSentryEvent(event)),
   });
 }
 
