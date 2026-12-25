@@ -25,10 +25,12 @@ import {
   embeddedCheckoutEnabled,
   parseCheckoutParams,
   type EmbeddedErrorCode,
+  type PurchasablePlanId,
 } from '@/lib/planOnboarding/embedded';
 import { startEmbeddedCheckout } from '@/lib/planOnboarding/embeddedApi';
 import './embeddedCheckout.css';
-
+import './checkoutRefresh.css';
+import { DueTimeline, PlanPicker } from './CheckoutParts';
 const PROMO_RE = /^[A-Za-z0-9_-]{3,40}$/;
 
 type Phase =
@@ -149,7 +151,12 @@ export function EmbeddedCheckoutPage() {
     setParams({ plan: parsed.plan, billing: b }, { replace: true });
     void savePlanIntent({ plan: parsed.plan, billing: b, source: 'plan_step' }).catch(() => undefined);
   };
-
+  const onPlan = (next: PurchasablePlanId) => {
+    if (next === parsed.plan) return;
+    setPromoMsg(null);
+    setParams({ plan: next, billing }, { replace: true });
+    void savePlanIntent({ plan: next, billing, source: 'plan_step' }).catch(() => undefined);
+  };
   const busyApply = applying || phase.s === 'loading';
 
   const onApply = async () => {
@@ -201,7 +208,7 @@ export function EmbeddedCheckoutPage() {
           </nav>
         </header>
         <Link to={PLAN_STEP_PATH} className="vck-back"><ArrowLeft size={16} className="vck-arrow" aria-hidden="true" />Back to plans</Link>
-        <h1>Subscribe to {plan.name}</h1>
+        <h1>{trial ? `Try ${plan.name} free` : `Subscribe to ${plan.name}`}</h1>
 
         <div className="vck-grid">
           <div className="vck-card vck-summary">
@@ -214,6 +221,7 @@ export function EmbeddedCheckoutPage() {
             <div id="vck-summary-body" className="vck-body" data-open={showSummary}>
               <section className="vck-pad" aria-labelledby="vck-h-plan">
                 <h2 id="vck-h-plan">Plan</h2>
+                <p className="vck-due" aria-live="polite"><span>Due today</span><strong>{dueToday}</strong></p>
                 {hasBoth && (
                   <div className="vck-billing">
                     <div className="vck-seg" role="group" aria-label="Billing period" data-annual={billing === 'annual'}>
@@ -223,14 +231,14 @@ export function EmbeddedCheckoutPage() {
                     {yearlySave > 0 && <span className="vck-badge">Save ${yearlySave.toLocaleString('en-US')} yearly</span>}
                   </div>
                 )}
-                <div className="vck-plan">
-                  <span className="vck-name">{plan.name}<small>{summary.cycleLabel} billing</small></span>
-                  <span className="vck-price">{summary.renewalAmount}<small> / {priceUnit}</small></span>
-                </div>
-                <p className="vck-blurb">{plan.tagline}</p>
-                <ul className="vck-ben">
-                  {plan.features.map((f) => <li key={f}><Check size={16} aria-hidden="true" /><span>{f}</span></li>)}
-                </ul>
+                <PlanPicker value={parsed.plan} billing={billing} disabled={busyApply} onChange={onPlan} />
+                {trial !== null && <DueTimeline summary={summary} />}
+                <details className="vck-more">
+                  <summary>What’s included in {plan.name}</summary>
+                  <ul className="vck-ben">
+                    {plan.features.map((f) => <li key={f}><Check size={16} aria-hidden="true" /><span>{f}</span></li>)}
+                  </ul>
+                </details>
               </section>
 
               <section className="vck-pad vck-order" aria-labelledby="vck-h-order">
