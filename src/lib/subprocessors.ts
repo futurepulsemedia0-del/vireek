@@ -67,6 +67,8 @@ export const SUBPROCESSOR_CATEGORIES: ProcessorCategory[] = [
     processors: [
       { name: 'Stripe, Inc.', purpose: 'Payment processing and subscription billing', location: 'United States', dataTypes: 'Billing name, email, and payment details' },
       { name: 'Resend', purpose: 'Transactional email delivery (e.g. team invites)', location: 'United States', dataTypes: 'Recipient name and email address' },
+      { name: 'Brevo', purpose: 'Backup transactional email delivery', location: 'European Union', dataTypes: 'Recipient name, email address and message content' },
+      { name: 'Mailjet', purpose: 'Backup transactional email delivery', location: 'European Union', dataTypes: 'Recipient name, email address and message content' },
     ],
   },
   {
