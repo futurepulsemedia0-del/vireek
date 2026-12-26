@@ -7,6 +7,7 @@ import { useRealtimeSubscription } from '@/lib/realtime';
 import { getVapiClient, VAPI_DEMO_ASSISTANT_ID } from '@/lib/vapi';
 import { SarahOrb, type SarahState } from '@/components/sarah/SarahOrb';
 import { useFirstCallT } from '@/i18n/firstCallNamespace';
+import { ADDITIONAL_TRADES, industryLabel } from '@/lib/additionalTrades';
 import { isSuccess, mergeSession } from '@/lib/firstCallView';
 import {
   FirstCallError, HOURS_PRESETS, adviceFor, cancelFirstCall, fetchBooking, fetchSession, fetchTranscript, isTerminal,
@@ -14,7 +15,7 @@ import {
   trackFirstCallOnce, type BookingSummary, type FirstCallSession, type TranscriptLine,
 } from '@/lib/firstCall';
 
-const TRADES = ['hvac', 'plumbing', 'electrical', 'roofing', 'general_home_services', 'other'];
+const TRADES = ['hvac', 'plumbing', 'electrical', 'roofing', ...ADDITIONAL_TRADES.map((x) => x.value), 'general_home_services', 'other'];
 const KEEP_HOURS = 'keep';
 const RESUME_KEY = 'vk_fc_session';
 const INPUT = 'focus-ring min-h-11 w-full rounded-control border border-border bg-bg-primary px-3.5 text-sm text-text-primary';
@@ -258,7 +259,7 @@ export function FirstCallExperience() {
         }
       });
       await vapi.start(VAPI_DEMO_ASSISTANT_ID, {
-        variableValues: { company_name: name || 'your business', assistant_name: 'Sarah', industry: trade || 'home services' },
+        variableValues: { company_name: name || 'your business', assistant_name: 'Sarah', industry: industryLabel(trade) },
       });
       if (browserCancelled.current) vapi.stop();
     } catch {
