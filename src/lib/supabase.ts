@@ -140,6 +140,9 @@ export interface Call {
   objections_resolved: boolean | null;
   upsell_opportunities: string[];
   coaching_tip: string | null;
+  score_status?: 'scoring' | 'pending_retry' | 'scored' | 'failed' | 'skipped' | null;
+  scored_at?: string | null;
+  score_rubric_version?: number | null;
   price_accuracy_status: 'verified' | 'mismatch' | 'unverified' | 'not_applicable' | null;
   price_accuracy_details: unknown[];
   price_lookups_performed: number;
