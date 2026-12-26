@@ -24,5 +24,33 @@
     "detected": "已记录",
     "corrected": "已在通话中纠正",
     "failed": "纠正未送达"
+  },
+  "page": {
+    "title": "价格准确度",
+    "subtitle": "Sarah 报出的每个价格，都与你真实的价目表核对",
+    "back": "返回仪表盘",
+    "noAccessTitle": "你无权访问此页面",
+    "noAccessBody": "价格准确度页面受限。请让账户所有者授予你“查看账单”权限。",
+    "emptyTitle": "暂无含报价的通话",
+    "emptyBody": "只要通话中 Sarah 报了价，就会与你的价目表核对并显示在这里。",
+    "callsWithPricing": "含报价的通话",
+    "accuracyRate": "准确率",
+    "liveGroundedRate": "实时核对率",
+    "mismatches": "不一致",
+    "flaggedTitle": "被标记的通话",
+    "flaggedSub": "先显示不一致：Sarah 所报价格与价目表中任何有效条目都不符",
+    "flaggedNone": "没有被标记的通话，本期所有含报价的通话都核对无误。",
+    "unknownCaller": "未知来电者",
+    "lookups": "本次通话的价格查询次数：{{count}}",
+    "unverifiedNote": "Sarah 报的价格与价目表一致，但通话中从未调用价格查询工具，很可能是凭记忆回答，而不是实时核对。",
+    "said": "报价 {{amount}}",
+    "closest": "最接近的价目表条目：",
+    "viewCall": "查看完整通话 →",
+    "footnote": "此检查是确定性的，不由 AI 评分。它提取 Sarah 所说的金额，并与当前有效的价目表精确比较：区间接受区间内的任意金额，与具体服务相关的金额必须与该服务一致。“不一致”表示所报价格与价目表不符，值得听一听。“未验证”表示数字正确但没有实时核对，一旦你修改价目表就不再可靠。",
+    "badge": {
+      "mismatch": "不一致",
+      "unverified": "未验证",
+      "verified": "已验证"
+    }
   }
 }
