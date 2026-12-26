@@ -29,21 +29,32 @@ Deno.serve(async (req: Request) => {
     const summary = await runEscalationSweep({
       nowMs: Date.now(),
       async findStuck(olderThanIso, newerThanIso, limit) {
-        const { data, error } = await admin.from("calls")
-          .select("id, user_id, caller_phone, caller_name, summary, escalated_to, emergency_dispatch_attempts")
-          .eq("is_emergency", true)
-          .is("emergency_escalated_at", null)
-          .lt("emergency_dispatch_attempts", SWEEP_MAX_ATTEMPTS)
-          .lte("created_at", olderThanIso)
-          .gte("created_at", newerThanIso)
-          .or(`emergency_dispatched_at.is.null,emergency_dispatched_at.lt.${olderThanIso}`)
-          .order("created_at", { ascending: true })
-          .limit(limit);
-        if (error) throw error;
-        return (data ?? []).map((r: Record<string, unknown>) => ({
+        const COLS = "id, user_id, created_at, caller_phone, caller_name, summary, escalated_to, emergency_escalated_at, emergency_dispatch_attempts";
+        // deno-lint-ignore no-explicit-any
+        const run = (extra: (q: any) => any) => extra(
+          admin.from("calls").select(COLS)
+            .eq("is_emergency", true)
+            .is("emergency_escalation_completed_at", null)
+            .lt("emergency_dispatch_attempts", SWEEP_MAX_ATTEMPTS)
+            .lte("created_at", olderThanIso)
+            .gte("created_at", newerThanIso),
+        ).order("created_at", { ascending: true }).limit(limit);
+        const [unclaimed, stale] = await Promise.all([
+          // never picked up by escalate-emergency: not dispatched yet, or dispatched >90 s ago
+          run((q) => q.is("emergency_escalated_at", null).or(`emergency_dispatched_at.is.null,emergency_dispatched_at.lt.${olderThanIso}`)),
+          // picked up (claimed) more than 90 s ago but never finished: the process died mid-way
+          run((q) => q.lt("emergency_escalated_at", olderThanIso)),
+        ]);
+        if (unclaimed.error) throw unclaimed.error;
+        if (stale.error) throw stale.error;
+        const seen = new Set<string>();
+        const rows = [...(unclaimed.data ?? []), ...(stale.data ?? [])].filter((r: Record<string, unknown>) => !seen.has(String(r.id)) && !!seen.add(String(r.id)));
+        rows.sort((x: Record<string, unknown>, y: Record<string, unknown>) => String(x.created_at ?? "").localeCompare(String(y.created_at ?? "")));
+        return rows.slice(0, limit).map((r: Record<string, unknown>) => ({
           id: String(r.id), user_id: String(r.user_id),
           caller_phone: (r.caller_phone as string | null) ?? null, caller_name: (r.caller_name as string | null) ?? null,
           summary: (r.summary as string | null) ?? null, escalated_to: (r.escalated_to as string | null) ?? null,
+          claimed: r.emergency_escalated_at != null,
           attempts: Number(r.emergency_dispatch_attempts ?? 0),
         })) as StuckCall[];
       },
