@@ -24,5 +24,33 @@
     "detected": "Registrado",
     "corrected": "Corregido en la llamada",
     "failed": "Corrección no entregada"
+  },
+  "page": {
+    "title": "Precisión de precios",
+    "subtitle": "Cada precio que cotizó Sarah, comprobado con tu lista de precios real",
+    "back": "Volver al panel",
+    "noAccessTitle": "No tienes acceso a esta página",
+    "noAccessBody": "El acceso a Precisión de precios está restringido. Pide al propietario de la cuenta el permiso \"Ver facturación\".",
+    "emptyTitle": "Aún no hay llamadas con precios",
+    "emptyBody": "Cuando Sarah cotice un precio en una llamada, se comparará con tu lista de precios y aparecerá aquí.",
+    "callsWithPricing": "Llamadas con precios",
+    "accuracyRate": "Tasa de precisión",
+    "liveGroundedRate": "Tasa verificada en vivo",
+    "mismatches": "Discrepancias",
+    "flaggedTitle": "Llamadas marcadas",
+    "flaggedSub": "Primero las discrepancias: precios que dijo Sarah y no coinciden con ninguna entrada activa de la lista",
+    "flaggedNone": "Nada marcado. Todas las llamadas con precios de este periodo son correctas.",
+    "unknownCaller": "Llamante desconocido",
+    "lookups": "Consultas de precio en esta llamada: {{count}}",
+    "unverifiedNote": "Sarah dio un precio que coincide con la lista, pero no usó la herramienta de consulta de precios durante la llamada; probablemente respondió de memoria y no lo comprobó en vivo.",
+    "said": "Dijo {{amount}}",
+    "closest": "Entrada más cercana de la lista:",
+    "viewCall": "Ver la llamada completa →",
+    "footnote": "Esta comprobación es determinista, no la evalúa una IA. Extrae los importes que dijo Sarah y los compara exactamente con tu lista de precios activa: un rango acepta cualquier importe dentro de él y un importe ligado a un servicio con nombre debe coincidir con ese servicio. \"Discrepancia\" significa que el precio dicho no corresponde a la lista y conviene escuchar la llamada. \"Sin verificar\" significa que la cifra era correcta pero no se comprobó en vivo, así que deja de ser fiable en cuanto cambies la lista.",
+    "badge": {
+      "mismatch": "Discrepancia",
+      "unverified": "Sin verificar",
+      "verified": "Verificado"
+    }
   }
 }
