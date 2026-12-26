@@ -149,7 +149,7 @@ describe('service worker offline fallback', () => {
   it('install precaches the offline page, its script, the shell and the shell’s bundles', async () => {
     const sw = boot();
     await sw.lifecycle('install');
-    const cache = sw.caches.stores.get('vireek-shell-v2')!;
+    const cache = sw.caches.stores.get('vireek-shell-v4')!;
     expect([...cache.keys()].sort()).toEqual(
       [
         '/assets/index-123.css',
@@ -189,7 +189,7 @@ describe('service worker offline fallback', () => {
   it('offline with a shell whose bundles are NOT cached → serves /offline.html, never a blank shell', async () => {
     const sw = boot();
     await sw.lifecycle('install');
-    sw.caches.stores.get('vireek-shell-v2')!.delete('/assets/vendor-def.js');
+    sw.caches.stores.get('vireek-shell-v4')!.delete('/assets/vendor-def.js');
     goOffline();
     const res = await sw.navigate('/dashboard');
     expect(await res!.text()).toBe(offlineHtml);
@@ -198,7 +198,7 @@ describe('service worker offline fallback', () => {
   it('offline with no shell at all → serves /offline.html', async () => {
     const sw = boot();
     await sw.lifecycle('install');
-    sw.caches.stores.get('vireek-shell-v2')!.delete('/index.html');
+    sw.caches.stores.get('vireek-shell-v4')!.delete('/index.html');
     goOffline();
     const res = await sw.navigate('/anything');
     expect(await res!.text()).toBe(offlineHtml);
@@ -236,11 +236,11 @@ describe('service worker offline fallback', () => {
 
   it('activate deletes caches from older versions only', async () => {
     const sw = boot();
-    await sw.caches.open('vireek-shell-v1');
-    await sw.caches.open('vireek-shell-v2');
+    await sw.caches.open('vireek-shell-v3');
+    await sw.caches.open('vireek-shell-v4');
     await sw.caches.open('unrelated-cache');
     await sw.lifecycle('activate');
-    expect(await sw.caches.keys()).toEqual(['vireek-shell-v2', 'unrelated-cache']);
+    expect(await sw.caches.keys()).toEqual(['vireek-shell-v4', 'unrelated-cache']);
   });
 
   it('ignores non-GET and cross-origin requests', () => {
