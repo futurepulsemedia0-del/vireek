@@ -1,0 +1,10 @@
+{
+  "detailBadge": "आपातकालीन कॉल",
+  "filterOnly": "केवल आपातकालीन",
+  "column": "आपातकालीन",
+  "pill": "आपातकालीन",
+  "protectedFromDelete": "आपातकालीन कॉल को सामूहिक रूप से हटाने से सुरक्षित रखा गया है।",
+  "notifiedPhone": "{{phone}} को सूचित किया गया",
+  "notifiedTechnician": "तकनीशियन को सूचित किया गया",
+  "withTime": "{{who}} · {{time}}"
+}
