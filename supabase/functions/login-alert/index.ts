@@ -31,6 +31,7 @@ import {
   sha256Hex,
   type GeoInfo,
 } from "../_shared/security/login-alert-engine.ts";
+import { dashboardBase } from "../_shared/appUrl.ts";
 
 const COOKIE_NAME = "vrk_device";
 const HISTORY_DAYS = 180;
@@ -44,6 +45,7 @@ function siteUrl(): string {
 
 function allowedOrigins(): string[] {
   const extra = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
+  const app = (Deno.env.get("APP_URL") ?? "").replace(/\/$/, "");
   return [siteUrl(), "https://vireek.com", "https://www.vireek.com", "https://one.vireek.com", "http://localhost:5173", "http://127.0.0.1:5173", ...extra];
 }
 
@@ -201,7 +203,7 @@ Deno.serve(async (req: Request) => {
         whenUtc: new Date(),
         isNewDevice: verdict.isNewDevice,
         isNewLocation: verdict.isNewLocation,
-        securityUrl: `${siteUrl()}/dashboard/settings/security`,
+        securityUrl: `${dashboardBase(siteUrl())}/dashboard/settings/security`,
       });
       const result = await sendEmail(user.email, mail.subject, mail.html, mail.text);
       emailOk = result.ok;
