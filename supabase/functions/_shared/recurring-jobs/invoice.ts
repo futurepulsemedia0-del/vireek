@@ -15,6 +15,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
 import { stripeRequest } from "../stripe/client.ts";
 import { sendEmail } from "../notify/deliver.ts";
 import { sendGuardedSms } from "../messaging/gatedSend.ts";
+import { buildPayLinks } from "../payments/payLinks.ts";
 
 const MAX_PER_RUN = 50;
 const MAX_ATTEMPTS = 5;
@@ -197,8 +198,8 @@ export async function processPendingInvoices(admin: SupabaseClient): Promise<Inv
           "checkout/sessions",
           {
             mode: "payment",
-            success_url: `${siteUrl}/pay-result?status=success`,
-            cancel_url: `${siteUrl}/pay-result?status=cancel`,
+            success_url: buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).result("success"),
+            cancel_url: buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).result("cancel"),
             customer_email: email,
             line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: Math.round(amount * 100), product_data: { name: description } } }],
             payment_intent_data: { transfer_data: { destination: stripeAccountId } },
