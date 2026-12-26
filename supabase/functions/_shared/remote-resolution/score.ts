@@ -53,7 +53,21 @@ const SAFETY_RULES: { reason: SafetyReason; re: RegExp }[] = [
 ];
 
 const NEGATION_RE = /\b(no|not|don'?t|doesn'?t|didn'?t|without|never|nothing|nope|sin|ningún)\W*$/i;
-
+/** vertical-ai/emergencyRules.ts flags -> hold reasons. caller_declared_emergency has no matching reason and stays unmapped. */
+const FLAG_TO_REASON: Partial<Record<SafetyFlag, SafetyReason>> = {
+  gas_odor: "gas",
+  carbon_monoxide: "carbon_monoxide",
+  fire_or_smoke: "fire_smoke",
+  medical_emergency: "medical_emergency",
+  sparking_or_burning: "electrical_hazard",
+  electric_shock: "electrical_hazard",
+  downed_line: "electrical_hazard",
+  water_near_electrical: "electrical_hazard",
+  active_flooding: "flooding",
+  sewage_backup: "sewage",
+  no_heat_freezing: "vulnerable_extreme_temp",
+  vulnerable_occupant_no_climate: "vulnerable_extreme_temp",
+};
 export interface SafetyResult {
   hold: boolean;
   reasons: SafetyReason[];
