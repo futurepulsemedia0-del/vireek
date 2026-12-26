@@ -19,6 +19,8 @@ export interface StuckCall {
   caller_name: string | null;
   summary: string | null;
   escalated_to: string | null;
+  /** escalate-emergency already started (claimed) but never finished: re-run with force. */
+  claimed: boolean;
   attempts: number;
 }
 
@@ -55,6 +57,7 @@ export async function runEscalationSweep(d: SweepDeps): Promise<SweepSummary> {
         ...(c.caller_name ? { caller_name: c.caller_name } : {}),
         ...(c.summary ? { summary: c.summary, issue_description: c.summary } : {}),
         ...(c.escalated_to ? { contact_phone: c.escalated_to } : {}),
+        ...(c.claimed ? { force: true } : {}),
       });
       if (r === "sent") s.dispatched++;
       else if (r === "already_dispatched") s.lostRace++;
