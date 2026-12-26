@@ -148,5 +148,9 @@ export function mailFetch(
     return next;
   };
   const body = Array.isArray(payload) ? payload.map(rewrite) : rewrite(payload);
-  return fetchImpl(url, changed ? { ...init, body: JSON.stringify(body) } : init);
+  const finalInit = changed ? { ...init, body: JSON.stringify(body) } : init;
+  const sent = fetchImpl(url, finalInit);
+  // Single sends only: batches belong to campaigns, which stay on Resend.
+  if (Array.isArray(payload) || !failoverEnabled(env)) return sent;
+  return sent.then((res) => withFailover(stream, finalInit, fetchImpl, env, res));
 }
