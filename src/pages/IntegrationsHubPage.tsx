@@ -175,7 +175,7 @@ export function IntegrationsHubPage() {
                 answers turns into clean, synced data — with no manual re-entry.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:gap-4">
-                <Link to="/login" className="w-full sm:w-auto">
+                <Link to="/login" state={{ from: '/integrations' }} className="w-full sm:w-auto">
                   <Button variant="primary" size="lg" className="w-full sm:w-auto">
                     Start Free Trial
                   </Button>
@@ -315,7 +315,7 @@ export function IntegrationsHubPage() {
               </form>
             ) : (
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-                <Link to="/login" className="w-full sm:w-auto">
+                <Link to="/login" state={{ from: '/integrations' }} className="w-full sm:w-auto">
                   <Button variant="primary" size="lg" className="w-full sm:w-auto">
                     Sign In To Request
                   </Button>
