@@ -177,7 +177,13 @@ export async function lookupPriceDeterministic(admin: Admin, trace: TraceCtx | n
     return `A few things matched "${input.query.slice(0, 80)}": ${res.candidates.map((c) => c.spoken).join(" ")} Ask which one the caller means before quoting; never combine or average amounts.`;
   }
   const c = res.candidates[0];
-  return `${c.spoken} Quote ONLY this exact amount; never round, add, or estimate other figures.`;
+  // A partial or stemmed match can be a more specific request than the book entry (e.g. "water heater replacement"
+  // matching a "water heater" keyword). The amount is still the book's; the assistant must confirm the service.
+  const partial = res.path.includes("match:partial") || res.path.includes("match:stem");
+  const confirm = partial
+    ? ` The caller's wording only partly matches "${c.serviceName.slice(0, 80)}": say this price is for ${c.serviceName.slice(0, 80)} and confirm that is the service they mean before moving on.`
+    : "";
+  return `${c.spoken}${confirm} Quote ONLY this exact amount; never round, add, or estimate other figures.`;
 }
 
 // ---- structured intake tool -----------------------------------------------------------------------------------
