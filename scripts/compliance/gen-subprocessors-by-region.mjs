@@ -39,6 +39,8 @@ export const HOST_TO_PROCESSOR = {
   'api.twilio.com': 'Twilio Inc.',
   'api.stripe.com': 'Stripe, Inc.',
   'api.resend.com': 'Resend',
+  'api.brevo.com': 'Brevo',
+  'api.mailjet.com': 'Mailjet',
   'api.lob.com': 'Lob.com, Inc.',
   'graph.facebook.com': 'Meta Platforms, Inc.',
   'a.klaviyo.com': 'Klaviyo, Inc.',
