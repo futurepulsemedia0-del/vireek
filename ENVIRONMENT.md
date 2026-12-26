@@ -110,6 +110,9 @@ Chain order and task routing: `_shared/ai-core/registry.ts`. A provider without 
 | `EMAIL_WEBHOOK_SECRET` | `email-webhook` | Only for a custom relay. `openssl rand -hex 32` |
 | `STATUS_NOTIFY_WEBHOOK_SECRET` | `notify-status-subscribers` | Optional but recommended: callers must send `X-Webhook-Secret`. `openssl rand -hex 32` |
 | `ESCALATION_WEBHOOK_SECRET` | `escalate-emergency` | Optional: if set, callers must send `X-Webhook-Secret` |
+| `ESCALATION_REQUIRE_SECRET` | `escalate-emergency` | `on` = return 503 when `ESCALATION_WEBHOOK_SECRET` is unset (default off) |
+| `EMERGENCY_AUTO_ESCALATE` | `vapi-webhook`, `emergency-escalation-sweep` | `on` = webhook hands flagged emergencies to `escalate-emergency` and the sweep runs. Default off; enable only if nothing external already calls `escalate-emergency` |
+| `POST_CALL_EMERGENCY_NET` | `vapi-webhook` | `enforce` (default) / `report` (log only) / `off`: end-of-call scan of caller turns for emergencies |
 | `WHATSAPP_VERIFY_TOKEN` | `whatsapp-webhook` | Any string; enter the same value as "Verify Token" in the Meta webhook setup |
 | `META_APP_SECRET` | `messenger-webhook` | Meta App › Settings › Basic › App Secret. Required: the webhook rejects every request without it |
 | `MESSENGER_VERIFY_TOKEN` | `messenger-webhook` | Any string; enter the same value as "Verify Token" in Meta › Messenger › Webhooks |
