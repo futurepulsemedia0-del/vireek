@@ -11,6 +11,7 @@ import { SkeletonCardList, FadeIn } from '@/components/Skeleton';
 import { JobOutcomeDialog } from '@/components/playbooks/JobOutcomeDialog';
 import { formatCents } from '@/lib/priceBook';
 import { findPlaybook } from '@/lib/workflowPlaybooks';
+import { industryLabel } from '@/lib/additionalTrades';
 import { matchJobType, type TradeJobType, type TradePlaybook } from '@/lib/tradePlaybookCatalog';
 import { summarize, type JobOutcome, type JobTypeStats, type SuggestionKind, type TuningRow } from '@/lib/outcomeLearning';
 import {
@@ -318,6 +319,11 @@ export function TradePlaybooksPage() {
         </div>
       ) : (
         <FadeIn>
+          {state?.primaryIndustry && state.primaryIndustry !== 'other' && !TRADE_PLAYBOOKS.some((p) => p.slug === state.primaryIndustry) && (
+            <p role="status" className="mb-4 rounded-2xl border border-border bg-bg-secondary p-4 text-sm text-text-secondary">
+              There is no ready-made playbook for {industryLabel(state.primaryIndustry)} yet. The playbooks below are written for other trades, so check them before installing and keep your own price book for your services.
+            </p>
+          )}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {TRADE_PLAYBOOKS.map((p) => {
               const installed = state?.installs.some((i) => i.playbook_slug === p.slug) ?? false;
