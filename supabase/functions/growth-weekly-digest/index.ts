@@ -51,7 +51,8 @@ Deno.serve(async (req: Request) => {
 
     const site = (Deno.env.get("SITE_URL") ?? "https://vireek.com").replace(/\/$/, "");
     const digest = buildDigest(snap as DigestSnapshot, `week of ${weekStart}`);
-    const mail = renderDigest(digest, `${site}/staff/growth`);
+    const consoleUrl = (Deno.env.get("STAFF_CONSOLE_URL") ?? "").replace(/\/$/, "");
+    const mail = renderDigest(digest, consoleUrl ? `${consoleUrl}/growth` : `${site}/staff/growth`);
 
     const { data: staff } = await admin.from("profiles").select("id").eq("is_staff", true).limit(20);
     let sent = 0;
