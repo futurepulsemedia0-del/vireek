@@ -7,6 +7,7 @@
 import { LIMITS, isAnswerMode, type AnswerMode, type TurnSource, type TurnStatus } from "./modes.ts";
 import type { ChatRule } from "./rules.ts";
 import { handoffReply } from "./safety.ts";
+import { findReplyViolations } from "../autoReply/decision.ts";
 import {
   finalizeReply,
   historyFromStoredTurns,
@@ -193,6 +194,10 @@ export async function handleTurn(deps: TurnDeps, req: TurnRequest): Promise<Turn
   if (cfg.mode === "hitl") {
     // The draft is stored for a human and is NOT returned to the visitor.
     return finish({ answer: reply, source: s2.source, status: "pending_review", ...meta }, { status: "pending" });
+  }
+  // A price that is not in the business brief or knowledge passages never reaches the visitor.
+  if (findReplyViolations(reply, { groundingText: s2.system, allowedUrls: [] }).includes("ungrounded_amount")) {
+    return handoff("handoff");
   }
   return finish({ answer: reply, source: s2.source, status: "sent", ...meta }, { status: "answered", reply, offerHuman: s2.needsAttention });
 }
