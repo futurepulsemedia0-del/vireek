@@ -12,6 +12,7 @@ import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
+import { buildPayCsp, renderPayHead, type PayPage } from '../src/lib/payRoutes.ts'
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { INTEGRATIONS_HOSTNAME, rewriteIntegrationUrls, stripIntegrationsFromSitemap } from '../src/lib/integrationRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
@@ -294,6 +295,20 @@ async function handleOne(request: Request, env: Env): Promise<Response | null> {
   return out
 }
 
+/** The app shell with a payment page's own head, a Stripe-only CSP and no caching of token URLs. */
+async function payPage(request: Request, env: Env, page: PayPage | 'not-found'): Promise<Response> {
+  const shell = await route(bodyRequest(request, '/_spa.html'), env)
+  if (!shell.ok) return shell
+  const rewritten = await rewriteBody(shell, (html) => renderPayHead(html, page))
+  const headers = new Headers(rewritten.headers)
+  headers.set('Content-Security-Policy', buildPayCsp(headers.get('Content-Security-Policy') ?? ''))
+  headers.set('Content-Type', 'text/html; charset=utf-8')
+  headers.set('Referrer-Policy', 'no-referrer')
+  headers.set('Cache-Control', 'no-store')
+  if (page !== 'home') headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return new Response(rewritten.body, { status: page === 'not-found' ? 404 : 200, headers })
+}
+
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
     // First: webhooks must not pass through redirects, rewrites or page headers.
@@ -337,6 +352,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const headers = { Location: moved, 'Cache-Control': status === 301 ? 'public, max-age=3600' : 'no-store', Vary: 'Cookie' }
       return withVercelHeaders(new Response(null, { status, headers }), url.pathname)
     }
+    if (decision.action === 'pay-page') return payPage(request, env, decision.page)
     if (decision.action === 'alias-redirect') {
       const status = url.hostname === CONSOLE_HOST ? env.CONSOLE_REDIRECT_STATUS : env.WWW_REDIRECT_STATUS
       return aliasRedirect(decision.location, url.pathname, status)
