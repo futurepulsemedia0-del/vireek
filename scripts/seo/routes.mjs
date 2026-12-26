@@ -68,7 +68,7 @@ export const ALIAS_PATHS = ['/solutions'];
 /** SPA-only areas: never prerendered, never in the sitemap. */
 export const PRIVATE_PREFIXES = ['/dashboard', '/tech', '/staff', '/partner-portal', '/onboarding'];
 export const PRIVATE_EXACT = [
-  '/login', '/signup', '/forgot-password', '/reset-password', '/sso-login', '/pay-result',
+  '/login', '/signup', '/forgot-password', '/reset-password', '/sso-login', '/pay-result', '/app-move',
   '/status/unsubscribe', '/badge', '/sandbox', '/community', '/ambassador', '/onboarding-guide',
   '/academy', '/academy/certificate','/newsletter/confirm', '/newsletter/unsubscribe', '*',
   // Utility / app-adjacent pages that must never be indexed (kept out of the sitemap, not prerendered).
@@ -82,7 +82,7 @@ export const PRIVATE_EXACT = [
 /** Exact private pages that robots.txt should also disallow (the rest are just kept out of the sitemap). */
 export const ROBOTS_DISALLOW_EXACT = [
   '/login', '/signup', '/forgot-password', '/reset-password', '/sso-login', '/pay-result',
-  '/status/unsubscribe', '/newsletter/confirm', '/newsletter/unsubscribe',
+  '/status/unsubscribe', '/newsletter/confirm', '/newsletter/unsubscribe', '/app-move',
 ];
 /** Token routes we deliberately do NOT disallow in robots.txt. */
 export const ROBOTS_ALLOWED_TOKEN_PREFIXES = ['/book/'];
