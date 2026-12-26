@@ -2023,11 +2023,12 @@ async function toolFlagEmergencyCall(
 
   const patch: Record<string, unknown> = {
     is_emergency: true,
-    caller_phone: callerNumber,
-    caller_name: callerName,
-    summary: reason,
-    status: "new_lead",
   };
+  // Merge-only: a null here would overwrite what an earlier event stored (caller name, summary), and status must not
+  // be reset: calls.status defaults to 'new_lead' on first insert, so a call that is already 'booked' stays 'booked'.
+  if (callerNumber) patch.caller_phone = callerNumber;
+  if (callerName) patch.caller_name = callerName;
+  if (reason) patch.summary = reason;
   if (escalationTarget) {
     patch.escalated_to = escalationTarget;
     patch.escalated_at = new Date().toISOString();
