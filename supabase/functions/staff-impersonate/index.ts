@@ -162,7 +162,7 @@ Deno.serve(async (req: Request) => {
     await audit(admin, { staff_id: staffId, staff_email: staffEmail, action: "impersonation_start", target_account_id: accountId, reason, metadata: { session_id: session.id, ticket_ref: ticketRef, expires_at: expiresAt } });
     await admin.from("audit_log").insert({ user_id: accountId, actor_id: staffId, actor_email: "Vireek Support", action: "staff_impersonation_started", target_table: "profiles", target_id: accountId });
 
-    const siteUrl = (Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
+    const siteUrl = (Deno.env.get("IMPERSONATION_APP_URL") ?? Deno.env.get("SITE_URL") ?? "https://app.vireek.com").replace(/\/$/, "");
     const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
       type: "magiclink",
       email: target.email,
