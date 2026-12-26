@@ -109,7 +109,18 @@ export const APP_ROUTE_PREFIXES: readonly string[] = [
   '/oauth/authorize', '/offline', '/offline.html', '/maintenance', '/error',
   // Signed-in legal screens stay with the session.
   '/legal/accept', '/legal/msa-acceptance',
+  // Signed-in screens outside /dashboard, and the team invite flow.
+  '/checkout', '/invite', '/supplier-portal', '/valuation', '/accounting/fixed-assets', '/safety/sds', '/dev/emails',
 ];
+
+/** Status screens answer on both hosts, so they never move away from the public host. */
+const SHARED_STATUS_ROUTES: readonly string[] = ['/offline', '/offline.html', '/maintenance', '/error'];
+/** Routes that leave vireek.com for the app host once APP_REDIRECT is set. */
+export const APP_MOVED_PREFIXES: readonly string[] = APP_ROUTE_PREFIXES.filter((p) => !SHARED_STATUS_ROUTES.includes(p));
+
+// App host only. Not part of isStaticFile(): trust, legal, support and careers share that function.
+const APP_ONLY_PATHS: readonly string[] = ['/index.html', '/badge'];
+const APP_ONLY_DIRS: readonly string[] = ['/embed/', '/badge-api/'];
 
 const APP_ASSET_DIRS: readonly string[] = ['/assets/', '/fonts/', '/icons/', '/brand/', '/images/', '/audio/', '/copy/'];
 // No .html and no .xml on purpose: prerendered marketing pages and feeds belong to the public host.
@@ -140,9 +151,16 @@ function isStaticFile(pathname: string): boolean {
   return pathname.lastIndexOf('/') === 0 && STATIC_EXT.test(pathname);
 }
 
+const matchesPrefix = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
+
+export function isMovedPath(pathname: string): boolean {
+  return APP_MOVED_PREFIXES.some((p) => matchesPrefix(pathname, p));
+}
+
 export function isAppHostPath(pathname: string): boolean {
   if (pathname.startsWith('/.well-known/')) return APP_WELL_KNOWN.includes(pathname);
-  if (APP_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return true;
+  if (APP_ROUTE_PREFIXES.some((p) => matchesPrefix(pathname, p))) return true;
+  if (APP_ONLY_PATHS.includes(pathname) || APP_ONLY_DIRS.some((d) => pathname.startsWith(d))) return true;
   return isStaticFile(pathname);
 }
 
@@ -470,6 +488,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   }
   if (isRead && pathname === '/') return { action: 'redirect', location: `${url.origin}/dashboard${search}` };
   if (isAppHostPath(pathname)) return { action: 'serve', noindex: host.noindex };
+  // Discovery files are never redirected to another origin.
+  if (pathname.startsWith('/.well-known/')) return { action: 'not-found' };
   // A redirected POST would silently become a GET, so writes are refused instead.
   if (!isRead) return { action: 'not-found' };
   return { action: 'redirect', location: `https://${PUBLIC_HOST}${pathname}${search}` };
@@ -493,4 +513,62 @@ export function publicOriginFor(
   publicOrigin: string,
 ): string {
   return activeHost(hostname, enabled) ? publicOrigin : currentOrigin;
+}
+
+// ---- apex -> app redirect (second, independent switch) ------------------------------------------------------------
+
+export type RedirectStatus = 302 | 301;
+
+/** Host-only cookie on vireek.com while this browser still holds changes that were never sent. */
+export const APEX_HOLD_COOKIE = 'vk_apex_hold';
+
+/** Only "302" and "301" switch the redirect on. */
+export function parseRedirectStatus(raw: string | null | undefined): RedirectStatus | null {
+  const v = (raw ?? '').trim();
+  return v === '302' ? 302 : v === '301' ? 301 : null;
+}
+
+export function hasApexHold(cookieHeader: string | null | undefined): boolean {
+  return (cookieHeader ?? '').split(';').some((c) => c.trim() === `${APEX_HOLD_COOKIE}=1`);
+}
+
+export const isApexHost = (hostname: string): boolean => isPublicHostname(hostname.toLowerCase());
+
+/** Location for a direct page load of a moved route on vireek.com, or null. Writes are never redirected. */
+export function apexRedirect(
+  url: URL,
+  method: string,
+  enabled: ReadonlySet<OptionalHostId>,
+  status: RedirectStatus | null,
+  cookieHeader: string | null,
+): string | null {
+  if (!status || !enabled.has('app') || !isApexHost(url.hostname)) return null;
+  if (method !== 'GET' && method !== 'HEAD') return null;
+  // Staff paths belong to the console while that host is on.
+  if (!isMovedPath(url.pathname) || consoleRedirect(url, enabled) || hasApexHold(cookieHeader)) return null;
+  return `https://${APP_HOST}${url.pathname}${url.search}`;
+}
+
+export type ClientHostDecision =
+  | { action: 'stay' }
+  | { action: 'leave'; to: 'app' | 'public'; url: string }
+  | { action: 'internal'; to: string };
+
+/** The same rules for in-app navigation, where the Worker never sees the request. */
+export function clientHostDecision(
+  loc: { hostname: string; pathname: string; search: string; hash: string },
+  enabled: ReadonlySet<OptionalHostId>,
+  redirectOn: boolean,
+): ClientHostDecision {
+  const tail = `${loc.pathname}${loc.search}${loc.hash}`;
+  // Only the app host: support, legal, one, ... have their own client rules.
+  if (activeHost(loc.hostname, enabled)?.id === 'app') {
+    if (loc.pathname === '/') return { action: 'internal', to: `/dashboard${loc.search}${loc.hash}` };
+    return isAppHostPath(loc.pathname) ? { action: 'stay' } : { action: 'leave', to: 'public', url: `https://${PUBLIC_HOST}${tail}` };
+  }
+  const isConsolePath = enabled.has('one') && toConsolePath(loc.pathname) !== null;
+  if (redirectOn && enabled.has('app') && isApexHost(loc.hostname) && isMovedPath(loc.pathname) && !isConsolePath) {
+    return { action: 'leave', to: 'app', url: `https://${APP_HOST}${tail}` };
+  }
+  return { action: 'stay' };
 }
