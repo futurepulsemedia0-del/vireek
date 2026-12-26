@@ -1,0 +1,10 @@
+{
+  "detailBadge": "緊急通話",
+  "filterOnly": "緊急のみ",
+  "column": "緊急",
+  "pill": "緊急",
+  "protectedFromDelete": "緊急通話は一括削除から保護されています。",
+  "notifiedPhone": "{{phone}} に通知済み",
+  "notifiedTechnician": "技術者に通知済み",
+  "withTime": "{{who}} · {{time}}"
+}
