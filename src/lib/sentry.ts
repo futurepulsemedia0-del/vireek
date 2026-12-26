@@ -29,6 +29,7 @@ export function initSentry() {
     sendDefaultPii: false,
     beforeBreadcrumb: (b) => scrubBreadcrumb(b),
     beforeSend: (event) => scrubSentryEvent(event),
+    beforeSendTransaction: (event) => scrubSentryEvent(event),
     // Performance traces carry URLs in their spans; none are sent from token pages.
     beforeSendTransaction: (event) => (isPortalSurface(window.location.pathname) ? null : scrubSentryEvent(event)),
   });
