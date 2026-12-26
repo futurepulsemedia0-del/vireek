@@ -6,13 +6,18 @@ const assets = {
   async fetch(req: Request) {
     const { pathname } = new URL(req.url);
     if (pathname === '/index.html') return new Response('home', { status: 200 });
-    if (pathname === '/_spa.html') return new Response('<head><link rel="canonical" href="x"></head>shell', { status: 200 });
+    if (pathname === '/_spa.html') {
+      return new Response(
+        '<head><title>Marketing</title><meta name="description" content="m"><link rel="canonical" href="x"><script type="application/ld+json">{}</script></head>shell',
+        { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+      );
+    }
     return new Response('nf', { status: 404 });
   },
 };
 
-const call = (url: string, method = 'GET', ENABLED_HOSTS?: string) =>
-  worker.fetch(new Request(url, { method }), { ASSETS: assets, ENABLED_HOSTS });
+const call = (url: string, method = 'GET', ENABLED_HOSTS?: string, APP_REDIRECT?: string, cookie?: string) =>
+  worker.fetch(new Request(url, { method, headers: cookie ? { cookie } : {} }), { ASSETS: assets, ENABLED_HOSTS, APP_REDIRECT });
 
 const snapshot = async (r: Response) => ({ status: r.status, headers: [...r.headers].sort(), body: await r.text() });
 
@@ -64,6 +69,39 @@ describe('ENABLED_HOSTS=app', () => {
   it('answers robots.txt itself and has no sitemap', async () => {
     expect(await (await on('https://app.vireek.com/robots.txt')).text()).toContain('Allow: /');
     expect((await on('https://app.vireek.com/sitemap.xml')).status).toBe(404);
+  });
+});
+
+describe('app host head tags', () => {
+  it('describes the app on its own origin, without marketing data or query strings', async () => {
+    for (const path of ['/dashboard', '/reset-password?token_hash=secret', '/index.html']) {
+      const html = await (await call(`https://app.vireek.com${path}`, 'GET', 'app')).text();
+      expect(html).toContain('<title>Vireek — Dashboard</title>');
+      expect(html).toContain('content="noindex, nofollow"');
+      expect(html).toContain('rel="canonical" href="https://app.vireek.com/');
+      expect(html).not.toContain('ld+json');
+      expect(html).not.toContain('secret');
+    }
+  });
+  it('leaves apex HTML alone', async () => {
+    expect(await (await call('https://vireek.com/dashboard', 'GET', 'app')).text()).toContain('<title>Marketing</title>');
+  });
+});
+
+describe('APP_REDIRECT', () => {
+  const go = (status: string, method = 'GET', cookie?: string) => call('https://vireek.com/dashboard/jobs?x=1', method, 'app', status, cookie);
+  it('sends a 302 that is never cached, or a 301 cached for one hour', async () => {
+    const r = await go('302');
+    expect([r.status, r.headers.get('location'), r.headers.get('cache-control')]).toEqual([302, 'https://app.vireek.com/dashboard/jobs?x=1', 'no-store']);
+    const p = await go('301');
+    expect([p.status, p.headers.get('cache-control')]).toEqual([301, 'public, max-age=3600']);
+    expect(p.headers.get('strict-transport-security')).toContain('max-age=');
+  });
+  it('ignores writes, held browsers, unknown values and a disabled host', async () => {
+    expect((await go('302', 'POST')).status).toBe(405);
+    expect((await go('302', 'GET', 'vk_apex_hold=1')).status).toBe(200);
+    expect((await go('yes')).status).toBe(200);
+    expect((await call('https://vireek.com/dashboard', 'GET', undefined, '302')).status).toBe(200);
   });
 });
 describe('ENABLED_HOSTS=trust', () => {
