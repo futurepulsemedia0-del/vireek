@@ -54,11 +54,11 @@ export function TipSelector({ baseCents, presets, value, onChange, disabled, tec
         })}
       </div>
       <label className="mt-3 block text-xs text-text-secondary">
-        Custom amount
+        {t('customAmount')}
         <div className={`mt-1 flex items-center rounded-xl border px-3 ${customInvalid ? 'border-danger' : 'border-border'} bg-bg-primary`}>
           <span className="text-text-secondary">$</span>
           <input
-            aria-label="Custom tip amount in dollars"
+            aria-label={t('customAria')}
             inputMode="decimal"
             autoComplete="off"
             placeholder="0.00"
@@ -69,7 +69,7 @@ export function TipSelector({ baseCents, presets, value, onChange, disabled, tec
           />
         </div>
       </label>
-      {customInvalid && <p role="alert" className="mt-1 text-xs text-danger">Enter a valid amount (for example 7.50).</p>}
+      {customInvalid && <p role="alert" className="mt-1 text-xs text-danger">{t('tipInvalid')}</p>}
     </div>
   );
 }
