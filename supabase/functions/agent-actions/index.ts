@@ -23,7 +23,7 @@ import { ActionError, createActionEngine, type ProposeOutcome } from "../_shared
 import { supabaseKill, supabaseOwnsResource, supabasePolicyState, supabaseStore, supabaseUsage } from "../_shared/agent-actions/supabasePorts.ts";
 import { buildDefaultRegistry, resourceTables } from "../_shared/agent-actions/registry.default.ts";
 
-const ORIGINS = (Deno.env.get("AGENT_ACTIONS_ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
+const ORIGINS = [Deno.env.get("AGENT_ACTIONS_ALLOWED_ORIGINS") ?? "", Deno.env.get("APP_URL") ?? ""].join(",").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function summarize(r: ProposeOutcome) {
