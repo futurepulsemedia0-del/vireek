@@ -2,7 +2,7 @@
 // URLs, the vireek:// scheme and same-app relative paths, so a crafted link can never
 // navigate the app somewhere else.
 
-const APP_HOSTS = new Set(['vireek.com', 'www.vireek.com']);
+const APP_HOSTS = new Set(['vireek.com', 'www.vireek.com', 'app.vireek.com']);
 const AUTH_PARAMS = /[#&?](access_token|token_hash|code|error_code)=/;
 
 export interface ResolvedLink {
