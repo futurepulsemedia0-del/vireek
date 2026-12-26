@@ -1,0 +1,28 @@
+{
+  "title": "Live price guard",
+  "intro": "Checks each price the assistant says while the call is still going.",
+  "modeLabel": "Guard mode",
+  "messageLabel": "Correction sentence (no numbers)",
+  "messagePlaceholder": "Leave empty to use the English default",
+  "messageInvalid": "Use at least 10 characters and no numbers or currency signs.",
+  "save": "Save",
+  "saving": "Saving…",
+  "saved": "Saved",
+  "saveError": "Could not save. Try again.",
+  "loading": "Loading…",
+  "loadError": "Could not load the guard.",
+  "retry": "Retry",
+  "ownerOnly": "Only the account owner can change this.",
+  "recent": "Latest catches",
+  "empty": "No wrong price caught so far.",
+  "mode": {
+    "off": "Off",
+    "shadow": "Watch only: record wrong prices, say nothing to the caller",
+    "enforce": "Correct: the assistant withdraws the wrong price during the call"
+  },
+  "outcome": {
+    "detected": "Recorded",
+    "corrected": "Corrected on the call",
+    "failed": "Correction not delivered"
+  }
+}
