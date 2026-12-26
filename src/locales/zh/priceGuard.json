@@ -1,0 +1,28 @@
+{
+  "title": "实时价格防护",
+  "intro": "在通话进行中核对助手说出的每一个价格。",
+  "modeLabel": "防护模式",
+  "messageLabel": "纠正语句（不含数字）",
+  "messagePlaceholder": "留空则使用默认英文语句",
+  "messageInvalid": "至少 10 个字符，且不能含数字或货币符号。",
+  "save": "保存",
+  "saving": "正在保存…",
+  "saved": "已保存",
+  "saveError": "保存失败，请重试。",
+  "loading": "加载中…",
+  "loadError": "无法加载价格防护。",
+  "retry": "重试",
+  "ownerOnly": "仅账户所有者可以修改。",
+  "recent": "最近发现",
+  "empty": "目前未发现错误价格。",
+  "mode": {
+    "off": "关闭",
+    "shadow": "仅观察：记录错误价格，不对来电者说任何话",
+    "enforce": "纠正：助手在通话中收回错误价格"
+  },
+  "outcome": {
+    "detected": "已记录",
+    "corrected": "已在通话中纠正",
+    "failed": "纠正未送达"
+  }
+}
