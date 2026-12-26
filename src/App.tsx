@@ -1,4 +1,5 @@
 import { CustomDomainGate } from '@/components/CustomDomainGate';
+import { StaffConsoleHandoff } from '@/components/StaffConsoleHandoff';
 import { PortalHostGate } from '@/components/PortalHostGate';
 import { SupportHostGate } from '@/components/support-host/SupportHostGate';
 import { TrustHostGate } from '@/components/TrustHostGate';
