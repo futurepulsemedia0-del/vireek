@@ -15,6 +15,7 @@ import { deepRedact, redactCardData } from "../_shared/pci/cardData.ts";
 import { redactCallTranscript } from "../_shared/pci/transcript.ts";
 import { UUID_RE } from "../_shared/pci/session.ts";
 import { createEscalationDeps, dispatchEmergencyEscalation } from "../_shared/emergency/escalationDispatch.ts";
+import { buildEmergencyFlag } from "../_shared/emergency/emergencyFlag.ts";
 import { applyCallResult as applySpeedToLeadResult } from "../_shared/speed-to-lead/runtime.ts";
 import { autoTagCallDisposition } from "../_shared/call-dispositions/autoDisposition.ts";
 import { recordSafetyFactsFromCall } from "../_shared/safety/callFacts.ts";
