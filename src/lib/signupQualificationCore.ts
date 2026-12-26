@@ -1,3 +1,5 @@
+import { ADDITIONAL_TRADES } from './additionalTrades';
+
 export type QuestionId = 'trade' | 'team_size' | 'call_handling';
 export type QualAnswers = Partial<Record<QuestionId, string>>;
 
@@ -24,6 +26,7 @@ export const QUALIFICATION_QUESTIONS: readonly QualQuestion[] = [
       { value: 'plumbing', label: 'Plumbing' },
       { value: 'electrical', label: 'Electrical' },
       { value: 'roofing', label: 'Roofing' },
+      ...ADDITIONAL_TRADES,
       { value: 'general_home_services', label: 'General home services' },
       { value: 'other', label: 'Other' },
     ],
