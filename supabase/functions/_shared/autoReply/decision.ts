@@ -2,10 +2,12 @@
 //
 // Vireek — Inbound AI auto-reply: PURE decision logic.
 //
-// Zero runtime imports and zero Deno/Node globals on purpose, so the exact
+// Imports only pure modules (no I/O) and uses zero Deno/Node globals on purpose, so the exact
 // code that runs in the edge functions is unit-tested by vitest
 // (decision.test.ts). Everything that touches the network or the database
 // lives in runtime.ts; the orchestration lives in engine.ts.
+
+import { extractAmounts } from "../price-guard/engine.ts";
 
 export type Channel = "sms" | "email";
 export type ReplyMode = "approval" | "auto";
