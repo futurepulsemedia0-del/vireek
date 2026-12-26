@@ -25,7 +25,6 @@ const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').t
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
 const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
-const FounderNote = lazy(() => import('@/components/home/FounderNote').then((m) => ({ default: m.FounderNote })));
 const ProofLinks = lazy(() => import('@/components/home/ProofLinks').then((m) => ({ default: m.ProofLinks })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
@@ -65,7 +64,7 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
  * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
  * horizon globe (any field, any hour) → job anatomy → stacking showcase → more inside (extra capabilities,
- * use-case links) → founding customers → founder note → scenario wall →
+ * use-case links) → founding customers → scenario wall →
  * pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
  * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
  * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
@@ -97,7 +96,7 @@ export function HomePage() {
     <>
       <Header />
       <main id="main" tabIndex={-1}>
-         <HomeStatement />     
+        <HomeStatement />
         <SkyHero />
         <Hero />
         <IntegrationsMarquee />
@@ -115,7 +114,6 @@ export function HomePage() {
         <Slot minHeight={1200}><StackingShowcase /></Slot>
         <Slot minHeight={360}><MoreInside /></Slot>
         <Slot minHeight={480}><FoundingProgram /></Slot>
-        <Slot minHeight={0}><FounderNote /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
         <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
