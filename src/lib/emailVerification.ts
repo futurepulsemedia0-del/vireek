@@ -16,6 +16,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { appAuthOrigin } from '@/lib/appOrigin';
 
 export const OTP_LENGTH = 6;
 export const RESEND_COOLDOWN_SECONDS = 60;
@@ -262,7 +263,7 @@ export interface ActionOptions {
 
 export function verificationRedirectUrl(): string {
   const base = (import.meta.env.VITE_SITE_URL as string | undefined) || (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${base.replace(/\/$/, '')}/verify-email`;
+  return `${appAuthOrigin(base).replace(/\/$/, '')}/verify-email`;
 }
 
 export async function verifyEmailCode(email: string, code: string, opts: ActionOptions = {}): Promise<ActionResult> {
