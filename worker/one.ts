@@ -94,8 +94,8 @@ export async function serveConsole(
     return finish(new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } }))
   }
 
-  const icon = productIconPath('one', pathname)
-  if (icon) return finish(await asset(env, origin, icon))
+  const icon = productIconPath(url.hostname, pathname)
+  if (icon !== pathname) return finish(await asset(env, origin, icon))
 
   if (STATIC_DIRS.some((d) => pathname.startsWith(d)) || pathname === '/.well-known/security.txt') {
     const res = await env.ASSETS.fetch(new Request(url.toString(), request))
