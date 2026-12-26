@@ -28,6 +28,7 @@ import {
 } from '@/lib/dataPlatform';
 import { Badge, CodeBlock, CopyButton, Field, SELECT, STATUS_STYLE } from './ui';
 import type { DestinationData } from './useDestinationData';
+import { getPublicOrigin } from '@/lib/appOrigin';
 
 type Form = {
   id?: string;
