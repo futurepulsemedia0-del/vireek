@@ -8,12 +8,13 @@ import type { ActionDeps } from './actions';
 import type { EvidenceDeps } from './diagnostics';
 import { getIssues, summarizeIssues } from './errorBuffer';
 import type { ActionId } from './diagnostics';
+import { appAuthOrigin } from '@/lib/appOrigin';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 /** Must match RESET_PASSWORD_REDIRECT_URL in src/pages/ForgotPasswordPage.tsx. */
-const RESET_PASSWORD_REDIRECT_URL = `${import.meta.env.VITE_SITE_URL ?? 'https://vireek.com'}/reset-password`;
+const RESET_PASSWORD_REDIRECT_URL = `${appAuthOrigin(import.meta.env.VITE_SITE_URL ?? 'https://vireek.com')}/reset-password`;
 
 export const PENDING_VERIFY_KEY = 'vk_agent_pending_verify';
 
