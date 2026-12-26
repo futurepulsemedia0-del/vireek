@@ -204,3 +204,7 @@ verify_jwt = false
 [functions.mcp-server]
 # MCP clients authenticate with their own bearer tokens, not Supabase JWTs.
 verify_jwt = false
+
+# Bounce/spam reports from the fallback mail providers (shared secret, checked inside the function)
+[functions.mail-provider-events]
+verify_jwt = false
