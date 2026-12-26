@@ -6,6 +6,7 @@ import { buildRegionalPaymentMethodOptions, normalizeChargeCurrency } from "../_
 import { buildIntentMetadata, buildPaymentIntentParams, CLEARED_FEE_METADATA, isReusableIntentStatus } from "../_shared/payments/paymentIntent.ts";
 import { buildPricingDisclosure, buildReceiptLines, checkoutPricing, itemizedDescription, settingsFromRow } from "../_shared/payments/pricing.ts";
 import { buildBankIntentExtras, buildBankOffer, mergeIntentParams } from "../_shared/bankPayments/logic.ts";
+import { buildPayLinks } from "../_shared/payments/payLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -117,6 +118,8 @@ const bankPolicy = { platformEnabled: Deno.env.get("STRIPE_ACH_DEBIT_ENABLED") =
     if (!secretKey) return json({ error: "Payments aren't configured on this server yet." }, 500);
     const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
 
+    const links = buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") });
+
     const selection = (body.tip ?? { kind: "none" }) as TipSelection;
     if (selection.kind !== "none" && !tipEnabled) return json({ error: "Tipping isn't available for this payment." }, 400);
     const tip = computeTip(baseCents, selection);
@@ -225,8 +228,8 @@ const bankPolicy = { platformEnabled: Deno.env.get("STRIPE_ACH_DEBIT_ENABLED") =
       "checkout/sessions",
       {
         mode: "payment",
-        success_url: `${siteUrl}/pay-result?status=success`,
-        cancel_url: `${siteUrl}/pay/${token}?canceled=1`,
+        success_url: links.result("success"),
+        cancel_url: links.canceled(token),
         customer_email: request.customer_email ?? undefined,
         expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
         line_items: lineItems,
