@@ -8,6 +8,7 @@ import { CareersHostGate } from '@/components/CareersHostGate';
 import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
 import { SitesHostGate } from '@/components/SitesHostGate';
+import { PayHostGate } from '@/components/PayHostGate';
 import { PlanFeatureGate } from '@/components/PlanFeatureGate';
 import { PdfBrandSync } from '@/components/PdfBrandSync';
 import { GrowthAttributionSync } from '@/components/GrowthAttributionSync';
