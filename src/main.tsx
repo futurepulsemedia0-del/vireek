@@ -36,6 +36,7 @@ import { RootErrorBoundary } from '@/components/system/RootErrorBoundary';
 import { installErrorBuffer } from '@/lib/supportAgent/errorBuffer';
 import { registerServiceWorker } from '@/lib/pwa/swUpdate';
 import { initWebVitals } from '@/lib/perf/webVitals';
+import { isPayHost } from '@/lib/payHost';
 import { installMotionRuntime } from '@/lib/motionPolicy';
 import '@/i18n'; // site-wide react-i18next setup — must load before any component uses useTranslation()
 import './index.css';
@@ -65,8 +66,13 @@ installErrorBuffer();
 initNativeRuntime();
 if (!sitesDocument) initInstallPrompt(); // must run at boot: beforeinstallprompt fires only once, early
 
+
+// pay.vireek.com is a payment page and nothing else: no service worker, analytics, chat or consent banner
+// (it sets nothing that needs consent), so the only third-party code there is Stripe's.
+const payHost = isPayHost();
+
 // Register the push-notification service worker eagerly.
-if (!isNative() && !sitesDocument) registerServiceWorker();
+if (!isNative() && !payHost) registerServiceWorker();
 
 const root = createRoot(document.getElementById('root')!);
 if (sitesDocument)
@@ -83,7 +89,7 @@ else root.render(
       <DataRouterShell>
         <RouteEffects />
         <BootDismiss />
-        <AnalyticsListener />
+        {!payHost && <AnalyticsListener />}
         <ThemeProvider>
           <AccessibilityProvider>
             <ExperimentProvider>
@@ -106,19 +112,23 @@ else root.render(
                               <AccessibilityWidget />
                             </WidgetBoundary>
                             <LanguagePersistenceSync />
-                            <WidgetBoundary>
-                              <Suspense fallback={null}>
-                                <LiveChatWidget />
-                              </Suspense>
-                            </WidgetBoundary>
-                            <WidgetBoundary>
-                              <Suspense fallback={null}>
-                                <SupportAgent />
-                              </Suspense>
-                            </WidgetBoundary>
-                            <WidgetBoundary>
-                              <ConsentManager />
-                            </WidgetBoundary>
+                            {!payHost && (
+                              <>
+                                <WidgetBoundary>
+                                  <Suspense fallback={null}>
+                                    <LiveChatWidget />
+                                  </Suspense>
+                                </WidgetBoundary>
+                                <WidgetBoundary>
+                                  <Suspense fallback={null}>
+                                    <SupportAgent />
+                                  </Suspense>
+                                </WidgetBoundary>
+                                <WidgetBoundary>
+                                  <ConsentManager />
+                                </WidgetBoundary>
+                              </>
+                            )}
                           </ErrorBoundary>
                         </RegionalProvider>
                       </AuthProvider>
