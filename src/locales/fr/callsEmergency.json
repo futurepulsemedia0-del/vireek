@@ -1,0 +1,10 @@
+{
+  "detailBadge": "Appel d’urgence",
+  "filterOnly": "Urgences uniquement",
+  "column": "Urgence",
+  "pill": "Urgence",
+  "protectedFromDelete": "Les appels d’urgence sont protégés contre la suppression en masse.",
+  "notifiedPhone": "{{phone}} prévenu",
+  "notifiedTechnician": "Technicien prévenu",
+  "withTime": "{{who}} · {{time}}"
+}
