@@ -44,7 +44,7 @@ function siteUrl(): string {
 
 function allowedOrigins(): string[] {
   const extra = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
-  return [siteUrl(), "https://vireek.com", "https://www.vireek.com", "http://localhost:5173", "http://127.0.0.1:5173", ...extra];
+  return [siteUrl(), "https://vireek.com", "https://www.vireek.com", "https://one.vireek.com", "http://localhost:5173", "http://127.0.0.1:5173", ...extra];
 }
 
 // Credentialed CORS (the httpOnly device cookie must be readable) forbids a
