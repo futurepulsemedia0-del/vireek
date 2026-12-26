@@ -169,3 +169,17 @@ describe("lookup_price argument allowlist (voice-security gate)", () => {
     expect((r.args.address as string).length).toBe(300);
   });
 });
+describe("partial matches ask for confirmation without changing amounts", () => {
+  const input = { userId: "u1", afterHours: false, afterHoursFee: null, emergency: false, vapiCallId: "c" };
+  const flush = item({ keywords: ["water heater"] });
+  it("a more specific query than the book entry is confirmed, amount unchanged", async () => {
+    const out = await lookupPriceDeterministic(fakeAdmin({ price_book_items: { rows: [flush as unknown as Record<string, unknown>] } }), null, { ...input, query: "water heater replacement" });
+    expect(out).toContain("$150");
+    expect(out).toContain("only partly matches");
+    expect(out).toContain("confirm that is the service they mean");
+  });
+  it("an exact match gets no extra sentence", async () => {
+    const out = await lookupPriceDeterministic(fakeAdmin({ price_book_items: { rows: [flush as unknown as Record<string, unknown>] } }), null, { ...input, query: "water heater flush" });
+    expect(out).not.toContain("partly");
+  });
+});
