@@ -1,0 +1,10 @@
+{
+  "detailBadge": "Llamada de emergencia",
+  "filterOnly": "Solo emergencias",
+  "column": "Emergencia",
+  "pill": "Emergencia",
+  "protectedFromDelete": "Las llamadas de emergencia están protegidas contra la eliminación masiva.",
+  "notifiedPhone": "{{phone}} notificado",
+  "notifiedTechnician": "Técnico notificado",
+  "withTime": "{{who}} · {{time}}"
+}
