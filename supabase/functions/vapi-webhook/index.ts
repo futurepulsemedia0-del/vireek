@@ -14,6 +14,7 @@ import { loadTradeVocabularyContext, type VocabDb } from "../_shared/trade-vocab
 import { deepRedact, redactCardData } from "../_shared/pci/cardData.ts";
 import { redactCallTranscript } from "../_shared/pci/transcript.ts";
 import { UUID_RE } from "../_shared/pci/session.ts";
+import { createEscalationDeps, dispatchEmergencyEscalation } from "../_shared/emergency/escalationDispatch.ts";
 import { applyCallResult as applySpeedToLeadResult } from "../_shared/speed-to-lead/runtime.ts";
 import { autoTagCallDisposition } from "../_shared/call-dispositions/autoDisposition.ts";
 import { recordSafetyFactsFromCall } from "../_shared/safety/callFacts.ts";
@@ -2042,7 +2043,10 @@ async function toolFlagEmergencyCall(
     // silently downgrade emergency handling.
     return "This has been treated as an emergency. Please connect the caller to the on-call number immediately regardless of system status.";
   }
-
+  if (!callRow) {
+    ...
+    return "This has been treated as an emergency. Please connect the caller to the on-call number immediately regardless of system status.";
+  }
   // Inserting/updating `calls.is_emergency = true` fires the existing
   // `trigger_notify_emergency_call` trigger (see
   // 20260831090000_notifications_and_audit_log.sql), which creates the
@@ -2295,7 +2299,20 @@ async function toolRequestHumanTransfer(
       ? "Understood — please connect the caller to a live person now regardless of system status."
       : humanTransferToolReply(null);
   }
-
+  // Hand the call to escalate-emergency once (EMERGENCY_AUTO_ESCALATE=on; claim in calls.emergency_dispatched_at).
+  // Never blocks or breaks the tool reply: waitUntil when the runtime has it, otherwise a short timeout inside.
+  {
+    const run = dispatchEmergencyEscalation(createEscalationDeps(admin, (k) => Deno.env.get(k)), {
+      call_id: callRow.id,
+      user_id: tenant.userId,
+      ...(callerNumber ? { caller_phone: callerNumber } : {}),
+      ...(callerName ? { caller_name: callerName } : {}),
+      ...(reason ? { summary: reason, issue_description: reason } : {}),
+      ...(escalationTarget ? { contact_phone: escalationTarget } : {}),
+    }).then((r) => { if (r !== "disabled") logEvent("emergency_auto_escalation", vapiCallId ?? "", { user_id: tenant.userId, result: r }); }).catch(() => {});
+    const rt = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(run); else await run;
+  }
   return humanTransferToolReply(pick);
 }
   // Optional routing hints from the voice agent. Untrusted: cleaned and capped here, capped again by the DB CHECK, and
