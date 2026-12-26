@@ -291,6 +291,11 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** For pages that are also rendered on their own (tests, embeds): null instead of throwing without a provider. */
+export function useAccessibilityOptional() {
+  return useContext(AccessibilityContext) ?? null;
+}
+
 export function useAccessibility() {
   const ctx = useContext(AccessibilityContext);
   if (!ctx) throw new Error('useAccessibility must be used within AccessibilityProvider');
