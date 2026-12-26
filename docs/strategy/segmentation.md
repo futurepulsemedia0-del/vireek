@@ -10,7 +10,7 @@ A **segment** is one value on each of four dimensions: **trade × size × tech s
 
 | Dimension | Values | Source (first non-empty wins) | Self-reported or observed |
 | --- | --- | --- | --- |
-| Trade | `hvac`, `plumbing`, `electrical`, `roofing`, `general_home_services`, `other` | `business_profile.primary_industry`, then `signup_qualification.trade` | Self-reported |
+| Trade | `hvac`, `plumbing`, `electrical`, `roofing`, `septic`, `tree_care`, `property_maintenance`, `water_treatment`, `windows_glass`, `security_alarm`, `towing_roadside`, `remodeling`, `snow_removal`, `fire_protection`, `chimney`, `insulation`, `exterior_cleaning`, `fencing_deck`, `junk_removal`, `moving`, `concrete_masonry`, `siding`, `drywall_tile`, `paving`, `excavation`, `irrigation`, `elevator`, `general_home_services`, `other` | `business_profile.primary_industry`, then `signup_qualification.trade` | Self-reported |
 | Size | `solo`, `2-5`, `6-15`, `16+` (people) | `business_profile.team_size`, then `signup_qualification.team_size` | Self-reported |
 | Tech stack | `service_titan`, `housecall_pro`, `jobber`, `other`, `none` (scheduling tool) | `business_profile.scheduling_tool` (no fallback) | Self-reported |
 | Call volume | `none`, `low`, `mid`, `high` | Handled calls in the last 30 days, `north_star_calls_v` | Observed |
