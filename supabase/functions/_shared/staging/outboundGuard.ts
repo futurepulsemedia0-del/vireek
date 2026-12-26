@@ -21,7 +21,7 @@ export const PRODUCTION_SUPABASE_HOST = 'tagpfcwwxnmsmjneciqh.supabase.co';
 /** Can message real people and has no recipient check here, so it stays blocked even if listed as extra. */
 const ALWAYS_BLOCKED = [
   PRODUCTION_SUPABASE_HOST, 'vireek.com', 'sendgrid.com', 'postmarkapp.com', 'mailgun.net', 'telnyx.com',
-  'sinch.com', 'plivo.com', 'vonage.com', 'nexmo.com', 'messagebird.com', 'signalwire.com', 'lob.com',
+  'brevo.com', 'mailjet.com', 'sinch.com', 'plivo.com', 'vonage.com', 'nexmo.com', 'messagebird.com', 'signalwire.com', 'lob.com',
   'fcm.googleapis.com', 'graph.facebook.com', 'api.telegram.org', 'slack.com',
 ];
 
