@@ -304,6 +304,10 @@ export function findReplyViolations(
       break;
     }
   }
+  // Amounts MONEY_RE cannot see: number words ("ninety dollars"), "$1.5k", "USD 95", non-Latin digits.
+  if (!out.includes("ungrounded_amount") && extractAmounts(reply).some((a) => !known.has(a.cents / 100))) {
+    out.push("ungrounded_amount");
+  }
 
   if (COMMITMENT_RE.test(reply)) out.push("unauthorised_commitment");
   if (HUMAN_CLAIM_RE.test(reply)) out.push("claims_to_be_human");
