@@ -24,5 +24,33 @@
     "detected": "Enregistré",
     "corrected": "Corrigé pendant l’appel",
     "failed": "Correction non transmise"
+  },
+  "page": {
+    "title": "Exactitude des prix",
+    "subtitle": "Chaque prix annoncé par Sarah, vérifié par rapport à votre vrai catalogue de prix",
+    "back": "Retour au tableau de bord",
+    "noAccessTitle": "Vous n’avez pas accès à cette page",
+    "noAccessBody": "L’accès à l’exactitude des prix est restreint. Demandez au propriétaire du compte de vous accorder l’autorisation « Voir la facturation ».",
+    "emptyTitle": "Aucun appel avec prix pour l’instant",
+    "emptyBody": "Dès qu’un appel contient un prix annoncé par Sarah, il sera comparé à votre catalogue et apparaîtra ici.",
+    "callsWithPricing": "Appels avec prix",
+    "accuracyRate": "Taux d’exactitude",
+    "liveGroundedRate": "Taux vérifié en direct",
+    "mismatches": "Écarts",
+    "flaggedTitle": "Appels signalés",
+    "flaggedSub": "Écarts d’abord : prix annoncés par Sarah qui ne correspondent à aucune entrée active du catalogue",
+    "flaggedNone": "Rien à signaler. Tous les appels avec prix de la période sont corrects.",
+    "unknownCaller": "Appelant inconnu",
+    "lookups": "Recherches de prix pendant cet appel : {{count}}",
+    "unverifiedNote": "Sarah a annoncé un prix conforme au catalogue, mais n’a jamais appelé l’outil de recherche de prix pendant l’appel ; elle a probablement répondu de mémoire sans vérifier en direct.",
+    "said": "A dit {{amount}}",
+    "closest": "Entrée la plus proche du catalogue :",
+    "viewCall": "Voir l’appel complet →",
+    "footnote": "Cette vérification est déterministe, sans notation par IA. Elle extrait les montants dits par Sarah et les compare exactement à votre catalogue actif : une fourchette accepte tout montant qu’elle contient, et un montant lié à un service nommé doit correspondre à ce service. « Écart » signifie que le prix annoncé ne correspond pas au catalogue et mérite une écoute. « Non vérifié » signifie que le chiffre était juste mais pas contrôlé en direct ; il cesse d’être fiable dès que vous modifiez le catalogue.",
+    "badge": {
+      "mismatch": "Écart",
+      "unverified": "Non vérifié",
+      "verified": "Vérifié"
+    }
   }
 }
