@@ -23,6 +23,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
 import { sendSms } from "../_shared/notify/deliver.ts";
 import { recordWeatherSignal } from "../_shared/mass-incident/runtime.ts";
+import { ADDITIONAL_PRIORITY_NOTES, ADDITIONAL_WEATHER_TRADES } from "../_shared/additionalTrades.ts";
 
 const EMERGENCY_TIER_EVENTS = new Set([
   "Tornado Warning",
@@ -63,8 +64,14 @@ const EVENT_TRADE_RELEVANCE: Record<string, string[]> = {
   "Excessive Heat Watch": ["hvac"],
 };
 
+function relevantTradesFor(eventType: string): string[] | undefined {
+  const base = EVENT_TRADE_RELEVANCE[eventType];
+  const extra = ADDITIONAL_WEATHER_TRADES[eventType];
+  return base || extra ? [...(base ?? []), ...(extra ?? [])] : undefined;
+}
+
 function priorityNoteFor(industry: string | null, eventType: string, headline: string): string {
-  const trades = EVENT_TRADE_RELEVANCE[eventType] ?? [];
+  const trades = relevantTradesFor(eventType) ?? [];
   if (industry && trades.includes(industry)) {
     switch (industry) {
       case "hvac":
@@ -81,7 +88,8 @@ function priorityNoteFor(industry: string | null, eventType: string, headline: s
         return "Prioritize lockouts tied to evacuations or power outages.";
     }
   }
-  return `Regional weather alert in effect: ${headline}`;
+  const extra = industry && trades.includes(industry) ? ADDITIONAL_PRIORITY_NOTES[industry] : undefined;
+  return extra ?? `Regional weather alert in effect: ${headline}`;
 }
 
 interface NwsAlertProperties {
@@ -143,7 +151,7 @@ async function checkOneBusiness(
   let triggered = 0;
 
   for (const alert of alerts) {
-    const relevantTrades = EVENT_TRADE_RELEVANCE[alert.event];
+    const relevantTrades = relevantTradesFor(alert.event);
     const triggersSurge = !!relevantTrades && (!business.primary_industry || relevantTrades.includes(business.primary_industry));
 
     const { data: recorded, error: recordError } = await admin.rpc("record_weather_alert", {
