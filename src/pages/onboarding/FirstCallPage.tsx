@@ -11,10 +11,12 @@ import {
   parseDestination, saveQuickSetup, secondsBetween, stagesOf, startFirstCall, trackFirstCallOnce,
   type BookingSummary, type FirstCallSession, type TranscriptLine,
 } from '@/lib/firstCall';
+import { ADDITIONAL_TRADES } from '@/lib/additionalTrades';
 
 const TRADES = [
   { value: 'hvac', label: 'HVAC' }, { value: 'plumbing', label: 'Plumbing' }, { value: 'electrical', label: 'Electrical' },
-  { value: 'roofing', label: 'Roofing' }, { value: 'general_home_services', label: 'General home services' }, { value: 'other', label: 'Other' },
+  { value: 'roofing', label: 'Roofing' }, ...ADDITIONAL_TRADES,
+  { value: 'general_home_services', label: 'General home services' }, { value: 'other', label: 'Other' },
 ];
 const INPUT = 'focus-ring min-h-[44px] w-full rounded-xl border border-border bg-bg-primary px-3.5 text-sm text-text-primary';
 const BTN = 'focus-ring inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-all disabled:opacity-60';
