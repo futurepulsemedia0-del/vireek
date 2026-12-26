@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/Select';
 import { useDsaReportT } from '@/i18n/dsaReportNamespace';
 import { LIMITS, REPORT_REASONS, contentUrl, hasErrors, identityRequired, validateReport, type ReportInput, type TargetType } from '@/lib/dsaReports';
 import { DsaError, submitReport } from '@/lib/dsaReportsApi';
+import { getPublicOrigin } from '@/lib/appOrigin';
 
 const EMPTY: ReportInput = { reason: '', explanation: '', name: '', email: '', bonaFide: false };
 
@@ -42,7 +43,7 @@ export function ReportContentButton({ targetType, targetRef, path, defaultName =
     if (hasErrors(validateReport(values))) return;
     setBusy(true); setError(null);
     try {
-      const res = await submitReport({ type: targetType, ref: targetRef, url: contentUrl(window.location.origin, path) }, values);
+      const res = await submitReport({ type: targetType, ref: targetRef, url: contentUrl(getPublicOrigin(), path) }, values);
       setNotice(t(res.duplicate ? 'duplicate' : 'sent', { reference: res.reference }));
       setOpen(false); setValues({ ...EMPTY, name: defaultName, email: defaultEmail }); setShowErrors(false);
     } catch (err) {
