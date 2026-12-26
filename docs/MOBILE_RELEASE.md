@@ -9,7 +9,7 @@ App id `com.vireek.field` · Capacitor 8 · Android (Gradle) + iOS (CocoaPods; M
 4. Firebase project → Android app `com.vireek.field` → `google-services.json` into `android/app/`; iOS app → `GoogleService-Info.plist` into `ios/App/App/` (add to the App target in Xcode). Upload an APNs Auth Key (.p8) in Firebase → Cloud Messaging.
 5. Backend: `supabase db push`; `supabase secrets set FCM_SERVICE_ACCOUNT_JSON='<service-account json>'`; `supabase functions deploy send-push-notification --no-verify-jwt`.
 6. Fill `public/.well-known/assetlinks.json` (SHA-256 of Play App Signing + upload key) and `apple-app-site-association` (Team ID), deploy the website.
-7. Xcode → App target → Signing & Capabilities: Team, Push Notifications, Background Modes (Location updates, Remote notifications), Associated Domains (`applinks:vireek.com`), Near Field Communication Tag Reading.
+7. Xcode → App target → Signing & Capabilities: Team, Push Notifications, Background Modes (Location updates, Remote notifications), Associated Domains (`applinks:vireek.com`, `applinks:app.vireek.com`), Near Field Communication Tag Reading.
 
 ## Everyday
 - `npm run cap:android` / `npm run cap:ios` — build web, sync, open the IDE.
