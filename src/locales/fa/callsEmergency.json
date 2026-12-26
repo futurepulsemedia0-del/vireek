@@ -1,0 +1,10 @@
+{
+  "detailBadge": "تماس اضطراری",
+  "filterOnly": "فقط اضطراری",
+  "column": "اضطراری",
+  "pill": "اضطراری",
+  "protectedFromDelete": "تماس‌های اضطراری در برابر حذف گروهی محافظت می‌شوند.",
+  "notifiedPhone": "⁦{{phone}}⁩ مطلع شد",
+  "notifiedTechnician": "تکنسین مطلع شد",
+  "withTime": "{{who}} · {{time}}"
+}
