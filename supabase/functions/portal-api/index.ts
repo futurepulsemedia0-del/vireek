@@ -25,7 +25,9 @@ const BUCKET = "portal-evidence";
 
 function cors(req: Request): Record<string, string> {
   const site = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
+  const app = (Deno.env.get("APP_URL") || "").replace(/\/$/, "");
   const allowed = (Deno.env.get("PORTAL_ALLOWED_ORIGINS") || site).split(",").map((s) => s.trim());
+  if (app) allowed.push(app); // staff screens call this function from the app host
   const o = req.headers.get("Origin") ?? "";
   return { "Access-Control-Allow-Origin": allowed.includes(o) ? o : allowed[0], "Vary": "Origin", "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type, apikey" };
