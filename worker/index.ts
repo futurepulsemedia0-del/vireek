@@ -5,7 +5,8 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, activeHost, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { isConsoleBundlePath, serveConsole } from './one'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
@@ -43,6 +44,9 @@ interface Env extends HooksEnv, SitesEnv {
   BILLING_REDIRECT_STATUS?: string
   /** "301" makes auth.vireek.com redirects permanent. Anything else keeps the reversible 302. */
   AUTH_REDIRECT_STATUS?: string
+  /** Required when ENABLED_HOSTS contains "one": the staff console fails closed without them. */
+  ONE_ACCESS_TEAM_DOMAIN?: string
+  ONE_ACCESS_AUD?: string
 }
 interface Rewrite {
   source: string
@@ -262,11 +266,39 @@ function handleDevelopersAlias(request: Request, env: Env): Response | null {
   return out
 }
 
+/** one.vireek.com and its build folder. Returns null for every other request. */
+async function handleOne(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url)
+  const enabled = parseEnabledHosts(env.ENABLED_HOSTS)
+  if (activeHost(url.hostname, enabled)?.id !== 'one') {
+    // The staff build is never served under any other name (localhost excepted, for `wrangler dev`).
+    const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
+    if (local || !isConsoleBundlePath(url.pathname)) return null
+    return withVercelHeaders(new Response('Not found', { status: 404 }), url.pathname)
+  }
+  const decision = decideHost(url, request.method, enabled)
+  if (decision.action === 'one') return serveConsole(request, env, enabled, withVercelHeaders)
+  let res: Response
+  if (decision.action === 'redirect') {
+    res = new Response(null, { status: 302, headers: { Location: decision.location, 'Cache-Control': 'no-store' } })
+  } else if (decision.action === 'robots') {
+    res = new Response(decision.body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  } else {
+    res = new Response('Not found', { status: 404 })
+  }
+  const out = withVercelHeaders(res, url.pathname)
+  out.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return out
+}
+
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
     // First: webhooks must not pass through redirects, rewrites or page headers.
     const hooks = await handleHooks(request, baseEnv)
     if (hooks) return hooks
+    // Before every other handler, so that none of them can claim a console path such as /partners.
+    const one = await handleOne(request, baseEnv)
+    if (one) return one
     // Before the other handlers: the alias host must not let /partners or /sandbox be claimed by them.
     const alias = handleDevelopersAlias(request, baseEnv)
     if (alias) return alias
