@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { sendGatedSms, sendGatedEmail } from "../_shared/messaging/gatedSend.ts";
 import { resolveCustomerLanguage } from "../_shared/i18n/customerLanguage.ts";
 import { formatMoney, htmlLangAttrs, renderTemplate, textAlignStart } from "../_shared/i18n/templates.ts";
+import { buildPayLinks } from "../_shared/payments/payLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -121,52 +122,27 @@ Deno.serve(async (req: Request) => {
         .single();
       if (refreshed) paymentRequest = refreshed;
     }
-    const payUrl = `${siteUrl}/pay/${paymentRequest.public_token}`;
-
+    // The customer pays on our own page (tips, surcharge disclosure, wallets, bank). The PaymentIntent is created there
+    // by public-payment, so no Stripe object is needed here, and unlike a Checkout session this link never expires.
+    const payUrl = buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).pay(paymentRequest.public_token);
     const description = job.service_type ? `${job.service_type} — ${job.customer_name}` : `Invoice for ${job.customer_name}`;
 
-    const session = await stripeRequest(
-      "checkout/sessions",
-      {
-        mode: "payment",
-        success_url: `${siteUrl}/pay-result?status=success`,
-        cancel_url: `${siteUrl}/pay-result?status=cancel`,
-        customer_email: customerEmail,
-        line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: "usd",
-              unit_amount: Math.round(payableAmount * 100),
-              product_data: { name: description },
-            },
-          },
-        ],
-        payment_intent_data: { transfer_data: { destination: connect.stripe_account_id } },
-        metadata: { payment_request_id: paymentRequest.id, job_id: job.id, user_id: ownerId },
-      },
-      secretKey,
-    );
-
-    await admin
+    const { error: updateError } = await admin
       .from("payment_requests")
-      .update({
-        status: "sent",
-        stripe_checkout_session_id: session.id,
-        payment_link_url: session.url,
-        last_reminder_sent_at: new Date().toISOString(),
-      })
+      .update({ status: "sent", payment_link_url: payUrl, last_reminder_sent_at: new Date().toISOString() })
       .eq("id", paymentRequest.id);
+    if (updateError) throw updateError;
 
     await admin.from("jobs").update({ invoice_status: "sent" }).eq("id", job.id).eq("invoice_status", "not_sent");
 
  const language = await resolveCustomerLanguage(admin, ownerId, { customerId: job.customer_id, phone: customerPhone, email: customerEmail });
     const amountLabel = formatMoney(payableAmount, language);
-    const vars = { name: job.customer_name, amount: amountLabel, description, url: session.url };
-    if (customerPhone) {
+    const vars = { name: job.customer_name, amount: amountLabel, description, url: payUrl };
+    // A technician asking only for the link or QR code must not message the customer.
+    if (sendNotifications && customerPhone) {
       await sendGatedSms(admin, ownerId, customerPhone, renderTemplate("payment.sms.ready", language, vars));
     }
-    if (customerEmail) {
+    if (sendNotifications && customerEmail) {
       const esc = { escape: escapeHtml };
       await sendGatedEmail(
         admin,
@@ -176,12 +152,13 @@ Deno.serve(async (req: Request) => {
         `<div ${htmlLangAttrs(language)} style="font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1c1b15; text-align: ${textAlignStart(language)};">
           <p style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #73726c; margin: 0 0 16px;">${renderTemplate("payment.email.ready.eyebrow", language, vars, esc)}</p>
           <h1 style="font-size: 22px; margin: 0 0 16px;">${renderTemplate("payment.email.ready.heading", language, vars, esc)}</h1>
-          <a href="${escapeHtml(String(session.url))}" style="display: inline-block; margin-top: 8px; padding: 12px 24px; background: #1C1B15; color: #ffffff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">${renderTemplate("payment.email.ready.cta", language, vars, esc)}</a>
+          <a href="${escapeHtml(payUrl)}" style="display: inline-block; margin-top: 8px; padding: 12px 24px; background: #1C1B15; color: #ffffff; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">${renderTemplate("payment.email.ready.cta", language, vars, esc)}</a>
           <p style="margin-top: 24px; font-size: 13px; color: #a9a8a2;">${renderTemplate("payment.email.ready.footer", language)}</p>
         </div>`,
         renderTemplate("payment.email.ready.text", language, vars),
       );
     }
+    return jsonResponse({ payment_request_id: paymentRequest.id, payment_link_url: payUrl });
   } catch (error) {
     console.error(JSON.stringify({ event: "create_payment_request_failed", error: error instanceof Error ? error.message : String(error) }));
     return jsonResponse({ error: "Something went wrong creating the payment request." }, 500);
