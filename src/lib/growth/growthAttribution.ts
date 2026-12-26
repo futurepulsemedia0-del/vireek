@@ -50,7 +50,9 @@ export function parseLanding(search: string, referrer: string, ownHost: string, 
   const medium = cleanToken(params.get('utm_medium'));
   const campaign = cleanToken(params.get('utm_campaign'), 100);
   const refHost = hostOf(referrer);
-  const external = refHost !== null && refHost !== ownHost.toLowerCase() && !refHost.endsWith(`.${ownHost.toLowerCase()}`);
+  // app.vireek.com and vireek.com are one product: a hop between them is not an acquisition source.
+  const own = ownHost.toLowerCase().replace(/^(?:app|www)\.(?=vireek\.com$)/, '');
+  const external = refHost !== null && refHost !== own && !refHost.endsWith(`.${own}`);
   const referrerHost = external ? cleanToken(refHost, 100) : null;
   if (!source && !medium && !campaign && !referrerHost) return null;
   return { source, medium, campaign, referrerHost, capturedAt: now };
