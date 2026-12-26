@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isPaymentSurface } from '@/lib/payHost';
 import { useLocation } from 'react-router-dom';
 import { isPortalSurface } from '@/lib/portalHost';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -139,7 +140,7 @@ export function LiveChatWidget() {
   );
 
   if (isPortalSurface(location.pathname)) return null; // customer pages: no Vireek chat, no token in chat logs
-  if (location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/kiosk') || /^\/home(\/|$)/.test(location.pathname)) return null;
+  if (isPaymentSurface(location.pathname) || location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/kiosk') || /^\/home(\/|$)/.test(location.pathname)) return null;
 
   return (
     <AnimatePresence>
