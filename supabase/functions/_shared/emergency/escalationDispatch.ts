@@ -13,6 +13,8 @@ export interface EscalationPayload {
   summary?: string;
   contact_phone?: string;
   issue_description?: string;
+  /** true = re-run for a call whose earlier escalation started but never finished (sweep). */
+  force?: boolean;
 }
 
 export type DispatchResult = "disabled" | "already_dispatched" | "sent" | "failed";
