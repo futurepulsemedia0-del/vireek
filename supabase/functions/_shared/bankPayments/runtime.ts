@@ -3,6 +3,7 @@
 import { stripeGet } from "../stripe/terminalPayments.ts";
 import { activateSignupMembership } from "../payments/finalizeIntent.ts";
 import { notifyCustomer, payLinkFor } from "../paymentPlans/charge.ts";
+import { buildPayLinks } from "../payments/payLinks.ts";
 import { processBankDisputeEvent, processBankIntentEvent, processBankMethodEvent, type BankEventDeps, type BankEventResult } from "./handler.ts";
 
 export function makeBankDeps(secretKey: string): BankEventDeps {
@@ -11,7 +12,7 @@ export function makeBankDeps(secretKey: string): BankEventDeps {
     fetchPaymentMethod: (id) => stripeGet(`payment_methods/${id}`, secretKey),
     activateMembership: activateSignupMembership,
     notifyCustomer: (contact, subject, text) => notifyCustomer(contact, subject, text),
-    buildLink: (kind, id) => (kind === "pay" ? `${siteUrl}/pay/${id}` : payLinkFor("i", id)),
+    buildLink: (kind, id) => (kind === "pay" ? buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).pay(id) : payLinkFor("i", id)),
     log: (event, data) => console.log(JSON.stringify({ event, ...data })),
   };
 }
