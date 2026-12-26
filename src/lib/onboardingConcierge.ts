@@ -1,6 +1,8 @@
 import { Profile, BusinessProfile } from './supabase';
 
-export type PrimaryIndustry = 'hvac' | 'plumbing' | 'electrical' | 'roofing' | 'general_home_services' | 'other';
+export type PrimaryIndustry = 'hvac' | 'plumbing' | 'electrical' | 'roofing' | 'general_home_services' | 'other' | AdditionalTradeSlug;
+import type { AdditionalTradeSlug } from './additionalTrades';
+
 export type TeamSize = 'solo' | '2-5' | '6-15' | '16+';
 export type CallHandling = 'in_house' | 'answering_service' | 'voicemail' | 'another_ai_tool' | 'none';
 export type SchedulingTool = 'service_titan' | 'housecall_pro' | 'jobber' | 'other' | 'none';
