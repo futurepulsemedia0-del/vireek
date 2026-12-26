@@ -1,0 +1,10 @@
+{
+  "detailBadge": "مكالمة طوارئ",
+  "filterOnly": "الطوارئ فقط",
+  "column": "طوارئ",
+  "pill": "طوارئ",
+  "protectedFromDelete": "مكالمات الطوارئ محمية من الحذف الجماعي.",
+  "notifiedPhone": "تم إخطار ⁦{{phone}}⁩",
+  "notifiedTechnician": "تم إخطار الفني",
+  "withTime": "{{who}} · {{time}}"
+}
