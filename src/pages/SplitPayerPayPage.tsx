@@ -7,27 +7,31 @@
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { PayShell, usePayHead } from '@/components/payments/PayShell';
+import { usePayT } from '@/i18n/payPagesNamespace';
 import { useParams } from 'react-router-dom';
 import { CircleCheck, Loader2, TriangleAlert, X } from 'lucide-react';
 import { StripePaymentForm, type PaymentOutcome } from '@/components/payments/StripePaymentForm';
 import { buildReturnUrl } from '@/lib/paymentElement';
 import { createSplitPaymentIntent, fetchPublicSplit, type PublicSplitReason, type PublicSplitSummary } from '@/lib/publicSplitPayment';
 import { formatCents } from '@/lib/invoices';
-import { SPLIT_ROLE_LABELS, type SplitRole } from '@/lib/invoiceSplit';
+import type { SplitRole } from '@/lib/invoiceSplit';
 
-const BLOCKED_COPY: Record<PublicSplitReason, { title: string; body: string }> = {
-  void: { title: 'This invoice was canceled', body: 'No payment is needed. Contact the business if you have questions.' },
-  not_ready: { title: 'This invoice isn’t ready yet', body: 'The business hasn’t finalized it. Please try again later or contact them.' },
-  changed: { title: 'This invoice was updated', body: 'The amount changed after your link was created. Please ask the business to send you a new link.' },
+const BLOCKED_KEYS: Record<PublicSplitReason, { title: string; body: string }> = {
+  void: { title: 'voidTitle', body: 'voidBody' },
+  not_ready: { title: 'notReadyTitle', body: 'notReadyBody' },
+  changed: { title: 'changedTitle', body: 'changedBody' },
 };
 
-function Shell({ children }: { children: ReactNode }) {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-bg-primary px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-bg-secondary p-6 shadow-sm">{children}</div>
-    </main>
-  );
-}
+const ROLE_KEYS: Record<SplitRole, string> = {
+  customer: 'roleCustomer',
+  insurer: 'roleInsurer',
+  landlord: 'roleLandlord',
+  tenant: 'roleTenant',
+  property_manager: 'rolePropertyManager',
+  warranty: 'roleWarranty',
+  other: 'roleOther',
+};
 
 function Notice({ icon, title, body }: { icon: ReactNode; title: string; body: string }) {
   return (
@@ -46,14 +50,8 @@ export function SplitPayerPayPage() {
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(null);
   const [, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    document.title = 'Pay your share';
-    const meta = document.createElement('meta');
-    meta.name = 'robots';
-    meta.content = 'noindex, nofollow';
-    document.head.appendChild(meta);
-    return () => meta.remove();
-  }, []);
+  const { t } = usePayT();
+  usePayHead(t('titleShare'));
 
   useEffect(() => {
     let alive = true;
@@ -69,96 +67,94 @@ export function SplitPayerPayPage() {
 
   if (loadError) {
     return (
-      <Shell>
+      <PayShell>
         <p role="alert" className="flex items-center justify-center gap-2 text-center text-sm text-danger">
           <TriangleAlert size={16} className="shrink-0" /> {loadError}
         </p>
-      </Shell>
+      </PayShell>
     );
   }
   if (!summary) {
     return (
-      <Shell>
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-text-secondary" aria-label="Loading" />
-      </Shell>
+      <PayShell>
+        <Loader2 className="mx-auto h-6 w-6 animate-spin text-text-secondary" aria-label={t('loading')} />
+      </PayShell>
     );
   }
 
   if (outcome) {
     return (
-      <Shell>
+      <PayShell>
         <Notice
           icon={<CircleCheck className="mx-auto mb-3 h-10 w-10 text-success" />}
-          title={outcome === 'succeeded' ? 'Payment received' : 'Payment processing'}
-          body={
-            outcome === 'succeeded'
-              ? 'Thank you — your payment was successful. You can close this page.'
-              : 'Thanks — your payment is being processed and we’ll confirm it shortly. You can close this page.'
-          }
+          title={outcome === 'succeeded' ? t('received') : t('processing')}
+          body={outcome === 'succeeded' ? t('succeededBody') : t('processingBody')}
         />
-      </Shell>
+      </PayShell>
     );
   }
 
   if (summary.status === 'paid') {
     return (
-      <Shell>
-        <Notice icon={<CircleCheck className="mx-auto mb-3 h-10 w-10 text-success" />} title="Your share is paid" body="Thank you — there is nothing left to pay on this link." />
-      </Shell>
+      <PayShell>
+        <Notice icon={<CircleCheck className="mx-auto mb-3 h-10 w-10 text-success" />} title={t('sharePaidTitle')} body={t('sharePaidBody')} />
+      </PayShell>
     );
   }
 
   if (summary.status === 'blocked') {
-    const copy = BLOCKED_COPY[summary.reason ?? 'not_ready'] ?? BLOCKED_COPY.not_ready;
+    const copy = BLOCKED_KEYS[summary.reason ?? 'not_ready'] ?? BLOCKED_KEYS.not_ready;
     return (
-      <Shell>
-        <Notice icon={<X className="mx-auto mb-3 h-10 w-10 text-text-secondary" />} title={copy.title} body={copy.body} />
-      </Shell>
+      <PayShell>
+        <Notice icon={<X className="mx-auto mb-3 h-10 w-10 text-text-secondary" />} title={t(copy.title)} body={t(copy.body)} />
+      </PayShell>
     );
   }
 
   const payable = summary.payable_cents ?? 0;
   if (summary.status !== 'open' || payable <= 0) {
     return (
-      <Shell>
-        <Notice icon={<X className="mx-auto mb-3 h-10 w-10 text-text-secondary" />} title="This payment link isn’t available" body="It may be incorrect or no longer active. Please contact the business." />
-      </Shell>
+      <PayShell>
+        <Notice icon={<X className="mx-auto mb-3 h-10 w-10 text-text-secondary" />} title={t('unavailableTitle')} body={t('shareUnavailableBody')} />
+      </PayShell>
     );
   }
 
-  const roleLabel = SPLIT_ROLE_LABELS[summary.role as SplitRole] ?? null;
+  const roleKey = ROLE_KEYS[summary.role as SplitRole] ?? null;
   const paid = summary.paid_cents ?? 0;
 
   return (
-    <Shell>
+    <PayShell>
       <div className="space-y-5">
         <div>
           <p className="text-xs uppercase tracking-wider text-text-secondary">
-            Invoice {summary.invoice_number}
+            {t('invoiceNumber', { number: summary.invoice_number, interpolation: { escapeValue: false } })}
             {summary.business_name ? ` · ${summary.business_name}` : ''}
           </p>
           <h1 className="mt-1 text-3xl font-bold text-text-primary">{formatCents(payable)}</h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Hi {summary.payer_name}, this is your share{roleLabel ? ` as ${roleLabel.toLowerCase()}` : ''}. Other parties pay their own portion separately.
+            {roleKey
+              ? t('shareIntroRole', { name: summary.payer_name, role: t(roleKey), interpolation: { escapeValue: false } })
+              : t('shareIntro', { name: summary.payer_name, interpolation: { escapeValue: false } })}
           </p>
         </div>
 
         <dl className="space-y-1 border-t border-border pt-4 text-sm">
-          <div className="flex justify-between text-text-secondary"><dt>Your share</dt><dd>{formatCents(summary.share_cents ?? payable)}</dd></div>
-          {paid > 0 && <div className="flex justify-between text-text-secondary"><dt>Already paid</dt><dd>−{formatCents(paid)}</dd></div>}
-          <div className="flex justify-between text-base font-bold text-text-primary"><dt>Due now</dt><dd>{formatCents(payable)}</dd></div>
+          <div className="flex justify-between text-text-secondary"><dt>{t('yourShare')}</dt><dd>{formatCents(summary.share_cents ?? payable)}</dd></div>
+          {paid > 0 && <div className="flex justify-between text-text-secondary"><dt>{t('alreadyPaid')}</dt><dd>−{formatCents(paid)}</dd></div>}
+          <div className="flex justify-between text-base font-bold text-text-primary"><dt>{t('dueNow')}</dt><dd>{formatCents(payable)}</dd></div>
         </dl>
 
         <StripePaymentForm
           publishableKey={summary.publishable_key}
           amountCents={payable}
-          payLabel={`Pay ${formatCents(payable)}`}
+          payLabel={t('payAmount', { amount: formatCents(payable) })}
           returnUrl={buildReturnUrl(window.location.origin)}
           createIntent={() => createSplitPaymentIntent(token)}
           onSuccess={setOutcome}
           onProcessingChange={setSubmitting}
         />
       </div>
-    </Shell>
+    </PayShell>
   );
 }
