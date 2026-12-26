@@ -8,6 +8,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { sendEmail } from "../_shared/notify/deliver.ts";
+import { buildPayLinks } from "../_shared/payments/payLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -95,7 +96,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
-    const link = `${siteUrl}/pay-share/${payer.public_token}`;
+    const link = buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).split(payer.public_token);
     const business = (s.business_name as string | null)?.trim() || "your service provider";
     const invoiceNumber = String(s.invoice_number);
     const payable = money(Number(s.payable_cents));
