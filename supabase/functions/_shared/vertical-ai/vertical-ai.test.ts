@@ -147,11 +147,11 @@ describe("tenant isolation of price resolution", () => {
     expect(r2.candidates.every((c) => !String(c.itemId).startsWith("B"))).toBe(true);
     expect(extractDollarAmountsCents(r2.candidates[0].spoken)).not.toContain(9900);
     expect(resolvePrice(tenantB, "drain cleaning", { afterHours: false, emergency: false }).candidates[0].totalFromCents).toBe(9900);
-  });
-  it("the runtime price tool scopes its query by user_id", () => {
+    // The query lives in priceSupport.fetchActivePriceBook; runtime.ts must call it with the tenant id.
+    const support = readFileSync(new URL("./priceSupport.ts", import.meta.url), "utf8");
+    expect(support).toMatch(/from\("price_book_items"\)[\s\S]{0,300}\.eq\("user_id", userId\)/);
     const src = readFileSync(new URL("./runtime.ts", import.meta.url), "utf8");
-    expect(src).toMatch(/from\("price_book_items"\)[\s\S]{0,200}\.eq\("user_id", input\.userId\)/);
-  });
+    expect(src).toMatch(/fetchActivePriceBook\(admin, input\.userId\)/);
 });
 
 describe("grounding gate", () => {
