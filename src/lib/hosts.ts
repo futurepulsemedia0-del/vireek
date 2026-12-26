@@ -24,6 +24,8 @@ export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
 export const APP_HOST = `app.${PUBLIC_HOST}`;
 export const SUPPORT_HOST = `support.${PUBLIC_HOST}`;
+/** VIREEK ONE, the private staff console. Routed by worker/one.ts. */
+export const ONE_HOST = `one.${PUBLIC_HOST}`;
 /** Sends transactional mail (DNS records only). Not a website: see docs/MAIL_SUBDOMAIN.md. */
 export const MAIL_HOST = `mail.${PUBLIC_HOST}`;
 /** Second address of platform.vireek.com. Redirect only: see docs/CONSOLE_SUBDOMAIN.md. */
@@ -35,7 +37,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -93,6 +95,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'support', hostname: SUPPORT_HOST, noindex: false },
   // Redirect-only alias of the app host's auth screens. Rules in ./authHost.ts; needs "app" to be enabled too.
   { id: 'auth', hostname: AUTH_HOSTNAME, noindex: true },
+  // Private staff console. Routed by worker/one.ts; fails closed without Cloudflare Access.
+  { id: 'one', hostname: ONE_HOST, noindex: true },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -150,6 +154,8 @@ export type HostDecision =
   | { action: 'sitemap'; body: string }
   | { action: 'robots'; body: string }
   | { action: 'not-found' }
+  /** one.vireek.com page or asset, served by worker/one.ts. */
+  | { action: 'one' }
   /** Help page: serve the prerendered file of the apex path `source`. */
   | { action: 'page'; source: string }
   | { action: 'file'; path: string }
@@ -361,10 +367,56 @@ function decideDocsHost(url: URL, isRead: boolean, enabled: ReadonlySet<Optional
   return { action: 'alias', location: `https://platform.${PUBLIC_HOST}${target}${url.search}` };
 }
 
+/** Staff paths that do not live under /staff. Mirrors ALIASES in scripts/one/staff-routes.mjs. */
+export const LEGACY_STAFF_ALIASES: Readonly<Record<string, string>> = { '/dashboard/hiring': '/hiring' };
+
+/** Path on the staff console for a legacy staff path, or null when the path is not a staff page. */
+export function toConsolePath(pathname: string): string | null {
+  if (Object.prototype.hasOwnProperty.call(LEGACY_STAFF_ALIASES, pathname)) return LEGACY_STAFF_ALIASES[pathname];
+  if (pathname !== '/staff' && !pathname.startsWith('/staff/')) return null;
+  // Leading slashes are collapsed so the result can never become a protocol-relative URL.
+  return `/${pathname.slice('/staff'.length).replace(/^[/\\]+/, '')}`;
+}
+
+/** Absolute console URL for a legacy staff URL on a production host, or null. Preview and localhost never move. */
+export function consoleRedirect(url: URL, enabled: ReadonlySet<OptionalHostId>): string | null {
+  if (!enabled.has('one')) return null;
+  const name = url.hostname.toLowerCase();
+  if (name !== PUBLIC_HOST && name !== WWW_HOST && name !== APP_HOST) return null;
+  const path = toConsolePath(url.pathname);
+  return path === null ? null : `https://${ONE_HOST}${path}${url.search}`;
+}
+
+const CUSTOMER_PREFIXES: readonly string[] = ['/dashboard', '/tech', '/partner-portal', '/onboarding', '/welcome-setup', '/signup'];
+
+/** Customer-product paths that the staff console hands back to the product host. */
+export function isCustomerPath(pathname: string): boolean {
+  if (pathname === '/dashboard/settings/security' || toConsolePath(pathname) !== null) return false;
+  return CUSTOMER_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+export function customerOrigin(enabled: ReadonlySet<OptionalHostId>, publicHost: string, appHost: string): string {
+  return `https://${enabled.has('app') ? appHost : publicHost}`;
+}
+
+function decideOneHost(url: URL, isRead: boolean): HostDecision {
+  const { pathname, search, origin } = url;
+  // Nothing on this host accepts writes, and writes are never redirected.
+  if (!isRead) return { action: 'not-found' };
+  if (pathname === '/robots.txt') return { action: 'robots', body: 'User-agent: *\nAllow: /\n' };
+  if (/^\/sitemap[\w-]*\.xml$/.test(pathname)) return { action: 'not-found' };
+  const clean = toConsolePath(pathname);
+  if (clean !== null) return { action: 'redirect', location: `${origin}${clean}${search}` };
+  return { action: 'one' };
+}
+
 export function decideHost(url: URL, method: string, enabled: ReadonlySet<OptionalHostId>): HostDecision {
   const isRead = method === 'GET' || method === 'HEAD';
   const moved = isRead ? statusRedirectFor(url, enabled) : null;
   if (moved) return { action: 'redirect', location: moved };
+  // Old staff URLs move to the console. Writes and /.well-known are never moved.
+  const staffMoved = isRead ? consoleRedirect(url, enabled) : null;
+  if (staffMoved) return { action: 'redirect', location: staffMoved };
 
   const host = activeHost(url.hostname, enabled);
   // The alias follows the public host's moves first, so an old address is reached in one hop.
@@ -387,6 +439,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
+    if (host.id === 'one') return decideOneHost(url, isRead);
     if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp' || host.id === 'sites') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
