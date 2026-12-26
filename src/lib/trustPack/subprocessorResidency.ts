@@ -29,6 +29,9 @@ export const PROCESSOR_RESIDENCY: Record<string, ResidencyClass> = {
   'OpenRouter, Inc.': 'us_processing',
   'Stripe, Inc.': 'us_processing',
   'Resend': 'us_processing',
+  // [VERIFY] EU vendors, classed conservatively as outside the tenant region.
+  'Brevo': 'us_processing',
+  'Mailjet': 'us_processing',
   'Sentry (Functional Software, Inc.)': 'no_customer_content',
   'Google LLC (Google Analytics)': 'no_customer_content',
   'Google LLC (Google Calendar)': 'customer_optional',
