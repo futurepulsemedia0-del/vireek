@@ -19,6 +19,7 @@ import { rewriteTrustUrls, stripMovedFromSitemap } from './trustRoutes.ts';
 import {
   INTEGRATIONS_HOSTNAME, decideApexForIntegrations, decideIntegrationsHost, rewriteIntegrationUrls, stripIntegrationsFromSitemap,
 } from './integrationRoutes.ts';
+import { PAY_HOSTNAME, decideApexForPay, decidePayHost, type PayDecision } from './payRoutes.ts';
 
 export const PUBLIC_HOST = 'vireek.com';
 export const WWW_HOST = `www.${PUBLIC_HOST}`;
@@ -37,7 +38,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -97,6 +98,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'auth', hostname: AUTH_HOSTNAME, noindex: true },
   // Private staff console. Routed by worker/one.ts; fails closed without Cloudflare Access.
   { id: 'one', hostname: ONE_HOST, noindex: true },
+  // Customer payment pages (rules in ./payRoutes.ts). Payment links are marked noindex by the Worker.
+  { id: 'pay', hostname: PAY_HOSTNAME, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -181,7 +184,8 @@ export type HostDecision =
   | { action: 'alias'; location: string | null }
   | { action: 'alias-redirect'; location: string }
   | TrustDecision
-  | CareersDecision;
+  | CareersDecision
+  | PayDecision;
 
 /** "/help" -> "/", "/help/x" -> "/x" (trailing slashes dropped). null for every other path. */
 export function supportPathFor(pathname: string): string | null {
@@ -446,6 +450,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (trust) return trust;
     const integrations = enabled.has('integrations') && decideApexForIntegrations(url, isRead);
     if (integrations) return integrations;
+    const pay = enabled.has('pay') && decideApexForPay(url, isRead);
+    if (pay) return pay;
     // Old apex addresses move to the legal host. Writes are never redirected.
     const name = url.hostname.toLowerCase();
     if (isRead && enabled.has('legal') && (name === PUBLIC_HOST || name === WWW_HOST) && isLegalPath(url.pathname)) {
@@ -464,6 +470,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
+  if (host.id === 'pay') return decidePayHost(url, isRead, isStaticFile(url.pathname));
   if (host.id === 'integrations') return decideIntegrationsHost(url, isRead, isStaticFile);
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'support') return decideSupport(url, method);
