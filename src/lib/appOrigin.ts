@@ -4,13 +4,15 @@
 // (https://localhost or capacitor://localhost), which customers cannot open.
 
 import { isNative } from '@/lib/native/platform';
-import { parseEnabledHosts, publicOriginFor } from '@/lib/hosts';
+import { activeHost, parseEnabledHosts, parseRedirectStatus, publicOriginFor } from '@/lib/hosts';
 import { toHooksUrl } from '@/lib/hooksRoutes';
 import { CDN_ORIGIN, scriptOriginFor } from '@/lib/cdnRoutes';
 import { PORTAL_ORIGIN, isVireekHostname } from '@/lib/portalRoutes';
 
 const PUBLIC_ORIGIN = ((import.meta.env.VITE_PUBLIC_APP_ORIGIN as string | undefined) || 'https://vireek.com').replace(/\/+$/, '');
-const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
+export const ENABLED_HOSTS = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
+/** Build-time twin of the Worker variable APP_REDIRECT. */
+export const APEX_REDIRECT_ON = parseRedirectStatus(import.meta.env.VITE_APP_REDIRECT as string | undefined) !== null;
 
 export function getPublicOrigin(): string {
   if (isNative() || typeof window === 'undefined') return PUBLIC_ORIGIN;
@@ -35,4 +37,12 @@ export function getScriptOrigin(): string {
 /** Webhook address shown to a user who is registering it with a provider. */
 export function getWebhookUrl(functionUrl: string): string {
   return toHooksUrl(functionUrl, ENABLED_HOSTS.has('hooks'));
+}
+
+/** Origin for Supabase email links: the app host when the person is on it, otherwise the given default. */
+export function appAuthOrigin(fallback: string): string {
+  if (typeof window !== 'undefined' && !isNative() && activeHost(window.location.hostname, ENABLED_HOSTS)?.id === 'app') {
+    return window.location.origin;
+  }
+  return fallback;
 }
