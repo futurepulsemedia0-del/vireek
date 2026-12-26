@@ -5,7 +5,8 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, activeHost, decideHost, parseEnabledHosts } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, activeHost, apexRedirect, decideHost, parseEnabledHosts, parseRedirectStatus } from '../src/lib/hosts'
+import { rewriteAppShell } from './app-head'
 import { isConsoleBundlePath, serveConsole } from './one'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
 import { handleHooks, type HooksEnv } from './hooks'
@@ -28,6 +29,8 @@ interface Env extends HooksEnv, SitesEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
+  /** "302" or "301" moves signed-in routes from vireek.com to app.vireek.com. Unset = no redirect. */
+  APP_REDIRECT?: string
   /** "301" makes apex -> legal redirects permanent. Anything else keeps the reversible 302. */
   LEGAL_REDIRECT_STATUS?: string
   /** "301" makes www -> apex permanent once ENABLED_HOSTS lists "www". Anything else keeps the reversible 302. */
@@ -326,7 +329,14 @@ async function respond(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     const enabled = parseEnabledHosts(env.ENABLED_HOSTS)
     const decision = decideHost(url, request.method, enabled)
-    if (decision.action === 'default') return route(request, env)
+    if (decision.action === 'default') {
+      const status = parseRedirectStatus(env.APP_REDIRECT)
+      const moved = apexRedirect(url, request.method, enabled, status, request.headers.get('cookie'))
+      if (!moved || !status) return route(request, env)
+      // 302 is never cached; 301 for one hour only, so a rollback still reaches browsers quickly.
+      const headers = { Location: moved, 'Cache-Control': status === 301 ? 'public, max-age=3600' : 'no-store', Vary: 'Cookie' }
+      return withVercelHeaders(new Response(null, { status, headers }), url.pathname)
+    }
     if (decision.action === 'alias-redirect') {
       const status = url.hostname === CONSOLE_HOST ? env.CONSOLE_REDIRECT_STATUS : env.WWW_REDIRECT_STATUS
       return aliasRedirect(decision.location, url.pathname, status)
@@ -389,9 +399,13 @@ async function respond(request: Request, env: Env): Promise<Response> {
       res = await env.ASSETS.fetch(new Request(`${url.origin}${decision.path}`, request))
     } else if (decision.action === 'not-found') {
       res = new Response('Not found', { status: 404 })
+    } else if (url.hostname === APP_HOST && url.pathname === '/index.html') {
+      // The service worker precaches /index.html; on this host that must be the app shell.
+      res = withVercelHeaders(await serveShell(env, url.origin, '/dashboard'), url.pathname)
     } else {
       res = await route(request, env)
     }
+    if (decision.action === 'serve' && url.hostname === APP_HOST) res = await rewriteAppShell(res, url)
 
     const out = decision.action === 'serve' ? new Response(res.body, res) : withVercelHeaders(res, url.pathname)
         // A moved public page must stay crawlable so search engines can follow it to the new host.
