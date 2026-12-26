@@ -18,6 +18,7 @@
 
 import { MAIL_HOST } from "../../../../src/lib/hosts.ts";
 import { isValidEmail } from "../messaging/emailSettings.ts";
+import { failoverEnabled, withFailover } from "./failover.ts";
 
 export const MAIL_STREAMS = [
   "analytics-digest",
