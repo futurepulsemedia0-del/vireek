@@ -40,6 +40,8 @@ interface EmergencyPayload {
   caller_language?: string;
   address?: string;
   issue_description?: string;
+  /** true = deliberate manual re-send; bypasses the one-escalation-per-call guard. */
+  force?: boolean;
 }
 
 function jsonResponse(data: unknown, status = 200) {
@@ -59,7 +61,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") {
     return jsonResponse({ success: false, error: "Method not allowed", requestId }, 405);
   }
-
+  let releaseClaim: (() => Promise<void>) | null = null;
   try {
     // Optional shared-secret check. Only enforced if you've set
     // ESCALATION_WEBHOOK_SECRET, so existing no-code setups keep working
@@ -72,7 +74,11 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ success: false, error: "Unauthorized", requestId }, 401);
       }
     }
-
+    // Opt-in hardening: with ESCALATION_REQUIRE_SECRET=on the endpoint refuses to run without a configured secret.
+    if (!expectedSecret && Deno.env.get("ESCALATION_REQUIRE_SECRET") === "on") {
+      console.error(JSON.stringify({ event: "emergency_escalation_secret_required_but_unset", requestId }));
+      return jsonResponse({ success: false, error: "Server configuration error", requestId }, 503);
+    }
     let payload: EmergencyPayload;
     try {
       payload = (await req.json()) as EmergencyPayload;
@@ -205,7 +211,29 @@ Deno.serve(async (req: Request) => {
         }),
       );
     }
-
+    // Idempotency: one escalation per call (retries, the deterministic override, the sweep and an external webhook can
+    // all arrive for the same call). force=true bypasses it. A claim ERROR (e.g. column not migrated yet) fails TOWARD
+    // escalation: continue without a claim.
+    if (payload.force !== true) {
+      const { data: claimRows, error: claimError } = await supabase
+        .from("calls")
+        .update({ emergency_escalated_at: new Date().toISOString() })
+        .eq("id", payload.call_id)
+        .eq("user_id", existingCall.user_id)
+        .is("emergency_escalated_at", null)
+        .select("id");
+      if (claimError) {
+        console.warn(JSON.stringify({ event: "emergency_escalation_claim_unavailable", requestId }));
+      } else if (!claimRows || claimRows.length === 0) {
+        return jsonResponse({ success: true, skipped: true, reason: "already_escalated", requestId }, 200);
+      } else {
+        const claimedCallId = payload.call_id;
+        const claimedUserId = existingCall.user_id;
+        releaseClaim = async () => {
+          await supabase.from("calls").update({ emergency_escalated_at: null }).eq("id", claimedCallId).eq("user_id", claimedUserId);
+        };
+      }
+    }
     /*
       SMS integration — gated by A2P 10DLC approval + opt-out list.
       See _shared/messaging/sendSms.ts and _shared/compliance/a2pGate.ts.
