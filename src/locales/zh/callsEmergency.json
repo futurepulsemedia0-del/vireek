@@ -1,0 +1,10 @@
+{
+  "detailBadge": "紧急来电",
+  "filterOnly": "仅看紧急",
+  "column": "紧急",
+  "pill": "紧急",
+  "protectedFromDelete": "紧急来电不会被批量删除。",
+  "notifiedPhone": "已通知 {{phone}}",
+  "notifiedTechnician": "已通知技术人员",
+  "withTime": "{{who}} · {{time}}"
+}
