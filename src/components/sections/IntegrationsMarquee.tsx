@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Droplets, House, Pause, Play, Snowflake, Zap, type LucideIcon } from 'lucide-react';
 import {
   GoogleCalendarMark,
-  HubSpotMark,
   InitialMark,
   MicrosoftTeamsMark,
   QuickBooksMark,
@@ -17,7 +16,8 @@ import {
   Microsoft365Mark,
   ServiceTitanMark,
 } from '@/components/brand/fieldServiceMarks';
-import { LogoMarquee, type MarqueeItem } from '@/components/ui/LogoMarquee';
+import type { MarqueeItem } from '@/components/ui/LogoMarquee';
+import { LogoWall } from '@/components/ui/LogoWall';
 import { TRADES } from '@/lib/homeContent';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 
@@ -30,9 +30,8 @@ import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
  * `logo` (see the brand guidelines of each vendor).
  */
 const FIELD_AND_CRM: readonly MarqueeItem[] = [
-  // Order is deliberate: the three field-service platforms never sit next to each other (also across the loop seam).
+  // Order is deliberate: it sets which six brands the logo wall shows first.
   { id: 'servicetitan', tone: 'danger', name: 'ServiceTitan', href: '/integrations/servicetitan', showName: true, logo: <ServiceTitanMark /> },
-  { id: 'hubspot', tone: 'accent', name: 'HubSpot', href: '/integrations/hubspot', showName: true, logo: <HubSpotMark /> },
   { id: 'jobber', tone: 'warning', name: 'Jobber', href: '/integrations/jobber', showName: true, logo: <JobberMark /> },
   { id: 'quickbooks', tone: 'success', name: 'QuickBooks', href: '/integrations/quickbooks', showName: true, logo: <QuickBooksMark /> },
   { id: 'housecall-pro', tone: 'cta', name: 'Housecall Pro', href: '/integrations', showName: true, logo: <HousecallProMark /> },
@@ -75,26 +74,15 @@ export function IntegrationsMarquee() {
       data-testid="integrations-marquee"
       className="border-y border-border/60 bg-bg-primary py-10 sm:py-12"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <h2
-          id={headingId}
-          className="text-center text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-text-secondary sm:text-xs sm:tracking-[0.18em]"
-        >
+      <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
+        <h2 id={headingId} className="text-balance font-display text-display-lg text-text-primary">
           Works with the tools you already use
         </h2>
-
-      </div>
-
-      {/* One hairline-framed row: full-width rules top and bottom, side rails at the content edges. */}
-      <div className="mt-6 border-y border-border">
-        <div className="mx-auto max-w-7xl border-x border-border py-2">
-          <LogoMarquee
-            items={MARQUEE_ITEMS}
-            label="Supported integrations"
-            speed={25}
-            paused={paused}
-            className="logo-marquee--crisp"
-          />
+        <p className="mx-auto mt-3 max-w-xl text-copy text-text-secondary">
+          Keep your CRM, calendar and books. Vireek connects to them.
+        </p>
+        <div className="mt-8">
+          <LogoWall items={MARQUEE_ITEMS} label="Supported integrations" paused={paused} />
         </div>
       </div>
 
@@ -143,7 +131,7 @@ export function IntegrationsMarquee() {
                 className="inline-flex items-center gap-1.5 rounded-md text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
               >
                 {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-                {paused ? 'Play logo scroll' : 'Pause logo scroll'}
+                {paused ? 'Play logo motion' : 'Pause logo motion'}
               </button>
             )}
             <Link
