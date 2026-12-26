@@ -7,6 +7,7 @@ import { finalizeCallRecording, recordCallStartPlan } from "../_shared/complianc
 import { buildVoicePersonaContext, resolveTrade } from "../_shared/voice-brand/persona.ts";
 import { extractTurnLatencies, summarizeLatency } from "../_shared/voice-brand/latency.ts";
 import { trackLiveCallEvent } from "../_shared/live-calls/runtime.ts";
+import { runPriceGuard } from "../_shared/price-guard/runtime.ts";
 import { buildPorts } from "../_shared/pci/ports.ts";
 import { startPhonePayment } from "../_shared/pci/orchestrator.ts";
 import { buildRegionalVoiceContext, loadRegional, spokenMoney, type Regional } from "../_shared/regional/regional.ts";
@@ -3026,7 +3027,8 @@ transcript = pci.text;
         matched_items: (r.matched_items ?? []) as PriceLookupLite["matched_items"],
       }));
 
-      const priceCheck = verifyPriceAccuracy(transcript, activePriceBook ?? [], lookups);
+      const feeCents = Math.round(Number(tenant.afterHoursFee ?? 0) * 100);
+      const priceCheck = verifyPriceAccuracy(transcript, activePriceBook ?? [], lookups, feeCents > 0 ? [feeCents] : []);
       Object.assign(patch, {
         price_accuracy_status: priceCheck.price_accuracy_status,
         price_accuracy_details: priceCheck.price_accuracy_details,
@@ -3293,7 +3295,10 @@ Deno.serve((req: Request) =>
     logEvent,
     logError,
     logToDb,
-    trackLiveCall: (admin, message, requestId) => trackLiveCallEvent(admin, message, requestId, resolveTenant),
+    trackLiveCall: (admin, message, requestId) => {
+      runInBackground(runPriceGuard(admin, message, requestId, resolveTenant, { getEnv: (n) => Deno.env.get(n), fetch }));
+      return trackLiveCallEvent(admin, message, requestId, resolveTenant);
+    },
     bindTrace: async (requestId, message) => {
       const callId = message.call?.id;
       if (callId) bindTrace(requestId, await deriveTraceId(callId));
