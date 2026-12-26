@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { Loader2, Lock } from 'lucide-react';
+import { usePayT } from '@/i18n/payPagesNamespace';
 import { getStripe } from '@/lib/stripeLoader';
 import {
   GENERIC_PAYMENT_ERROR,
@@ -29,10 +30,9 @@ interface StripePaymentFormProps {
   saveForFuture?: boolean;
 }
 
-const UNAVAILABLE = 'Online payment isn’t available right now. Please contact the business.';
-
 export function StripePaymentForm(props: StripePaymentFormProps) {
   const { publishableKey, amountCents } = props;
+  const { t } = usePayT();
   const validKey = isValidPublishableKey(publishableKey);
   const stripePromise = useMemo(() => (validKey ? getStripe(publishableKey) : null), [validKey, publishableKey]);
 
@@ -44,7 +44,7 @@ export function StripePaymentForm(props: StripePaymentFormProps) {
   if (!stripePromise) {
     return (
       <p role="alert" className="rounded-lg bg-bg-tertiary px-3 py-2 text-sm text-text-secondary">
-        {UNAVAILABLE}
+        {t('formUnavailable')}
       </p>
     );
   }
@@ -62,6 +62,7 @@ function PaymentForm({ amountCents, payLabel, returnUrl, createIntent, onSuccess
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [processing, setProcessing] = useState(false);
+  const { t } = usePayT();
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
 
@@ -123,7 +124,7 @@ function PaymentForm({ amountCents, payLabel, returnUrl, createIntent, onSuccess
       <div className="relative min-h-[120px]">
         {!ready && !loadFailed && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <Loader2 className="h-5 w-5 animate-spin text-text-secondary" aria-label="Loading secure payment form" />
+            <Loader2 className="h-5 w-5 animate-spin text-text-secondary" aria-label={t('formLoading')} />
           </div>
         )}
         <PaymentElement
@@ -135,12 +136,12 @@ function PaymentForm({ amountCents, payLabel, returnUrl, createIntent, onSuccess
 
       {loadFailed && (
         <p role="alert" className="text-sm text-danger">
-          The secure payment form couldn’t load. Check your connection or disable content blockers for this page, then reload.
+          {t('formLoadFailed')}
         </p>
       )}
       {error && (
         <p role="alert" className="text-sm text-danger">
-          {error}
+          {error === GENERIC_PAYMENT_ERROR ? t('genericError') : error}
         </p>
       )}
 
@@ -150,7 +151,7 @@ function PaymentForm({ amountCents, payLabel, returnUrl, createIntent, onSuccess
         className="focus-ring flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-base font-semibold text-on-accent disabled:opacity-50"
       >
         {processing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lock className="h-4 w-4" />}
-        {processing ? 'Processing…' : payLabel}
+        {processing ? t('formProcessing') : payLabel}
       </button>
     </form>
   );
