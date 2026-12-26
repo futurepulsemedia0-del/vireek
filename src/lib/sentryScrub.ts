@@ -16,6 +16,8 @@ const luhn = (d: string): boolean => {
 
 export function scrubText(input: string, max = 500): string {
   let s = String(input);
+  // Payment, invoice and share links are 64-hex bearer tokens. 48+ leaves 32-hex trace ids alone.
+  s = s.replace(/(?<![a-f0-9])[a-f0-9]{48,}(?![a-f0-9])/gi, '[token]');
   s = s.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, 'Bearer [redacted]');
   s = s.replace(/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\b/g, '[jwt]');
   s = s.replace(/\b(?:sk|pk|rk|whsec)_(?:live|test)?_?[A-Za-z0-9]{8,}\b/g, '[key]');
@@ -48,8 +50,9 @@ export function scrubSentryEvent<T extends Record<string, any>>(event: T): T | n
       e.request = { url: typeof url === 'string' ? scrubText(url.split('#')[0], 300) : undefined, method };
     }
     if (e.user) e.user = e.user.id ? { id: e.user.id } : undefined;
-    if (typeof e.message === 'string') e.message = scrubText(e.message);
+       if (typeof e.message === 'string') e.message = scrubText(e.message);
     if (typeof e.transaction === 'string') e.transaction = scrubText(e.transaction);
+    if (Array.isArray(e.spans)) e.spans = e.spans.map((span: any) => ({ ...span, description: typeof span.description === 'string' ? scrubText(span.description) : span.description, data: span.data ? scrubValue(span.data) : span.data }));
     if (e.exception?.values) e.exception = { ...e.exception, values: e.exception.values.map((x: any) => ({ ...x, value: typeof x.value === 'string' ? scrubText(x.value) : x.value })) };
     if (e.breadcrumbs) e.breadcrumbs = (Array.isArray(e.breadcrumbs) ? e.breadcrumbs : e.breadcrumbs.values ?? []).map((b: any) => ({ ...b, message: typeof b.message === 'string' ? scrubText(b.message) : b.message, data: b.data ? scrubValue(b.data) : b.data }));
     if (e.extra) e.extra = scrubValue(e.extra);
