@@ -109,7 +109,7 @@ import { bookedMessage, findVoiceBookedJob, formatBookedTime, loadTenantTimezone
 import { governVoiceTool, recordVoiceToolOutcome } from "../_shared/agent-run/voiceGovernance.ts";
 import { holdBookingIfNeeded, holdPriceQuoteIfNeeded } from "../_shared/governance/commitThresholds.ts";
 import { isAutomationEnabled } from "../_shared/automation/gate.ts";
-import { sendSms, sendEmail } from "../_shared/notify/deliver.ts";
+import { sendEmail } from "../_shared/notify/deliver.ts";
 import { analyzeCallIntelligence } from "../_shared/ai-core/callIntelligence.ts";
 import { getFeatureGate, recordProvenanceSidecar } from "../_shared/ai-transparency/gate.ts";
 import { verifyPriceAccuracy, type PriceLookupLite } from "../_shared/ai-core/priceEnforcement.ts";
@@ -3064,7 +3064,12 @@ transcript = pci.text;
           if (await isAutomationEnabled(admin, tenant.userId, "low-csat-auto-escalate")) {
             const recordingNote = patch.recording_url ? `Recording: ${patch.recording_url}` : "No recording available.";
             const alertBody = `Vireek alert: a call just ended with a low satisfaction score (${intelligence.call_score}/10). ${recordingNote}`;
-            await sendSms(tenant.forwardingNumber, alertBody);
+            const alertSms = await sendCompliantSms(admin, tenant.userId, tenant.forwardingNumber, alertBody, {
+              purpose: "service",
+              source: "low_csat_owner_alert",
+              dedupeKey: vapiCallId ? `low-csat:${vapiCallId}` : undefined,
+            });
+            if (!alertSms.ok) logEvent("low_csat_alert_sms_not_sent", requestId, { reason: alertSms.reason });
 
             const { data: ownerUser } = await admin.auth.admin.getUserById(tenant.userId);
             if (ownerUser?.user?.email) {
