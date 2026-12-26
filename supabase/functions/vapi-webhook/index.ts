@@ -1995,6 +1995,10 @@ async function toolLookupPrice(
     query,
     afterHours: isAfterHoursAt(tenant.businessHours, tenant.holidays, new Date(), tenant.timezone),
     afterHoursFee: tenant.afterHoursFee,
+    resolveState: () => resolveJurisdictionState(admin, tenant.userId, {
+      explicitState: typeof args.state === "string" ? args.state : null,
+      address: typeof args.address === "string" ? args.address : null,
+    }),
     emergency: false,
     vapiCallId: vapiCallId ?? null,
     commitGate: (maxCents) => holdPriceQuoteIfNeeded(admin, {
