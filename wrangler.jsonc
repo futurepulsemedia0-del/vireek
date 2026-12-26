@@ -11,6 +11,8 @@
     "not_found_handling": "none"
   },
   "observability": { "enabled": true },
+  // Keeps ENABLED_HOSTS / APP_REDIRECT (set in the Cloudflare dashboard) across deploys.
+  "keep_vars": true,
   // HOOKS_RATE_LIMITER: hooks.vireek.com (worker/hooks.ts). FILES_RATE_LIMIT: files.vireek.com (worker/files.ts).
   // One "ratelimits" key only: a second one silently replaces the first. namespace_id must be unique in the account.
   "ratelimits": [
