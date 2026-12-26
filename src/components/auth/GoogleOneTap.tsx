@@ -15,6 +15,8 @@ import {
   oneTapModeFor,
   showOneTap,
 } from '@/lib/googleOneTap';
+import { APEX_REDIRECT_ON, ENABLED_HOSTS } from '@/lib/appOrigin';
+import { isApexHost } from '@/lib/hosts';
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const IDLE_EVENTS = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart'] as const;
@@ -34,6 +36,8 @@ export function GoogleOneTap() {
 
   useEffect(() => {
     if (!CLIENT_ID || loading || session || isNative()) return;
+    // Once signed-in routes live on app.vireek.com, a session created on vireek.com would be of no use.
+    if (APEX_REDIRECT_ON && ENABLED_HOSTS.has('app') && isApexHost(window.location.hostname)) return;
     const mode = oneTapModeFor(pathname);
     if (mode === 'off') return;
     if (mode === 'idle' && (promptedOnIdleRoute.current || isDismissedRecently())) return;
