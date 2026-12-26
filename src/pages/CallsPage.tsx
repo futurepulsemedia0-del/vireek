@@ -36,6 +36,7 @@ import { useKeyboardShortcut } from '@/lib/hooks';
 import { TagEditor } from '@/components/TagEditor';
 import { SavedViewsBar, type AppliedViewExtras } from '@/components/SavedViewsBar';
 import { exportToCsv } from '@/lib/csvExport';
+import { EmergencyText, tCallsEmergency, useCallsEmergencyT } from '@/i18n/callsEmergencyNamespace';
 
 // ============================================================
 // TYPES
@@ -68,8 +69,8 @@ function formatDateTime(dateStr: string): string {
 
 function escalationLabel(call: Call): string | null {
   if (!call.escalated_to && !call.escalated_at) return null;
-  const who = call.escalated_to ? `${call.escalated_to} notified` : 'Technician notified';
-  return call.escalated_at ? `${who} · ${formatDateTime(call.escalated_at)}` : who;
+  const who = call.escalated_to ? tCallsEmergency('notifiedPhone', { phone: call.escalated_to }) : tCallsEmergency('notifiedTechnician');
+  return call.escalated_at ? tCallsEmergency('withTime', { who, time: formatDateTime(call.escalated_at) }) : who;
 }
 
 const statusConfig: Record<string, { label: string; color: string }> = {
@@ -288,7 +289,7 @@ function CallDetailPanel({
           <div className="rounded-xl border border-danger/30 bg-danger/5 px-4 py-3">
             <div className="grid w-full min-w-0 grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center [&>select]:w-full [&>select]:min-w-0 sm:[&>select]:w-auto [&>button]:justify-center sm:[&>button]:justify-start">
               <AlertTriangle size={18} className="text-danger" />
-              <span className="text-sm font-medium text-danger">🚨 Emergency call</span>
+              <span className="text-sm font-medium text-danger">🚨 <EmergencyText k="detailBadge" /></span>
             </div>
             {escalationLabel(call) && (
               <p className="mt-1.5 pl-[26px] text-xs text-text-secondary">{escalationLabel(call)}</p>
@@ -438,6 +439,7 @@ export function CallsPage() {
   const navigate = useNavigate();
   const { user, profile, isOwner, teamMember } = useAuth();
   const { toast } = useToast();
+  useCallsEmergencyT(); // re-render this page (and tCallsEmergency lookups) on language change
 
   const [allCalls, setAllCalls] = useState<Call[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
@@ -653,7 +655,7 @@ const updateCall = useCallback(
       { value: 'spam', label: 'Spam', confirm: 'Mark the selected calls as spam?' },
     ],
     assignField: 'assigned_to',
-    canDelete: (c) => (c.is_emergency ? 'Emergency calls are protected from bulk deletion.' : null),
+    canDelete: (c) => (c.is_emergency ? tCallsEmergency('protectedFromDelete') : null),
     onRowsChanged: (u) => setAllCalls((prev) => applyRowPatches(prev, u)),
     onRowsRemoved: (ids) => setAllCalls((prev) => prev.filter((c) => !ids.includes(c.id))),
   });
@@ -907,7 +909,7 @@ const updateCall = useCallback(
                   emergencyOnly ? 'bg-danger text-on-danger' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                🚨 Emergency Only
+                🚨 <EmergencyText k="filterOnly" />
               </button>
             </div>
             <div className="flex w-full items-center gap-2 sm:w-auto [&>input]:min-w-0 [&>input]:flex-1 sm:[&>input]:flex-none">
@@ -1021,7 +1023,7 @@ const updateCall = useCallback(
                         Status <SortIcon col="status" />
                       </button>
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-text-secondary">Emergency</th>
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-text-secondary"><EmergencyText k="column" /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1060,7 +1062,7 @@ const updateCall = useCallback(
                           {call.is_emergency ? (
                             <div className="flex flex-col items-center gap-1">
                               <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-full bg-danger/10 px-2.5 py-1 text-xs font-semibold text-danger">
-                                🚨 Emergency
+                                🚨 <EmergencyText k="pill" />
                               </span>
                               {escalationLabel(call) && (
                                 <span className="whitespace-nowrap text-[11px] text-text-secondary">
@@ -1105,7 +1107,7 @@ const updateCall = useCallback(
                       {sentimentCfg && <span className={sentimentCfg.color}>{sentimentCfg.label}</span>}
                       {call.is_emergency && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 px-2 py-0.5 font-semibold text-danger">
-                          🚨 Emergency
+                          🚨 <EmergencyText k="pill" />
                         </span>
                       )}
                     </div>
