@@ -32,6 +32,10 @@
                 <data android:scheme="https" android:host="vireek.com" android:pathPrefix="/dashboard" />
                 <data android:scheme="https" android:host="vireek.com" android:pathPrefix="/login" />
                 <data android:scheme="https" android:host="vireek.com" android:pathPrefix="/reset-password" />
+                <data android:scheme="https" android:host="app.vireek.com" android:pathPrefix="/tech" />
+                <data android:scheme="https" android:host="app.vireek.com" android:pathPrefix="/dashboard" />
+                <data android:scheme="https" android:host="app.vireek.com" android:pathPrefix="/login" />
+                <data android:scheme="https" android:host="app.vireek.com" android:pathPrefix="/reset-password" />
             </intent-filter>
 
             <!-- Custom scheme: vireek://tech/today -->
