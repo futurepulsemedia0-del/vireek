@@ -12,6 +12,7 @@
 // of a still-open Checkout session so double-clicks don't create rows.
 
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { buildPayLinks } from "../_shared/payments/payLinks.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -173,7 +174,7 @@ Deno.serve(async (req: Request) => {
         amount: plan.price_cents / 100,
         status: "pending",
       })
-      .select("id")
+      .select("id, public_token")
       .single();
     if (requestError || !paymentRequest) throw requestError || new Error("Could not create the payment request.");
 
@@ -181,12 +182,11 @@ Deno.serve(async (req: Request) => {
     // The PaymentIntent is created there, so nothing needs to be created in Stripe at this point.
     await admin
       .from("payment_requests")
-      .update({ status: "sent", payment_link_url: `${siteUrl}/pay/${paymentRequest.public_token}`, last_reminder_sent_at: new Date().toISOString() })
+      .update({ status: "sent", payment_link_url: buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).pay(paymentRequest.public_token), last_reminder_sent_at: new Date().toISOString() })
       .eq("id", paymentRequest.id);
     await admin.from("memberships").update({ last_payment_request_id: paymentRequest.id }).eq("id", membership.id);
 
     return jsonResponse({ pay_path: `/pay/${paymentRequest.public_token}` });
-    return jsonResponse({ checkout_url: session.url });
   } catch (error) {
     console.error(JSON.stringify({ event: "membership_join_failed", error: error instanceof Error ? error.message : String(error) }));
     return fail(500, "error", "Something went wrong. Please try again.");
