@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { usePayT } from '@/i18n/payPagesNamespace';
 import { computeTip, dollarsToCents, formatUsd, type TipSelection } from '@/lib/tipping';
 
 interface TipSelectorProps {
@@ -11,6 +12,7 @@ interface TipSelectorProps {
 }
 
 export function TipSelector({ baseCents, presets, value, onChange, disabled, technicianName }: TipSelectorProps) {
+  const { t } = usePayT();
   const [customText, setCustomText] = useState('');
   const customInvalid = value.kind === 'custom' && !computeTip(baseCents, value).ok;
 
@@ -34,11 +36,11 @@ export function TipSelector({ baseCents, presets, value, onChange, disabled, tec
   return (
     <div>
       <p className="mb-2 text-sm font-semibold text-text-primary">
-        {technicianName ? `Add a tip for ${technicianName}` : 'Add a tip for your technician'}
+        {technicianName ? t('tipFor', { name: technicianName, interpolation: { escapeValue: false } }) : t('tipForTech')}
       </p>
-      <div role="radiogroup" aria-label="Tip amount" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div role="radiogroup" aria-label={t('tipGroup')} className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         <button type="button" role="radio" aria-checked={value.kind === 'none'} disabled={disabled} onClick={() => choose({ kind: 'none' })} className={optionClass(value.kind === 'none')}>
-          No tip
+          {t('noTip')}
         </button>
         {presets.map((percent) => {
           const selected = value.kind === 'percent' && value.percent === percent;
