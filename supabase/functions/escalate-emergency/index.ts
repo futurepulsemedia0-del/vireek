@@ -328,7 +328,10 @@ Deno.serve(async (req: Request) => {
     } catch (escalationError) {
       console.error(JSON.stringify({ event: "on_call_escalation_failed", requestId, error: String(escalationError) }));
     }
-
+    // Second phase of the two-phase state: finished. Best effort; if it fails the sweep re-runs this call (at-least-once).
+    try {
+      await supabase.from("calls").update({ emergency_escalation_completed_at: new Date().toISOString() }).eq("id", payload.call_id).eq("user_id", existingCall.user_id);
+    } catch { /* never fail the response on bookkeeping */ }
     return jsonResponse({
       success: true,
       requestId,
