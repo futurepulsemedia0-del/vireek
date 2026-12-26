@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { stripe } from "../_shared/paymentPlans/stripe.ts";
 import { formatMoney } from "../_shared/paymentPlans/logic.ts";
 import { planBankEligible } from "../_shared/bankPayments/logic.ts";
+import { buildPayLinks } from "../_shared/payments/payLinks.ts";
 
 // PUBLIC link target (deploy with --no-verify-jwt). The UUID in the URL is the capability (same model as
 // /service and /approve tokens). It mints a FRESH Stripe Checkout session on every click — sessions expire after
@@ -26,6 +27,8 @@ Deno.serve(async (req: Request) => {
     const secretKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!secretKey) return page("Payments unavailable", "Payments aren't configured right now. Please try again later.", 503);
     const siteUrl = (Deno.env.get("SITE_URL") || "https://vireek.com").replace(/\/$/, "");
+
+    const links = buildPayLinks({ siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") });
 
     let plan: any; let inst: any = null;
     if (instParam) {
@@ -53,7 +56,7 @@ Deno.serve(async (req: Request) => {
     const base: Record<string, unknown> = {
       customer: plan.stripe_customer_id, payment_method_types: bankOk ? ["card", "us_bank_account"] : ["card"], metadata,
       ...(bankOk ? { payment_method_options: { us_bank_account: { verification_method: "automatic", financial_connections: { permissions: ["payment_method"] } } } } : {}),
-      success_url: `${siteUrl}/pay-result?status=success`, cancel_url: `${siteUrl}/pay-result?status=cancel`,
+      success_url: links.result("success"), cancel_url: links.result("cancel"),
       custom_text: { submit: { message: String(plan.terms_text ?? "").slice(0, 1000) } },
     };
 
