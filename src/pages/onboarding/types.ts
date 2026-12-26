@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
+import { ADDITIONAL_TRADES } from '../../lib/additionalTrades';
 import {
   Building2,
   Wrench,
@@ -97,6 +98,7 @@ export const INDUSTRY_OPTIONS = [
   { value: 'plumbing', label: 'Plumbing' },
   { value: 'electrical', label: 'Electrical' },
   { value: 'roofing', label: 'Roofing' },
+  ...ADDITIONAL_TRADES,
   { value: 'general_home_services', label: 'General Home Services' },
   { value: 'other', label: 'Other' },
 ];
