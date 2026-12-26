@@ -16,6 +16,7 @@ import { supabase, Call } from '@/lib/supabase';
 import { summarizePriceAccuracy, getFlaggedCalls, type PriceMismatchDetail } from '@/lib/priceAccuracy';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonStatGrid, SkeletonTable, FadeIn } from '@/components/Skeleton';
+import { PriceGuardCard } from '@/components/PriceGuardCard';
 
 function formatCents(cents: number): string {
   return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
