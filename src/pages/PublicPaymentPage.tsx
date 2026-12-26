@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PayShell, usePayHead } from '@/components/payments/PayShell';
+import { usePayT } from '@/i18n/payPagesNamespace';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { CircleCheck, Loader2, X } from 'lucide-react';
 import { PricingBreakdown } from '@/components/payments/PricingBreakdown';
@@ -19,14 +21,8 @@ export function PublicPaymentPage() {
   const [outcome, setOutcome] = useState<PaymentOutcome | null>(null);
   const [autoRenew, setAutoRenew] = useState(false);
 
-  useEffect(() => {
-    document.title = 'Pay securely';
-    const meta = document.createElement('meta');
-    meta.name = 'robots';
-    meta.content = 'noindex, nofollow';
-    document.head.appendChild(meta);
-    return () => meta.remove();
-  }, []);
+  const { t } = usePayT();
+  usePayHead(t('titlePay'));
 
   useEffect(() => {
     let alive = true;
@@ -55,29 +51,23 @@ export function PublicPaymentPage() {
     : null;
 
   async function createIntent(): Promise<string> {
-    if (!tipResult?.ok) throw new Error('Please check the tip amount.');
+    if (!tipResult?.ok) throw new Error(t('checkTip'));
     return createPublicPaymentIntent(token, effectiveTip, autoRenew && !!summary?.auto_renew_offer);
   }
 
-  const shell = (children: React.ReactNode) => (
-    <main className="flex min-h-screen items-center justify-center bg-bg-primary px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-bg-secondary p-6 shadow-sm">{children}</div>
-    </main>
-  );
+  const shell = (children: React.ReactNode) => <PayShell>{children}</PayShell>;
 
   if (loadError) return shell(<p role="alert" className="text-center text-sm text-danger">{loadError}</p>);
-  if (!summary) return shell(<Loader2 className="mx-auto h-6 w-6 animate-spin text-text-secondary" aria-label="Loading" />);
+  if (!summary) return shell(<Loader2 className="mx-auto h-6 w-6 animate-spin text-text-secondary" aria-label={t('loading')} />);
   if (outcome) {
     return shell(
       <div className="text-center">
         <CircleCheck className="mx-auto mb-3 h-10 w-10 text-success" />
-        <h1 className="text-lg font-bold text-text-primary">{outcome === 'succeeded' ? 'Payment received' : 'Payment processing'}</h1>
+        <h1 className="text-lg font-bold text-text-primary">{outcome === 'succeeded' ? t('received') : t('processing')}</h1>
         <p className="mt-1 text-sm text-text-secondary">
-          {outcome === 'succeeded'
-            ? 'Thank you — your payment was successful. You can close this page.'
-            : 'Thanks — your payment is being processed and we’ll confirm it shortly. You can close this page.'}
+          {outcome === 'succeeded' ? t('succeededBody') : t('processingBody')}
         </p>
-        {receipt && <PricingBreakdown className="mt-5 text-left" lines={receipt.lines} totalCents={receipt.totalCents} totalLabel="Total paid" />}
+        {receipt && <PricingBreakdown className="mt-5 text-left" lines={receipt.lines} totalCents={receipt.totalCents} totalLabel={t('totalPaid')} />}
       </div>,
     );
   }
@@ -86,9 +76,9 @@ export function PublicPaymentPage() {
     return shell(
       <div className="text-center">
         <CircleCheck className="mx-auto mb-3 h-10 w-10 text-success" />
-        <h1 className="text-lg font-bold text-text-primary">Already paid</h1>
-        <p className="mt-1 text-sm text-text-secondary">Thank you — this invoice has been paid.</p>
-        {summary.receipt && <PricingBreakdown className="mt-5 text-left" lines={summary.receipt.lines} totalCents={summary.receipt.totalCents} totalLabel="Total paid" />}
+        <h1 className="text-lg font-bold text-text-primary">{t('alreadyPaidTitle')}</h1>
+        <p className="mt-1 text-sm text-text-secondary">{t('alreadyPaidBody')}</p>
+        {summary.receipt && <PricingBreakdown className="mt-5 text-left" lines={summary.receipt.lines} totalCents={summary.receipt.totalCents} totalLabel={t('totalPaid')} />}
       </div>,
     );
   }
@@ -96,8 +86,8 @@ export function PublicPaymentPage() {
     return shell(
       <div className="text-center">
         <X className="mx-auto mb-3 h-10 w-10 text-text-secondary" />
-        <h1 className="text-lg font-bold text-text-primary">This payment link isn't available</h1>
-        <p className="mt-1 text-sm text-text-secondary">It may have been canceled. Please contact the business.</p>
+        <h1 className="text-lg font-bold text-text-primary">{t('unavailableTitle')}</h1>
+        <p className="mt-1 text-sm text-text-secondary">{t('canceledLinkBody')}</p>
       </div>,
     );
   }
@@ -109,10 +99,10 @@ export function PublicPaymentPage() {
       <div>
         <p className="text-xs uppercase tracking-wider text-text-secondary">{summary.description}</p>
         <h1 className="mt-1 text-3xl font-bold text-text-primary">{formatUsd(summary.amount_cents)}</h1>
-        {summary.customer_first_name && <p className="mt-1 text-sm text-text-secondary">Hi {summary.customer_first_name}, your invoice is ready.</p>}
+        {summary.customer_first_name && <p className="mt-1 text-sm text-text-secondary">{t('greeting', { name: summary.customer_first_name, interpolation: { escapeValue: false } })}</p>}
       </div>
 
-      {params.get('canceled') === '1' && <p className="rounded-lg bg-bg-tertiary px-3 py-2 text-xs text-text-secondary">No charge was made. You can try again below.</p>}
+      {params.get('canceled') === '1' && <p className="rounded-lg bg-bg-tertiary px-3 py-2 text-xs text-text-secondary">{t('noCharge')}</p>}
 
       {summary.tip_enabled && (
         <TipSelector baseCents={summary.amount_cents} presets={summary.presets ?? []} value={tip} onChange={setTip} disabled={submitting} technicianName={summary.technician_first_name} />
@@ -121,7 +111,7 @@ export function PublicPaymentPage() {
       {receipt && <PricingBreakdown className="border-t border-border pt-4" lines={receipt.lines} totalCents={receipt.totalCents} />}
 
       {summary.pricing?.cash_price_cents != null && (
-        <p className="text-sm font-medium text-text-primary">Cash or check price: {formatUsd(summary.pricing.cash_price_cents)}</p>
+        <p className="text-sm font-medium text-text-primary">{t('cashPrice', { amount: formatUsd(summary.pricing.cash_price_cents) })}</p>
       )}
       {summary.pricing?.disclosure && (
         <p className="rounded-lg bg-bg-tertiary px-3 py-2 text-xs leading-relaxed text-text-secondary">{summary.pricing.disclosure}</p>
@@ -131,9 +121,9 @@ export function PublicPaymentPage() {
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 text-sm text-text-secondary">
           <input type="checkbox" className="mt-0.5 h-4 w-4" checked={autoRenew} disabled={submitting} onChange={(e) => setAutoRenew(e.target.checked)} />
           <span>
-            <span className="font-medium text-text-primary">Renew automatically every {summary.auto_renew_offer.interval === 'monthly' ? 'month' : 'year'}</span>
+            <span className="font-medium text-text-primary">{summary.auto_renew_offer.interval === 'monthly' ? t('renewMonth') : t('renewYear')}</span>
             <br />
-            Save this card and charge {formatUsd(summary.amount_cents)} at each renewal until I cancel. We’ll remind you before every renewal, and you can cancel anytime from the link in those messages.
+            {t('renewConsent', { amount: formatUsd(summary.amount_cents) })}
           </span>
         </label>
       )}
@@ -143,7 +133,7 @@ export function PublicPaymentPage() {
         saveForFuture={autoRenew && !!summary.auto_renew_offer}
         publishableKey={summary.publishable_key}
         amountCents={total}
-        payLabel={`Pay ${formatUsd(total)}`}
+        payLabel={t('payAmount', { amount: formatUsd(total) })}
         returnUrl={buildReturnUrl(window.location.origin)}
         createIntent={createIntent}
         onSuccess={setOutcome}
