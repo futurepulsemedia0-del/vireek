@@ -205,6 +205,21 @@ export const HELP_ARTICLES: HelpArticle[] = [
     videoIds: ['price-book'],
   },
   {
+    id: 'price-accuracy',
+    category: 'customers',
+    title: 'Catch a wrong price while the call is still going',
+    summary: 'The live price guard checks every price Sarah says against your Price Book.',
+    body: [
+      'Open Price Accuracy and pick a guard mode. Watch only records a wrong price and says nothing to the caller. Correct makes Sarah withdraw the price during the call and say that your team will confirm it.',
+      'Start with Watch only for about a week. Discounts and amounts the caller said first can be flagged by mistake, and the list of latest catches shows you how often that happens before you switch to Correct.',
+      'A price counts as right only if it matches your Price Book exactly, falls inside a price range, or is your after-hours fee or a membership price. When Sarah names a service, the price must belong to that service.',
+      'The guard cannot stop a number from being spoken. It withdraws a wrong one within seconds. Amounts written as words are read in English only.',
+    ],
+    keywords: ['price', 'wrong price', 'accuracy', 'guard', 'quote', 'correct', 'mismatch'],
+    routes: ['/dashboard/price-accuracy'],
+    permission: 'can_view_billing',
+  },
+  {
     id: 'quotes',
     category: 'customers',
     title: 'Create a quote and turn it into an invoice',
