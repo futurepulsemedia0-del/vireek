@@ -1,3 +1,5 @@
+import { currentPayMode } from '@/lib/payHost';
+import { PAY_ORIGIN_URL } from '@/lib/payRoutes';
 import { supabase } from '@/lib/supabase';
 import { formatCents } from '@/lib/invoices';
 import { parseMoneyInput, type InvoicePayment, type InvoiceRefund, type PaymentMethod } from '@/lib/invoiceDetail';
@@ -251,7 +253,7 @@ export function isSplitStale(payers: Pick<SplitPayer, 'plan_total_cents'>[], tot
 }
 
 export function getSplitPayLink(token: string): string {
-  return `${window.location.origin}/pay-share/${token}`;
+  return currentPayMode() === 'redirect' ? `${PAY_ORIGIN_URL}/share/${token}` : `${window.location.origin}/pay-share/${token}`;
 }
 
 let rowSeq = 0;
