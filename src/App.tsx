@@ -31,6 +31,7 @@ import { AriaLiveRegion } from '@/lib/a11y/announcer';
 import { HomeTargetGate } from '@/pages/home/HomeTargetGate';
 import { QualificationGate } from '@/components/auth/QualificationGate';
 import { GoogleOneTap } from '@/components/auth/GoogleOneTap';
+import { HostGate } from '@/components/system/HostGate';
 import { PlanStepGate } from '@/components/onboarding/PlanStepGate';
 import { RouteProgressSignal } from '@/components/nav/RouteProgress';
 
@@ -905,6 +906,8 @@ const DocumentsGalleryPage = DEV_PAGES_ON ? lazy(() => import('@/pages/dev/Docum
 const TokensPreview = DEV_PAGES_ON ? lazy(() => import('@/pages/TokensPreview').then((m) => ({ default: m.TokensPreview }))) : null; // dev-only
 const InterpreterPlayground = import.meta.env.DEV ? lazy(() => import('@/pages/dev/InterpreterPlayground')) : null; // dev-only
 
+const AppMovePage = lazy(() => import('@/pages/AppMovePage'));
+
 function RouteLoadingFallback() {
   return <RouteFallback variant="app" immediate />;
 }
@@ -914,6 +917,7 @@ function AppRoutes() {
   const { session } = useAuth();
   const shellOn = Boolean(session) && shouldHostDashboardShell(pathname);
   return (
+    <HostGate>
     <DashboardShellSwitch enabled={shellOn} fallback={<RouteLoadingFallback />}>
     <Suspense fallback={<RouteLoadingFallback />}>
       <GoogleOneTap />
@@ -936,6 +940,7 @@ function AppRoutes() {
           src/pages/ResetPasswordPage.tsx for the recovery-token handling.
         */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/app-move" element={<AppMovePage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/mfa" element={<MfaChallengePage />} />
         <Route path="/legal/accept" element={<ProtectedRoute><Suspense fallback={<PageLoader />}><LegalReacceptancePage /></Suspense></ProtectedRoute>} />
@@ -5442,6 +5447,7 @@ function AppRoutes() {
       </Routes>
     </Suspense>
     </DashboardShellSwitch>
+    </HostGate>
   );
 }
 
