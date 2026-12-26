@@ -32,6 +32,29 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    date: 'December 10, 2026',
+    entries: [
+      {
+        type: 'new',
+        title: 'Live price guard',
+        body: 'Every price Sarah says on a call is now checked against your Price Book while the call is still going. In Correct mode she withdraws a wrong price on the spot; in Watch only mode it is just recorded. Open Price Accuracy to choose.',
+        href: '/dashboard/price-accuracy',
+        roles: ['owner'],
+      },
+      {
+        type: 'improved',
+        title: 'Stricter price checks after calls',
+        body: 'The Price Accuracy report now accepts only exact Price Book amounts, so a price that was a few dollars off is no longer counted as correct. The page is also available in all nine languages.',
+        href: '/dashboard/price-accuracy',
+      },
+      {
+        type: 'improved',
+        title: 'Website chat and auto-replies hold unlisted prices',
+        body: 'If a drafted chat or text reply contains a price that is not in your business information, it is no longer sent automatically.',
+      },
+    ],
+  },
+  {
     date: 'September 6, 2026',
     entries: [
       {
