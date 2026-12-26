@@ -12,6 +12,7 @@
 
 import { KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { isPaymentSurface } from '@/lib/payHost';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Copy, MessageCircle, RotateCcw, Send, Sparkles, Wrench, X } from 'lucide-react';
@@ -55,7 +56,7 @@ const HIDDEN_ROUTES = /^\/(dashboard|staff|wallboard|kiosk|welcome-setup|onboard
 export function SupportAgent() {
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
-  const hidden = HIDDEN_ROUTES.test(pathname) || isPortalSurface(pathname);
+  const hidden = HIDDEN_ROUTES.test(pathname) || isPaymentSurface(pathname);
   const reduced = usePrefersReducedMotion();
   const d = useSupportDiagnostics(!hidden);
   const { user } = useAuth();
