@@ -1,6 +1,7 @@
 // public/sw.js — receives real Web Push events, shows a system notification.
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// A new worker waits until the page asks for it (src/lib/pwa/swUpdate.ts), so an open form is never reloaded mid-work.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -69,12 +70,42 @@ self.addEventListener('notificationclick', (event) => {
 // ------------------------------------------------------------------
 // Offline app shell + background sync (PWA). Lets a technician open the app with no signal.
 // ------------------------------------------------------------------
-const VK_CACHE = 'vireek-shell-v3';
+const VK_CACHE = 'vireek-shell-v4';
 const VK_SHELL = '/index.html';
+const VK_OFFLINE = '/offline.html';
+const VK_NAV_TIMEOUT_MS = 6000;
+
+// Scripts and styles the shell cannot start without.
+const shellBundles = (html) => [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]);
+
+async function addQuietly(cache, path) {
+  try {
+    await cache.add(new Request(path, { cache: 'reload' }));
+  } catch {
+    /* best effort: one missing file must never stop the worker from installing */
+  }
+}
+
+async function precache() {
+  const cache = await caches.open(VK_CACHE);
+  await Promise.all([VK_SHELL, VK_OFFLINE, '/offline.js'].map((path) => addQuietly(cache, path)));
+  const shell = await caches.match(VK_SHELL);
+  if (shell) await Promise.all(shellBundles(await shell.text()).map((path) => addQuietly(cache, path)));
+}
+
+// The shell only when every bundle it needs is cached; otherwise the offline page, never a blank screen.
+async function offlineFallback() {
+  const shell = await caches.match(VK_SHELL);
+  if (shell) {
+    const bundles = shellBundles(await shell.clone().text());
+    const hits = await Promise.all(bundles.map((path) => caches.match(path)));
+    if (hits.every(Boolean)) return shell;
+  }
+  return (await caches.match(VK_OFFLINE)) || null;
+}
 
 self.addEventListener('install', (event) => {
-  // Best effort: a failed precache must never block the service worker from installing.
-  event.waitUntil(caches.open(VK_CACHE).then((c) => c.add(new Request(VK_SHELL, { cache: 'reload' }))).catch(() => undefined));
+  event.waitUntil(precache().catch(() => undefined));
 });
 
 self.addEventListener('activate', (event) => {
@@ -89,20 +120,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase, analytics, fonts: never cached here
 
-  // Page navigations: network first (always fresh when online), cached shell when offline.
+  // Page navigations: network first (always fresh when online), cached shell when offline or stuck.
   if (req.mode === 'navigate') {
+    const network = fetch(req).then((fresh) => {
+      if (fresh.ok) {
+        const copy = fresh.clone();
+        event.waitUntil(caches.open(VK_CACHE).then((c) => c.put(VK_SHELL, copy)));
+      }
+      return fresh; // redirects (vireek.com -> app.vireek.com) pass straight to the browser
+    });
     event.respondWith(
       (async () => {
+        let timer;
+        const slow = new Promise((resolve) => {
+          timer = setTimeout(() => resolve(null), VK_NAV_TIMEOUT_MS);
+        });
         try {
-          const fresh = await fetch(req);
-          if (fresh.ok) {
-            const copy = fresh.clone();
-            event.waitUntil(caches.open(VK_CACHE).then((c) => c.put(VK_SHELL, copy)));
-          }
-          return fresh;
+          const first = await Promise.race([network, slow]);
+          if (first) return first;
+          return (await offlineFallback()) || (await network);
         } catch {
-          const cached = await caches.match(VK_SHELL);
-          return cached || Response.error();
+          return (await offlineFallback()) || Response.error();
+        } finally {
+          clearTimeout(timer);
         }
       })(),
     );
