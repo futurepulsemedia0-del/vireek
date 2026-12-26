@@ -119,6 +119,8 @@ export function PriceAccuracyPage() {
         </div>
       </div>
 
+      <PriceGuardCard canEdit={isOwner} />
+
       {loading ? (
         <>
           <SkeletonStatGrid count={4} />
