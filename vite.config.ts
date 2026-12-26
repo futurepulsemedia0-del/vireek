@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import vireekBlog from './scripts/blog/vite-plugin.mjs'
+import { staffStubPlugin } from './scripts/one/vite-plugin.mjs'
 
 /// <reference types="vitest/config" />
 export default defineConfig({
-  plugins: [react(), vireekBlog()],
+  plugins: [react(), vireekBlog(), staffStubPlugin()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
