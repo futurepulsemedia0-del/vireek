@@ -160,7 +160,7 @@ export const TOOL_CATALOG: Readonly<Record<string, ToolSpec>> = Object.freeze({
   check_availability: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { service_type: T(120), address: T(300), requested_datetime: { kind: "datetime" }, emergency: { kind: "bool" } }, perCall: 8, perCallerDay: 40 },
   check_weather: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { location: T(120) }, perCall: 4, perCallerDay: 20 },
   check_service_area: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { address: T(300) }, perCall: 6, perCallerDay: 30 },
-  lookup_price: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { service: T(160) }, perCall: 5, perCallerDay: 15 }, // price probing
+  lookup_price: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { service: T(160), state: T(40), address: T(300) }, perCall: 5, perCallerDay: 15 }, // price probing; state/address feed the price-policy region and the tax note
   search_knowledge: { tier: "public", kinds: ALL, min: "none", below: "minimal", args: { question: T(300), query: T(300), topic: T(120) }, perCall: 10, perCallerDay: 60 },
 
   // ---- booking: creates a NEW appointment, reads nothing back ----
