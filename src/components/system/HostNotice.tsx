@@ -29,7 +29,7 @@ export function HostNotice({ held }: { held: boolean }) {
   const host = window.location.hostname;
   let kind: Kind | null = null;
   if (held) kind = 'hold';
-  else if (activeHost(host, ENABLED_HOSTS)) kind = !session && pathname === '/login' ? 'new' : null;
+  else if (activeHost(host, ENABLED_HOSTS)?.id === 'app') kind = !session && pathname === '/login' ? 'new' : null;
   else if (!APEX_REDIRECT_ON && session && isApexHost(host) && isMovedPath(pathname)) kind = 'announce';
 
   if (!kind || closed === kind || (kind !== 'hold' && dismissed(kind))) return null;
