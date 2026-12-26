@@ -46,6 +46,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { askVireekAi, askVireekAiStream, safeFallbackMessage } from "../_shared/ai-core/index.ts";
 import type { ChatMessage } from "../_shared/ai-core/types.ts";
+import { ADDITIONAL_TRADE_SLUGS } from "../_shared/additionalTrades.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -86,7 +87,7 @@ interface ExtractedFields {
   business_hours?: Record<string, { open: string; close: string }>;
 }
 
-const PRIMARY_INDUSTRY_VALUES = new Set(["hvac", "plumbing", "electrical", "roofing", "general_home_services", "other"]);
+const PRIMARY_INDUSTRY_VALUES = new Set(["hvac", "plumbing", "electrical", "roofing", "general_home_services", "other", ...ADDITIONAL_TRADE_SLUGS]);
 const TEAM_SIZE_VALUES = new Set(["solo", "2-5", "6-15", "16+"]);
 const CALL_HANDLING_VALUES = new Set(["in_house", "answering_service", "voicemail", "another_ai_tool", "none"]);
 const SCHEDULING_TOOL_VALUES = new Set(["service_titan", "housecall_pro", "jobber", "other", "none"]);
