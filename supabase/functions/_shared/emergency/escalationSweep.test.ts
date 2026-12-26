@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { runEscalationSweep, SWEEP_LIMIT, type StuckCall, type SweepDeps } from "./escalationSweep.ts";
 
-const row = (o: Partial<StuckCall> = {}): StuckCall => ({ id: "c1", user_id: "u1", caller_phone: "+1", caller_name: null, summary: "gas", escalated_to: null, attempts: 0, ...o });
+const row = (o: Partial<StuckCall> = {}): StuckCall => ({ id: "c1", user_id: "u1", caller_phone: "+1", caller_name: null, summary: "gas", escalated_to: null, claimed: false, attempts: 0, ...o });
 const mk = (rows: StuckCall[], o: Partial<SweepDeps> = {}): SweepDeps => ({
   nowMs: Date.parse("2026-12-09T12:00:00Z"),
   findStuck: vi.fn(async () => rows), bumpAttempt: vi.fn(async () => true), releaseClaim: vi.fn(async () => {}), dispatch: vi.fn(async () => "sent" as const), ...o,
@@ -18,6 +18,13 @@ describe("runEscalationSweep", () => {
     expect(await runEscalationSweep(d)).toEqual({ scanned: 1, dispatched: 1, exhausted: 0, lostRace: 0, failed: 0 });
     expect(d.releaseClaim).toHaveBeenCalledWith("c1", "u1");
     expect(d.dispatch).toHaveBeenCalledWith({ call_id: "c1", user_id: "u1", caller_phone: "+1", summary: "gas", issue_description: "gas", contact_phone: "+1999" });
+  });
+  it("re-runs a started-but-unfinished escalation with force, and only that", async () => {
+    const d = mk([row({ id: "a", claimed: true }), row({ id: "b" })]);
+    await runEscalationSweep(d);
+    const calls = (d.dispatch as ReturnType<typeof vi.fn>).mock.calls.map((c) => c[0]);
+    expect(calls.find((p) => p.call_id === "a").force).toBe(true);
+    expect("force" in calls.find((p) => p.call_id === "b")).toBe(false);
   });
   it("skips exhausted rows and rows another run owns, without dispatching", async () => {
     const d = mk([row({ id: "a", attempts: 3 }), row({ id: "b" })], { bumpAttempt: vi.fn(async () => false) });
