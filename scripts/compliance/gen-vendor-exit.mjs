@@ -70,6 +70,8 @@ export const PROVIDERS = [
   { slug: 'elevenlabs', name: 'ElevenLabs', kind: 'supplier', host: /(^|\.)elevenlabs\.io$/, env: /^ELEVENLABS_/, col: /elevenlabs/i },
   { slug: 'daily', name: 'Daily.co', kind: 'supplier', host: /(^|\.)daily\.co$/, env: /^DAILY_/ },
   { slug: 'resend', name: 'Resend', kind: 'supplier', host: /(^|\.)resend\.com$/, env: /^RESEND_/, col: /resend/i },
+  { slug: 'brevo', name: 'Brevo', kind: 'supplier', host: /(^|\.)brevo\.com$/, env: /^BREVO_/ },
+  { slug: 'mailjet', name: 'Mailjet', kind: 'supplier', host: /(^|\.)mailjet\.com$/, env: /^MAILJET_/ },
   { slug: 'lob', name: 'Lob', kind: 'supplier', host: /(^|\.)lob\.com$/, env: /^LOB_/, col: /(^|_)lob(_|$)/i },
   { slug: 'meta', name: 'Meta (WhatsApp, Messenger, Facebook)', kind: 'supplier', host: /(^|\.)facebook\.com$/, env: /^(META_|WHATSAPP_|FACEBOOK_|FB_)/, col: /whatsapp|meta_|facebook/i },
   { slug: 'telegram', name: 'Telegram', kind: 'supplier', host: /(^|\.)telegram\.org$/, env: /^TELEGRAM_/ },
