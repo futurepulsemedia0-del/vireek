@@ -1,4 +1,5 @@
 import type { Appearance, StripeElementsOptionsMode, StripePaymentElementOptions } from '@stripe/stripe-js';
+import { PAY_ORIGIN_URL } from '@/lib/payRoutes';
 
 export const PAYMENT_CURRENCY = 'usd';
 
@@ -64,7 +65,8 @@ export function buildElementsOptions(
 }
 
 export function buildReturnUrl(origin: string): string {
-  return `${origin.replace(/\/$/, '')}/pay-result?status=success`;
+  const base = origin.replace(/\/$/, '');
+  return `${base}${base === PAY_ORIGIN_URL ? '/result' : '/pay-result'}?status=success`;
 }
 
 export const GENERIC_PAYMENT_ERROR = 'We couldn’t complete the payment. You have not been charged. Please try again.';
