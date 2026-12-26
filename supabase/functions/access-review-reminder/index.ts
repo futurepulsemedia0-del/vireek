@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     const claim = parseClaim(raw);
     if (!claim) return json({ ok: true, claimed: false, sent: 0 });
 
-    const message = buildReminder(claim, Deno.env.get("APP_URL") ?? "https://vireek.com");
+    const message = buildReminder(claim, Deno.env.get("APP_URL") ?? "https://vireek.com", Deno.env.get("STAFF_CONSOLE_URL") ?? "");
     const { data: staff } = await admin.from("profiles").select("id").eq("is_staff", true).eq("status", "active").limit(MAX_STAFF);
     let sent = 0;
     for (const s of staff ?? []) {
