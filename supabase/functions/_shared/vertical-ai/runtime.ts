@@ -14,9 +14,9 @@ import { normalizeIntake, type NormalizedIntake } from "./intake.ts";
 import { ONTOLOGY_SEED } from "./ontologySeed.ts";
 import type { OntologyEntry, OntologyPayload } from "./ontology.ts";
 import { dollarsToCents, resolvePrice, type PriceContext } from "./pricing.ts";
+import { buildLoggedItems, fetchActivePriceBook, loadTaxability } from "./priceSupport.ts";
 import { REFUSAL_SPOKEN, screenRequest } from "./requestPolicy.ts";
 import { emergencyOverrideEvent, groundingMissEvent, handoffEvent, intakeEvent, pricePathEvent, type VaiEvent } from "./telemetry.ts";
-import type { PriceItemLite } from "../price-book/match.ts";
 import type { SafetyFlag, Trade } from "./types.ts";
 
 export type Admin = AdminLike;
@@ -115,8 +115,13 @@ export interface PriceToolInput {
   vapiCallId?: string | null;
   /** AI commit controls: given the highest amount (cents) the assistant is about to speak, returns an instruction to use INSTEAD of the quote, or null. */
   commitGate?: (spokenMaxCents: number) => Promise<string | null>;
+  /** Resolves the two-letter state of the service address (price-playbook/runtime.resolveJurisdictionState). Called only when a matched service has a tax class. */
+  resolveState?: () => Promise<string | null>;
 }
-
+/** Edge secret PRICE_TAX_NOTE=off removes the "plus applicable tax" sentence without a deploy. */
+function taxNoteEnabled(): boolean {
+  return (globalThis as { Deno?: { env: { get(k: string): string | undefined } } }).Deno?.env.get("PRICE_TAX_NOTE") !== "off";
+}
 export async function lookupPriceDeterministic(admin: Admin, trace: TraceCtx | null, input: PriceToolInput): Promise<string> {
   const screen = screenRequest(input.query);
   if (screen.intent !== "none") {
@@ -124,20 +129,26 @@ export async function lookupPriceDeterministic(admin: Admin, trace: TraceCtx | n
     return `${REFUSAL_SPOKEN[screen.intent as keyof typeof REFUSAL_SPOKEN]} Do not mention any dollar amount.`;
   }
 
-  const { data: items, error } = await admin.from("price_book_items")
-    .select("id, service_name, category, pricing_model, price_cents, price_max_cents, unit_label, keywords")
-    .eq("user_id", input.userId)
-    .eq("active", true);
-  if (error) {
+  const book = await fetchActivePriceBook(admin, input.userId);
+  if (!book.ok) {
     await emit(admin, trace, handoffEvent({ reason: "price_book_unreadable", action: "handoff" }));
-    return "I couldn't reach the price list right now  let the caller know a team member will confirm pricing.";
+    return "I couldn't reach the price list right now \u2014 let the caller know a team member will confirm pricing.";
   }
+  if (book.truncated) {
+    // Never quote from a partial list: a missing exact match could be replaced by a wrong partial match.
+    await emit(admin, trace, handoffEvent({ reason: "price_book_too_large", action: "handoff" }));
+    return "The price list is too large to search live \u2014 let the caller know a team member will confirm pricing. Do not guess or estimate an amount.";
+  }
+  const items = book.items;
 
   const ctx: PriceContext = {
     afterHours: input.afterHours, emergency: input.emergency, afterHoursFeeCents: dollarsToCents(input.afterHoursFee),
     emergencyMultiplier: null, membershipDiscountPct: null, isMember: false, taxable: null,
   };
-  const res = resolvePrice((items ?? []) as PriceItemLite[], input.query, ctx);
+  if (taxNoteEnabled()) {
+    ctx.taxableOf = await loadTaxability(admin, input.userId, items, input.resolveState ?? (async () => null));
+  }
+  const res = resolvePrice(items, input.query, ctx);
   await emit(admin, trace, pricePathEvent({ status: res.status, path: res.path, candidates: res.candidates.length }));
 
   if (res.status === "no_price_book") {
@@ -150,10 +161,12 @@ export async function lookupPriceDeterministic(admin: Admin, trace: TraceCtx | n
   }
 
   try {
-    await admin.from("price_lookup_log").insert({
+    // supabase-js reports failures in the result instead of throwing: read it, or the log is lost without a trace.
+    const { error: logError } = await admin.from("price_lookup_log").insert({
       user_id: input.userId, external_call_id: input.vapiCallId ?? null, query: input.query.slice(0, 200),
-      matched_items: res.candidates.map((c) => ({ service_name: c.serviceName, pricing_model: c.model, price_cents: c.baseCents, price_max_cents: c.baseMaxCents })),
+      matched_items: buildLoggedItems(res.candidates),
     });
+    if (logError) console.error(JSON.stringify({ event: "price_lookup_log_failed", code: (logError as { code?: string }).code ?? null }));
   } catch { /* logging is best-effort */ }
   if (input.commitGate) {
     const spokenMax = Math.max(...res.candidates.map((c) => c.totalToCents ?? c.totalFromCents));
