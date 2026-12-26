@@ -1,3 +1,4 @@
+import { isPaymentSurface } from '@/lib/payHost';
 /**
  * Lightweight GA4 wrapper.
  * Nothing is loaded until analytics consent is granted (src/lib/consent/engine.ts).
