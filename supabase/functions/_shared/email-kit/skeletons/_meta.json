@@ -1,0 +1,2543 @@
+{
+ "auth.verify_email": {
+  "number": 19,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Verify email",
+  "category": "security"
+ },
+ "auth.magic_link": {
+  "number": 20,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Magic link",
+  "category": "security"
+ },
+ "auth.otp_code": {
+  "number": 21,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Otp code",
+  "category": "security"
+ },
+ "auth.welcome": {
+  "number": 22,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Welcome",
+  "category": "security"
+ },
+ "auth.verify_email_reminder": {
+  "number": 23,
+  "family": "security",
+  "state": "warning",
+  "defaultTitle": "Verify email reminder",
+  "category": "security"
+ },
+ "auth.verify_email_expired": {
+  "number": 24,
+  "family": "security",
+  "state": "warning",
+  "defaultTitle": "Verify email expired",
+  "category": "security"
+ },
+ "auth.email_verified": {
+  "number": 25,
+  "family": "security",
+  "state": "success",
+  "defaultTitle": "Email verified",
+  "category": "security"
+ },
+ "auth.signup_duplicate": {
+  "number": 26,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Signup duplicate",
+  "category": "security"
+ },
+ "auth.signup_incomplete": {
+  "number": 27,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Signup incomplete",
+  "category": "security"
+ },
+ "auth.device_verification": {
+  "number": 28,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Device verification",
+  "category": "security"
+ },
+ "auth.reauthentication": {
+  "number": 29,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Reauthentication",
+  "category": "security"
+ },
+ "password.reset_requested": {
+  "number": 30,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Reset requested",
+  "category": "security"
+ },
+ "password.reset_completed": {
+  "number": 31,
+  "family": "security",
+  "state": "success",
+  "defaultTitle": "Reset completed",
+  "category": "security"
+ },
+ "password.reset_expired": {
+  "number": 32,
+  "family": "security",
+  "state": "warning",
+  "defaultTitle": "Reset expired",
+  "category": "security"
+ },
+ "security.login_blocked": {
+  "number": 33,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Login blocked",
+  "category": "security"
+ },
+ "security.failed_attempts": {
+  "number": 34,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Failed attempts",
+  "category": "security"
+ },
+ "security.login_suspicious": {
+  "number": 35,
+  "family": "security",
+  "state": "warning",
+  "defaultTitle": "Login suspicious",
+  "category": "security"
+ },
+ "security.account_locked": {
+  "number": 36,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Account locked",
+  "category": "security"
+ },
+ "security.account_unlocked": {
+  "number": 37,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Account unlocked",
+  "category": "security"
+ },
+ "security.password_breach_alert": {
+  "number": 38,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Password breach alert",
+  "category": "security"
+ },
+ "security.recovery_code_used": {
+  "number": 39,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Recovery code used",
+  "category": "security"
+ },
+ "security.passkey_added": {
+  "number": 40,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Passkey added",
+  "category": "security"
+ },
+ "security.passkey_removed": {
+  "number": 41,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Passkey removed",
+  "category": "security"
+ },
+ "security.social_login_connected": {
+  "number": 42,
+  "family": "security",
+  "state": "success",
+  "defaultTitle": "Social login connected",
+  "category": "security"
+ },
+ "security.social_login_removed": {
+  "number": 43,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Social login removed",
+  "category": "security"
+ },
+ "security.third_party_app_authorized": {
+  "number": 44,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Third party app authorized",
+  "category": "security"
+ },
+ "security.sessions_revoked": {
+  "number": 45,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Sessions revoked",
+  "category": "security"
+ },
+ "security.sso_changed": {
+  "number": 46,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Sso changed",
+  "category": "security"
+ },
+ "security.support_access": {
+  "number": 47,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Support access",
+  "category": "security"
+ },
+ "security.incident": {
+  "number": 48,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Incident",
+  "category": "security"
+ },
+ "security.data_breach_notice": {
+  "number": 49,
+  "family": "security",
+  "state": "critical",
+  "defaultTitle": "Data breach notice",
+  "category": "security"
+ },
+ "security.unusual_data_export": {
+  "number": 50,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Unusual data export",
+  "category": "security"
+ },
+ "security.recovery_email_changed": {
+  "number": 51,
+  "family": "security",
+  "state": "info",
+  "defaultTitle": "Recovery email changed",
+  "category": "security"
+ },
+ "account.phone_changed": {
+  "number": 52,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Phone changed",
+  "category": "security"
+ },
+ "account.deletion_requested": {
+  "number": 53,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Deletion requested",
+  "category": "security"
+ },
+ "account.deletion_scheduled": {
+  "number": 54,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Deletion scheduled",
+  "category": "security"
+ },
+ "account.deletion_cancelled": {
+  "number": 55,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Deletion cancelled",
+  "category": "security"
+ },
+ "account.deletion_completed": {
+  "number": 56,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Deletion completed",
+  "category": "security"
+ },
+ "account.suspended": {
+  "number": 57,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Suspended",
+  "category": "security"
+ },
+ "account.reactivated": {
+  "number": 58,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Reactivated",
+  "category": "security"
+ },
+ "account.inactive_warning": {
+  "number": 59,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Inactive warning",
+  "category": "security"
+ },
+ "account.inactive_deletion_notice": {
+  "number": 60,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Inactive deletion notice",
+  "category": "security"
+ },
+ "account.merged": {
+  "number": 61,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Merged",
+  "category": "security"
+ },
+ "business.welcome": {
+  "number": 62,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Welcome",
+  "category": "transactional"
+ },
+ "business.setup_reminder": {
+  "number": 63,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Setup reminder",
+  "category": "transactional"
+ },
+ "business.setup_completed": {
+  "number": 64,
+  "family": "onboarding",
+  "state": "success",
+  "defaultTitle": "Setup completed",
+  "category": "transactional"
+ },
+ "business.setup_failed": {
+  "number": 65,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Setup failed",
+  "category": "transactional"
+ },
+ "onboarding.checklist": {
+  "number": 66,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Checklist",
+  "category": "transactional"
+ },
+ "onboarding.first_integration": {
+  "number": 67,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "First integration",
+  "category": "transactional"
+ },
+ "onboarding.phone_number_ready": {
+  "number": 68,
+  "family": "onboarding",
+  "state": "success",
+  "defaultTitle": "Phone number ready",
+  "category": "transactional"
+ },
+ "onboarding.sarah_ready": {
+  "number": 69,
+  "family": "onboarding",
+  "state": "success",
+  "defaultTitle": "Sarah ready",
+  "category": "transactional"
+ },
+ "onboarding.day_3": {
+  "number": 70,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Day 3",
+  "category": "transactional"
+ },
+ "onboarding.day_7": {
+  "number": 71,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Day 7",
+  "category": "transactional"
+ },
+ "onboarding.day_14": {
+  "number": 72,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Day 14",
+  "category": "transactional"
+ },
+ "onboarding.feature_tip": {
+  "number": 73,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Feature tip",
+  "category": "transactional"
+ },
+ "onboarding.role_guide": {
+  "number": 74,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Role guide",
+  "category": "transactional"
+ },
+ "onboarding.first_success": {
+  "number": 75,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "First success",
+  "category": "transactional"
+ },
+ "onboarding.first_call": {
+  "number": 76,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "First call",
+  "category": "transactional"
+ },
+ "onboarding.milestone": {
+  "number": 77,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Milestone",
+  "category": "transactional"
+ },
+ "onboarding.anniversary": {
+  "number": 78,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Anniversary",
+  "category": "transactional"
+ },
+ "onboarding.inactive_14d": {
+  "number": 79,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Inactive 14d",
+  "category": "transactional"
+ },
+ "business.location_removed": {
+  "number": 80,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Location removed",
+  "category": "transactional"
+ },
+ "team.invite_reminder": {
+  "number": 81,
+  "family": "invite",
+  "state": "warning",
+  "defaultTitle": "Invite reminder",
+  "category": "transactional"
+ },
+ "team.invite_accepted": {
+  "number": 82,
+  "family": "invite",
+  "state": "info",
+  "defaultTitle": "Invite accepted",
+  "category": "transactional"
+ },
+ "team.invite_declined": {
+  "number": 83,
+  "family": "invite",
+  "state": "warning",
+  "defaultTitle": "Invite declined",
+  "category": "transactional"
+ },
+ "team.invite_expired": {
+  "number": 84,
+  "family": "invite",
+  "state": "warning",
+  "defaultTitle": "Invite expired",
+  "category": "transactional"
+ },
+ "team.invite_revoked": {
+  "number": 85,
+  "family": "invite",
+  "state": "neutral",
+  "defaultTitle": "Invite revoked",
+  "category": "transactional"
+ },
+ "team.join_requested": {
+  "number": 86,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Join requested",
+  "category": "transactional"
+ },
+ "team.join_decision": {
+  "number": 87,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Join decision",
+  "category": "transactional"
+ },
+ "team.member_joined": {
+  "number": 88,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Member joined",
+  "category": "transactional"
+ },
+ "team.member_removed": {
+  "number": 89,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Member removed",
+  "category": "transactional"
+ },
+ "team.member_left": {
+  "number": 90,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Member left",
+  "category": "transactional"
+ },
+ "team.role_changed": {
+  "number": 91,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Role changed",
+  "category": "transactional"
+ },
+ "team.permission_changed": {
+  "number": 92,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Permission changed",
+  "category": "transactional"
+ },
+ "team.ownership_transfer_requested": {
+  "number": 93,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Ownership transfer requested",
+  "category": "transactional"
+ },
+ "team.ownership_transferred": {
+  "number": 94,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Ownership transferred",
+  "category": "transactional"
+ },
+ "team.member_suspended": {
+  "number": 95,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Member suspended",
+  "category": "transactional"
+ },
+ "team.member_reactivated": {
+  "number": 96,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Member reactivated",
+  "category": "transactional"
+ },
+ "team.temporary_access_ended": {
+  "number": 97,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Temporary access ended",
+  "category": "transactional"
+ },
+ "org.domain_verified": {
+  "number": 98,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Domain verified",
+  "category": "transactional"
+ },
+ "org.scim_error": {
+  "number": 99,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Scim error",
+  "category": "transactional"
+ },
+ "org.sso_certificate_expiring": {
+  "number": 100,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Sso certificate expiring",
+  "category": "transactional"
+ },
+ "subscription.trial_started": {
+  "number": 101,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Trial started",
+  "category": "transactional"
+ },
+ "subscription.trial_midpoint": {
+  "number": 102,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Trial midpoint",
+  "category": "transactional"
+ },
+ "subscription.trial_7_days": {
+  "number": 103,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Trial 7 days",
+  "category": "transactional"
+ },
+ "subscription.trial_expired": {
+  "number": 104,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Trial expired",
+  "category": "transactional"
+ },
+ "subscription.upgraded": {
+  "number": 105,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Upgraded",
+  "category": "transactional"
+ },
+ "subscription.downgraded": {
+  "number": 106,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Downgraded",
+  "category": "transactional"
+ },
+ "subscription.plan_change_scheduled": {
+  "number": 107,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Plan change scheduled",
+  "category": "transactional"
+ },
+ "subscription.seats_changed": {
+  "number": 108,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Seats changed",
+  "category": "transactional"
+ },
+ "subscription.paused": {
+  "number": 109,
+  "family": "plan",
+  "state": "neutral",
+  "defaultTitle": "Paused",
+  "category": "transactional"
+ },
+ "subscription.resume_reminder": {
+  "number": 110,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Resume reminder",
+  "category": "transactional"
+ },
+ "subscription.resumed": {
+  "number": 111,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Resumed",
+  "category": "transactional"
+ },
+ "subscription.cancelled": {
+  "number": 112,
+  "family": "plan",
+  "state": "neutral",
+  "defaultTitle": "Cancelled",
+  "category": "transactional"
+ },
+ "subscription.reactivated": {
+  "number": 113,
+  "family": "plan",
+  "state": "success",
+  "defaultTitle": "Reactivated",
+  "category": "transactional"
+ },
+ "subscription.renewed": {
+  "number": 114,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Renewed",
+  "category": "transactional"
+ },
+ "subscription.restored": {
+  "number": 115,
+  "family": "plan",
+  "state": "success",
+  "defaultTitle": "Restored",
+  "category": "transactional"
+ },
+ "subscription.grace_period_ending": {
+  "number": 116,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Grace period ending",
+  "category": "transactional"
+ },
+ "billing.payment_succeeded": {
+  "number": 117,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Payment succeeded",
+  "category": "transactional"
+ },
+ "billing.receipt_issued": {
+  "number": 118,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Receipt issued",
+  "category": "transactional"
+ },
+ "billing.invoice_created": {
+  "number": 119,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Invoice created",
+  "category": "transactional"
+ },
+ "billing.tax_invoice": {
+  "number": 120,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Tax invoice",
+  "category": "transactional"
+ },
+ "billing.payment_action_required": {
+  "number": 121,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Payment action required",
+  "category": "transactional"
+ },
+ "billing.card_expiring": {
+  "number": 122,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Card expiring",
+  "category": "transactional"
+ },
+ "billing.payment_method_added": {
+  "number": 123,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment method added",
+  "category": "transactional"
+ },
+ "billing.payment_method_changed": {
+  "number": 124,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment method changed",
+  "category": "transactional"
+ },
+ "billing.payment_method_removed": {
+  "number": 125,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment method removed",
+  "category": "transactional"
+ },
+ "billing.refunded": {
+  "number": 126,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Refunded",
+  "category": "transactional"
+ },
+ "billing.credit_issued": {
+  "number": 127,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Credit issued",
+  "category": "transactional"
+ },
+ "billing.dispute_opened": {
+  "number": 128,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Dispute opened",
+  "category": "transactional"
+ },
+ "usage.threshold_50": {
+  "number": 129,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Threshold 50",
+  "category": "transactional"
+ },
+ "usage.overage": {
+  "number": 130,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Overage",
+  "category": "transactional"
+ },
+ "usage.credits_exhausted": {
+  "number": 131,
+  "family": "plan",
+  "state": "warning",
+  "defaultTitle": "Credits exhausted",
+  "category": "transactional"
+ },
+ "usage.limit_changed": {
+  "number": 132,
+  "family": "plan",
+  "state": "info",
+  "defaultTitle": "Limit changed",
+  "category": "transactional"
+ },
+ "billing.discount_ending": {
+  "number": 133,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Discount ending",
+  "category": "transactional"
+ },
+ "booking.request_received": {
+  "number": 134,
+  "family": "appointment",
+  "state": "pending",
+  "defaultTitle": "Request received",
+  "category": "transactional"
+ },
+ "booking.confirmed": {
+  "number": 135,
+  "family": "appointment",
+  "state": "success",
+  "defaultTitle": "Confirmed",
+  "category": "transactional"
+ },
+ "booking.pending": {
+  "number": 136,
+  "family": "appointment",
+  "state": "pending",
+  "defaultTitle": "Pending",
+  "category": "transactional"
+ },
+ "booking.rejected": {
+  "number": 137,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Rejected",
+  "category": "transactional"
+ },
+ "booking.failed": {
+  "number": 138,
+  "family": "appointment",
+  "state": "critical",
+  "defaultTitle": "Failed",
+  "category": "transactional"
+ },
+ "booking.reminder_24h": {
+  "number": 139,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Reminder 24h",
+  "category": "transactional"
+ },
+ "booking.reminder_2h": {
+  "number": 140,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Reminder 2h",
+  "category": "transactional"
+ },
+ "booking.rescheduled": {
+  "number": 141,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Rescheduled",
+  "category": "transactional"
+ },
+ "booking.reschedule_requested": {
+  "number": 142,
+  "family": "appointment",
+  "state": "pending",
+  "defaultTitle": "Reschedule requested",
+  "category": "transactional"
+ },
+ "booking.reschedule_decision": {
+  "number": 143,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Reschedule decision",
+  "category": "transactional"
+ },
+ "booking.cancel_requested": {
+  "number": 144,
+  "family": "appointment",
+  "state": "pending",
+  "defaultTitle": "Cancel requested",
+  "category": "transactional"
+ },
+ "booking.cancelled": {
+  "number": 145,
+  "family": "appointment",
+  "state": "neutral",
+  "defaultTitle": "Cancelled",
+  "category": "transactional"
+ },
+ "booking.cancelled_by_business": {
+  "number": 146,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Cancelled by business",
+  "category": "transactional"
+ },
+ "booking.cancelled_notify_business": {
+  "number": 147,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Cancelled notify business",
+  "category": "transactional"
+ },
+ "booking.expired": {
+  "number": 148,
+  "family": "appointment",
+  "state": "neutral",
+  "defaultTitle": "Expired",
+  "category": "transactional"
+ },
+ "booking.no_show": {
+  "number": 149,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "No show",
+  "category": "transactional"
+ },
+ "booking.completed": {
+  "number": 150,
+  "family": "appointment",
+  "state": "success",
+  "defaultTitle": "Completed",
+  "category": "transactional"
+ },
+ "waitlist.joined": {
+  "number": 151,
+  "family": "appointment",
+  "state": "pending",
+  "defaultTitle": "Joined",
+  "category": "transactional"
+ },
+ "waitlist.slot_available": {
+  "number": 152,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Slot available",
+  "category": "transactional"
+ },
+ "waitlist.expired": {
+  "number": 153,
+  "family": "appointment",
+  "state": "neutral",
+  "defaultTitle": "Expired",
+  "category": "transactional"
+ },
+ "dispatch.technician_assigned": {
+  "number": 154,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Technician assigned",
+  "category": "transactional"
+ },
+ "dispatch.assignment_accepted": {
+  "number": 155,
+  "family": "appointment",
+  "state": "success",
+  "defaultTitle": "Assignment accepted",
+  "category": "transactional"
+ },
+ "dispatch.assignment_declined": {
+  "number": 156,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Assignment declined",
+  "category": "transactional"
+ },
+ "dispatch.assignment_expired": {
+  "number": 157,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Assignment expired",
+  "category": "transactional"
+ },
+ "dispatch.assignment_cancelled": {
+  "number": 158,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Assignment cancelled",
+  "category": "transactional"
+ },
+ "dispatch.reassigned": {
+  "number": 159,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Reassigned",
+  "category": "transactional"
+ },
+ "dispatch.job_updated": {
+  "number": 160,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Job updated",
+  "category": "transactional"
+ },
+ "dispatch.job_reminder": {
+  "number": 161,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Job reminder",
+  "category": "transactional"
+ },
+ "dispatch.technician_en_route": {
+  "number": 162,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Technician en route",
+  "category": "transactional"
+ },
+ "dispatch.technician_arrived": {
+  "number": 163,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Technician arrived",
+  "category": "transactional"
+ },
+ "dispatch.job_delayed": {
+  "number": 164,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Job delayed",
+  "category": "transactional"
+ },
+ "dispatch.job_failed": {
+  "number": 165,
+  "family": "appointment",
+  "state": "critical",
+  "defaultTitle": "Job failed",
+  "category": "transactional"
+ },
+ "dispatch.job_escalated": {
+  "number": 166,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Job escalated",
+  "category": "transactional"
+ },
+ "schedule.daily_technician": {
+  "number": 167,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Daily technician",
+  "category": "transactional"
+ },
+ "schedule.weekly_technician": {
+  "number": 168,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Weekly technician",
+  "category": "transactional"
+ },
+ "schedule.conflict": {
+  "number": 169,
+  "family": "appointment",
+  "state": "warning",
+  "defaultTitle": "Conflict",
+  "category": "transactional"
+ },
+ "schedule.shift_changed": {
+  "number": 170,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Shift changed",
+  "category": "transactional"
+ },
+ "schedule.availability_requested": {
+  "number": 171,
+  "family": "appointment",
+  "state": "info",
+  "defaultTitle": "Availability requested",
+  "category": "transactional"
+ },
+ "technician.document_expiring": {
+  "number": 172,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Document expiring",
+  "category": "transactional"
+ },
+ "technician.document_expired": {
+  "number": 173,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Document expired",
+  "category": "transactional"
+ },
+ "technician.onboarding_invite": {
+  "number": 174,
+  "family": "invite",
+  "state": "info",
+  "defaultTitle": "Onboarding invite",
+  "category": "transactional"
+ },
+ "safety.incident": {
+  "number": 175,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Incident",
+  "category": "transactional"
+ },
+ "safety.heat_alert": {
+  "number": 176,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Heat alert",
+  "category": "transactional"
+ },
+ "estimate.sent": {
+  "number": 177,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Sent",
+  "category": "transactional"
+ },
+ "estimate.reminder": {
+  "number": 178,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Reminder",
+  "category": "transactional"
+ },
+ "estimate.accepted": {
+  "number": 179,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Accepted",
+  "category": "transactional"
+ },
+ "estimate.rejected": {
+  "number": 180,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Rejected",
+  "category": "transactional"
+ },
+ "estimate.updated": {
+  "number": 181,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Updated",
+  "category": "transactional"
+ },
+ "estimate.expired": {
+  "number": 182,
+  "family": "document",
+  "state": "neutral",
+  "defaultTitle": "Expired",
+  "category": "transactional"
+ },
+ "customer.invoice_due_today": {
+  "number": 183,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Invoice due today",
+  "category": "transactional"
+ },
+ "customer.invoice_updated": {
+  "number": 184,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Invoice updated",
+  "category": "transactional"
+ },
+ "customer.invoice_voided": {
+  "number": 185,
+  "family": "document",
+  "state": "neutral",
+  "defaultTitle": "Invoice voided",
+  "category": "transactional"
+ },
+ "customer.invoice_paid": {
+  "number": 186,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Invoice paid",
+  "category": "transactional"
+ },
+ "customer.invoice_partially_paid": {
+  "number": 187,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Invoice partially paid",
+  "category": "transactional"
+ },
+ "customer.credit_note": {
+  "number": 188,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Credit note",
+  "category": "transactional"
+ },
+ "customer.payment_link": {
+  "number": 189,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment link",
+  "category": "transactional"
+ },
+ "customer.payment_succeeded": {
+  "number": 190,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Payment succeeded",
+  "category": "transactional"
+ },
+ "customer.payment_failed": {
+  "number": 191,
+  "family": "document",
+  "state": "critical",
+  "defaultTitle": "Payment failed",
+  "category": "transactional"
+ },
+ "customer.payment_pending": {
+  "number": 192,
+  "family": "document",
+  "state": "pending",
+  "defaultTitle": "Payment pending",
+  "category": "transactional"
+ },
+ "customer.payment_cancelled": {
+  "number": 193,
+  "family": "document",
+  "state": "neutral",
+  "defaultTitle": "Payment cancelled",
+  "category": "transactional"
+ },
+ "customer.payment_link_expired": {
+  "number": 194,
+  "family": "document",
+  "state": "warning",
+  "defaultTitle": "Payment link expired",
+  "category": "transactional"
+ },
+ "customer.refund_processing": {
+  "number": 195,
+  "family": "document",
+  "state": "pending",
+  "defaultTitle": "Refund processing",
+  "category": "transactional"
+ },
+ "customer.refund_failed": {
+  "number": 196,
+  "family": "document",
+  "state": "critical",
+  "defaultTitle": "Refund failed",
+  "category": "transactional"
+ },
+ "business.payment_disputed": {
+  "number": 197,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment disputed",
+  "category": "transactional"
+ },
+ "business.dispute_update": {
+  "number": 198,
+  "family": "onboarding",
+  "state": "info",
+  "defaultTitle": "Dispute update",
+  "category": "transactional"
+ },
+ "customer.payment_method_saved": {
+  "number": 199,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payment method saved",
+  "category": "transactional"
+ },
+ "portal.invite": {
+  "number": 200,
+  "family": "invite",
+  "state": "info",
+  "defaultTitle": "Invite",
+  "category": "transactional"
+ },
+ "portal.login_link": {
+  "number": 201,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Login link",
+  "category": "transactional"
+ },
+ "portal.account_deleted": {
+  "number": 202,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Account deleted",
+  "category": "transactional"
+ },
+ "customer.welcome": {
+  "number": 203,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Welcome",
+  "category": "transactional"
+ },
+ "membership.activated": {
+  "number": 204,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Activated",
+  "category": "transactional"
+ },
+ "membership.cancelled": {
+  "number": 205,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Cancelled",
+  "category": "transactional"
+ },
+ "membership.expired": {
+  "number": 206,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Expired",
+  "category": "transactional"
+ },
+ "membership.suspended": {
+  "number": 207,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Suspended",
+  "category": "transactional"
+ },
+ "membership.payment_failed": {
+  "number": 208,
+  "family": "document",
+  "state": "critical",
+  "defaultTitle": "Payment failed",
+  "category": "transactional"
+ },
+ "customer.service_followup": {
+  "number": 209,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Service followup",
+  "category": "transactional"
+ },
+ "customer.warranty_expiring": {
+  "number": 210,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Warranty expiring",
+  "category": "transactional"
+ },
+ "customer.warranty_expired": {
+  "number": 211,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Warranty expired",
+  "category": "transactional"
+ },
+ "customer.inspection_report_ready": {
+  "number": 212,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Inspection report ready",
+  "category": "transactional"
+ },
+ "loyalty.reward_earned": {
+  "number": 213,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Reward earned",
+  "category": "transactional"
+ },
+ "loyalty.benefit_unlocked": {
+  "number": 214,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Benefit unlocked",
+  "category": "transactional"
+ },
+ "review.request": {
+  "number": 215,
+  "family": "feedback",
+  "state": "info",
+  "defaultTitle": "Request",
+  "category": "transactional"
+ },
+ "review.reminder": {
+  "number": 216,
+  "family": "feedback",
+  "state": "info",
+  "defaultTitle": "Reminder",
+  "category": "transactional"
+ },
+ "review.submitted": {
+  "number": 217,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Submitted",
+  "category": "transactional"
+ },
+ "review.new_for_business": {
+  "number": 218,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "New for business",
+  "category": "transactional"
+ },
+ "review.negative_alert": {
+  "number": 219,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Negative alert",
+  "category": "transactional"
+ },
+ "review.reply_pending_approval": {
+  "number": 220,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Reply pending approval",
+  "category": "transactional"
+ },
+ "review.reply_published": {
+  "number": 221,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Reply published",
+  "category": "transactional"
+ },
+ "review.suspicious": {
+  "number": 222,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Suspicious",
+  "category": "transactional"
+ },
+ "review.attack_detected": {
+  "number": 223,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Attack detected",
+  "category": "transactional"
+ },
+ "review.extortion_alert": {
+  "number": 224,
+  "family": "notification",
+  "state": "critical",
+  "defaultTitle": "Extortion alert",
+  "category": "transactional"
+ },
+ "review.dispute_result": {
+  "number": 225,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Dispute result",
+  "category": "transactional"
+ },
+ "review.connection_lost": {
+  "number": 226,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Connection lost",
+  "category": "transactional"
+ },
+ "sarah.missed_call": {
+  "number": 227,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Missed call",
+  "category": "transactional"
+ },
+ "sarah.emergency_call": {
+  "number": 228,
+  "family": "conversation",
+  "state": "critical",
+  "defaultTitle": "Emergency call",
+  "category": "transactional"
+ },
+ "sarah.new_lead": {
+  "number": 229,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "New lead",
+  "category": "transactional"
+ },
+ "sarah.voicemail": {
+  "number": 230,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Voicemail",
+  "category": "transactional"
+ },
+ "sarah.booking_created": {
+  "number": 231,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Booking created",
+  "category": "transactional"
+ },
+ "sarah.booking_failed": {
+  "number": 232,
+  "family": "conversation",
+  "state": "critical",
+  "defaultTitle": "Booking failed",
+  "category": "transactional"
+ },
+ "sarah.booking_needs_review": {
+  "number": 233,
+  "family": "conversation",
+  "state": "warning",
+  "defaultTitle": "Booking needs review",
+  "category": "transactional"
+ },
+ "sarah.booking_changed": {
+  "number": 234,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Booking changed",
+  "category": "transactional"
+ },
+ "sarah.handoff_required": {
+  "number": 235,
+  "family": "conversation",
+  "state": "warning",
+  "defaultTitle": "Handoff required",
+  "category": "transactional"
+ },
+ "sarah.transfer_unanswered": {
+  "number": 236,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Transfer unanswered",
+  "category": "transactional"
+ },
+ "sarah.call_failed": {
+  "number": 237,
+  "family": "conversation",
+  "state": "critical",
+  "defaultTitle": "Call failed",
+  "category": "transactional"
+ },
+ "sarah.low_confidence_answer": {
+  "number": 238,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Low confidence answer",
+  "category": "transactional"
+ },
+ "sarah.configuration_changed": {
+  "number": 239,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Configuration changed",
+  "category": "transactional"
+ },
+ "sarah.disabled": {
+  "number": 240,
+  "family": "conversation",
+  "state": "neutral",
+  "defaultTitle": "Disabled",
+  "category": "transactional"
+ },
+ "sarah.enabled": {
+  "number": 241,
+  "family": "conversation",
+  "state": "success",
+  "defaultTitle": "Enabled",
+  "category": "transactional"
+ },
+ "sarah.service_degraded": {
+  "number": 242,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Service degraded",
+  "category": "transactional"
+ },
+ "sarah.service_restored": {
+  "number": 243,
+  "family": "status",
+  "state": "success",
+  "defaultTitle": "Service restored",
+  "category": "transactional"
+ },
+ "phone.line_down": {
+  "number": 244,
+  "family": "status",
+  "state": "critical",
+  "defaultTitle": "Line down",
+  "category": "transactional"
+ },
+ "phone.number_health": {
+  "number": 245,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Number health",
+  "category": "transactional"
+ },
+ "phone.a2p_result": {
+  "number": 246,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "A2p result",
+  "category": "transactional"
+ },
+ "phone.porting_status": {
+  "number": 247,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Porting status",
+  "category": "transactional"
+ },
+ "task.assigned": {
+  "number": 248,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Assigned",
+  "category": "transactional"
+ },
+ "task.status_changed": {
+  "number": 249,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Status changed",
+  "category": "transactional"
+ },
+ "task.due_soon": {
+  "number": 250,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Due soon",
+  "category": "transactional"
+ },
+ "task.overdue": {
+  "number": 251,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Overdue",
+  "category": "transactional"
+ },
+ "access.requested": {
+  "number": 252,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Requested",
+  "category": "transactional"
+ },
+ "file.shared": {
+  "number": 253,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Shared",
+  "category": "transactional"
+ },
+ "approval.requested": {
+  "number": 254,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Requested",
+  "category": "transactional"
+ },
+ "approval.reminder": {
+  "number": 255,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Reminder",
+  "category": "transactional"
+ },
+ "approval.decided": {
+  "number": 256,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Decided",
+  "category": "transactional"
+ },
+ "approval.expired": {
+  "number": 257,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Expired",
+  "category": "transactional"
+ },
+ "reports.report_ready": {
+  "number": 258,
+  "family": "report",
+  "state": "success",
+  "defaultTitle": "Report ready",
+  "category": "transactional"
+ },
+ "reports.report_failed": {
+  "number": 259,
+  "family": "report",
+  "state": "critical",
+  "defaultTitle": "Report failed",
+  "category": "transactional"
+ },
+ "reports.export_expired": {
+  "number": 260,
+  "family": "report",
+  "state": "neutral",
+  "defaultTitle": "Export expired",
+  "category": "transactional"
+ },
+ "reports.monthly_summary": {
+  "number": 261,
+  "family": "report",
+  "state": "info",
+  "defaultTitle": "Monthly summary",
+  "category": "transactional"
+ },
+ "reports.year_review": {
+  "number": 262,
+  "family": "report",
+  "state": "info",
+  "defaultTitle": "Year review",
+  "category": "transactional"
+ },
+ "reports.anomaly": {
+  "number": 263,
+  "family": "report",
+  "state": "info",
+  "defaultTitle": "Anomaly",
+  "category": "transactional"
+ },
+ "import.started": {
+  "number": 264,
+  "family": "system",
+  "state": "pending",
+  "defaultTitle": "Started",
+  "category": "transactional"
+ },
+ "import.completed": {
+  "number": 265,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Completed",
+  "category": "transactional"
+ },
+ "import.failed": {
+  "number": 266,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Failed",
+  "category": "transactional"
+ },
+ "export.ready": {
+  "number": 267,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Ready",
+  "category": "transactional"
+ },
+ "export.failed": {
+  "number": 268,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Failed",
+  "category": "transactional"
+ },
+ "export.expiring": {
+  "number": 269,
+  "family": "system",
+  "state": "warning",
+  "defaultTitle": "Expiring",
+  "category": "transactional"
+ },
+ "integration.connected": {
+  "number": 270,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Connected",
+  "category": "transactional"
+ },
+ "integration.disconnected": {
+  "number": 271,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Disconnected",
+  "category": "transactional"
+ },
+ "integration.sync_failed": {
+  "number": 272,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Sync failed",
+  "category": "transactional"
+ },
+ "integration.auth_expiring": {
+  "number": 273,
+  "family": "system",
+  "state": "warning",
+  "defaultTitle": "Auth expiring",
+  "category": "transactional"
+ },
+ "integration.data_conflict": {
+  "number": 274,
+  "family": "system",
+  "state": "warning",
+  "defaultTitle": "Data conflict",
+  "category": "transactional"
+ },
+ "email_domain.verified": {
+  "number": 275,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Verified",
+  "category": "transactional"
+ },
+ "email_domain.broken": {
+  "number": 276,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Broken",
+  "category": "transactional"
+ },
+ "developer.api_key_expiring": {
+  "number": 277,
+  "family": "system",
+  "state": "warning",
+  "defaultTitle": "Api key expiring",
+  "category": "transactional"
+ },
+ "developer.api_key_expired": {
+  "number": 278,
+  "family": "system",
+  "state": "warning",
+  "defaultTitle": "Api key expired",
+  "category": "transactional"
+ },
+ "developer.api_usage_limit": {
+  "number": 279,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Api usage limit",
+  "category": "transactional"
+ },
+ "developer.webhook_failing": {
+  "number": 280,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Webhook failing",
+  "category": "transactional"
+ },
+ "developer.webhook_disabled": {
+  "number": 281,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Webhook disabled",
+  "category": "transactional"
+ },
+ "developer.webhook_recovered": {
+  "number": 282,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Webhook recovered",
+  "category": "transactional"
+ },
+ "developer.api_deprecated": {
+  "number": 283,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Api deprecated",
+  "category": "transactional"
+ },
+ "backup.failed": {
+  "number": 284,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Failed",
+  "category": "transactional"
+ },
+ "restore.completed": {
+  "number": 285,
+  "family": "system",
+  "state": "success",
+  "defaultTitle": "Completed",
+  "category": "transactional"
+ },
+ "support.ticket_created": {
+  "number": 286,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Ticket created",
+  "category": "transactional"
+ },
+ "support.ticket_reply": {
+  "number": 287,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Ticket reply",
+  "category": "transactional"
+ },
+ "support.ticket_user_reply": {
+  "number": 288,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Ticket user reply",
+  "category": "transactional"
+ },
+ "support.ticket_assigned": {
+  "number": 289,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Ticket assigned",
+  "category": "transactional"
+ },
+ "support.ticket_waiting_user": {
+  "number": 290,
+  "family": "conversation",
+  "state": "pending",
+  "defaultTitle": "Ticket waiting user",
+  "category": "transactional"
+ },
+ "support.ticket_reminder": {
+  "number": 291,
+  "family": "conversation",
+  "state": "warning",
+  "defaultTitle": "Ticket reminder",
+  "category": "transactional"
+ },
+ "support.ticket_resolved": {
+  "number": 292,
+  "family": "conversation",
+  "state": "success",
+  "defaultTitle": "Ticket resolved",
+  "category": "transactional"
+ },
+ "support.ticket_reopened": {
+  "number": 293,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Ticket reopened",
+  "category": "transactional"
+ },
+ "support.ticket_closed": {
+  "number": 294,
+  "family": "conversation",
+  "state": "neutral",
+  "defaultTitle": "Ticket closed",
+  "category": "transactional"
+ },
+ "support.sla_warning": {
+  "number": 295,
+  "family": "conversation",
+  "state": "warning",
+  "defaultTitle": "Sla warning",
+  "category": "transactional"
+ },
+ "support.satisfaction_survey": {
+  "number": 296,
+  "family": "feedback",
+  "state": "info",
+  "defaultTitle": "Satisfaction survey",
+  "category": "transactional"
+ },
+ "sales.form_autoreply": {
+  "number": 297,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Form autoreply",
+  "category": "transactional"
+ },
+ "sales.demo_confirmed": {
+  "number": 298,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Demo confirmed",
+  "category": "transactional"
+ },
+ "sales.demo_reminder": {
+  "number": 299,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Demo reminder",
+  "category": "transactional"
+ },
+ "feedback.received": {
+  "number": 300,
+  "family": "feedback",
+  "state": "info",
+  "defaultTitle": "Received",
+  "category": "transactional"
+ },
+ "feedback.outcome": {
+  "number": 301,
+  "family": "feedback",
+  "state": "info",
+  "defaultTitle": "Outcome",
+  "category": "transactional"
+ },
+ "inbound.human_review_required": {
+  "number": 302,
+  "family": "conversation",
+  "state": "pending",
+  "defaultTitle": "Human review required",
+  "category": "transactional"
+ },
+ "inbound.auto_reply_failed": {
+  "number": 303,
+  "family": "conversation",
+  "state": "critical",
+  "defaultTitle": "Auto reply failed",
+  "category": "transactional"
+ },
+ "inbound.delivery_failed": {
+  "number": 304,
+  "family": "conversation",
+  "state": "critical",
+  "defaultTitle": "Delivery failed",
+  "category": "transactional"
+ },
+ "status.subscribe_confirm": {
+  "number": 305,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Subscribe confirm",
+  "category": "transactional"
+ },
+ "status.unsubscribed": {
+  "number": 306,
+  "family": "status",
+  "state": "neutral",
+  "defaultTitle": "Unsubscribed",
+  "category": "transactional"
+ },
+ "status.postmortem": {
+  "number": 307,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Postmortem",
+  "category": "transactional"
+ },
+ "status.maintenance_scheduled": {
+  "number": 308,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Maintenance scheduled",
+  "category": "transactional"
+ },
+ "status.maintenance_reminder": {
+  "number": 309,
+  "family": "status",
+  "state": "warning",
+  "defaultTitle": "Maintenance reminder",
+  "category": "transactional"
+ },
+ "status.maintenance_started": {
+  "number": 310,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Maintenance started",
+  "category": "transactional"
+ },
+ "status.maintenance_changed": {
+  "number": 311,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Maintenance changed",
+  "category": "transactional"
+ },
+ "status.maintenance_completed": {
+  "number": 312,
+  "family": "status",
+  "state": "success",
+  "defaultTitle": "Maintenance completed",
+  "category": "transactional"
+ },
+ "status.sla_breach": {
+  "number": 313,
+  "family": "status",
+  "state": "critical",
+  "defaultTitle": "Sla breach",
+  "category": "transactional"
+ },
+ "status.sla_credit": {
+  "number": 314,
+  "family": "status",
+  "state": "info",
+  "defaultTitle": "Sla credit",
+  "category": "transactional"
+ },
+ "legal.terms_updated": {
+  "number": 315,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Terms updated",
+  "category": "transactional"
+ },
+ "legal.privacy_updated": {
+  "number": 316,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Privacy updated",
+  "category": "transactional"
+ },
+ "legal.cookie_updated": {
+  "number": 317,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Cookie updated",
+  "category": "transactional"
+ },
+ "legal.sla_updated": {
+  "number": 318,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Sla updated",
+  "category": "transactional"
+ },
+ "legal.dpa_updated": {
+  "number": 319,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Dpa updated",
+  "category": "transactional"
+ },
+ "privacy.consent_updated": {
+  "number": 320,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Consent updated",
+  "category": "transactional"
+ },
+ "privacy.deletion_warning": {
+  "number": 321,
+  "family": "legal",
+  "state": "warning",
+  "defaultTitle": "Deletion warning",
+  "category": "transactional"
+ },
+ "privacy.deletion_certificate": {
+  "number": 322,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Deletion certificate",
+  "category": "transactional"
+ },
+ "abuse.report_received": {
+  "number": 323,
+  "family": "legal",
+  "state": "pending",
+  "defaultTitle": "Report received",
+  "category": "transactional"
+ },
+ "abuse.warning": {
+  "number": 324,
+  "family": "legal",
+  "state": "warning",
+  "defaultTitle": "Warning",
+  "category": "transactional"
+ },
+ "abuse.content_removed": {
+  "number": 325,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Content removed",
+  "category": "transactional"
+ },
+ "abuse.account_restricted": {
+  "number": 326,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Account restricted",
+  "category": "transactional"
+ },
+ "abuse.appeal_result": {
+  "number": 327,
+  "family": "legal",
+  "state": "info",
+  "defaultTitle": "Appeal result",
+  "category": "transactional"
+ },
+ "speakup.followup": {
+  "number": 328,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Followup",
+  "category": "transactional"
+ },
+ "newsletter.welcome": {
+  "number": 329,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Welcome",
+  "category": "transactional"
+ },
+ "newsletter.issue": {
+  "number": 330,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Issue",
+  "category": "marketing"
+ },
+ "email.unsubscribe_confirmed": {
+  "number": 331,
+  "family": "notification",
+  "state": "neutral",
+  "defaultTitle": "Unsubscribe confirmed",
+  "category": "transactional"
+ },
+ "email.preferences_updated": {
+  "number": 332,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Preferences updated",
+  "category": "transactional"
+ },
+ "marketing.welcome_series": {
+  "number": 333,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Welcome series",
+  "category": "marketing"
+ },
+ "marketing.product_launch": {
+  "number": 334,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Product launch",
+  "category": "marketing"
+ },
+ "marketing.release_notes": {
+  "number": 335,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Release notes",
+  "category": "marketing"
+ },
+ "marketing.beta_invite": {
+  "number": 336,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Beta invite",
+  "category": "marketing"
+ },
+ "marketing.case_study": {
+  "number": 337,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Case study",
+  "category": "marketing"
+ },
+ "marketing.webinar_invite": {
+  "number": 338,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Webinar invite",
+  "category": "marketing"
+ },
+ "marketing.webinar_reminder": {
+  "number": 339,
+  "family": "marketing",
+  "state": "warning",
+  "defaultTitle": "Webinar reminder",
+  "category": "marketing"
+ },
+ "marketing.webinar_followup": {
+  "number": 340,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Webinar followup",
+  "category": "marketing"
+ },
+ "marketing.event_changed": {
+  "number": 341,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Event changed",
+  "category": "marketing"
+ },
+ "marketing.upgrade_offer": {
+  "number": 342,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Upgrade offer",
+  "category": "marketing"
+ },
+ "marketing.seasonal_offer": {
+  "number": 343,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Seasonal offer",
+  "category": "marketing"
+ },
+ "marketing.abandoned_checkout": {
+  "number": 344,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Abandoned checkout",
+  "category": "marketing"
+ },
+ "marketing.referral_invite": {
+  "number": 345,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Referral invite",
+  "category": "marketing"
+ },
+ "marketing.referral_reward": {
+  "number": 346,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Referral reward",
+  "category": "marketing"
+ },
+ "marketing.review_request": {
+  "number": 347,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Review request",
+  "category": "marketing"
+ },
+ "marketing.survey": {
+  "number": 348,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Survey",
+  "category": "marketing"
+ },
+ "marketing.churn_prevention": {
+  "number": 349,
+  "family": "marketing",
+  "state": "info",
+  "defaultTitle": "Churn prevention",
+  "category": "marketing"
+ },
+ "inventory.low_stock": {
+  "number": 350,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Low stock",
+  "category": "transactional"
+ },
+ "inventory.out_of_stock": {
+  "number": 351,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Out of stock",
+  "category": "transactional"
+ },
+ "inventory.purchase_order_sent": {
+  "number": 352,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Purchase order sent",
+  "category": "transactional"
+ },
+ "inventory.part_arrived": {
+  "number": 353,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Part arrived",
+  "category": "transactional"
+ },
+ "inventory.return_status": {
+  "number": 354,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Return status",
+  "category": "transactional"
+ },
+ "fleet.vehicle_service_due": {
+  "number": 355,
+  "family": "status",
+  "state": "warning",
+  "defaultTitle": "Vehicle service due",
+  "category": "transactional"
+ },
+ "issue.received": {
+  "number": 356,
+  "family": "conversation",
+  "state": "pending",
+  "defaultTitle": "Received",
+  "category": "transactional"
+ },
+ "issue.business_notified": {
+  "number": 357,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Business notified",
+  "category": "transactional"
+ },
+ "issue.updated": {
+  "number": 358,
+  "family": "conversation",
+  "state": "info",
+  "defaultTitle": "Updated",
+  "category": "transactional"
+ },
+ "issue.resolved": {
+  "number": 359,
+  "family": "conversation",
+  "state": "success",
+  "defaultTitle": "Resolved",
+  "category": "transactional"
+ },
+ "vendor.application_received": {
+  "number": 360,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Application received",
+  "category": "transactional"
+ },
+ "vendor.verification": {
+  "number": 361,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Verification",
+  "category": "transactional"
+ },
+ "vendor.decision": {
+  "number": 362,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Decision",
+  "category": "transactional"
+ },
+ "marketplace.lead_status": {
+  "number": 363,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Lead status",
+  "category": "transactional"
+ },
+ "marketplace.payout_sent": {
+  "number": 364,
+  "family": "document",
+  "state": "info",
+  "defaultTitle": "Payout sent",
+  "category": "transactional"
+ },
+ "marketplace.payout_failed": {
+  "number": 365,
+  "family": "document",
+  "state": "critical",
+  "defaultTitle": "Payout failed",
+  "category": "transactional"
+ },
+ "partner.accepted": {
+  "number": 366,
+  "family": "notification",
+  "state": "success",
+  "defaultTitle": "Accepted",
+  "category": "transactional"
+ },
+ "partner.commission_paid": {
+  "number": 367,
+  "family": "document",
+  "state": "success",
+  "defaultTitle": "Commission paid",
+  "category": "transactional"
+ },
+ "talent.application_received": {
+  "number": 368,
+  "family": "notification",
+  "state": "pending",
+  "defaultTitle": "Application received",
+  "category": "transactional"
+ },
+ "talent.decision": {
+  "number": 369,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Decision",
+  "category": "transactional"
+ },
+ "talent.reference_reminder": {
+  "number": 370,
+  "family": "notification",
+  "state": "warning",
+  "defaultTitle": "Reference reminder",
+  "category": "transactional"
+ },
+ "talent.background_check_result": {
+  "number": 371,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Background check result",
+  "category": "transactional"
+ },
+ "talent.job_offer": {
+  "number": 372,
+  "family": "notification",
+  "state": "info",
+  "defaultTitle": "Job offer",
+  "category": "transactional"
+ },
+ "internal.system_error": {
+  "number": 373,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "System error",
+  "category": "transactional"
+ },
+ "internal.outage": {
+  "number": 374,
+  "family": "status",
+  "state": "critical",
+  "defaultTitle": "Outage",
+  "category": "transactional"
+ },
+ "internal.cron_failed": {
+  "number": 375,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Cron failed",
+  "category": "transactional"
+ },
+ "internal.cost_limit": {
+  "number": 376,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Cost limit",
+  "category": "transactional"
+ },
+ "internal.churn_risk": {
+  "number": 377,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Churn risk",
+  "category": "transactional"
+ },
+ "delivery.bounce_rate_high": {
+  "number": 378,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Bounce rate high",
+  "category": "transactional"
+ },
+ "delivery.spam_complaint": {
+  "number": 379,
+  "family": "system",
+  "state": "info",
+  "defaultTitle": "Spam complaint",
+  "category": "transactional"
+ },
+ "delivery.provider_outage": {
+  "number": 380,
+  "family": "status",
+  "state": "critical",
+  "defaultTitle": "Provider outage",
+  "category": "transactional"
+ },
+ "delivery.domain_auth_failed": {
+  "number": 381,
+  "family": "system",
+  "state": "critical",
+  "defaultTitle": "Domain auth failed",
+  "category": "transactional"
+ }
+}

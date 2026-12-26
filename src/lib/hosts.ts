@@ -1,4 +1,3 @@
-src/lib/hosts.ts
 // src/lib/hosts.ts
 // Single registry of Vireek hostnames. Read by the SPA (link origins) and by worker/ (routing).
 // Pure and dependency-free: it must run in the browser, in a Cloudflare Worker and under `node --test`.
