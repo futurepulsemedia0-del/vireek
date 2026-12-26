@@ -35,7 +35,7 @@ const files: Record<string, string> = {
   '/_one/one.html': '<div id="root">console</div>',
   '/_one/routes.json': JSON.stringify({ paths: ['/', '/login', '/abuse', '/customers'] }),
   '/_one/assets/app.js': 'js',
-  '/brand/one-icon.svg': '<svg/>',
+  '/brand/products/one/favicon.svg': '<svg/>',
 };
 const assets = {
   async fetch(req: Request) {
@@ -167,7 +167,9 @@ describe('one.vireek.com matrix', () => {
   });
 
   it('serves the product icon and immutable private assets', async () => {
-    expect(await (await call(`${ONE}/favicon.ico`)).text()).toBe('<svg/>');
+    expect(await (await call(`${ONE}/favicon.svg`)).text()).toBe('<svg/>');
+    // An ordinary route must still get the shell, not an asset of the same name.
+    expect(await (await call(`${ONE}/abuse`)).text()).toContain('console');
     expect((await call(`${ONE}/_one/assets/app.js`)).headers.get('cache-control')).toContain('private');
   });
 
