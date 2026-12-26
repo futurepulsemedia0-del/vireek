@@ -27,5 +27,7 @@
     { "pattern": "billing.vireek.com", "custom_domain": true },
     { "pattern": "platform.vireek.com", "custom_domain": true },
     { "pattern": "security.vireek.com", "custom_domain": true }
+    // pay.vireek.com: deploying this route creates its DNS record. Uncomment only when ready (docs/PAY_SUBDOMAIN.md).
+    // , { "pattern": "pay.vireek.com", "custom_domain": true }
   ]
 }
