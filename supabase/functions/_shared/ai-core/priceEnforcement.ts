@@ -18,6 +18,8 @@
 // alongside (not instead of) analyzeCallIntelligence.
 // ---------------------------------------------------------------------------
 
+import { extractAmounts, isAllowedAmount } from "../price-guard/engine.ts";
+
 export interface PriceBookItemLite {
   service_name: string;
   pricing_model: "flat" | "starting_at" | "range" | "hourly";
@@ -83,45 +85,11 @@ function extractPriceMentions(assistantText: string): { statedCents: number; sta
     });
   };
 
-  for (const match of assistantText.matchAll(DOLLAR_PATTERN)) {
-    addMention(match[0], match[1], match.index ?? 0);
-  }
-  for (const match of assistantText.matchAll(WORDS_DOLLARS_PATTERN)) {
-    addMention(match[0], match[1], match.index ?? 0);
+  for (const amount of extractAmounts(assistantText)) {
+    addMention(amount.text, String(amount.cents / 100), amount.index);
   }
 
   return mentions;
-}
-
-// ---------------------------------------------------------------------------
-// Matching — deliberately generous tolerances. This is a "flag for human
-// review" signal, not an autonomous block, so the cost of a false positive
-// (owner ignores a real bug's worth of noise) outweighs the cost of a false
-// negative (one bad quote slips through to the coaching report instead).
-// ---------------------------------------------------------------------------
-
-function isWithinTolerance(statedCents: number, item: PriceBookItemLite): boolean {
-  switch (item.pricing_model) {
-    case "flat": {
-      const tolerance = Math.max(500, Math.round(item.price_cents * 0.05));
-      return Math.abs(statedCents - item.price_cents) <= tolerance;
-    }
-    case "range": {
-      const max = item.price_max_cents ?? item.price_cents;
-      const tolerance = Math.round((max - item.price_cents) * 0.1) + 500;
-      return statedCents >= item.price_cents - tolerance && statedCents <= max + tolerance;
-    }
-    case "starting_at":
-      // A real job can legitimately land well above the starting price —
-      // only flag amounts that fall BELOW what the book says is the floor.
-      return statedCents >= item.price_cents * 0.95;
-    case "hourly":
-      // Ambiguous on its own (rate vs. a multi-hour total) — generous
-      // window on both sides to avoid false positives.
-      return statedCents >= item.price_cents * 0.9 && statedCents <= item.price_cents * 8;
-    default:
-      return false;
-  }
 }
 
 function findClosestItem(statedCents: number, items: PriceBookItemLite[]): PriceBookItemLite | null {
@@ -149,6 +117,7 @@ export function verifyPriceAccuracy(
   transcript: string | null,
   priceBookItems: PriceBookItemLite[],
   lookups: PriceLookupLite[],
+  extraAllowedCents: readonly number[] = [],
 ): PriceAccuracyResult {
   const lookupsPerformed = lookups.length;
 
@@ -167,8 +136,9 @@ export function verifyPriceAccuracy(
 
   const mismatches: PriceMismatch[] = [];
   for (const mention of mentions) {
-    const matchedInLookups = lookupItems.some((item) => isWithinTolerance(mention.statedCents, item));
-    const matchedInFullBook = matchedInLookups || priceBookItems.some((item) => isWithinTolerance(mention.statedCents, item));
+    const matchedInFullBook = isAllowedAmount(
+      mention.statedCents, mention.contextSnippet, [...lookupItems, ...priceBookItems], extraAllowedCents,
+    );
 
     if (!matchedInFullBook) {
       const closest = findClosestItem(mention.statedCents, priceBookItems);
