@@ -29,9 +29,11 @@ export function parseClaim(raw: unknown): ClaimedReminder | null {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
-export function buildReminder(c: ClaimedReminder, appUrl: string): { subject: string; html: string; text: string } {
+export function buildReminder(c: ClaimedReminder, appUrl: string, consoleUrl = ''): { subject: string; html: string; text: string } {
   const period = `Q${c.period_quarter} ${c.period_year}`;
-  const link = `${appUrl.replace(/\/+$/, '')}/staff/access-review`;
+  const link = consoleUrl
+    ? `${consoleUrl.replace(/\/+$/, '')}/access-review`
+    : `${appUrl.replace(/\/+$/, '')}/staff/access-review`;
   const due = c.due_at.slice(0, 10);
   const subject = `Access review overdue: ${period}`;
   // No personal data, counts or names: the e-mail only points at the staff page.
