@@ -11,6 +11,8 @@ export interface PriceItemLite {
   price_cents: number;
   price_max_cents: number | null;
   unit_label: string | null;
+  /** price_book_items.tax_class_id; undefined for callers that do not select it. */
+  tax_class_id?: string | null;
   keywords: string[] | null;
   /** Set by the agent-callers feature; undefined for plain price-book rows (treated as quotable). */
   agent_quotable?: boolean | null;
