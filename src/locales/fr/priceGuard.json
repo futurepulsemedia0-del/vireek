@@ -1,0 +1,28 @@
+{
+  "title": "Contrôle des prix en direct",
+  "intro": "Vérifie chaque prix annoncé par l’assistant pendant l’appel.",
+  "modeLabel": "Mode de contrôle",
+  "messageLabel": "Phrase de correction (sans chiffres)",
+  "messagePlaceholder": "Laisser vide pour la phrase anglaise par défaut",
+  "messageInvalid": "Au moins 10 caractères, sans chiffres ni symbole monétaire.",
+  "save": "Enregistrer",
+  "saving": "Enregistrement…",
+  "saved": "Enregistré",
+  "saveError": "Échec de l’enregistrement. Réessayez.",
+  "loading": "Chargement…",
+  "loadError": "Impossible de charger le contrôle.",
+  "retry": "Réessayer",
+  "ownerOnly": "Seul le propriétaire du compte peut modifier ceci.",
+  "recent": "Dernières détections",
+  "empty": "Aucun prix erroné détecté pour le moment.",
+  "mode": {
+    "off": "Désactivé",
+    "shadow": "Observer : enregistrer les prix erronés sans rien dire",
+    "enforce": "Corriger : l’assistant retire le prix erroné pendant l’appel"
+  },
+  "outcome": {
+    "detected": "Enregistré",
+    "corrected": "Corrigé pendant l’appel",
+    "failed": "Correction non transmise"
+  }
+}
