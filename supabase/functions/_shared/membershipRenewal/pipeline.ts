@@ -391,7 +391,7 @@ async function chargeDueCycles(admin: any, deps: PipelineDeps, counts: RenewalCo
       });
 
       const attemptPatch = { charge_attempts: attempts + 1, last_charge_attempt_at: now.toISOString(), updated_at: now.toISOString() };
-      const payUrl = `${deps.siteUrl}/pay/${request.token}`;
+      const payUrl = buildPayLinks(deps).pay(request.token);
       const to = { phone: m.customer_phone, email: m.customer_email };
 
       if (result.outcome === "retry") {
