@@ -1,0 +1,28 @@
+{
+  "title": "Control de precios en vivo",
+  "intro": "Revisa cada precio que dice el asistente mientras dura la llamada.",
+  "modeLabel": "Modo de control",
+  "messageLabel": "Frase de corrección (sin números)",
+  "messagePlaceholder": "Déjalo vacío para usar la frase en inglés",
+  "messageInvalid": "Usa al menos 10 caracteres, sin números ni símbolos de moneda.",
+  "save": "Guardar",
+  "saving": "Guardando…",
+  "saved": "Guardado",
+  "saveError": "No se pudo guardar. Inténtalo otra vez.",
+  "loading": "Cargando…",
+  "loadError": "No se pudo cargar el control.",
+  "retry": "Reintentar",
+  "ownerOnly": "Solo el propietario de la cuenta puede cambiarlo.",
+  "recent": "Últimas detecciones",
+  "empty": "Todavía no se ha detectado ningún precio erróneo.",
+  "mode": {
+    "off": "Desactivado",
+    "shadow": "Solo observar: registra precios erróneos sin decir nada",
+    "enforce": "Corregir: el asistente retira el precio erróneo durante la llamada"
+  },
+  "outcome": {
+    "detected": "Registrado",
+    "corrected": "Corregido en la llamada",
+    "failed": "Corrección no entregada"
+  }
+}
