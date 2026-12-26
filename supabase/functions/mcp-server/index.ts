@@ -329,8 +329,8 @@ async function execWrite(ctx: Ctx, def: ToolDef, a: Record<string, unknown>): Pr
         const description = job.service_type ? `${job.service_type} — ${job.customer_name}` : `Invoice for ${job.customer_name}`;
         const session = await stripeRequest("checkout/sessions", {
           mode: "payment",
-          success_url: `${ctx.siteUrl}/pay-result?status=success`,
-          cancel_url: `${ctx.siteUrl}/pay-result?status=cancel`,
+          success_url: buildPayLinks({ siteUrl: ctx.siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).result("success"),
+          cancel_url: buildPayLinks({ siteUrl: ctx.siteUrl, payOrigin: Deno.env.get("PAY_ORIGIN") }).result("cancel"),
           line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: Math.round(Number(job.invoice_amount) * 100), product_data: { name: description } } }],
           payment_intent_data: { transfer_data: { destination: connect.stripe_account_id } },
           metadata: { payment_request_id: pr.id, job_id: job.id, user_id: owner },
