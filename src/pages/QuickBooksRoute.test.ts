@@ -14,7 +14,7 @@ describe('QuickBooks wiring', () => {
   });
 
   it('the OAuth callback redirects to a route that exists', () => {
-    const m = callbackSrc.match(/\$\{siteUrl\}(\/dashboard\/[a-z-]+)/);
+    const m = callbackSrc.match(/\$\{(?:dashboardBase\(siteUrl\)|siteUrl)\}(\/dashboard\/[a-z-]+)/);
     expect(m?.[1]).toBe('/dashboard/quickbooks');
     expect(appSrc).toContain(`path="${m![1]}"`);
   });
