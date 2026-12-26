@@ -25,7 +25,7 @@ export function setPendingInviteToken(token: string): void {
 const PENDING_PATH_KEY = 'vireek_pending_post_auth_path';
 
 export function setPostAuthPath(path: string): void {
-  if (!/^\/talent\/[A-Za-z0-9/_-]*$/.test(path)) return;
+  if (!/^\/(?:talent(?:\/[A-Za-z0-9/_-]*)?|roadmap|integrations|academy\/certificate)$/.test(path)) return;
   try {
     sessionStorage.setItem(PENDING_PATH_KEY, path);
   } catch {
