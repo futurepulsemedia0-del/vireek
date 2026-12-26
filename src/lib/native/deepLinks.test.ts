@@ -29,3 +29,10 @@ describe('resolveDeepLink', () => {
     expect(resolveDeepLink('')).toBeNull();
   });
 });
+
+describe('app.vireek.com deep links', () => {
+  it('opens the same in-app path as vireek.com and rejects look-alike hosts', () => {
+    expect(resolveDeepLink('https://app.vireek.com/tech/today?x=1')?.path).toBe('/tech/today?x=1');
+    expect(resolveDeepLink('https://app.vireek.com.evil.io/tech')).toBeNull();
+  });
+});
