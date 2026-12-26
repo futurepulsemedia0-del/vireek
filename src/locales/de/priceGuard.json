@@ -1,0 +1,28 @@
+{
+  "title": "Live-Preisprüfung",
+  "intro": "Prüft jeden vom Assistenten genannten Preis noch während des Anrufs.",
+  "modeLabel": "Prüfmodus",
+  "messageLabel": "Korrektursatz (ohne Zahlen)",
+  "messagePlaceholder": "Leer lassen für den englischen Standardsatz",
+  "messageInvalid": "Mindestens 10 Zeichen, ohne Zahlen oder Währungszeichen.",
+  "save": "Speichern",
+  "saving": "Wird gespeichert…",
+  "saved": "Gespeichert",
+  "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+  "loading": "Wird geladen…",
+  "loadError": "Die Prüfung konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "ownerOnly": "Nur der Kontoinhaber kann dies ändern.",
+  "recent": "Letzte Treffer",
+  "empty": "Bisher kein falscher Preis erkannt.",
+  "mode": {
+    "off": "Aus",
+    "shadow": "Nur beobachten: falsche Preise erfassen, nichts sagen",
+    "enforce": "Korrigieren: Der Assistent nimmt den falschen Preis im Gespräch zurück"
+  },
+  "outcome": {
+    "detected": "Erfasst",
+    "corrected": "Im Gespräch korrigiert",
+    "failed": "Korrektur nicht zugestellt"
+  }
+}
