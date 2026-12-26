@@ -17,6 +17,7 @@ import {
   AuthBackLink,
   AuthLtr,
 } from '@/components/auth/AuthParts';
+import { appAuthOrigin } from '@/lib/appOrigin';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -30,9 +31,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * their own origin without editing this file — in production (no env var
  * set) it resolves to the literal production URL as required.
  */
-const RESET_PASSWORD_REDIRECT_URL = `${
-  import.meta.env.VITE_SITE_URL ?? 'https://vireek.com'
-}/reset-password`;
+const RESET_PASSWORD_REDIRECT_URL = `${appAuthOrigin(import.meta.env.VITE_SITE_URL ?? 'https://vireek.com')}/reset-password`;
 
 export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
