@@ -25,6 +25,8 @@ export interface PriceContext {
   membershipDiscountPct?: number | null;
   isMember?: boolean;
   /** From tax_classes.default_taxable when the item has a tax class; null = unknown. */
+  /** Per-service taxability (priceSupport.resolveTaxability). When present it wins over `taxable`; null = unknown. */
+  taxableOf?: (item: PriceItemLite) => boolean | null;
   taxable?: boolean | null;
 }
 
@@ -163,11 +165,15 @@ export function resolvePrice(items: readonly PriceItemLite[], query: string, ctx
   const chosen = distinctNames.size > 1 ? tied.slice(0, MAX_CANDIDATES) : [tied[0]];
   path.push(top === 2 ? "match:exact" : "match:partial", distinctNames.size > 1 ? "match:ambiguous" : "match:single");
 
-  const taxNote: PriceCandidate["taxNote"] = ctx.taxable === true ? "plus_tax" : ctx.taxable === false ? "tax_exempt_class" : "unknown";
+  const taxNoteFor = (item: PriceItemLite): PriceCandidate["taxNote"] => {
+    const t = ctx.taxableOf ? ctx.taxableOf(item) : ctx.taxable;
+    return t === true ? "plus_tax" : t === false ? "tax_exempt_class" : "unknown";
+  };
 
   const candidates = chosen.map(({ item }) => {
     const local: string[] = [];
     const r = applyAdjustments(item.price_cents, item.price_max_cents, ctx, local);
+    const taxNote = taxNoteFor(item);
     if (chosen.length === 1) path.push(...local);
     return {
       itemId: item.id ?? null,
