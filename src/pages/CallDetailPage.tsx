@@ -773,7 +773,13 @@ export function CallDetailPage() {
               </div>
             </div>
           </Panel>
-
+          {call.call_score === null && !!call.transcript && (call.score_status === 'scoring' || call.score_status === 'pending_retry' || call.score_status === 'failed') && (
+            <Panel title="Call intelligence" icon={FileText}>
+              <p className="text-sm text-text-secondary" role="status">
+                {call.score_status === 'failed' ? 'This call could not be scored automatically.' : 'This call is queued for scoring and will be scored shortly.'}
+              </p>
+            </Panel>
+          )}
           {hasIntelligence && (
             <Panel title="Call intelligence" icon={FileText}>
               <div className="space-y-3 text-sm">
