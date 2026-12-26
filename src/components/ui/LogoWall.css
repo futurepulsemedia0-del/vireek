@@ -1,0 +1,21 @@
+.logo-wall { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; }
+@media (min-width: 720px) { .logo-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+.logo-wall__slot { display: grid; min-height: 4.5rem; place-items: center; overflow: hidden; }
+.logo-wall__layer { grid-area: 1 / 1; }
+/* The outgoing layer ends invisible and must not catch clicks. */
+.logo-wall__layer--out { pointer-events: none; animation: logo-wall-out 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.logo-wall__layer--in { animation: logo-wall-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.logo-wall__lockup { display: flex; align-items: center; gap: 0.75rem; white-space: nowrap; font-family: var(--font-title-sans); font-size: 1.3125rem; font-weight: 700; letter-spacing: -0.02em; color: rgb(var(--text-primary)); }
+.logo-wall__mark { display: grid; height: 2rem; width: 2rem; place-items: center; }
+.logo-wall__mark svg { height: 100%; width: 100%; }
+
+/* Official brand colours, scoped to the wall: the shared mark components paint with these variables. */
+.logo-wall [data-brand='stripe'] { --cta-graphic: 99 91 255; }
+.logo-wall [data-brand='quickbooks'] { --success-graphic: 44 160 28; }
+.logo-wall [data-brand='salesforce'] { --info-graphic: 0 161 224; }
+.logo-wall [data-brand='google-calendar'] { --info-graphic: 66 133 244; --danger-graphic: 234 67 53; --success-graphic: 52 168 83; --warning-graphic: 251 188 4; }
+.logo-wall [data-brand='slack'] { --info-graphic: 54 197 240; --danger-graphic: 224 30 90; --success-graphic: 46 182 125; --warning-graphic: 236 178 46; }
+.logo-wall [data-brand='microsoft-teams'] { --info-graphic: 80 89 201; --cta-graphic: 123 131 235; }
+
+@keyframes logo-wall-out { to { opacity: 0; transform: translateY(-1.75rem); filter: blur(5px); } }
+@keyframes logo-wall-in { from { opacity: 0; transform: translateY(1.75rem); filter: blur(5px); } }
