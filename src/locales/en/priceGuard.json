@@ -24,5 +24,33 @@
     "detected": "Recorded",
     "corrected": "Corrected on the call",
     "failed": "Correction not delivered"
+  },
+  "page": {
+    "title": "Price Accuracy",
+    "subtitle": "Every price Sarah quoted, checked against your real Price Book",
+    "back": "Back to dashboard",
+    "noAccessTitle": "You don't have access to this page",
+    "noAccessBody": "Price Accuracy access is restricted. Ask your account owner to grant you the \"View Billing\" permission.",
+    "emptyTitle": "No priced calls yet",
+    "emptyBody": "Once a call includes Sarah quoting a price, it'll be checked against your Price Book and show up here.",
+    "callsWithPricing": "Calls with Pricing",
+    "accuracyRate": "Accuracy Rate",
+    "liveGroundedRate": "Live-Grounded Rate",
+    "mismatches": "Mismatches",
+    "flaggedTitle": "Flagged Calls",
+    "flaggedSub": "Mismatches first: prices Sarah said that don't match any active Price Book entry",
+    "flaggedNone": "Nothing flagged. Every priced call this period checked out.",
+    "unknownCaller": "Unknown caller",
+    "lookups": "Price lookups this call: {{count}}",
+    "unverifiedNote": "Sarah quoted a price that matches the Price Book but never called the price lookup tool during this call, so she likely answered from memory rather than checking live.",
+    "said": "Said {{amount}}",
+    "closest": "Closest Price Book entry:",
+    "viewCall": "View full call →",
+    "footnote": "This check is deterministic, not AI-graded. It extracts dollar amounts from what Sarah said and compares them exactly with your active Price Book: a range accepts any amount inside it, and an amount tied to a named service must match that service. \"Mismatch\" means a stated price does not correspond to the book and is worth a listen. \"Unverified\" means the number was right but not checked live, so it stops being reliable once you change your Price Book.",
+    "badge": {
+      "mismatch": "Mismatch",
+      "unverified": "Unverified",
+      "verified": "Verified"
+    }
   }
 }
