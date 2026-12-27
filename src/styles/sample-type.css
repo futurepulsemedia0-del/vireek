@@ -95,3 +95,9 @@ html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contras
 html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation) {
   --text-secondary: var(--text-primary);
 }
+
+/* 6. The site footer reads in the sans face. #_ outranks rule 2; accessibility fonts and non-Latin scripts keep theirs. */
+html:not(.a11y-readable-font, .a11y-dyslexia-font) body footer[data-site-footer]:not(:lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh), #_),
+html:not(.a11y-readable-font, .a11y-dyslexia-font) body footer[data-site-footer] *:not(kbd, :lang(fa), :lang(ar), :lang(hi), :lang(ja), :lang(zh), #_) {
+  font-family: 'Vireek Sans', 'Vireek Sans Fallback', var(--font-native) !important;
+}
