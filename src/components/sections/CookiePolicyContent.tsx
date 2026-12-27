@@ -224,7 +224,7 @@ export function CookiePolicyContent() {
               <p>
                 We ask for your consent before setting anything beyond strictly necessary cookies, and you can
                 change your choice at any time from the &ldquo;Manage cookie preferences&rdquo; control on this page
-                or the &ldquo;Cookie Preferences&rdquo; link in the site footer.
+                or the &ldquo;Cookie Preferences&rdquo; link under &ldquo;Terms and policies&rdquo; in the site footer.
               </p>
             </SectionBody>
 
@@ -419,7 +419,7 @@ export function CookiePolicyContent() {
                   <span className="font-semibold text-text-primary">•</span>
                   <span>
                     Use the &ldquo;Manage cookie preferences&rdquo; button on this page, or the &ldquo;Cookie
-                    Preferences&rdquo; link in the site footer, to open the cookie settings.
+                or the &ldquo;Cookie Preferences&rdquo; link under &ldquo;Terms and policies&rdquo; in the site footer.
                   </span>
                 </li>
                 <li className="flex gap-3">
