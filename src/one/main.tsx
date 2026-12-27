@@ -36,6 +36,7 @@ import '@/styles/motion.css';
 import '@/styles/color-law.css';
 import '@/styles/reference-type.css';
 import '@/styles/sample-type.css';
+import '@/styles/sample-type-roles.css';
 import '@/styles/print.css';
 import { ConsoleRoutes } from './ConsoleRoutes';
 
