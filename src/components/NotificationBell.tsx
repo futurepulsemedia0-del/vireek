@@ -24,6 +24,8 @@ import {
   ShieldAlert,
   Eye,
   AtSign,
+  UserPlus,
+  PhoneMissed,
   MessageSquare,
   ArrowRight,
 } from 'lucide-react';
@@ -36,6 +38,8 @@ import type { NotificationRow } from '@/contexts/NotificationsContext';
 export type { NotificationRow };
 
 const TYPE_ICON: Record<NotificationRow['type'], typeof Bell> = {
+  new_lead: UserPlus,
+  missed_call: PhoneMissed,
   emergency_call: PhoneCall,
   usage_alert: Gauge,
   ai_insight: Lightbulb,
@@ -50,6 +54,8 @@ const TYPE_ICON: Record<NotificationRow['type'], typeof Bell> = {
 };
 
 const TYPE_COLOR: Record<NotificationRow['type'], string> = {
+  new_lead: 'bg-accent/10 text-accent',
+  missed_call: 'bg-danger/10 text-danger',
   emergency_call: 'bg-danger/10 text-danger',
   usage_alert: 'bg-warning-subtle text-warning',
   ai_insight: 'bg-ai/10 text-ai',
@@ -64,6 +70,8 @@ const TYPE_COLOR: Record<NotificationRow['type'], string> = {
 };
 
 const TYPE_LABEL: Record<NotificationRow['type'], string> = {
+  new_lead: 'New lead',
+  missed_call: 'Missed call',
   emergency_call: 'Emergency call',
   usage_alert: 'Usage alert',
   ai_insight: 'AI insight',
