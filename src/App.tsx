@@ -402,6 +402,7 @@ const JobBoardPage = lazy(() => import('@/pages/JobBoardPage').then((m) => ({ de
 const TechnicianJobBoardPage = lazy(() => import('@/pages/TechnicianJobBoardPage').then((m) => ({ default: m.TechnicianJobBoardPage })));
 const JobBoardOfferPage = lazy(() => import('@/pages/JobBoardOfferPage').then((m) => ({ default: m.JobBoardOfferPage })));
 const HomeDemandExchangePage = lazy(() => import('@/pages/HomeDemandExchangePage').then((m) => ({ default: m.HomeDemandExchangePage })));
+const LabsConsolePage = lazy(() => import('@/pages/LabsConsolePage').then((m) => ({ default: m.LabsConsolePage })));
 const ContextEnginePage = lazy(() => import('@/pages/ContextEnginePage').then((m) => ({ default: m.ContextEnginePage })));
 const AckEscalationPage = lazy(() => import('@/pages/AckEscalationPage').then((m) => ({ default: m.AckEscalationPage })));
 const UnderpricedJobsPage = lazy(() => import('@/pages/UnderpricedJobsPage').then((m) => ({ default: m.UnderpricedJobsPage })));
@@ -4338,6 +4339,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <SkillMarketPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/settings/labs"
+          element={
+            <ProtectedRoute>
+              <LabsConsolePage />
             </ProtectedRoute>
           }
         />
