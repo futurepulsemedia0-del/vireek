@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { supabase } from '@/lib/supabase';
+import { useCustomerViewsT } from '@/i18n/customerViewsNamespace';
 import { invoiceTotalCents } from '@/lib/giftCards';
 import { Panel } from '@/components/ui/Panel';
 import { Stat } from '@/components/ui/Stat';
+import { CustomerTimeline } from '@/components/customers/CustomerTimeline';
 import { invoiceSums, isOverdue, sortPromises, type PromiseRow } from './briefModel';
 
 interface LeadRow { id: string; service_interested: string | null; stage: string; created_at: string }
@@ -19,13 +21,26 @@ interface BriefData {
 }
 
 const money = (cents: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-const day = (v: string) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const day = (v: string, lng: string) => new Date(v).toLocaleDateString(lng, { month: 'short', day: 'numeric', year: 'numeric' });
 const none = Promise.resolve({ data: [], error: null });
 
-export function CustomerBrief({ customerId, phone }: { customerId: string; phone: string | null }) {
+export function CustomerBrief({ customerId, phone, email }: { customerId: string; phone: string | null; email: string | null }) {
   const { toast } = useToast();
+  const { t, i18n } = useCustomerViewsT();
   const [data, setData] = useState<BriefData | null>(null);
   const [failed, setFailed] = useState(false);
+  const [dnc, setDnc] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    setDnc(false);
+    const digits = (phone ?? '').replace(/\D/g, '').slice(-10);
+    if (digits.length === 10) {
+      void supabase.from('dnc_suppressions').select('id').ilike('phone_number', `%${digits}`).limit(1)
+        .then(({ data: rows }) => { if (current) setDnc(Boolean(rows?.length)); });
+    }
+    return () => { current = false; };
+  }, [phone]);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -67,89 +82,110 @@ export function CustomerBrief({ customerId, phone }: { customerId: string; phone
       .eq('id', id);
     setBusy(null);
     if (error) {
-      toast('Could not update the promise', 'error');
+      toast(t('promiseError'), 'error');
       return;
     }
     setData((d) => (d ? { ...d, promises: d.promises.filter((x) => x.id !== id) } : d));
-    toast('Promise marked as kept', 'success');
+    toast(t('promiseKept'), 'success');
   };
 
-  if (failed) {
-    return (
-      <div role="alert" className="mb-6 rounded-lg border border-border bg-bg-secondary p-4 text-sm text-text-secondary">
-        Could not load the customer summary.{' '}
-        <button type="button" onClick={() => void load()} className="focus-ring font-semibold text-accent underline">Try again</button>
-      </div>
-    );
-  }
-  if (!data) return <div aria-busy="true" className="mb-6 h-40 animate-pulse rounded-lg bg-bg-tertiary motion-reduce:animate-none" />;
+  const overdue = data?.promises.filter((p) => isOverdue(p)).length ?? 0;
 
   return (
     <div className="mb-6 space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Paid invoices" value={money(data.paid)} />
-        <Stat label="Open invoices" value={money(data.open)} />
-        <Stat label="Open promises" value={String(data.promises.length)} />
-      </div>
+      {data && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Stat label={t('paid')} value={money(data.paid)} />
+          <Stat label={t('open')} value={money(data.open)} />
+          <Stat label={t('openPromises')} value={String(data.promises.length)} />
+        </div>
+      )}
 
-      <Panel title="Promises and follow-ups">
-        {data.promises.length === 0 ? (
-          <p className="text-sm text-text-secondary">Nothing is waiting on your team.</p>
-        ) : (
-          <ul className="divide-y divide-border">
-            {data.promises.map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-text-primary">{p.promise_text}</p>
-                  <p className={`text-xs ${isOverdue(p) ? 'font-semibold text-danger' : 'text-text-secondary'}`}>
-                    {p.due_at ? `${isOverdue(p) ? 'Overdue' : 'Due'} ${day(p.due_at)}` : 'No due date'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={busy === p.id}
-                  onClick={() => void fulfil(p.id)}
-                  className="focus-ring flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-text-secondary hover:text-accent disabled:opacity-60"
-                >
-                  <Check size={13} aria-hidden="true" /> Mark kept
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      {dnc && (
+        <p role="status" className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">{t('dnc')}</p>
+      )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Sites">
-          {data.sites.length === 0 ? (
-            <p className="text-sm text-text-secondary">No extra sites saved.</p>
+      {overdue > 0 && (
+        <p role="status" className="rounded-lg bg-warning-subtle px-4 py-3 text-sm font-medium text-warning">
+          {t('overdue', { count: overdue })}
+        </p>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="order-2 min-w-0 lg:order-1">
+          <CustomerTimeline customerId={customerId} phone={phone} email={email} />
+        </div>
+
+        <div className="order-1 min-w-0 space-y-4 lg:order-2">
+          {failed ? (
+            <div role="alert" className="rounded-lg border border-border bg-bg-secondary p-4 text-sm text-text-secondary">
+              {t('summaryError')}{' '}
+              <button type="button" onClick={() => void load()} className="focus-ring font-semibold text-accent underline">{t('retry')}</button>
+            </div>
+          ) : !data ? (
+            <div aria-busy="true" className="h-40 animate-pulse rounded-lg bg-bg-tertiary motion-reduce:animate-none" />
           ) : (
-            <ul className="space-y-2">
-              {data.sites.map((s) => (
-                <li key={s.id} className="text-sm text-text-primary">
-                  {s.name}
-                  <span className="block text-xs text-text-secondary">{[s.address, s.city].filter(Boolean).join(', ')}</span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <Panel title={t('promises')}>
+                {data.promises.length === 0 ? (
+                  <p className="text-sm text-text-secondary">{t('noPromises')}</p>
+                ) : (
+                  <ul className="divide-y divide-border">
+                    {data.promises.map((p) => (
+                      <li key={p.id} className="flex items-center justify-between gap-3 py-2">
+                        <div className="min-w-0">
+                          <p className="text-sm text-text-primary">{p.promise_text}</p>
+                          <p className={`text-xs ${isOverdue(p) ? 'font-semibold text-danger' : 'text-text-secondary'}`}>
+                            {p.due_at ? t(isOverdue(p) ? 'overdueOn' : 'dueOn', { date: day(p.due_at, i18n.language) }) : t('noDue')}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy === p.id}
+                          onClick={() => void fulfil(p.id)}
+                          className="focus-ring flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-medium text-text-secondary hover:text-accent disabled:opacity-60"
+                        >
+                          <Check className="icon-sm" aria-hidden="true" /> {t('markKept')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+
+              <Panel title={t('sites')}>
+                {data.sites.length === 0 ? (
+                  <p className="text-sm text-text-secondary">{t('noExtraSites')}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {data.sites.map((s) => (
+                      <li key={s.id} className="text-sm text-text-primary">
+                        {s.name}
+                        <span className="block text-xs text-text-secondary">{[s.address, s.city].filter(Boolean).join(', ')}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+              <Panel title={t('leads')}>
+                {data.leads.length === 0 ? (
+                  <p className="text-sm text-text-secondary">{t('noPhoneLeads')}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {data.leads.map((l) => (
+                      <li key={l.id}>
+                        <Link to={`/dashboard/leads/${l.id}`} className="focus-ring block text-sm text-text-primary hover:text-accent">
+                          {l.service_interested || t('lead')}
+                          <span className="block text-xs capitalize text-text-secondary">{t(l.stage, { defaultValue: l.stage })} · {day(l.created_at, i18n.language)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            </>
           )}
-        </Panel>
-        <Panel title="Leads">
-          {data.leads.length === 0 ? (
-            <p className="text-sm text-text-secondary">No leads for this phone number.</p>
-          ) : (
-            <ul className="space-y-2">
-              {data.leads.map((l) => (
-                <li key={l.id}>
-                  <Link to={`/dashboard/leads/${l.id}`} className="focus-ring block text-sm text-text-primary hover:text-accent">
-                    {l.service_interested || 'Lead'}
-                    <span className="block text-xs capitalize text-text-secondary">{l.stage} · {day(l.created_at)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+        </div>
       </div>
     </div>
   );
