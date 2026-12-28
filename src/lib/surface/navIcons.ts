@@ -89,6 +89,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/cadence': CalendarCheck,
   '/dashboard/team-chat': MessagesSquare,
   '/dashboard/live-calls': Radio,
+  '/dashboard/live-ops': Radio,
   '/dashboard/mass-incidents': Siren,
   '/dashboard/interpreter': Languages,
   '/dashboard/wallboard': MonitorPlay,
