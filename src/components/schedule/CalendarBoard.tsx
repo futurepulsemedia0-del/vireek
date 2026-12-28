@@ -24,6 +24,11 @@ const STATUS_DOT: Record<JobStatus, string> = {
   completed: 'bg-success',
   cancelled: 'bg-danger',
   no_show: 'bg-warning',
+  on_hold: 'bg-warning',
+  waiting_on_parts: 'bg-warning',
+  waiting_on_customer: 'bg-warning',
+  needs_follow_up: 'bg-warning',
+  return_visit_needed: 'bg-warning',
 };
 
 function formatTime(iso: string | null): string {
