@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { DataInsights } from '@/components/reports/DataInsights';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -252,6 +252,7 @@ export function InsightsPage() {
         </div>
 
         <IndustryIntelligenceCard userId={user?.id} />
+        <DataInsights />
         
         {/* Content */}
         {loading ? (
