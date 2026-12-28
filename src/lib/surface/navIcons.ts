@@ -474,6 +474,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/consumer-agent': UserRoundSearch,
   '/dashboard/settings/locations': PinOff,
   '/dashboard/acquisitions': GitPullRequestArrow,
+  '/dashboard/deals': Scale3d,
   '/dashboard/settings/regional-packs': Package2,
   '/dashboard/team': UserRound,
   '/dashboard/team/org-chart': FolderTree,
