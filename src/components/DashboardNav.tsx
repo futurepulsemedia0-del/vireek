@@ -180,6 +180,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Building Telemetry', href: '/dashboard/building-telemetry', icon: Cpu },
   { label: 'Customer Intelligence', href: '/dashboard/customer-intelligence', icon: SearchCheck, requiresPermission: 'can_view_billing' },
   { label: 'Quotes', href: '/dashboard/quotes', icon: FileText },
+  { label: 'Sales', href: '/dashboard/sales', icon: FileText },
   { label: 'Outbound Campaigns', href: '/dashboard/outbound-campaigns', icon: PhoneOutgoing },
   { label: 'Voice Brand', href: '/dashboard/voice-brand', icon: Volume2, requiresPermission: 'can_view_billing' },
   { label: 'Voicemail Drops', href: '/dashboard/voicemail-drops', icon: AudioLines, requiresPermission: 'can_view_billing' },
