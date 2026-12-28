@@ -80,6 +80,9 @@ import { ScheduleDndProvider, DraggableJob, DropZone } from '@/components/schedu
 import { useScheduleBoard } from '@/hooks/useScheduleBoard';
 import type { MoveTargetOption } from '@/lib/scheduleDnd';
 import { JobWorkflowBoard } from '@/components/jobs/JobWorkflowBoard';
+import { JobsLedger } from '@/components/jobs/JobsLedger';
+import { JobsReport } from '@/components/jobs/JobsReport';
+import { useJobsText } from '@/components/jobs/useJobsText';
 import { useJobWorkflowActions } from '@/hooks/useJobWorkflowActions';
 import { useUndoableActions } from '@/hooks/useUndoableActions';
 import { mergeRestored } from '@/lib/undo/undoEngine';
@@ -91,7 +94,7 @@ import { WORKFLOW_STATUS_OPTIONS, emptyWorkflowBuckets, isWorkflowStatus } from 
 
 type JobStatus = Job['job_status'];
 type InvoiceStatus = Job['invoice_status'];
-type ViewMode = 'board' | 'list';
+type ViewMode = 'board' | 'list' | 'ledger' | 'report';
 type SortKey = 'customer_name' | 'service_type' | 'scheduled_datetime' | 'job_status' | 'invoice_status';
 type SortDir = 'asc' | 'desc';
 const JOB_COLUMNS = [
@@ -956,6 +959,7 @@ export function JobsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [prefill, setPrefill] = useState<PrefillData | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('board');
+  const { tr } = useJobsText();
   const [search, setSearch] = useState('');
   const [techFilter, setTechFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'all'>('all');
@@ -1451,7 +1455,7 @@ export function JobsPage() {
     setSearch(typeof f.search === 'string' ? f.search : '');
     setTechFilter(typeof f.techFilter === 'string' ? f.techFilter : 'all');
     setStatusFilter(ALL_STATUSES.some((s) => s.key === f.statusFilter) ? (f.statusFilter as JobStatus) : 'all');
-    setViewMode(f.viewMode === 'list' ? 'list' : 'board');
+    setViewMode(f.viewMode === 'list' || f.viewMode === 'ledger' || f.viewMode === 'report' ? f.viewMode : 'board');
     const s = extras.sort;
     if (s && JOB_SORT_KEYS.includes(s.key as SortKey)) {
       setSortKey(s.key as SortKey);
@@ -1496,7 +1500,7 @@ export function JobsPage() {
                   viewMode === 'board' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <LayoutGrid size={15} /> Board
+                <LayoutGrid size={15} /> {tr('Board')}
               </button>
               <button
                 type="button"
@@ -1505,7 +1509,25 @@ export function JobsPage() {
                   viewMode === 'list' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
-                <List size={15} /> List
+                <List size={15} /> {tr('List')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('ledger')}
+                className={`focus-ring flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  viewMode === 'ledger' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <List size={15} /> {tr('Ledger')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('report')}
+                className={`focus-ring flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  viewMode === 'report' ? 'bg-accent text-on-accent' : 'text-text-secondary hover:text-text-primary'
+                }`}
+              >
+                <List size={15} /> {tr('Report')}
               </button>
             </div>
             <button
@@ -1818,6 +1840,14 @@ export function JobsPage() {
             </table>
           </div>
         )}
+        {viewMode === 'ledger' && !dataLoading && filteredJobs.length > 0 && (
+          <JobsLedger jobs={filteredJobs} technicians={technicians} onOpen={setSelectedJob} canSeeBilling={isOwner || permissions.can_view_billing} />
+        )}
+
+        {viewMode === 'report' && !dataLoading && filteredJobs.length > 0 && (
+          <JobsReport jobs={filteredJobs} technicians={technicians} canSeeBilling={isOwner || permissions.can_view_billing} />
+        )}
+
       {/* Detail panel */}
       <AnimatePresence>
         {selectedJob && (
