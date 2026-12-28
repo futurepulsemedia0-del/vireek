@@ -396,6 +396,7 @@ const MobileSurfacesSettingsPage = lazy(() => import('@/pages/MobileSurfacesSett
 const MutualAidPage = lazy(() => import('@/pages/MutualAidPage').then((m) => ({ default: m.MutualAidPage })));
 const NetworkHubPage = lazy(() => import('@/pages/NetworkHubPage').then((m) => ({ default: m.NetworkHubPage })));
 const NetworkHandoffsPage = lazy(() => import('@/pages/NetworkHandoffsPage').then((m) => ({ default: m.NetworkHandoffsPage })));
+const PeerNetworkPage = lazy(() => import('@/pages/PeerNetworkPage').then((m) => ({ default: m.PeerNetworkPage })));
 const SkillMarketPage = lazy(() => import('@/pages/SkillMarketPage').then((m) => ({ default: m.SkillMarketPage })));
 const CapacityExchangePage = lazy(() => import('@/pages/CapacityExchangePage').then((m) => ({ default: m.CapacityExchangePage })));
 const JobBoardPage = lazy(() => import('@/pages/JobBoardPage').then((m) => ({ default: m.JobBoardPage })));
@@ -4291,6 +4292,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <NetworkHubPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/network/peer"
+          element={
+            <ProtectedRoute>
+              <PeerNetworkPage />
             </ProtectedRoute>
           }
         />
