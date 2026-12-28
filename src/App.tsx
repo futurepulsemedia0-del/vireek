@@ -247,7 +247,7 @@ const OperationalEntropyPage = lazy(() => import('@/pages/OperationalEntropyPage
 const BusinessDigitalTwinPage = lazy(() => import('@/pages/BusinessDigitalTwinPage').then((m) => ({ default: m.BusinessDigitalTwinPage })));
 const BusinessWorldModelPage = lazy(() => import('@/pages/BusinessWorldModelPage').then((m) => ({ default: m.BusinessWorldModelPage })));
 const BusinessRealityPage = lazy(() => import('@/pages/BusinessRealityPage').then((m) => ({ default: m.BusinessRealityPage })));
-const DataQualityCenterPage = lazy(() => import('@/pages/DataQualityCenterPage').then((m) => ({ default: m.DataQualityCenterPage })));
+const DataQualityCenterPage = lazy(() => import('@/pages/DataHealthWorkspacePage').then((m) => ({ default: m.DataHealthWorkspacePage })));
 const ExitReadinessPage = lazy(() => import('@/pages/ExitReadinessPage').then((m) => ({ default: m.ExitReadinessPage })));
 const SidecarPage = lazy(() => import('@/pages/SidecarPage').then((m) => ({ default: m.SidecarPage })));
 const ExitDataRoomPublicPage = lazy(() => import('@/pages/ExitDataRoomPublicPage').then((m) => ({ default: m.ExitDataRoomPublicPage })));
