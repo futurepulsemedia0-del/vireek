@@ -883,6 +883,7 @@ const AssistantPersonaPage = lazy(() => import('@/pages/AssistantPersonaPage').t
 const VoiceStudioPage = lazy(() => import('@/pages/VoiceStudioPage').then((m) => ({ default: m.VoiceStudioPage })));
 const AiDisclosureLedgerPage = lazy(() => import('@/pages/AiDisclosureLedgerPage').then((m) => ({ default: m.AiDisclosureLedgerPage })));
 const BrandingSettingsPage = lazy(() => import('@/pages/BrandingSettingsPage').then((m) => ({ default: m.BrandingSettingsPage })));
+const PortalStudioPage = lazy(() => import('@/pages/PortalStudioPage').then((m) => ({ default: m.PortalStudioPage })));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const WhatsNewPage = lazy(() => import('@/pages/WhatsNewPage').then((m) => ({ default: m.WhatsNewPage })));
 const ThankYouPage = lazy(() => import('@/pages/ThankYouPage').then((m) => ({ default: m.ThankYouPage })));
@@ -2140,6 +2141,14 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+<Route
+  path="/dashboard/portal-studio"
+  element={
+    <ProtectedRoute>
+      <PortalStudioPage />
+    </ProtectedRoute>
+  }
+/>
 <Route
   path="/dashboard/settings/branding"
   element={
