@@ -476,7 +476,7 @@ useEffect(() => {
           </Card>
         </aside>
 
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-6 2xl:grid 2xl:grid-cols-[24rem_minmax(0,1fr)] 2xl:items-start 2xl:gap-6 2xl:space-y-0">
           {/* ---------------- Builder ---------------- */}
           <Card className="no-print !p-5 hover:!translate-y-0 sm:!p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
@@ -488,7 +488,7 @@ useEffect(() => {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-1">
               <Input
                 label="Report name"
                 value={name}
@@ -509,7 +509,7 @@ useEffect(() => {
               />
             </div>
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 2xl:grid-cols-1">
               <Field label="Data source">
                 <select className={selectClass} value={def.entity} onChange={(e) => changeEntity(e.target.value as ReportEntity)}>
                   {ENTITY_KEYS.map((k) => (
@@ -578,7 +578,7 @@ useEffect(() => {
                     return (
                       <li
                         key={i}
-                        className="grid gap-2 rounded-xl border border-border/70 p-3 sm:grid-cols-[1fr_1fr_1.2fr_auto] sm:items-center sm:border-0 sm:p-0"
+                        className="grid gap-2 rounded-xl border border-border/70 p-3 sm:grid-cols-[1fr_1fr_1.2fr_auto] sm:items-center sm:border-0 sm:p-0 2xl:grid-cols-1 2xl:border 2xl:p-3"
                       >
                         <select aria-label="Filter field" className={selectClass} value={f.field} onChange={(e) => changeFilterField(i, e.target.value)}>
                           {entity.fields.map((o) => (
@@ -616,7 +616,7 @@ useEffect(() => {
             </div>
 
             {/* Grouping + metric + chart */}
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-1">
               <Field label="Group by">
                 <select className={selectClass} value={def.groupBy ?? ''} onChange={(e) => changeGroupBy(e.target.value)}>
                   <option value="">No grouping (list rows)</option>
