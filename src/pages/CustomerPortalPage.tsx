@@ -5,6 +5,8 @@ import { PortalContactsCard } from '@/components/portal/PortalContactsCard';
 import { PortalReferralLedger } from '@/components/portal/PortalReferralLedger';
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { usePortalStudio } from '@/lib/portalStudio';
+import { usePortalTracking } from '@/lib/portalTracking';
 import {
   AlertCircle,
   Briefcase,
@@ -83,6 +85,8 @@ export function CustomerPortalPage() {
   const { token } = useParams<{ token: string }>();
   const [bundle, setBundle] = useState<PortalBundle | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('jobs');
+const studio = usePortalStudio(token);
+usePortalTracking(token, tab);
 
   // Service request form
   const [reqServiceType, setReqServiceType] = useState('');
@@ -244,7 +248,7 @@ export function CustomerPortalPage() {
 
               {/* Tabs */}
               <div className="mb-6 flex gap-1 overflow-x-auto rounded-xl border border-border bg-bg-secondary p-1">
-                {TABS.map((t) => (
+                {TABS.filter((t) => studio.tab(t.key)).map((t) => (
                   <button
                     key={t.key}
                     type="button"
@@ -260,7 +264,7 @@ export function CustomerPortalPage() {
               {/* Appointments */}
               {tab === 'jobs' && (
                 <div className="space-y-4">
-                  {bundle.booking_slug && (
+                  {studio.on('booking') && bundle.booking_slug && (
                     <a
                       href={getBookingLink(bundle.booking_slug)}
                       className="focus-ring flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-sm font-medium text-on-accent transition-colors hover:bg-accent/90"
@@ -296,7 +300,7 @@ export function CustomerPortalPage() {
                                     <CalendarClock size={12} /> Reschedule
                                   </a>
                                 )}
-                                {j.invoice_status === 'sent' && j.payment_link_url && (
+                                {studio.on('pay') && j.invoice_status === 'sent' && j.payment_link_url && (
                                   <a
                                     href={j.payment_link_url}
                                     className="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-accent px-2.5 py-1.5 text-xs font-medium text-on-accent transition-colors hover:bg-accent/90"
@@ -311,11 +315,11 @@ export function CustomerPortalPage() {
                       </div>
                     )}
                   </div>
-                  {token && <PortalJobSummaries portalToken={token} />}
-                     {token && <PortalWalletCard portalToken={token} />}
+                  {token && <span hidden={!studio.shows('notes')}><PortalJobSummaries portalToken={token} /></span>}
+                     {token && <span hidden={!studio.on('wallet')}><PortalWalletCard portalToken={token} /></span>}
                   {token && <PortalLoyaltyCard portalToken={token} />}
 
-
+                  {studio.on('history') && (
                   <div className="rounded-2xl border border-border bg-bg-secondary p-6 shadow-card dark:shadow-card-dark">
                     <h2 className="text-sm font-semibold text-text-primary">Past Service</h2>
                     {pastJobs.length === 0 ? (
@@ -363,7 +367,7 @@ export function CustomerPortalPage() {
                         >
                           <div>
                             <p className="text-sm font-medium text-text-primary">
-                              {q.accepted_total_cents !== null ? formatCents(q.accepted_total_cents) : 'Quote'}
+                              {q.accepted_total_cents !== null ? (studio.shows('price') ? formatCents(q.accepted_total_cents) : 'Quote') : 'Quote'}
                             </p>
                             <p className="mt-0.5 text-xs text-text-secondary">
                               {q.sent_at ? `Sent ${formatPortalDate(q.sent_at)}` : formatPortalDate(q.created_at)}
