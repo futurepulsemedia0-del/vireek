@@ -1,0 +1,206 @@
+{
+  "title": "Live ops",
+  "context": "Calls, messages and callbacks in one queue, most urgent first",
+  "view": {
+    "console": "Console",
+    "wall": "Wall",
+    "inbox": "Inbox"
+  },
+  "views": "Views",
+  "refresh": "Refresh",
+  "reconnecting": "Connection lost. Reconnecting; this board may be out of date.",
+  "loadFailed": "Some sources could not load: {{list}}",
+  "source": {
+    "queue": "call queue",
+    "messages": "messages",
+    "voicemails": "voicemail",
+    "triage": "emergency queue",
+    "calls": "live calls"
+  },
+  "band": {
+    "title": "Needs you now",
+    "none": "Nothing needs a person right now."
+  },
+  "filter": {
+    "label": "Filter the queue",
+    "all": "All",
+    "live": "Live",
+    "callback": "Callbacks",
+    "message": "Messages",
+    "voicemail": "Voicemail"
+  },
+  "kind": {
+    "emergency": "Emergency",
+    "live": "Live call",
+    "callback": "Callback",
+    "message": "Message",
+    "voicemail": "Voicemail"
+  },
+  "showing": "Showing {{shown}} of {{total}}",
+  "showMore": "Show more",
+  "takeNext": "Take next",
+  "keys": "Keys: J and K move, N takes the next item, Enter takes over a live call.",
+  "queueLabel": "Work queue",
+  "empty": {
+    "title": "The queue is clear",
+    "body": "New calls, messages and callbacks appear here."
+  },
+  "pick": "Select an item to see details.",
+  "unknownCaller": "Unknown caller",
+  "warm": "Warm lead",
+  "also": "Also: {{list}}",
+  "late": "{{time}} late",
+  "dueIn": "in {{time}}",
+  "unit": {
+    "min": "{{n}} min",
+    "hour": "{{n}} h",
+    "day": "{{n}} d"
+  },
+  "peek": {
+    "label": "Details"
+  },
+  "call": {
+    "handoffCard": "Handoff card",
+    "who": "Who",
+    "problem": "Problem",
+    "started": "Started",
+    "transcript": "Said so far",
+    "takeOver": "Take over",
+    "transfer": "Transfer to team",
+    "takeOverTitle": "Take over this call?",
+    "takeOverBody": "The AI tells the caller it is connecting them, then the call rings the mobile number on your account.",
+    "transferTitle": "Transfer this call to your team?",
+    "transferBody": "The call goes to the transfer number in your business settings.",
+    "requested": "Hand-off requested. The caller is being connected.",
+    "failed": "The last hand-off failed. You can try again.",
+    "connecting": "Calling you at {{number}} to connect you.",
+    "transferring": "Transferring to your team at {{number}}.",
+    "handoffError": "Could not transfer the call. Try again.",
+    "onCall": "Open on-call schedule",
+    "emergencyRule": "Emergency call. Take over now."
+  },
+  "triage": {
+    "reason": "Reason",
+    "dispatched": "Mark dispatched",
+    "resolved": "Mark resolved",
+    "saved": "Emergency queue updated."
+  },
+  "callback": {
+    "call": "Call now",
+    "text": "Send a text",
+    "message": "Text message",
+    "sent": "Text sent.",
+    "scheduled": "Quiet hours: the text is scheduled, not delivered yet.",
+    "outcome": "Outcome",
+    "attempts": "Attempts: {{n}}",
+    "save": "Save outcome",
+    "saved": "Outcome saved.",
+    "note": "Optional note",
+    "noPhone": "No usable phone number.",
+    "dncTitle": "Block all contact?",
+    "dncBody": "This person is marked do-not-contact for calls and texts.",
+    "dncConfirm": "Do not contact"
+  },
+  "outcome": {
+    "reached_booked": "Booked",
+    "reached_resolved": "Resolved",
+    "reached_follow_up": "Call back later",
+    "no_answer": "No answer",
+    "left_voicemail": "Left voicemail",
+    "not_interested": "Not interested",
+    "wrong_number": "Wrong number",
+    "do_not_contact": "Do not contact"
+  },
+  "reason": {
+    "callback": "Missed call",
+    "abandoned_booking": "Unfinished booking",
+    "unhappy_customer": "Unhappy customer"
+  },
+  "voicemail": {
+    "length": "Length: {{time}}",
+    "play": "Load recording",
+    "transcript": "Read transcript",
+    "heard": "Mark as heard",
+    "heardDone": "Marked as heard.",
+    "callBack": "Call back",
+    "forbidden": "You do not have permission to open this voicemail.",
+    "unavailable": "This is not available for this voicemail.",
+    "error": "Could not load the voicemail. Try again."
+  },
+  "thread": {
+    "label": "Conversation",
+    "loading": "Loading messages…",
+    "loadError": "Could not load this conversation.",
+    "none": "No messages yet.",
+    "reply": "Write a reply",
+    "send": "Send reply",
+    "confirm": "Confirm send to {{to}}",
+    "sent": "Sent.",
+    "sendFailed": "Send failed.",
+    "suggest": "Suggest a reply",
+    "draftNote": "AI draft. Check it before sending.",
+    "optedOut": "This customer opted out. Messages are blocked.",
+    "closed": "The customer deleted this conversation. They need to message you first.",
+    "window": "The 24-hour reply window has closed.",
+    "noReply": "Replying from here is not available for this channel.",
+    "you": "You"
+  },
+  "channel": {
+    "sms": "SMS",
+    "email": "Email",
+    "chat": "Site chat",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram",
+    "telegram": "Telegram",
+    "messenger": "Messenger",
+    "rcs": "RCS",
+    "amb": "Apple Messages"
+  },
+  "inbox": {
+    "search": "Search customers",
+    "results": "{{n}} conversations",
+    "noResults": "No conversation matches.",
+    "needsReply": "Needs reply",
+    "back": "All conversations",
+    "sameNumber": "This number also has a {{channel}} conversation.",
+    "open": "Open"
+  },
+  "ctx": {
+    "title": "Customer context",
+    "unknown": "Not in your customer list.",
+    "error": "Could not load customer details.",
+    "address": "Address",
+    "stage": "Stage",
+    "openJobs": "Open jobs",
+    "noJobs": "No open job",
+    "pastJobs": "Completed jobs",
+    "invoices": "Open invoices",
+    "profile": "Open customer profile"
+  },
+  "wall": {
+    "label": "Calls in progress",
+    "live": "Live calls",
+    "needs": "Need a person",
+    "emergencies": "Emergencies",
+    "late": "Late items",
+    "none": "No calls in progress",
+    "noneBody": "New calls appear here as they start.",
+    "enter": "Wall mode",
+    "exit": "Exit wall mode",
+    "note": "Read only. Phone numbers are masked.",
+    "noAccess": "Live calls need the Manage Numbers permission. Ask your account owner."
+  },
+  "speaker": {
+    "caller": "Caller",
+    "assistant": "Sarah"
+  },
+  "orb": "Sarah: {{state}}",
+  "state": {
+    "idle": "idle",
+    "listening": "listening",
+    "speaking": "speaking",
+    "handoff": "caller wants a person",
+    "emergency": "emergency",
+    "offline": "offline"
+  }
+}
