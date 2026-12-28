@@ -155,7 +155,7 @@ export function buildJobRoomTimeline(room: JobRoom): JobRoomStep[] {
   const paid = room.invoice_status === 'paid';
   const invoiced = room.invoice_status === 'sent' || paid;
 
-  return [
+  const steps: JobRoomStep[] = [
     { label: 'Request received', state: 'done' },
     { label: 'Technician assigned', state: step(assigned, false) },
     { label: 'Technician on the way', state: step(enRouteOrLater, status === 'en_route') },
@@ -165,7 +165,8 @@ export function buildJobRoomTimeline(room: JobRoom): JobRoomStep[] {
     { label: 'Quality check', state: step(qualityDone, status === 'completed' && !qualityDone) },
     { label: 'Payment', state: step(paid, invoiced && !paid) },
     { label: 'Warranty', state: step(Boolean(room.warranty), false) },
-  ].map((s) => (cancelledOrNoShow && s.state !== 'done' ? { ...s, state: 'pending' as const } : s));
+  ];
+  return steps.map((s) => (cancelledOrNoShow && s.state !== 'done' ? { ...s, state: 'pending' as const } : s));
 }
 
 export function quoteTotalCents(quote: JobRoomQuote): number {
