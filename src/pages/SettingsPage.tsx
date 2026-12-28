@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { getPushState, subscribeToPush, unsubscribeFromPush, isPushSupported, type PushSupportState } from '@/lib/push';
 import { DailyBriefingSettings } from '@/components/settings/DailyBriefingSettings';
 import { CallSummaryEmailSettings } from '@/components/settings/CallSummaryEmailSettings';
+import { SettingsJumpNav } from '@/components/settings/SettingsJumpNav';
 
 interface ToggleRowProps {
   icon: typeof PhoneCall;
@@ -174,6 +175,8 @@ export function SettingsPage() {
         <ChevronRight size={14} className="rotate-180" aria-hidden="true" />
         All settings
       </Link>
+      <SettingsJumpNav />
+      <div id="settings-notifications" className="scroll-mt-16" />
       <div className="mb-6 flex items-center gap-3">
         <span className="flex h-8 w-8 items-center justify-center text-text-muted">
           <SettingsIcon size={24} />
@@ -265,10 +268,18 @@ export function SettingsPage() {
           />
         </div>
       </div>
-      <RegionalSettingsCard />
-      <PushNotificationsCard />
-      <DailyBriefingSettings />
-      <CallSummaryEmailSettings />
+      <div id="settings-regional" className="scroll-mt-16">
+        <RegionalSettingsCard />
+      </div>
+      <div id="settings-push" className="scroll-mt-16">
+        <PushNotificationsCard />
+      </div>
+      <div id="settings-briefing" className="scroll-mt-16">
+        <DailyBriefingSettings />
+      </div>
+      <div id="settings-summaries" className="scroll-mt-16">
+        <CallSummaryEmailSettings />
+      </div>
     </DashboardLayout>
   );
 }
