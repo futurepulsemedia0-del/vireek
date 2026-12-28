@@ -19,6 +19,7 @@ import { DashboardLayout } from '@/components/DashboardNav';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { supabase, CommercialContract, ContractSlaBreach, Customer } from '@/lib/supabase';
 import { downloadContractPdf } from '@/lib/pdf';
+import { ContractLedger } from '@/components/contracts/ContractLedger';
 import { RequestSignatureModal } from '@/components/signatures/RequestSignatureModal';
 import {
   ContractType,
@@ -581,12 +582,7 @@ export function CommercialContractsPage() {
     return contracts.filter((c) => isLiveContract(c.status));
   }, [contracts, filter]);
 
-  const stats = useMemo(() => {
-    const live = contracts.filter((c) => isLiveContract(c.status));
-    const totalValueCents = live.reduce((sum, c) => sum + (c.contract_value_cents ?? 0), 0);
-    const expiringCount = contracts.filter((c) => isWithinRenewalWindow(c.end_date, c.renewal_notice_days)).length;
-    return { liveCount: live.length, totalValueCents, expiringCount };
-  }, [contracts]);
+  const ledgerVersion = useMemo(() => [contracts, breachesByContract], [contracts, breachesByContract]);
 
   const handleSaveContract = async (form: ContractFormState, contractId?: string) => {
     if (!user) return;
@@ -670,8 +666,8 @@ export function CommercialContractsPage() {
   };
 
   return (
-    <DashboardLayout>
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+    <DashboardLayout activeLabel="Commercial Contracts">
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
@@ -715,21 +711,15 @@ export function CommercialContractsPage() {
           </div>
         ) : (
           <>
-            <div className="mb-8 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-border bg-bg-secondary p-4 text-center">
-                <p className="text-2xl font-bold text-text-primary">{stats.liveCount}</p>
-                <p className="mt-1 text-xs text-text-secondary">Active contracts</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-bg-secondary p-4 text-center">
-                <p className="text-2xl font-bold text-text-primary">{formatCents(stats.totalValueCents)}</p>
-                <p className="mt-1 text-xs text-text-secondary">Active contract value</p>
-              </div>
-              <div className="rounded-2xl border border-border bg-bg-secondary p-4 text-center">
-                <p className="text-2xl font-bold text-warning">{stats.expiringCount}</p>
-                <p className="mt-1 text-xs text-text-secondary">Up for renewal soon</p>
-              </div>
-            </div>
-
+            <ContractLedger
+              version={ledgerVersion}
+              onManage={(id) => {
+                setFilter('all');
+                setExpandedId(id);
+                fetchBreaches(id);
+                requestAnimationFrame(() => document.getElementById(`contract-${id}`)?.scrollIntoView({ block: 'center' }));
+              }}
+            />
             <div className="mb-4 flex gap-2">
               {FILTERS.map((f) => (
                 <button
@@ -763,6 +753,7 @@ export function CommercialContractsPage() {
                   ) : (
                     <motion.div
                       key={contract.id}
+                      id={`contract-${contract.id}`}
                       layout
                       className="rounded-2xl border border-border bg-bg-secondary p-4"
                     >
