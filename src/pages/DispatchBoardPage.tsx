@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Route, Wrench, Sparkles, Brain, X, PackageCheck, DollarSign, ChevronDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { supabase, Job, TeamMember } from '@/lib/supabase';
 import { suggestTechnicians } from '@/lib/dispatch';
@@ -31,8 +32,9 @@ import { PartsEtaBadge } from '@/components/partsSourcing/PartsEtaBadge';
 import { fetchJobEtaWarnings, type JobEtaWarnings } from '@/lib/partsSourcingApi';
 import type { MoveTargetOption } from '@/lib/scheduleDnd';
 import { evaluateMove } from '@/lib/scheduleDnd';
-import { useFeatureFlag } from '@/hooks/useFeatureFlag';
+import { useFeatureFlags } from '@/hooks/useFeatureFlag';
 import { OptimizerPanel } from '@/components/dispatch/OptimizerPanel';
+import { DispatchTimelineBoard } from '@/components/dispatch/DispatchTimelineBoard';
 
 function formatTime(dateStr: string | null): string {
   if (!dateStr) return 'Unscheduled';
@@ -145,7 +147,9 @@ export function DispatchBoardPage() {
   const { bundle: rulesBundle } = useDispatchRulesData(accountOwnerId, jobs);
   const OPEN = ['scheduled', 'en_route', 'in_progress'];
 
+  const [viewDay, setViewDay] = useState(() => localIsoDate());
   const board = useScheduleBoard({
+    viewDay,
     jobs,
     setJobs,
     technicians,
@@ -162,7 +166,7 @@ export function DispatchBoardPage() {
     },
   });
 
-  const { isEnabled: flagOn, ready: flagsReady } = useFeatureFlag();
+  const { isEnabled: flagOn, ready: flagsReady } = useFeatureFlags();
 
   const applyOptimizerMove = async (
     jobId: string,
@@ -279,7 +283,8 @@ const handleAssign = async (job: Job, technicianId: string) => {
 
   return (
     <DashboardLayout activeLabel="Dispatch Board">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <DispatchTabs />
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
             <Route size={20} />
@@ -324,6 +329,20 @@ const handleAssign = async (job: Job, technicianId: string) => {
         </div>
         
         <div className="mb-4"><TruckAlertsBanner /></div>
+
+        {!loading && (
+          <DispatchTimelineBoard
+            jobs={jobs}
+            technicians={technicians}
+            day={viewDay}
+            onDayChange={setViewDay}
+            board={board}
+            onApply={applyOptimizerMove}
+            availability={availability}
+            onResized={(id, minutes) => setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, duration_minutes: minutes } : j)))}
+            fit={{ stock: stockFit, passport: passportFit }}
+          />
+        )}
         {flagsReady && flagOn('dispatch_optimizer') && canManage && (
           <OptimizerPanel jobs={jobs} technicians={technicians} onApply={applyOptimizerMove} />
         )}
