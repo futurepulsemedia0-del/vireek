@@ -174,6 +174,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Price Playbook', href: '/dashboard/price-playbook', icon: Scale, requiresPermission: 'can_view_billing' },
   { label: 'Voicemails', href: '/dashboard/voicemails', icon: Voicemail },
   { label: 'Leads', href: '/dashboard/leads', icon: Users },
+  { label: 'Lead Pipeline', href: '/dashboard/pipeline', icon: Users },
   { label: 'Lead Assignment', href: '/dashboard/lead-assignment', icon: Shuffle, requiresPermission: 'can_manage_team' },
   { label: 'Lead Scoring', href: '/dashboard/lead-scoring', icon: Shuffle, requiresPermission: 'can_manage_team' },
   { label: 'Customers', href: '/dashboard/customers', icon: BookUser },
