@@ -1,4 +1,5 @@
 import { loadAnomalies, loadEnergy, type EnergyMonth } from './sensors';
+import { energyScore, findConflicts, safetyScore } from './score';
 import { supabase } from '@/lib/supabase';
 
 type Row = Record<string, unknown>;
@@ -10,6 +11,9 @@ export interface HomeRecordData {
   alerts: { name: string; metric: string; level: 'low' | 'medium' | 'high'; text: string; at: number }[] | null;
   energy: EnergyMonth[] | null;
   siteId: string | null;
+  safety?: number | null;
+  energyScore?: number | null;
+  conflicts?: { name: string; metric: string }[];
 }
 export const EMPTY_DATA: HomeRecordData = { sub: '', title: '—', plain: '', equip: [], ev: [], sites: [], alerts: [], energy: [], siteId: null };
 
@@ -82,6 +86,10 @@ export async function loadHomeRecord(customerId: string | null, fa: boolean): Pr
   const [anomalies, energy] = await Promise.all([loadAnomalies(), loadEnergy(current ? String(current.id) : null)]);
   const gear = new Map(((equipment.data ?? []) as Row[]).map((e) => [String(e.id), e]));
   const ownerOf = (id: string) => String(gear.get(id)?.customer_id);
+  const live = await supabase.from('telemetry_points').select('equipment_id').eq('status', 'active')
+    .gte('last_ts', new Date(Date.now() - 7 * 864e5).toISOString()).not('equipment_id', 'is', null).limit(1000);
+  const monitored = ((live.data ?? []) as Row[]).some((p) => ownerOf(String(p.equipment_id)) === String(current?.id));
+  const mine = anomalies && anomalies.filter((a) => ownerOf(a.equipmentId) === String(current?.id));
   const plain = current ? String(current.address ?? current.name ?? '') : '';
   return {
     sub: esc(plain),
@@ -92,6 +100,9 @@ export async function loadHomeRecord(customerId: string | null, fa: boolean): Pr
     alerts: anomalies && anomalies.filter((a) => ownerOf(a.equipmentId) === String(current?.id)).map((a) => ({
       name: esc(gear.get(a.equipmentId)?.equipment_type), metric: esc(a.metric), level: a.severity, text: esc(a.text), at: a.at,
     })),
+    safety: safetyScore(monitored, mine),
+    energyScore: energyScore(energy.months),
+    conflicts: findConflicts(mine ?? []).map((a) => ({ name: esc(gear.get(a.equipmentId)?.equipment_type), metric: esc(a.metric) })),
     energy: energy.months,
     siteId: energy.siteId,
     equip,
