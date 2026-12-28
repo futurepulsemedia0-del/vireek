@@ -603,6 +603,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Trash', href: '/dashboard/trash', icon: Trash2, requiresPermission: 'can_view_billing' },
   { label: 'API Usage', href: '/dashboard/settings/api-usage', icon: Activity, ownerOnly: true },
   { label: 'Webhook Deliveries', href: '/dashboard/webhook-deliveries', icon: PlugZap, ownerOnly: true, flag: 'public_api_v2' },
+  { label: 'Developer Hub', href: '/dashboard/developer-hub', icon: PlugZap, requiresPermission: 'can_manage_security' },
   { label: 'Email Settings', href: '/dashboard/settings/email', icon: Mail, requiresPermission: 'can_edit_business_profile' },
   { label: 'Settings', href: '/dashboard/settings', icon: Settings },
   { label: 'Navigation Center', href: '/dashboard/navigation', icon: LayoutGrid },
