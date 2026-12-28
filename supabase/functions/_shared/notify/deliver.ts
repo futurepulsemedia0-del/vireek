@@ -50,6 +50,7 @@ export async function sendEmail(
   html: string,
   text: string,
   brand?: EmailBrand,
+  headers?: Record<string, string>,
 ): Promise<{ ok: boolean; error?: string }> {
   const apiKey = Deno.env.get("RESEND_API_KEY");
   const platformFrom = Deno.env.get("RESEND_FROM_EMAIL") || "Vireek <onboarding@resend.dev>";
@@ -65,6 +66,7 @@ export async function sendEmail(
       html: body.html,
       text: body.text,
       ...(brand?.replyTo ? { reply_to: brand.replyTo } : {}),
+      ...(headers ? { headers } : {}),
     }),
   });
   if (!res.ok) return { ok: false, error: await res.text() };
