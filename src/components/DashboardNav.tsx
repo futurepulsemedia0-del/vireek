@@ -33,6 +33,7 @@ import {
 import '@/components/loading/loading.css';
 import { Logo } from '@/components/brand/Logo';
 import { ImpersonationBanner } from '@/components/staff/ImpersonationBanner';
+import { useIsStaff } from '@/hooks/useIsStaff';
 import { useAuth } from '@/contexts/AuthContext';
 import { rememberDashboardPath } from '@/lib/helpCenter';
 import { useToast } from '@/contexts/ToastContext';
@@ -110,7 +111,7 @@ interface NavItem {
   /** Hidden unless this feature flag is on for the account. Fails closed. */
   flag?: string;
   /** Hidden unless this module is enabled for the account (see filterItems' 4th argument). */
-  hiddenUnless?: 'pest_ops';
+  hiddenUnless?: 'pest_ops' | 'staff_docs';
   /** Hidden unless the account is entitled to this module. */
   requiresModule?: string;
   /** Hidden unless this feature flag is ON for the tenant. */
@@ -538,6 +539,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
 
 export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'My Account', href: '/dashboard/account', icon: User },
+  { label: 'Design System', href: '/dashboard/design-system', icon: Paintbrush, hiddenUnless: 'staff_docs' },
   { label: 'Business Profile', href: '/dashboard/business-profile', icon: Settings, requiresPermission: 'can_edit_business_profile' },
   { label: 'Branding', href: '/dashboard/settings/branding', icon: Paintbrush, requiresPermission: 'can_edit_business_profile' },
   { label: 'Booking Settings', href: '/dashboard/booking-settings', icon: CalendarClock, requiresPermission: 'can_edit_business_profile' },
@@ -647,13 +649,15 @@ const ALL_NAV_HREFS: readonly string[] = [...PRIMARY_ITEMS, ...ACCOUNT_ITEMS].ma
 /** Everything the signed-in person may open, plus the helpers to draw it. Shared by the sidebar and the tabs. */
 function useNavModel() {
   const { has: hasModule } = useEntitlements();
-  const { isOwner, permissions } = useAuth();
+  const { user, isOwner, permissions } = useAuth();
+  const isStaff = useIsStaff(user?.id);
   const { enabled: partsSourcingOn } = usePartsSourcingEnabled();
   const pestOps = usePestOpsAccess();
   const landscaping = useLandscapingAccess();
   const enabledModules: ReadonlySet<string> = new Set([
     ...(partsSourcingOn ? ['parts_sourcing'] : []),
     ...(pestOps.enabled ? ['pest_ops'] : []),
+    ...(isStaff ? ['staff_docs'] : []),
   ]);
   const { isEnabled: isFlagOn } = useFeatureFlags();
   const { t } = useTranslation('dashboard');
