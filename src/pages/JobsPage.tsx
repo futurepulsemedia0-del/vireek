@@ -681,6 +681,8 @@ function JobDetailPanel({
 // ============================================================
 
 interface PrefillData {
+  scheduled_local?: string;
+  technician_id?: string;
   customer_name?: string;
   service_type?: string;
   lead_id?: string;
@@ -705,8 +707,8 @@ function CreateJobModal({
   const [serviceType, setServiceType] = useState(prefill?.service_type ?? '');
   const [priceBookItemId, setPriceBookItemId] = useState('');
   const [address, setAddress] = useState('');
-  const [scheduledDate, setScheduledDate] = useState('');
-  const [technicianId, setTechnicianId] = useState('');
+  const [scheduledDate, setScheduledDate] = useState(prefill?.scheduled_local ?? '');
+  const [technicianId, setTechnicianId] = useState(prefill?.technician_id ?? '');
   const [customerType, setCustomerType] = useState<'residential' | 'commercial'>('residential');
   const [slaResponseHours, setSlaResponseHours] = useState('');
   const [contractReference, setContractReference] = useState('');
@@ -1182,6 +1184,7 @@ export function JobsPage() {
     assignees: technicians.map((t) => ({ id: t.id, name: t.member_name ?? t.member_email })),
     onRowsChanged: (u) => setAllJobs((prev) => applyRowPatches(prev, u)),
     onRowsRemoved: (ids) => setAllJobs((prev) => prev.filter((j) => !ids.includes(j.id))),
+    onRowsRestored: (rows) => setAllJobs((prev) => mergeRestored(prev, rows, 'created_at')),
   });
 
   const jobsByStatus = useMemo(() => {
@@ -1191,6 +1194,7 @@ export function JobsPage() {
       in_progress: [],
       completed: [],
       cancelled: [],
+      no_show: [],
       ...emptyWorkflowBuckets(),
     };
     filteredJobs.forEach((j) => {
