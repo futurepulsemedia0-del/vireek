@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { BackButton } from '@/components/ui/BackButton';
 import { useSEO } from '@/lib/seo';
+import { marketplaceCanonical } from '@/lib/marketplaceHost';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { MARKETPLACE_LISTINGS, MARKETPLACE_CATEGORIES, MARKETPLACE_SUBMISSION_EMAIL } from '@/lib/marketplace';
 
@@ -17,7 +18,7 @@ function SEO() {
     title: 'App Marketplace | Vireek',
     description:
       'Browse apps and integrations built for Vireek by our team and by partners, and list your own app in the Vireek Marketplace.',
-    canonical: 'https://vireek.com/marketplace',
+    canonical: marketplaceCanonical(),
   });
   return null;
 }
