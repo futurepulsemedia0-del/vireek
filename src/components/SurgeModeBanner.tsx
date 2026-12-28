@@ -73,8 +73,7 @@ export function SurgeModeBanner() {
         const activatedAt = data?.surge_mode_activated_at ?? null;
         setSurge({ active, note: data?.surge_mode_note ?? null, activatedAt });
         setDismissed(active && activatedAt ? readDismissed(dismissKey(user.id, activatedAt)) : false);
-      })
-      .catch(() => {
+      }, () => {
         if (!cancelled) setSurge(null);
       });
 
