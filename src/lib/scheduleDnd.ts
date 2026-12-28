@@ -39,6 +39,12 @@ export const STATUS_TRANSITIONS: Record<JobStatus, readonly JobStatus[]> = {
   completed: [],
   cancelled: [],
   no_show: [],
+  // Workflow statuses are changed from the job page, not by dragging.
+  on_hold: [],
+  waiting_on_parts: [],
+  waiting_on_customer: [],
+  needs_follow_up: [],
+  return_visit_needed: [],
 };
 
 // ------------------------------------------------------------
