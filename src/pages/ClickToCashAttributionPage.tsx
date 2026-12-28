@@ -30,6 +30,7 @@ import {
   type ChannelSpendFormState,
   type ChannelFunnel,
 } from '@/lib/clickToCashAttribution';
+import { SourceRevenueOverview } from '@/components/attribution/SourceRevenueOverview';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonCardList, FadeIn } from '@/components/Skeleton';
 
@@ -381,7 +382,7 @@ export function ClickToCashAttributionPage() {
                 </div>
               )}
             </Card>
-
+            <SourceRevenueOverview result={result} />
             {/* Funnel table */}
             {!hasData ? (
               <EmptyState
