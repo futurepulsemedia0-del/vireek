@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, CheckCircle2, XCircle, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
 import { supabase } from '@/lib/supabase';
@@ -85,8 +86,9 @@ export function TechnicianCapacityPage() {
   );
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Technician Capacity">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <DispatchTabs />
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
             <Lock size={20} />
