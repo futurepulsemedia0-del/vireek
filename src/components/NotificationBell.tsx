@@ -45,6 +45,8 @@ const TYPE_ICON: Record<NotificationRow['type'], typeof Bell> = {
   comment_mention: AtSign,
   comment_reply: MessageSquare,
   system: Info,
+  new_lead: Info,
+  missed_call: PhoneCall,
 };
 
 const TYPE_COLOR: Record<NotificationRow['type'], string> = {
@@ -57,6 +59,8 @@ const TYPE_COLOR: Record<NotificationRow['type'], string> = {
   comment_mention: 'bg-accent/10 text-accent',
   comment_reply: 'bg-accent/10 text-accent',
   system: 'bg-bg-tertiary text-text-secondary',
+  new_lead: 'bg-accent/10 text-accent',
+  missed_call: 'bg-warning-subtle text-warning',
 };
 
 const TYPE_LABEL: Record<NotificationRow['type'], string> = {
@@ -69,6 +73,8 @@ const TYPE_LABEL: Record<NotificationRow['type'], string> = {
   comment_mention: 'Mention',
   comment_reply: 'Thread reply',
   system: 'System',
+  new_lead: 'New lead',
+  missed_call: 'Missed call',
 };
 
 function timeAgo(iso: string): string {
