@@ -416,6 +416,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Capacity Guard', href: '/dashboard/capacity-guard', icon: ShieldCheck },
   { label: 'Cash Conversion', href: '/dashboard/cash-conversion', icon: Gauge },
   { label: 'Staffing Forecast', href: '/dashboard/staffing-forecast', icon: CalendarClock },
+  { label: 'Planning Board', href: '/dashboard/planning-board', icon: CalendarClock },
   { label: 'Seasonal Revenue Stabilizer', href: '/dashboard/seasonal-stabilizer', icon: CalendarClock },
   { label: 'Workforce Equilibrium', href: '/dashboard/workforce-equilibrium', icon: Scale },
   { label: 'Retention Engine', href: '/dashboard/technician-retention', icon: HeartHandshake, requiresPermission: 'can_manage_team' },
