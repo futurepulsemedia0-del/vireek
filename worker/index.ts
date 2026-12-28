@@ -16,6 +16,7 @@ import { buildPayCsp, renderPayHead, type PayPage } from '../src/lib/payRoutes.t
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { INTEGRATIONS_HOSTNAME, rewriteIntegrationUrls, stripIntegrationsFromSitemap } from '../src/lib/integrationRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
+import { ACADEMY_HOSTNAME, renderAcademyHead, stripAcademyFromSitemap } from '../src/lib/academyRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
 import { handleCdn } from './cdn'
@@ -378,6 +379,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const page = await route(bodyRequest(request, assetPath), env)
       const rewrite =
         url.hostname === CAREERS_HOSTNAME ? rewriteCareersUrls
+        : url.hostname === ACADEMY_HOSTNAME ? renderAcademyHead
         : url.hostname === INTEGRATIONS_HOSTNAME ? rewriteIntegrationUrls
         : rewriteTrustUrls
       return rewriteBody(page, rewrite)
@@ -388,7 +390,8 @@ async function respond(request: Request, env: Env): Promise<Response> {
       return rewriteBody(map, (xml) => {
         const trimmed = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml
         const withoutCareers = enabled.has('careers') ? stripCareersFromSitemap(trimmed) : trimmed
-        return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutCareers) : withoutCareers
+        const withoutAcademy = enabled.has('academy') ? stripAcademyFromSitemap(withoutCareers) : withoutCareers
+        return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutAcademy) : withoutAcademy
       })
     }
     // Same source as /sitemap-careers.xml on the apex (the careers-sitemap function), with careers-host URLs.
