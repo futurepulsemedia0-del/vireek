@@ -25,6 +25,9 @@ import { EmptyState } from '@/components/EmptyState';
 import { Skeleton } from '@/components/Skeleton';
 import { JobWorkflowPanel } from '@/components/jobs/JobWorkflowPanel';
 import { JobStatusPanel } from '@/components/jobs/JobStatusPanel';
+import { JobAlertBanners } from '@/components/jobs/detail/JobAlertBanners';
+import { JobLifecycleBar } from '@/components/jobs/detail/JobLifecycleBar';
+import { JobNextActionCard } from '@/components/jobs/detail/JobNextActionCard';
 import { JobSummaryPanel } from '@/components/jobs/JobSummaryPanel';
 import { useRealtimeSubscription } from '@/lib/realtime';
 import type { RealtimeStatus } from '@/lib/realtime';
@@ -511,6 +514,17 @@ export function JobDetailPage() {
 
       <JobFactsBar job={j} canSeeBilling={access.canSeeBilling} />
 
+      <JobAlertBanners job={j} canSeeBilling={access.canSeeBilling} costs={costs.data} invoices={invoices.data} />
+      <JobLifecycleBar job={j} />
+      <JobNextActionCard
+        job={j}
+        canEdit={access.canEdit}
+        canManage={access.canManage}
+        busy={busy}
+        creatingInvoice={creatingInvoice}
+        onAdvance={(s) => void changeStatus(s)}
+        onCreateInvoice={() => void createInvoice()}
+      />
       <JobStatusTimeline
         job={j}
         canEdit={access.canEdit}
