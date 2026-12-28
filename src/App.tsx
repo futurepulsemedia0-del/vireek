@@ -873,6 +873,7 @@ const EmailPreviewPage = lazy(() => import('@/pages/dev/EmailPreviewPage'));
 const SiemStreamingPage = lazy(() => import('@/pages/SiemStreamingPage').then((m) => ({ default: m.SiemStreamingPage })));
 const RegionalPacksSettingsPage = lazy(() => import('@/pages/RegionalPacksSettingsPage').then((m) => ({ default: m.RegionalPacksSettingsPage })));
 const AcquisitionsPage = lazy(() => import('@/pages/AcquisitionsPage').then((m) => ({ default: m.AcquisitionsPage })));
+const DealDeskPage = lazy(() => import('@/pages/DealDeskPage').then((m) => ({ default: m.DealDeskPage })));
 const AcquisitionDetailPage = lazy(() => import('@/pages/AcquisitionDetailPage').then((m) => ({ default: m.AcquisitionDetailPage })));
 const AssistantPersonaPage = lazy(() => import('@/pages/AssistantPersonaPage').then((m) => ({ default: m.AssistantPersonaPage })));
 const VoiceStudioPage = lazy(() => import('@/pages/VoiceStudioPage').then((m) => ({ default: m.VoiceStudioPage })));
@@ -1922,6 +1923,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <RegionalPacksSettingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/deals"
+          element={
+            <ProtectedRoute>
+              <DealDeskPage />
             </ProtectedRoute>
           }
         />
