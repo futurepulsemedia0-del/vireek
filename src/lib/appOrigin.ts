@@ -21,7 +21,7 @@ export function getPublicOrigin(): string {
 
 /** Origin of customer token links. Unchanged while the portal host is off. */
 export function getCustomerLinkOrigin(): string {
-  if (ENABLED_HOSTS.has('portal') && (isNative() || typeof window === 'undefined' || isVireekHostname(window.location.hostname))) {
+  if ((ENABLED_HOSTS as ReadonlySet<string>).has('portal') && (isNative() || typeof window === 'undefined' || isVireekHostname(window.location.hostname))) {
     return PORTAL_ORIGIN;
   }
   return getPublicOrigin();
