@@ -14,6 +14,7 @@ import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
 import { SITES_PLANNED_HOSTNAME } from './sitesRoutes.ts';
+import { MARKETPLACE_HOSTNAME, decideMarketplaceHost, decideOldMarketplace, stripMarketplaceFromSitemap, type MarketplaceDecision } from './marketplaceRoutes.ts';
 import { ACADEMY_HOSTNAME, decideAcademyHost, decideApexForAcademy, stripAcademyFromSitemap, type AcademyDecision } from './academyRoutes.ts';
 import { rewriteTrustUrls, stripMovedFromSitemap } from './trustRoutes.ts';
 import {
@@ -38,7 +39,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'academy';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -100,6 +101,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'one', hostname: ONE_HOST, noindex: true },
   // Customer payment pages (rules in ./payRoutes.ts). Payment links are marked noindex by the Worker.
   { id: 'pay', hostname: PAY_HOSTNAME, noindex: false },
+  // Public app directory (rules in ./marketplaceRoutes.ts).
+  { id: 'marketplace', hostname: MARKETPLACE_HOSTNAME, noindex: false },
     // Public video lessons (rules in ./academyRoutes.ts).
   { id: 'academy', hostname: ACADEMY_HOSTNAME, noindex: false },
 ];
@@ -187,6 +190,7 @@ export type HostDecision =
   | { action: 'alias-redirect'; location: string }
   | TrustDecision
   | CareersDecision
+  | MarketplaceDecision
   | AcademyDecision
   | PayDecision;
 
@@ -453,7 +457,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (academy) return academy;
     const trust = enabled.has('trust') && decideApexForTrust(url, isRead);
     if (trust) return trust;
-    const integrations = enabled.has('integrations') && decideApexForIntegrations(url, isRead);
+    const marketplace = enabled.has('marketplace') && decideOldMarketplace(url, isRead);
+    if (marketplace) return marketplace;
     if (integrations) return integrations;
     const pay = enabled.has('pay') && decideApexForPay(url, isRead);
     if (pay) return pay;
@@ -476,7 +481,14 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
   if (host.id === 'trust') return decideTrustHost(url, isRead, isStaticFile);
   if (host.id === 'pay') return decidePayHost(url, isRead, isStaticFile(url.pathname));
-  if (host.id === 'integrations') return decideIntegrationsHost(url, isRead, isStaticFile);
+  if (host.id === 'marketplace') return decideMarketplaceHost(url, isRead, isStaticFile);
+  if (host.id === 'integrations') {
+    if (!enabled.has('marketplace')) return decideIntegrationsHost(url, isRead, isStaticFile);
+    const moved = decideOldMarketplace(url, isRead);
+    if (moved) return moved;
+    const decision = decideIntegrationsHost(url, isRead, isStaticFile);
+    return decision.action === 'sitemap' ? { ...decision, body: stripMarketplaceFromSitemap(decision.body) } : decision;
+  }
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'support') return decideSupport(url, method);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
@@ -515,7 +527,8 @@ export function rewriteHostUrls(hostname: string, text: string): string {
 
 /** The apex sitemap must not list URLs that now redirect. */
 export function stripApexSitemap(xml: string, enabled: ReadonlySet<OptionalHostId>): string {
-  const withoutTrust = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml;
+  const trustFiltered = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml;
+  const withoutTrust = enabled.has('marketplace') ? stripMarketplaceFromSitemap(trustFiltered) : trustFiltered;
   const withoutAcademy = enabled.has('academy') ? stripAcademyFromSitemap(withoutTrust) : withoutTrust;
   return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutAcademy) : withoutAcademy;
 }
