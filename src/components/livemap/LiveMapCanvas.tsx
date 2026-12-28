@@ -110,7 +110,7 @@ export function LiveMapCanvas({ views, jobs, trails, geofenceM, nowMs, selectedI
       map.addLayer({ id: 'routes', type: 'line', source: 'routes', paint: { 'line-color': '#934126', 'line-width': 3, 'line-dasharray': [2, 2] } });
       readyRef.current = true;
       // Trigger the data effects below, which only run once ready.
-      map.fire('vireek-ready');
+      map.fire('vireek-ready' as never);
       readyCbRef.current?.(map);
     });
 
