@@ -637,6 +637,7 @@ const StaffContractCommitmentsPage = lazy(() => import('@/pages/StaffContractCom
 const StaffEnterpriseRisksPage = lazy(() => import('@/pages/StaffEnterpriseRisksPage').then((m) => ({ default: m.StaffEnterpriseRisksPage })));
 const StaffContractsPage = lazy(() => import('@/pages/StaffContractsPage').then((m) => ({ default: m.StaffContractsPage })));
 const StaffChangeCalendarPage = lazy(() => import('@/pages/StaffChangeCalendarPage').then((m) => ({ default: m.StaffChangeCalendarPage })));
+const DesignSystemDocsPage = lazy(() => import('@/pages/DesignSystemDocsPage').then((m) => ({ default: m.DesignSystemDocsPage })));
 const OffboardingPage = lazy(() => import('@/pages/OffboardingPage').then((m) => ({ default: m.OffboardingPage })));
 const StaffOffboardingPage = lazy(() => import('@/pages/StaffOffboardingPage').then((m) => ({ default: m.StaffOffboardingPage })));
 const StaffCoiPage = lazy(() => import('@/pages/StaffCoiPage').then((m) => ({ default: m.StaffCoiPage })));
