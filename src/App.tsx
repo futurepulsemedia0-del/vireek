@@ -477,6 +477,7 @@ const RebateIntelligencePage = lazy(() => import('@/pages/RebateIntelligencePage
 const CloseoutBoardPage = lazy(() => import('@/pages/CloseoutBoardPage').then((m) => ({ default: m.CloseoutBoardPage })));
 const RepairReplaceAdvisorPage = lazy(() => import('@/pages/RepairReplaceAdvisorPage').then((m) => ({ default: m.RepairReplaceAdvisorPage })));
 const EnergyIntelligencePage = lazy(() => import('@/pages/EnergyIntelligencePage').then((m) => ({ default: m.EnergyIntelligencePage })));
+const SalesHubPage = lazy(() => import('@/pages/SalesHubPage').then((m) => ({ default: m.SalesHubPage })));
 const PriceBookPage = lazy(() => import('@/pages/PriceBookPage').then((m) => ({ default: m.PriceBookPage })));
 const TakeoffPage = lazy(() => import('@/pages/TakeoffPage').then((m) => ({ default: m.TakeoffPage })));
 const TakeoffDetailPage = lazy(() => import('@/pages/TakeoffDetailPage').then((m) => ({ default: m.TakeoffDetailPage })));
@@ -4321,6 +4322,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/sales" element={<ProtectedRoute><SalesHubPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/price-book"
           element={
