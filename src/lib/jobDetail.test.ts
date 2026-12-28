@@ -244,7 +244,7 @@ const inv = (over: Record<string, unknown> = {}) => ({
 
 describe('jobRevenueCents / invoiceTotals / primaryInvoice', () => {
   it('computes invoice totals with tax', () => {
-    expect(invoiceTotals(inv())).toEqual({ subtotalCents: 20000, taxCents: 2000, totalCents: 22000 });
+    expect(invoiceTotals(inv())).toEqual({ subtotalCents: 20000, discountCents: 0, taxCents: 2000, totalCents: 22000 });
   });
 
   it('uses live invoices, ignores void ones, sums multiple', () => {
