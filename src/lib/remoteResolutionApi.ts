@@ -121,7 +121,7 @@ async function blobToWavBase64(blob: Blob): Promise<string> {
     src.start();
     const rendered = await offline.startRendering();
     const wav = encodeWav16(rendered.getChannelData(0), target);
-    return blobToBase64(new Blob([wav], { type: 'audio/wav' }));
+    return blobToBase64(new Blob([wav as Uint8Array<ArrayBuffer>], { type: 'audio/wav' }));
   } finally {
     void ctx.close();
   }
