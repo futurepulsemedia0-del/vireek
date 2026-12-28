@@ -29,6 +29,21 @@ area each event lives in; confirm it with the actual team leads.
 
 | Event | Owner | Description | Properties | PII |
 | --- | --- | --- | --- | --- |
+| `dq_primary_action_completed` | product | Data quality: a single-record fix succeeded. | `issue_kind` (string) | no |
+| `dq_primary_action_failed` | product | Data quality: a single-record fix failed. | `issue_kind` (string) | no |
+| `dq_bulk_action_completed` | product | Data quality: a bulk fix finished. | `item_count` (number) | no |
+| `dq_retry_clicked` | product | Data quality: a failed section is retried. | `section` (string) | no |
+| `dq_record_opened` | product | Data quality: a record is opened from the inbox. | `record_kind` (string) | no |
+| `dq_bulk_action_undone` | product | Data quality: a bulk fix was undone. | `item_count` (number) | no |
+| `dq_export_started` | product | Data quality: CSV export started. | `format` (string) | no |
+| `dq_export_completed` | product | Data quality: CSV export finished. | `format` (string), `row_count` (number) | no |
+| `dq_anomaly_viewed` | product | Data quality: a flagged anomaly was shown. | `kind` (string) | no |
+| `dq_anomaly_dismissed` | product | Data quality: an anomaly was dismissed. | `kind` (string) | no |
+| `dq_sync_retry_clicked` | product | Data quality: a sync is started manually. | `source_id` (string), `status_before` (string) | no |
+| `dq_viewed` | product | Data quality page: a tab is shown. | `tab` (string) | no |
+| `dq_lineage_opened` | product | Data quality: "Trust this number" is opened. | `metric_id` (string) | no |
+| `dq_primary_action_started` | product | Data quality: a single-record fix is started. | `issue_kind` (string) | no |
+| `dq_bulk_action_started` | product | Data quality: a bulk fix is started. | `item_count` (number) | no |
 | `page_view` | analytics | Route change. Sent by trackPageview(): wallboard and /audit paths are never sent, only utm_* query parameters are kept, no hash. | `page_path` (string), `page_title` (string), `page_location` (string) | no |
 | `palette_open` | product | Command palette opened. Never carries query text. | — | no |
 | `palette_select` | product | A palette result was chosen. | `scope` (string), `kind` (string), `position` (number), `search_ms` (number, optional) | no |
