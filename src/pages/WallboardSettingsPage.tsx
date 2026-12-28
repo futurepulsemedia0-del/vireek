@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, Lock, Monitor, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState';
@@ -179,6 +180,7 @@ export function WallboardSettingsPage() {
   return (
     <DashboardLayout activeLabel="Wallboard (TV)">
       <div className="mx-auto max-w-4xl space-y-6">
+        <DispatchTabs />
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-text-primary">Dispatch wallboard (TV)</h1>
