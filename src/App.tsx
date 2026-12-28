@@ -331,6 +331,7 @@ const VideoSessionRoomPage = lazy(() => import('@/pages/VideoSessionRoomPage').t
 const VideoSessionsPage = lazy(() => import('@/pages/VideoSessionsPage').then((m) => ({ default: m.VideoSessionsPage })));
 const DynamicNumbersPage = lazy(() => import('@/pages/DynamicNumbersPage').then((m) => ({ default: m.DynamicNumbersPage })));
 const WebsiteWidgetsPage = lazy(() => import('@/pages/WebsiteWidgetsPage').then((m) => ({ default: m.WebsiteWidgetsPage })));
+const WidgetStudioPage = lazy(() => import('@/pages/WidgetStudioPage').then((m) => ({ default: m.WidgetStudioPage })));
 const EvidenceChainPage = lazy(() => import('@/pages/EvidenceChainPage').then((m) => ({ default: m.EvidenceChainPage })));
 const WarrantyClaimRecoveryPage = lazy(() => import('@/pages/WarrantyClaimRecoveryPage').then((m) => ({ default: m.WarrantyClaimRecoveryPage })));
 const SupplierAuditPage = lazy(() => import('@/pages/SupplierAuditPage').then((m) => ({ default: m.SupplierAuditPage })));
