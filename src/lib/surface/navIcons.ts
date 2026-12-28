@@ -518,6 +518,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/navigation': LayoutGrid,
   '/dashboard/settings/chat-widget': MessageSquarePlus,
   '/dashboard/settings/website-widgets': AppWindow,
+  '/dashboard/settings/widget-studio': PanelsTopLeft,
   '/dashboard/settings/trust-badge': BadgeHelp,
   '/dashboard/settings/call-tracking': PhoneIncoming,
   '/dashboard/whats-new': BellPlus,
