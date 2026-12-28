@@ -42,7 +42,7 @@ function render(){
  $("leaks").innerHTML=DATA.leaks.map(l=>{const a=model.leakAmt(l,S.loc),est=l.kind==="E",rg=est?` · ${t.range} ${fmt(Math.round(a*(1-l.pct)))}–${fmt(Math.round(a*(1+l.pct)))}`:"";const rec=DATA.recovered[l.id]||0;
  return `<div class="leak" data-id="${l.id}"><div><b>${t.name[l.id]}</b> <span class="tag ${est?"e":"m"}">${est?t.estimated:t.measured}</span><div class="meta">${t.cause[l.id]} · ${nf(l.n)} ${t.records}${rg}</div></div><div class="num" style="font-size:20px;font-weight:600">${fmt(a)}</div><div class="bar" aria-hidden="true"><i class="${est?"est":""}" style="transform:scaleX(${a/mx})"></i></div><div class="actions"><button class="btn p s" data-act="${l.id}" style="min-height:44px">${t.act[l.id]}</button><span class="ok" id="ok_${l.id}" role="status">${rec?t.recovered+": "+fmt(rec):""}</span></div></div>`}).join("");
  renderCash();renderJobs();
- $("exps").innerHTML=DATA.exps.map((e,i)=>{const low=e.n<30||e.lo<0;return `<div style="padding:12px 0;border-top:${i?1:0}px solid rgb(var(--border-default))"><b>${S.lang==="fa"?"آزمون":"Test"} ${nf(i+1)}</b> <span class="meta">n=${nf(e.n)} / ${t.eh.ctrl} ${nf(e.ctrl)} · ${nf(e.days)} ${t.d}</span><div class="meta">${t.eh.lift}: <b class="num">${nf(e.lift)}%</b> (${nf(e.lo)}% … ${nf(e.hi)}%)</div><div class="${low?"alert":"ok"}">${low?(e.n<30?t.eh.low:t.lowc):t.eh.ok}</div><div class="actions"><button class="btn s" ${low?"disabled":""}>${t.confirm}</button><button class="btn s">${t.eh.rb}</button></div></div>`}).join("")||emptyBox();
+ $("exps").innerHTML=DATA.exps.map((e,i)=>{const low=e.n<30||e.lo<0;return `<div style="padding:12px 0;border-top:${i?1:0}px solid rgb(var(--border-default))"><b>${S.lang==="fa"?"آزمون":"Test"} ${nf(i+1)} · ${e.name}</b> <span class="meta">n=${nf(e.n)} / ${t.eh.ctrl} ${nf(e.ctrl)} · ${nf(e.days)} ${t.d}</span><div class="meta">${t.eh.lift}: <b class="num">${nf(e.lift)}%</b> (${nf(e.lo)}% … ${nf(e.hi)}%)</div><div class="${low?"alert":"ok"}">${low?(e.n<30?t.eh.low:t.lowc):t.eh.ok}</div><div class="actions"><button class="btn s" data-test="${e.id}" data-status="confirmed" ${low?"disabled":""}>${t.confirm}</button><button class="btn s" data-test="${e.id}" data-status="rolled_back">${t.eh.rb}</button></div>${e.pending?`<div class="meta">${S.lang==="fa"?"قیمت آزمایشی را برای این Jobها اعمال کنید":"Quote the test price for these jobs"}: <bdi>${e.pending}</bdi></div>`:""}</div>`}).join("")||emptyBox();
  applySim();const c=t.cs;$("ch").innerHTML=`<tr><th>${c.s}</th><th class="n">${c.sp}</th><th class="n">${c.l}</th><th class="n">${c.j}</th><th class="n">${c.r}</th><th class="n">${c.cpl}</th><th class="n">${c.cpj}</th><th class="n">${c.roi}</th></tr>`;
  $("cb").innerHTML=DATA.c2c.map(x=>{const m=model.roi(x);return `<tr><td>${x.s}</td><td class="n">${fmt(x.spend)}</td><td class="n">${nf(x.leads)}</td><td class="n">${nf(x.jobs)}</td><td class="n">${fmt(x.rev)}</td><td class="n">${fmt(m.cpl)}</td><td class="n">${fmt(m.cpj)}</td><td class="n">${nf(m.roi)}×</td></tr>`}).join("");
 }
@@ -65,12 +65,18 @@ function renderJobs(){
  $("jb").innerHTML=rows.length?rows.slice(0,10).map(j=>`<tr><td>${j.id}</td><td>${j.svc}</td><td>${j.tech}</td><td class="n">${fmt(j.cost)}</td><td class="n">${fmt(j.price)}</td><td class="n neg">${fmt(j.price-j.cost)}</td><td>${j.margin==null?"—":nf(j.margin)+"%"}</td></tr>`).join(""):`<tr><td colspan="7">${t.none}</td></tr>`;
 }
 /* ===== EVENTS ===== */
+let pend=0;
 let tmr;function toast(m,undo){clearTimeout(tmr);$("tmsg").textContent=m;$("undo").style.display=undo?"":"none";$("toast").style.display="flex";tmr=setTimeout(()=>{$("toast").style.display="none"},6000)}
 root.addEventListener("click",e=>{
  const b=e.target.closest("[data-act]");if(!b||b.dataset.busy)return;const id=b.dataset.act,t=T();
  if(!b.dataset.arm){b.dataset.arm=1;b.dataset.label=b.textContent;b.textContent=t.confirm+" ?";setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.label}},4000);return}
- delete b.dataset.arm;b.textContent=b.dataset.label;opts.onAction(id);
+ delete b.dataset.arm;b.textContent=b.dataset.label;
+  if(pend)return;
+  toast(b.dataset.label,true);
+  pend=setTimeout(()=>{pend=0;$("toast").style.display="none";if(root.host.isConnected)opts.onAction(id)},6000);
+  $("undo").onclick=()=>{clearTimeout(pend);pend=0;$("toast").style.display="none"};
 });
+root.addEventListener("click",e=>{const b=e.target.closest("[data-test]");if(b&&window.confirm(b.textContent+" ?"))opts.onTest(b.dataset.test,b.dataset.status)});
 $("bLang").onclick=()=>{S.lang=S.lang==="fa"?"en":"fa";render();opts.onLang(S.lang)};
 $("bTheme").onclick=()=>opts.onTheme();
 $("loc").onchange=e=>{S.loc=e.target.value;render()};
@@ -83,5 +89,6 @@ const box=s==="loading"?`<div class="sk" aria-busy="true"></div>`:`<div class="s
 root.addEventListener("click",e=>{if(e.target.closest("[data-retry]"))opts.onRetry()});
 root.addEventListener("keydown",e=>{if(e.key==="Escape")$("toast").style.display="none";if(e.key==="/"&&root.activeElement?.tagName!=="INPUT"){e.preventDefault();$("q").focus()}});
 $("late").value=String(S.late);
+DATA.locs.forEach(l=>$("loc").add(new Option(l.name,l.id)));
 render();
 }
