@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import { Crosshair, List, Map as MapIcon, MapPinOff, Satellite, ShieldCheck, TriangleAlert, Truck } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/EmptyState';
@@ -503,6 +504,7 @@ export function LiveMapPage() {
   return (
     <DashboardLayout activeLabel="Live Map">
       <div className="mx-auto max-w-7xl space-y-4 p-4 md:p-6">
+        <DispatchTabs />
         <div className="flex items-center gap-2">
           <Satellite className="h-6 w-6 text-accent" aria-hidden />
           <h1 className="text-2xl font-bold text-text-primary">Live Map</h1>
