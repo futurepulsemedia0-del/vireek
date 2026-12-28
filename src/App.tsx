@@ -539,6 +539,7 @@ const GovernanceCenterPage = lazy(() => import('@/pages/GovernanceCenterPage').t
 const SelfEvolvingModelPage = lazy(() => import('@/pages/SelfEvolvingModelPage').then((m) => ({ default: m.SelfEvolvingModelPage })));
 const ValueAtRiskPage = lazy(() => import('@/pages/ValueAtRiskPage').then((m) => ({ default: m.ValueAtRiskPage })));
 const RevenueAutopsyPage = lazy(() => import('@/pages/RevenueAutopsyPage').then((m) => ({ default: m.RevenueAutopsyPage })));
+const AutopsyStudioPage = lazy(() => import('@/pages/AutopsyStudioPage').then((m) => ({ default: m.AutopsyStudioPage })));
 const LtvAutopilotPage = lazy(() => import('@/pages/LtvAutopilotPage').then((m) => ({ default: m.LtvAutopilotPage })));
 const BottleneckMarketMakerPage = lazy(() => import('@/pages/BottleneckMarketMakerPage').then((m) => ({ default: m.BottleneckMarketMakerPage })));
 const PreventiveMaintenanceCommandCenterPage = lazy(() => import('@/pages/PreventiveMaintenanceCommandCenterPage').then((m) => ({ default: m.PreventiveMaintenanceCommandCenterPage })));
@@ -2879,6 +2880,14 @@ function AppRoutes() {
   element={
     <ProtectedRoute>
       <ValueAtRiskPage />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/dashboard/autopsy-studio"
+  element={
+    <ProtectedRoute>
+      <AutopsyStudioPage />
     </ProtectedRoute>
   }
 />
