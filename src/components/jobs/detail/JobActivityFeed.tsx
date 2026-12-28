@@ -24,6 +24,15 @@ const DOT_CLASS: Record<FeedKind, string> = {
   other: 'bg-text-secondary',
 };
 
+type FeedTab = 'all' | 'notes' | 'money' | 'visit';
+
+const TABS: { key: FeedTab; label: string; kinds: FeedKind[] | null }[] = [
+  { key: 'all', label: 'All', kinds: null },
+  { key: 'notes', label: 'Notes', kinds: ['note'] },
+  { key: 'money', label: 'Money', kinds: ['invoice_sent', 'invoice_viewed', 'invoice_paid'] },
+  { key: 'visit', label: 'Visit', kinds: ['created', 'rescheduled', 'eta', 'signed', 'completed'] },
+];
+
 export function JobActivityFeed({
   items,
   loading,
@@ -45,6 +54,7 @@ export function JobActivityFeed({
   const [text, setText] = useState('');
   const [posting, setPosting] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [tab, setTab] = useState<FeedTab>('all');
   const [now, setNow] = useState(() => new Date());
 
   // Keep "5 min ago" labels fresh without refetching.
@@ -62,6 +72,9 @@ export function JobActivityFeed({
     setPosting(false);
     if (ok) setText('');
   };
+
+  const kinds = TABS.find((t) => t.key === tab)?.kinds;
+  const shown = kinds ? items.filter((i) => kinds.includes(i.kind)) : items;
 
   let body: ReactNode;
   if (loading && items.length === 0) {
@@ -92,9 +105,30 @@ export function JobActivityFeed({
           </div>
         )}
 
+        <div role="group" aria-label="Filter activity" className="inline-flex flex-wrap gap-0.5 rounded-lg bg-bg-tertiary p-0.5">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={tab === t.key}
+              onClick={() => {
+                setTab(t.key);
+                setLimit(PAGE);
+              }}
+              className={`focus-ring min-h-[28px] rounded-md px-3 text-[13px] font-medium ${
+                tab === t.key ? 'bg-bg-secondary text-text-primary shadow-sm' : 'text-text-secondary'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {shown.length === 0 && <p className="text-sm text-text-secondary">Nothing here yet.</p>}
+
         <ol className="space-y-4" aria-live="polite" aria-relevant="additions" aria-label="Job activity, newest first">
-          {items.slice(0, limit).map((item) => (
-            <li key={item.id} className="flex gap-3">
+          {shown.slice(0, limit).map((item) => (
+            <li key={item.id} className="relative flex gap-3 before:absolute before:-bottom-4 before:start-[4.5px] before:top-5 before:w-px before:bg-border last:before:hidden">
               <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT_CLASS[item.kind]}`} />
               <div className="min-w-0">
                 <p className="text-sm font-medium text-text-primary">{item.title}</p>
@@ -110,9 +144,9 @@ export function JobActivityFeed({
           ))}
         </ol>
 
-        {items.length > limit && (
+        {shown.length > limit && (
           <Button variant="ghost" size="sm" onClick={() => setLimit((l) => l + PAGE)}>
-            Show {Math.min(PAGE, items.length - limit)} more
+            Show {Math.min(PAGE, shown.length - limit)} more
           </Button>
         )}
       </div>
