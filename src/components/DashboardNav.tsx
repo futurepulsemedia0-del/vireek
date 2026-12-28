@@ -208,6 +208,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Live Service Twins', href: '/dashboard/service-twin', icon: Activity },
   { label: 'Economic Autopilot', href: '/dashboard/economic-autopilot', icon: Rocket, requiresPermission: 'can_view_billing' },
   { label: 'Parts & Inventory', href: '/dashboard/inventory', icon: Package },
+  { label: 'Asset Hub', href: '/dashboard/asset-hub', icon: Package },
   { label: 'Cycle Counts', href: '/dashboard/inventory/counts', icon: ClipboardCheck },
   { label: 'Vendor Returns', href: '/dashboard/inventory/rma', icon: Undo2 },
   { label: 'Tool Crib', href: '/dashboard/tools', icon: Wrench },
