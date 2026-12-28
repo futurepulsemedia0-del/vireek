@@ -7,6 +7,7 @@ import { Skeleton, SkeletonCard } from '@/components/Skeleton';
 import { ConnectionsPanel } from '@/components/reputation/ConnectionsPanel';
 import { ReviewInbox } from '@/components/reputation/ReviewInbox';
 import { TrendsPanel } from '@/components/reputation/TrendsPanel';
+import { ReviewSummaryCard } from '@/components/reputation/ReviewSummaryCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { canManageReputation, fetchOverview, type Overview } from '@/lib/reputation';
@@ -105,6 +106,7 @@ export function ReputationPage() {
 
         {status === 'ready' && data && (
           <>
+            <ReviewSummaryCard reviews={data.reviews} />
             <div className="mb-6 flex gap-1 overflow-x-auto border-b border-border" role="tablist" aria-label="Reputation sections">
               {TABS.map((t) => (
                 <button
