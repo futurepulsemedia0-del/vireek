@@ -1,0 +1,141 @@
+{
+  "title": "Widget studio",
+  "subtitle": "Install, preview and measure everything that runs on your website.",
+  "tabs": {
+    "install": "Install",
+    "chat": "Chat",
+    "rules": "Booking rules",
+    "flow": "Customer flow",
+    "google": "Google booking",
+    "leads": "Form and leads",
+    "trust": "Trust badge",
+    "stats": "Stats"
+  },
+  "device": {
+    "desktop": "Desktop",
+    "mobile": "Mobile"
+  },
+  "common": {
+    "loading": "Loading this section…",
+    "error": "This section could not load.",
+    "retry": "Try again",
+    "denied": "You need the “Edit business profile” permission to open this page.",
+    "edit": "Open full settings",
+    "save": "Save",
+    "saved": "Saved.",
+    "saveFailed": "Could not save. Please try again.",
+    "live": "Live",
+    "off": "Off",
+    "notSet": "Not set up"
+  },
+  "install": {
+    "title": "Your install snippets",
+    "note": "Paste each snippet before </body>. Inline widgets also need their container where they should appear.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed. Select the text and copy it manually.",
+    "seen": "Last seen on {{host}}, {{when}}.",
+    "notSeen": "Not detected on any website yet.",
+    "check": "Check installation",
+    "create": "Create it first",
+    "preview": "Website preview",
+    "book": "Book online",
+    "quote": "Request a quote"
+  },
+  "tools": {
+    "chat": "Website chat",
+    "booking": "Online booking",
+    "quote": "Quote form",
+    "reviews": "Review badge",
+    "estimator": "Instant estimate"
+  },
+  "rating": "{{average}} rating · {{total}} reviews",
+  "noReviews": "No reviews synced yet.",
+  "chat": {
+    "title": "Chat welcome message",
+    "enabled": "Show chat on the website",
+    "invalid": "Write a message of 1 to {{max}} characters.",
+    "messages": "{{recent}} messages in the last 7 days · {{total}} in total",
+    "preview": "Chat preview"
+  },
+  "rules": {
+    "title": "Booking rules",
+    "notice": "Minimum notice (hours)",
+    "before": "Buffer before a job (minutes)",
+    "after": "Buffer after a job (minutes)",
+    "hint": "These are the same settings your /book page and widget use.",
+    "unsaved": "The preview shows unsaved values.",
+    "sees": "What the customer sees · {{day}}",
+    "counts": "{{open}} offered · {{hidden}} hidden",
+    "none": "No open time in the booking window. Check your hours and holidays.",
+    "capacity": "If technician capacity booking is on, real openings can differ from this preview."
+  },
+  "slot": {
+    "open": "Available",
+    "booked": "Booked job",
+    "buffer": "Buffer",
+    "notice": "Outside notice or window"
+  },
+  "flow": {
+    "title": "Customer booking · test mode, nothing is created",
+    "steps": {
+      "service": "Service",
+      "address": "Address",
+      "time": "Time",
+      "details": "Details"
+    },
+    "noServices": "Add services in your business profile first.",
+    "zip": "ZIP or postal code",
+    "next": "Continue",
+    "outside": "That postal code is outside your active service areas.",
+    "name": "Name",
+    "phone": "Phone",
+    "confirm": "Check this time",
+    "taken": "That time was just taken. Pick another one.",
+    "done": "Test passed. The time is still free and no booking was created.",
+    "restart": "Start again"
+  },
+  "google": {
+    "title": "Google booking",
+    "on": "Feed on",
+    "off": "Feed off",
+    "sent": "{{total}} open times published",
+    "blocked": "Blocked: {{reason}}",
+    "next": "Next published times",
+    "partner": "Google program status: {{status}}"
+  },
+  "leads": {
+    "title": "Quote form",
+    "contact": "Required contact: {{value}}",
+    "contactEither": "phone or email",
+    "contactEmail": "email",
+    "contactPhone": "phone",
+    "spam": "A hidden honeypot field and per-widget rate limits protect this form.",
+    "recent": "Leads from your website form ({{total}})",
+    "empty": "No leads from the website form yet."
+  },
+  "trust": {
+    "title": "Trust badge",
+    "views": "Manage badge and domains",
+    "address": "Verification page"
+  },
+  "stats": {
+    "title": "Last {{days}} days",
+    "views": "Views",
+    "opens": "Opened",
+    "conversions": "Completed",
+    "drop": "{{value}}% drop",
+    "conversion": "Views that became a booking or request",
+    "empty": "No widget traffic recorded in this period.",
+    "byChannel": "Bookings by channel",
+    "history": "Online booking history",
+    "search": "Search history",
+    "results": "{{total}} results (latest {{limit}} bookings)",
+    "none": "No matching bookings.",
+    "customer": "Customer",
+    "service": "Service",
+    "when": "When",
+    "status": "Status",
+    "channel": "Channel"
+  }
+}
