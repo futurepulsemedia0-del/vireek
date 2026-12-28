@@ -351,6 +351,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/capacity-guard': ShieldHalf,
   '/dashboard/cash-conversion': ArrowLeftRight,
   '/dashboard/staffing-forecast': CalendarSearch,
+  '/dashboard/planning-board': CalendarRange,
   '/dashboard/seasonal-stabilizer': CloudSun,
   '/dashboard/workforce-equilibrium': Equal,
   '/dashboard/technician-retention': Anchor,
