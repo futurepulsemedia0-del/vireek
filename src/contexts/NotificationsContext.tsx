@@ -7,6 +7,7 @@ import {
   useState,
   ReactNode,
 } from 'react';
+import { isSnoozed, notSnoozedFilter, useMinuteTick } from '@/lib/notificationSnooze';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -25,6 +26,7 @@ export interface NotificationRow {
   action_url: string | null;
   created_at: string;
   acknowledged_at?: string | null;
+  snoozed_until?: string | null;
 }
 
 const PAGE_SIZE = 15;
@@ -158,7 +160,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       .from('notifications')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', accountOwnerId)
-      .eq('is_read', false);
+      .eq('is_read', false)
+      .or(notSnoozedFilter());
     if (!error && count != null) setUnreadCount(count);
   }, [accountOwnerId]);
 
@@ -166,6 +169,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     loadNotifications();
     loadUnreadCount();
   }, [loadNotifications, loadUnreadCount]);
+
+  const tick = useMinuteTick();
+  useEffect(() => {
+    if (tick) void loadUnreadCount();
+  }, [tick, loadUnreadCount]);
 
   const loadMore = useCallback(async () => {
     if (!accountOwnerId || loadingMore) return;
@@ -359,7 +367,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   return (
     <NotificationsContext.Provider
       value={{
-        items,
+        items: items.filter((n) => !isSnoozed(n)),
         unreadCount,
         loading,
         loadingMore,
