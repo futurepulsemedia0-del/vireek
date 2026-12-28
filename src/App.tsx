@@ -3830,6 +3830,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/dashboard/settings/widget-studio"
+          element={
+            <ProtectedRoute>
+              <WidgetStudioPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/dashboard/settings/website-widgets"
           element={
             <ProtectedRoute>
