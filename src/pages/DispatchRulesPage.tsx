@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Loader2, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { supabase } from '@/lib/supabase';
 import { RankingList } from '@/components/dispatch/DispatchRulesPanel';
@@ -312,11 +313,12 @@ export function DispatchRulesPage() {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Dispatch Rules">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
         <Link to="/dashboard/dispatch" className="focus-ring mb-4 inline-flex items-center gap-1 text-xs font-medium text-text-secondary hover:text-accent">
           <ArrowLeft size={12} /> Dispatch Board
         </Link>
+        <DispatchTabs />
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent"><SlidersHorizontal size={20} /></span>
           <div>
