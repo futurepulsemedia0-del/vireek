@@ -20,7 +20,7 @@ export interface AreaDef {
 const d = (path: string) => `/dashboard/${path}`;
 
 export const AREAS: readonly AreaDef[] = [
-  { id: 'calls', label: 'Calls', tabs: [d('calls'), d('live-calls'), d('voicemails'), d('inbox'), d('call-queue')] },
+  { id: 'calls', label: 'Calls', tabs: [d('calls'), d('live-ops'), d('live-calls'), d('voicemails'), d('inbox'), d('call-queue')] },
   { id: 'schedule', label: 'Schedule', tabs: [d('calendar'), d('jobs'), d('dispatch'), d('tasks'), d('live-map')] },
   { id: 'customers', label: 'Customers', tabs: [d('customers'), d('leads'), d('quotes'), d('price-book'), d('memberships')] },
   { id: 'money', label: 'Money', tabs: [d('invoicing'), d('payments'), d('receivables'), d('expenses'), d('payroll')] },
