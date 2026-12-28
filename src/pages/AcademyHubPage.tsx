@@ -9,6 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { findLessonById, firstIncompleteLesson } from '@/lib/academyProgress';
 import { useSEO } from '@/lib/seo';
+import { academyCanonical, currentAcademyMode } from '@/lib/academyHost';
+import { academyTrackUrl } from '@/lib/academyRoutes';
 
 /**
  * /academy has two views on one URL:
@@ -20,7 +22,7 @@ export function AcademyHubPage() {
     title: 'Vireek Academy — Free Video Training & Certification',
     description:
       'Self-paced video lessons covering onboarding, the dashboard, and getting the most out of Sarah — with a completion certificate at the end.',
-    canonical: 'https://vireek.com/academy',
+        canonical: academyCanonical(),
   });
 
   const { user, loading: authLoading } = useAuth();
@@ -44,6 +46,15 @@ export function AcademyHubPage() {
       <main className="min-h-screen bg-bg-primary px-4 pb-20 pt-24 sm:px-6">
         <div className="mx-auto max-w-6xl py-6">
           <BackButton />
+          {currentAcademyMode() === 'on-academy' && (
+            <p className="mt-4 text-sm text-text-muted">
+              Lessons you finish here are not saved.{' '}
+              <a href={academyTrackUrl(params.get('lesson'))} className="focus-ring text-accent underline">
+                Continue with your Vireek account
+              </a>{' '}
+              to save progress and earn your certificate.
+            </p>
+          )}
         </div>
         {waiting ? (
           <p role="status" className="mx-auto max-w-6xl py-24 font-nav text-sm text-text-muted">
