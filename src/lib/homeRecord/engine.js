@@ -13,7 +13,7 @@ function model(D){
  const eq=D.equip.map(e=>{const age=Math.max(0,NOW_Y-e.y),left=Math.max(0,e.y+e.life-NOW_Y),frac=Math.min(1,left/e.life),due=Math.max(CY+1,e.y+e.life);
   return {...e,age,left,frac,due,stat:frac<.1?'bad':frac<.3?'wn':'ok'}});
  const n=eq.length||1;
- const comp={equip:Math.round(100*eq.reduce((s,e)=>s+e.frac,0)/n),safety:null,energy:null,maint:Math.round(100*eq.filter(e=>e.last&&Date.now()-Date.parse(e.last)<400*864e5).length/n)};
+ const comp={equip:Math.round(100*eq.reduce((s,e)=>s+e.frac,0)/n),safety:D.safety??null,energy:D.energyScore??null,maint:Math.round(100*eq.filter(e=>e.last&&Date.now()-Date.parse(e.last)<400*864e5).length/n)};
  const used=Object.keys(W).filter(k=>comp[k]!==null),ws=used.reduce((s,k)=>s+W[k],0);
  const score=Math.round(used.reduce((s,k)=>s+W[k]*comp[k],0)/ws);
  const plan=eq.filter(e=>e.lo!==null&&e.due<=CY+10).sort((a,b)=>a.due-b.due);
@@ -105,6 +105,8 @@ Object.assign(I18N.fa,{recNote:'سابقه‌ی کامل سرویس این خا�
 Object.assign(I18N.en.s,{note:'Open a home to see its record.'});Object.assign(I18N.fa.s,{note:'برای دیدن پرونده، یک خانه را باز کنید.'});
 Object.assign(I18N.en,{sev:{high:'High',medium:'Medium',low:'Low'},noAlerts:'No open sensor alerts for this home.',noEnergy:'No energy readings recorded yet.',prevYear:'Dashed line: same month, previous year.',capOpen:'Open full capital plan'});
 Object.assign(I18N.fa,{sev:{high:'شدید',medium:'متوسط',low:'کم'},noAlerts:'هشدار باز حسگر برای این خانه وجود ندارد.',noEnergy:'هنوز مصرف انرژی ثبت نشده است.',prevYear:'خط‌چین: همان ماه در سال قبل.',capOpen:'بازکردن برنامه‌ی کامل سرمایه'});
+Object.assign(I18N.en,{clash:'Sensors disagree',clashText:'Readings point in opposite directions. Check on site before acting.'});
+Object.assign(I18N.fa,{clash:'سنسورها ناهماهنگ‌اند',clashText:'داده‌ها جهت مخالف نشان می‌دهند. پیش از اقدام، در محل بررسی کنید.'});
 /* ---------- state ---------- */
 const S={lang:opts.lang,theme:opts.theme,tab:'record',role:opts.role,more:10,sim:{},dev:false,showTbl:false,done:{},share:{equip:true,history:true,plan:false,address:false,people:false},fb:'',q:'',loc:'all',urg:false,sort:'score'};
 const TABS=['record','health','capital','maint','telemetry','passport','twin','sites'];
@@ -167,7 +169,7 @@ function vTelemetry(){const T=t(),al=DATA.alerts,en=DATA.energy,list=en||[],w=64
  const month=m=>new Intl.DateTimeFormat(loc(),{month:'short',timeZone:'UTC'}).format(Date.parse(m+'-01'));
  const cards=al===null?`<p class="note" role="alert">${T.stErr}</p>`:al.length?`<div class="grid">${al.map(a=>`<div class="alert"><h3>${a.name} · ${T.sev[a.level]}</h3><p>${a.text}</p><p class="cap">${a.metric} · ${date(a.at)}</p></div>`).join('')}</div>`:`<p class="note">${T.noAlerts}</p>`;
  const graph=en===null?`<p class="note" role="alert">${T.stErr}</p>`:en.length?`<svg viewBox="0 0 ${w} 190" width="100%" role="img" aria-label="${T.kwh}: ${en.map(m=>month(m.m)+' '+num(m.kwh)).join(', ')}"><path d="${path('prev')}" fill="none" stroke="rgb(var(--viz-8))" stroke-width="2" stroke-dasharray="5 4"/><path d="${path('kwh')}" fill="none" stroke="rgb(var(--viz-2))" stroke-width="2.5"/>${en.map((m,i)=>`<circle cx="${x(i)}" cy="${y(m.kwh)}" r="3" fill="rgb(var(--viz-2))"/><text x="${x(i)}" y="182" text-anchor="middle" font-size="12" fill="rgb(var(--text-muted))">${month(m.m)}</text>`).join('')}</svg><p class="cap">${T.prevYear}</p>`:`<p class="note">${T.noEnergy}</p>`;
- return `<section class="card"><h2>${T.safety}</h2>${cards}</section><section class="card"><h2>${T.kwh}</h2>${graph}<p class="cap">${T.consent}</p></section>`}
+ return `<section class="card"><h2>${T.safety}</h2>${cards}${(DATA.conflicts||[]).map(c=>`<p><span class="chip wn">▲ ${T.clash}</span> <b>${c.name} · ${c.metric}</b>: ${T.clashText}</p>`).join('')}</section><section class="card"><h2>${T.kwh}</h2>${graph}<p class="cap">${T.consent}</p></section>`}
 function vPassport(){const T=t(),keys=Object.keys(S.share),any=keys.some(k=>S.share[k]);
  const sw=keys.map(k=>`<label class="sw"><span>${T.share[k]} ${S.share[k]?'':`<span class="chip">${T.masked}</span>`}</span><input type="checkbox" data-k="${k}" ${S.share[k]?'checked':''}></label>`).join('');
  return `<section class="card"><h2>${T.pass}</h2><p class="note">${T.passNote}</p>${sw}<button class="btn p" data-a="pass" ${any?'':'disabled'}>${T.passAct}</button> <span class="note" role="status">${!any?T.passBlock:S.done.pass?T.passDone:''}</span></section>`}
