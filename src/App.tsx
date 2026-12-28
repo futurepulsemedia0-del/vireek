@@ -510,6 +510,7 @@ const RevenueCausalityGraphPage = lazy(() => import('@/pages/RevenueCausalityGra
 const AdaptiveDiagnosticsPage = lazy(() => import('@/pages/AdaptiveDiagnosticsPage').then((m) => ({ default: m.AdaptiveDiagnosticsPage })));
 const PredictiveFailurePage = lazy(() => import('@/pages/PredictiveFailurePage').then((m) => ({ default: m.PredictiveFailurePage })));
 const LiveCallsPage = lazy(() => import('@/pages/LiveCallsPage').then((m) => ({ default: m.LiveCallsPage })));
+const LiveOpsPage = lazy(() => import('@/pages/LiveOpsPage').then((m) => ({ default: m.LiveOpsPage })));
 const MassIncidentsPage = lazy(() => import('@/pages/MassIncidentsPage').then((m) => ({ default: m.MassIncidentsPage })));
 const VerificationNetworkPage = lazy(() => import('@/pages/VerificationNetworkPage').then((m) => ({ default: m.VerificationNetworkPage })));
 const PhysicalEconomyNetworkPage = lazy(() => import('@/pages/PhysicalEconomyNetworkPage').then((m) => ({ default: m.PhysicalEconomyNetworkPage })));
@@ -1773,6 +1774,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <AdaptiveDiagnosticsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/live-ops"
+          element={
+            <ProtectedRoute>
+              <LiveOpsPage />
             </ProtectedRoute>
           }
         />
