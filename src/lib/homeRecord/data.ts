@@ -1,3 +1,4 @@
+import { loadAnomalies, loadEnergy, type EnergyMonth } from './sensors';
 import { supabase } from '@/lib/supabase';
 
 type Row = Record<string, unknown>;
@@ -6,8 +7,11 @@ export interface HomeRecordData {
   equip: { name: string; raw: string; sys: 'hvac' | 'water' | 'power'; y: number; life: number; lo: number | null; hi: number | null; last: string | null; warr: number | null; interval: number }[];
   ev: { d: number; k: 'job' | 'inspection'; e: string }[];
   sites: { id: string; name: string; loc: string; score: number; urgent: number; built: number | null }[];
+  alerts: { name: string; metric: string; level: 'low' | 'medium' | 'high'; text: string; at: number }[] | null;
+  energy: EnergyMonth[] | null;
+  siteId: string | null;
 }
-export const EMPTY_DATA: HomeRecordData = { sub: '', title: '—', plain: '', equip: [], ev: [], sites: [] };
+export const EMPTY_DATA: HomeRecordData = { sub: '', title: '—', plain: '', equip: [], ev: [], sites: [], alerts: [], energy: [], siteId: null };
 
 // [VERIFY] Typical life (years) and replacement cost (USD) taken from the approved design; review for your market.
 const TYPICAL: [RegExp, number, number, number, 'hvac' | 'water' | 'power'][] = [
@@ -75,6 +79,9 @@ export async function loadHomeRecord(customerId: string | null, fa: boolean): Pr
   }
 
   const equip = current ? (byCustomer.get(String(current.id)) ?? []).map(toEquipment) : [];
+  const [anomalies, energy] = await Promise.all([loadAnomalies(), loadEnergy(current ? String(current.id) : null)]);
+  const gear = new Map(((equipment.data ?? []) as Row[]).map((e) => [String(e.id), e]));
+  const ownerOf = (id: string) => String(gear.get(id)?.customer_id);
   const plain = current ? String(current.address ?? current.name ?? '') : '';
   return {
     sub: esc(plain),
@@ -82,6 +89,11 @@ export async function loadHomeRecord(customerId: string | null, fa: boolean): Pr
     title: current
       ? esc(`${current.name ?? current.address ?? ''} · ${equip.length} ${fa ? 'سیستم' : 'systems'} · ${jobs.length} ${fa ? 'رویداد' : 'events'}`)
       : '—',
+    alerts: anomalies && anomalies.filter((a) => ownerOf(a.equipmentId) === String(current?.id)).map((a) => ({
+      name: esc(gear.get(a.equipmentId)?.equipment_type), metric: esc(a.metric), level: a.severity, text: esc(a.text), at: a.at,
+    })),
+    energy: energy.months,
+    siteId: energy.siteId,
     equip,
     ev: jobs.filter((j) => j.scheduled_datetime && j.job_status !== 'cancelled').map((j) => ({
       d: Date.parse(String(j.scheduled_datetime)),
@@ -93,7 +105,7 @@ export async function loadHomeRecord(customerId: string | null, fa: boolean): Pr
       name: esc(c.name ?? c.address ?? '—'),
       loc: esc(c.city ?? '—'),
       score: siteScore(byCustomer.get(String(c.id)) ?? []),
-      urgent: 0,
+      urgent: (anomalies ?? []).filter((a) => a.severity === 'high' && ownerOf(a.equipmentId) === String(c.id)).length,
       built: null,
     })),
   };
