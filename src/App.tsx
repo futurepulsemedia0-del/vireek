@@ -1013,6 +1013,7 @@ function AppRoutes() {
         <Route path="/staff/enterprise-risks" element={<StaffRoute><StaffEnterpriseRisksPage /></StaffRoute>} />
         <Route path="/staff/contracts" element={<StaffRoute><StaffContractsPage /></StaffRoute>} />
         <Route path="/staff/change-calendar" element={<StaffRoute><StaffChangeCalendarPage /></StaffRoute>} />
+        <Route path="/dashboard/design-system" element={<StaffRoute><DesignSystemDocsPage /></StaffRoute>} />
         <Route path="/staff/offboarding" element={<StaffRoute><StaffOffboardingPage /></StaffRoute>} />
         <Route path="/staff/coi" element={<StaffRoute><StaffCoiPage /></StaffRoute>} />
         <Route path="/staff/incident-comms" element={<StaffRoute><StaffIncidentCommsPage /></StaffRoute>} />
