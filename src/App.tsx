@@ -120,6 +120,7 @@ const AgentCallersPage = lazy(() => import('@/pages/AgentCallersPage').then((m) 
 const CallMaskingPage = lazy(() => import('@/pages/CallMaskingPage').then((m) => ({ default: m.CallMaskingPage })));
 const PowerDialerPage = lazy(() => import('@/pages/PowerDialerPage').then((m) => ({ default: m.PowerDialerPage })));
 const SpeedToLeadPage = lazy(() => import('@/pages/SpeedToLeadPage').then((m) => ({ default: m.SpeedToLeadPage })));
+const LeadPipelinePage = lazy(() => import('@/pages/LeadPipelinePage').then((m) => ({ default: m.LeadPipelinePage })));
 const NeighborhoodRevenuePage = lazy(() => import('@/pages/NeighborhoodRevenuePage').then((m) => ({ default: m.NeighborhoodRevenuePage })));
 const JobsPage = lazy(() => import('@/pages/JobsPage').then((m) => ({ default: m.JobsPage })));
 const JobDetailPage = lazy(() => import('@/pages/JobDetailPage').then((m) => ({ default: m.JobDetailPage })));
@@ -2949,6 +2950,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/pipeline" element={<ProtectedRoute><LeadPipelinePage /></ProtectedRoute>} />
         <Route
           path="/dashboard/leads/:id"
           element={
