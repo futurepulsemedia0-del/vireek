@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { useJobsText } from '@/components/jobs/useJobsText';
+import { isSnoozed, useMinuteTick } from '@/lib/notificationSnooze';
+import { DayHeading, onRowKey } from '@/components/notifications/listHelpers';
 import { useNavigate } from 'react-router-dom';
 import { Bell, PhoneCall, Gauge, Lightbulb, Wrench, Info, CheckCheck, Trash2, AlertCircle, RotateCw, ShieldAlert, Eye, AtSign, MessageSquare } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardNav';
@@ -15,6 +18,11 @@ const TYPE_ICON: Record<NotificationRow['type'], typeof Bell> = {
   job_update: Wrench,
   quote_viewed: Eye,
   system: Info,
+  new_lead: Info,
+  missed_call: PhoneCall,
+  warranty_alert: ShieldAlert,
+  comment_mention: AtSign,
+  comment_reply: MessageSquare,
 };
 
 const TYPE_COLOR: Record<NotificationRow['type'], string> = {
@@ -24,6 +32,11 @@ const TYPE_COLOR: Record<NotificationRow['type'], string> = {
   job_update: 'bg-accent/10 text-accent',
   quote_viewed: 'bg-success-subtle text-success',
   system: 'bg-bg-tertiary text-text-secondary',
+  new_lead: 'bg-accent/10 text-accent',
+  missed_call: 'bg-warning-subtle text-warning',
+  warranty_alert: 'bg-warning-subtle text-warning',
+  comment_mention: 'bg-accent/10 text-accent',
+  comment_reply: 'bg-accent/10 text-accent',
 };
 
 const TYPE_LABEL: Record<NotificationRow['type'], string> = {
@@ -33,6 +46,11 @@ const TYPE_LABEL: Record<NotificationRow['type'], string> = {
   job_update: 'Job update',
   quote_viewed: 'Estimate activity',
   system: 'System',
+  new_lead: 'New lead',
+  missed_call: 'Missed call',
+  warranty_alert: 'Warranty alert',
+  comment_mention: 'Mention',
+  comment_reply: 'Thread reply',
 };
 
 const PAGE_SIZE = 30;
@@ -42,6 +60,7 @@ export function NotificationsPage() {
   const navigate = useNavigate();
   const { profile, isOwner, teamMember } = useAuth();
   const { toast } = useToast();
+  const { tr, dir } = useJobsText();
   const accountOwnerId = isOwner ? profile?.id : teamMember?.account_owner_id;
 
   const [items, setItems] = useState<NotificationRow[]>([]);
@@ -147,24 +166,36 @@ export function NotificationsPage() {
     if (error) toast('Could not delete that notification.', 'error');
   };
 
+  const snooze = async (n: NotificationRow) => {
+    const until = new Date(Date.now() + 3_600_000).toISOString();
+    const { data, error } = await supabase.from('notifications').update({ snoozed_until: until }).eq('id', n.id).select('id');
+    if (error || !data?.length) toast(tr('Could not snooze that notification.'), 'error');
+    else setItems((prev) => prev.map((x) => (x.id === n.id ? { ...x, snoozed_until: until } : x)));
+  };
+
+  const tick = useMinuteTick();
   const visibleItems = useMemo(() => {
     return items
+      .filter((n) => !isSnoozed(n))
       .filter((n) => (readFilter === 'unread' ? !n.is_read : true))
       .filter((n) => (typeFilter === 'all' ? true : n.type === typeFilter));
-  }, [items, readFilter, typeFilter]);
+    // `tick` re-evaluates expired snoozes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, readFilter, typeFilter, tick]);
 
-  const unreadCount = items.filter((n) => !n.is_read).length;
+  const unreadCount = items.filter((n) => !n.is_read && !isSnoozed(n)).length;
 
   return (
     <DashboardLayout activeLabel="Notifications">
+      <div dir={dir}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
             <Bell size={24} />
           </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-text-primary md:text-3xl">Notifications</h1>
-            <p className="mt-1 text-sm text-text-secondary">Everything Vireek has flagged for your account.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-text-primary md:text-3xl">{tr('Notifications')}</h1>
+            <p className="mt-1 text-sm text-text-secondary">{tr('Everything Vireek has flagged for your account.')}</p>
           </div>
         </div>
         <button
@@ -174,7 +205,7 @@ export function NotificationsPage() {
           className="focus-ring flex items-center gap-1.5 rounded-xl border border-border bg-bg-secondary px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-tertiary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <CheckCheck size={15} />
-          Mark all as read
+          {tr('Mark all as read')}
         </button>
       </div>
 
@@ -189,7 +220,7 @@ export function NotificationsPage() {
                 readFilter === f ? 'bg-bg-secondary text-text-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
-              {f === 'all' ? 'All' : `Unread (${unreadCount})`}
+              {f === 'all' ? tr('All') : `${tr('Unread')} (${unreadCount})`}
             </button>
           ))}
         </div>
@@ -198,10 +229,10 @@ export function NotificationsPage() {
           onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
           className="focus-ring rounded-lg border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary"
         >
-          <option value="all">All types</option>
+          <option value="all">{tr('All types')}</option>
           {(Object.keys(TYPE_LABEL) as NotificationRow['type'][]).map((t) => (
             <option key={t} value={t}>
-              {TYPE_LABEL[t]}
+              {tr(TYPE_LABEL[t])}
             </option>
           ))}
         </select>
@@ -223,14 +254,14 @@ export function NotificationsPage() {
         ) : loadError ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <AlertCircle size={24} className="text-danger" />
-            <p className="text-sm text-text-secondary">Couldn't load notifications.</p>
+            <p className="text-sm text-text-secondary">{tr("Couldn't load notifications.")}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
               className="focus-ring flex items-center gap-1.5 rounded-xl border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-bg-tertiary"
             >
               <RotateCw size={14} />
-              Retry
+              {tr('Retry')}
             </button>
           </div>
         ) : visibleItems.length === 0 ? (
@@ -239,22 +270,24 @@ export function NotificationsPage() {
               <Bell size={22} />
             </span>
             <h3 className="mt-4 text-base font-semibold text-text-primary">
-              {readFilter === 'unread' || typeFilter !== 'all' ? 'No matching notifications' : 'No notifications yet'}
+              {readFilter === 'unread' || typeFilter !== 'all' ? tr('No matching notifications') : tr('No notifications yet')}
             </h3>
             <p className="mt-1.5 max-w-sm text-sm text-text-secondary">
-              You'll see emergency calls, usage alerts, AI insights, and job updates here as they happen.
+              {tr("You'll see emergency calls, usage alerts, AI insights, and job updates here as they happen.")}
             </p>
           </div>
         ) : (
-          visibleItems.map((n) => {
+          visibleItems.map((n, index) => {
             const Icon = TYPE_ICON[n.type] ?? Info;
             return (
+              <Fragment key={n.id}>
+              <DayHeading current={n.created_at} previous={visibleItems[index - 1]?.created_at} />
               <div
-                key={n.id}
+                data-notification
                 role="button"
                 tabIndex={0}
                 onClick={() => handleClick(n)}
-                onKeyDown={(e) => e.key === 'Enter' && handleClick(n)}
+                onKeyDown={(e) => onRowKey(e, () => void handleClick(n))}
                 className={`group flex w-full items-start gap-3 border-b border-border/60 px-5 py-4 text-left transition-colors last:border-0 hover:bg-bg-tertiary ${
                   !n.is_read ? 'bg-accent/5' : ''
                 }`}
@@ -272,16 +305,29 @@ export function NotificationsPage() {
                   </span>
                   <span className="mt-0.5 block text-sm text-text-secondary">{n.message}</span>
                 </span>
+                {n.type !== 'emergency_call' && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void snooze(n);
+                    }}
+                    className="focus-ring shrink-0 rounded-lg px-2 py-1 text-xs text-text-secondary hover:bg-bg-secondary"
+                  >
+                    {tr('Snooze 1 hour')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={(e) => deleteOne(n, e)}
                   aria-label="Delete notification"
                   title="Delete"
-                  className="focus-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-secondary opacity-0 transition-opacity hover:bg-bg-secondary hover:text-danger group-hover:opacity-100"
+                  className="focus-ring flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-text-secondary opacity-0 transition-opacity hover:bg-bg-secondary hover:text-danger group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   <Trash2 size={14} />
                 </button>
               </div>
+              </Fragment>
             );
           })
         )}
@@ -295,10 +341,11 @@ export function NotificationsPage() {
             disabled={loadingMore}
             className="focus-ring rounded-xl border border-border bg-bg-secondary px-5 py-2.5 text-sm font-medium text-text-primary hover:bg-bg-tertiary disabled:opacity-60"
           >
-            {loadingMore ? 'Loading…' : 'Load more'}
+            {tr(loadingMore ? 'Loading…' : 'Load more')}
           </button>
         </div>
       )}
+      </div>
     </DashboardLayout>
   );
 }
