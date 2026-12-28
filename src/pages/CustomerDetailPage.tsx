@@ -35,10 +35,11 @@ import { HomeHealthCard } from '@/components/customers/HomeHealthCard';
 import { CustomerLifecycleCard } from '@/components/customers/CustomerLifecycleCard';
 import { PropertyVisionCard } from '@/components/customers/PropertyVisionCard';
 import { CustomerDocumentsCard } from '@/components/customers/CustomerDocumentsCard';
-import { CustomerTimeline } from '@/components/customers/CustomerTimeline';
 import { CustomerLanguageControl } from '@/components/customers/CustomerLanguageSelect';
 import { CustomerIdentityPanel } from '@/components/customers/CustomerIdentityPanel';
 import { CustomerContactsPanel } from '@/components/customers/CustomerContactsPanel';
+import { SitePassport } from '@/components/customers/SitePassport';
+import { CustomerRelationshipMap } from '@/components/customers/CustomerRelationshipMap';
 import { CustomerBrief } from '@/components/customers/brief/CustomerBrief';
 import { CustomerTabs } from '@/components/customers/brief/CustomerTabs';
 import type { CustomerTab } from '@/components/customers/brief/briefModel';
@@ -425,11 +426,18 @@ export function CustomerDetailPage() {
         </div>
 
         <CustomerTabs value={tab} onChange={setTab} />
-        {tab === 'overview' && id && <CustomerBrief customerId={id} phone={customer.phone} />}
+        {tab === 'overview' && id && <CustomerBrief customerId={id} phone={customer.phone} email={customer.email} />}
         {tab === 'relationships' && (<>
         {/* Knowledge graph */}
         <div className="mb-6">
           <h2 className="mb-3 text-sm font-semibold text-text-primary">Knowledge graph</h2>
+          <CustomerRelationshipMap
+            customer={{ id: customer.id, name: customer.name }}
+            equipment={graphData.graphEquipment}
+            jobs={graphData.graphJobs}
+            calls={graphData.graphCalls}
+            links={graphData.graphLinks}
+          />
           <CustomerKnowledgeGraph
             customer={{ id: customer.id, name: customer.name }}
             equipment={graphData.graphEquipment}
@@ -441,6 +449,7 @@ export function CustomerDetailPage() {
 
         </>)}
         {tab === 'property' && (<>
+        {id && <SitePassport customerId={id} />}
         {id && <HomeHealthCard customerId={id} />}
         {id && <CustomerLifecycleCard customerId={id} />}
         {id && <PropertyVisionCard customerId={id} />}
@@ -558,7 +567,6 @@ export function CustomerDetailPage() {
         </div>
         </>)}
         {tab === 'overview' && (<>
-        {id && <CustomerTimeline customerId={id} phone={customer.phone} email={customer.email} />}
         </>)}
         {tab === 'property' && (<>
         {/* Jobs + Calls timelines */}
