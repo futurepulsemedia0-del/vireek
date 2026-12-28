@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { SkeletonCardList, SkeletonStatGrid, SkeletonTable } from '@/components/Skeleton';
 import { formatEnrollmentStatus, getCampaignTypeConfig, type EnrollmentStatus } from '@/lib/marketing';
+import { AudiencePrecheck } from '@/components/marketing/AudiencePrecheck';
 import {
   ATTRIBUTION_WINDOW_DAYS,
   attributeRevenue,
@@ -369,6 +370,7 @@ export function CampaignDetailPage() {
 
     return (
       <div className="space-y-8">
+        <AudiencePrecheck campaignId={campaign.id} />
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
