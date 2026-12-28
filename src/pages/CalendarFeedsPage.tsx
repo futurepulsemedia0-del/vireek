@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Check, Copy, Eye, EyeOff, Link2, Pause, Play, RefreshCw, TriangleAlert as AlertTriangle } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EmptyState, EmptyStateError } from '@/components/EmptyState';
@@ -198,6 +199,7 @@ export function CalendarFeedsPage() {
   return (
     <DashboardLayout activeLabel={PAGE}>
       <div className="mx-auto w-full max-w-3xl space-y-5">
+        <DispatchTabs />
         <header>
           <h1 className="flex items-center gap-2 text-xl font-semibold text-text-primary">
             <CalendarDays size={22} className="text-accent" /> Calendar feeds
