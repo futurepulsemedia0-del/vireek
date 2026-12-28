@@ -54,6 +54,7 @@ import {
   deleteVendorBill,
   markVendorBillPaid,
 } from '@/lib/jobCosting';
+import { ProfitWaterfall } from '@/components/reports/ProfitWaterfall';
 import { supabase } from '@/lib/supabase';
 import { FleetJobCostCard } from '@/components/fleet/FleetJobCostCard';
 import { useDateRange } from '@/hooks/useDateRange';
@@ -818,7 +819,7 @@ export function ProfitabilityPage() {
           </p>
         )}
       </div>
-
+      {!loading && <ProfitWaterfall rows={windowRows} />}
       {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {loading ? (
