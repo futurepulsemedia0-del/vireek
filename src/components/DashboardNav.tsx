@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
 import { PageNavBar } from '@/components/nav/PageNavBar';
+import { ReportsHubNav } from '@/components/reports/ReportsHubNav';
 import { useFeatureFlags } from '@/hooks/useFeatureFlag';
 import {
   CircleDollarSign, Sparkles, UserCog, Bug } from 'lucide-react';
@@ -1002,6 +1003,7 @@ function DashboardChrome({
                 </div>
                 <div key={i18n.language} className="contents">
                   <LoaderInsetProvider>
+                    <ReportsHubNav />
                     <RouteAccessGuard items={ALL_NAV_ITEMS}>{children}</RouteAccessGuard>
                   </LoaderInsetProvider>
                 </div>
