@@ -29,6 +29,8 @@ import { JobSummaryPanel } from '@/components/jobs/JobSummaryPanel';
 import { useRealtimeSubscription } from '@/lib/realtime';
 import type { RealtimeStatus } from '@/lib/realtime';
 import type { Job } from '@/lib/supabase';
+import { JobFactsBar } from '@/components/jobs/JobFactsBar';
+import { InlineServiceEdit } from '@/components/jobs/InlineServiceEdit';
 import { CommentsPanel } from '@/components/comments/CommentsPanel';
 import { createInvoiceFromQuote } from '@/lib/invoices';
 import { isQualityGateError, parseQualityGateError } from '@/lib/jobQualityGate';
@@ -488,6 +490,7 @@ export function JobDetailPage() {
           <div className="min-w-0">
             <h1 className="break-words text-2xl font-bold text-text-primary">{j.customer_name}</h1>
             {subtitle && <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>}
+            {access.canEdit && ownerId && <InlineServiceEdit key={j.id} jobId={j.id} ownerId={ownerId} value={j.service_type} onSaved={() => void syncJob()} />}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
           <Link
@@ -505,6 +508,8 @@ export function JobDetailPage() {
           </div>
         </div>
       </div>
+
+      <JobFactsBar job={j} canSeeBilling={access.canSeeBilling} />
 
       <JobStatusTimeline
         job={j}
