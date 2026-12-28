@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { useTheme } from '@/contexts/ThemeContext';
-import { runScan } from '@/lib/revenueProtection';
+import { fetchCases, runScan, startRecovery } from '@/lib/revenueProtection';
 import { EMPTY_DATA, loadWarRoom, type WarRoomData } from '@/lib/warRoom/data';
 import { mountWarRoom } from '@/lib/warRoom/engine';
 
