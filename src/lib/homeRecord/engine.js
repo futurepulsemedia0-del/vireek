@@ -159,7 +159,7 @@ function vCapital(){const T=t();
 function vMaint(){const T=t();
  const rows=M.eq.map(e=>`<tr><th scope="row">${e.name}</th><td>${e.last?date(Date.parse(e.last)):'—'}</td><td>${e.last?date(Date.parse(e.last)+e.interval*30.44*864e5):'—'}</td></tr>`).join('');
  return `<section class="card"><h2>${T.pm}</h2><p class="note">${T.pmNote}</p><div class="wrap"><table><thead><tr><th></th><th>${T.last}</th><th>${T.next}</th></tr></thead><tbody>${rows}</tbody></table></div>
- <button class="btn p" data-a="pm">${T.pmAct}</button> <span class="note" role="status">${S.done.pm?T.pmDone:''}</span>${disc()}</section>`}
+ ${disc()}</section>`}
 function vTelemetry(){const T=t();return `<section class="card"><h2>${T.tel}</h2><p class="note">${T.noSensor}</p><p class="cap">${T.consent}</p></section>`}
 function vPassport(){const T=t(),keys=Object.keys(S.share),any=keys.some(k=>S.share[k]);
  const sw=keys.map(k=>`<label class="sw"><span>${T.share[k]} ${S.share[k]?'':`<span class="chip">${T.masked}</span>`}</span><input type="checkbox" data-k="${k}" ${S.share[k]?'checked':''}></label>`).join('');
