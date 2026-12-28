@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
     const nowIso = new Date().toISOString();
     const { data: due, error: dueError } = await admin
       .from("marketing_campaign_enrollments")
-      .select("id, campaign_id, user_id, customer_id, lead_id, contact_email, contact_phone, current_step")
+      .select("id, campaign_id, user_id, customer_id, lead_id, contact_email, contact_phone, current_step, unsubscribe_token")
       .eq("status", "active")
       .lte("next_send_at", nowIso)
       .in("campaign_id", liveIds)
@@ -85,7 +85,17 @@ Deno.serve(async (req: Request) => {
       let sendResult: { ok: boolean; error?: string } | { ok: true; sid: string } | { ok: false; reason: string; detail?: string };
 
       if (step.channel === "email" && enrollment.contact_email) {
-        sendResult = await sendEmail(enrollment.contact_email, fillTemplate(step.subject ?? "", vars), `<p>${body}</p>`, body);
+          : await sendEmail(
+              enrollment.contact_email,
+              fillTemplate(step.subject ?? "", vars),
+              `<p>${body}</p><p><a href="${Deno.env.get("SUPABASE_URL")}/functions/v1/email-unsubscribe?t=${enrollment.unsubscribe_token}">Unsubscribe</a></p>`,
+              `${body}\n\nUnsubscribe: ${Deno.env.get("SUPABASE_URL")}/functions/v1/email-unsubscribe?t=${enrollment.unsubscribe_token}`,
+              undefined,
+              {
+                "List-Unsubscribe": `<${Deno.env.get("SUPABASE_URL")}/functions/v1/email-unsubscribe?t=${enrollment.unsubscribe_token}>`,
+                "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+              },
+            );
       } else if (step.channel === "sms" && enrollment.contact_phone) {
         sendResult = await sendCompliantSms(admin, enrollment.user_id, enrollment.contact_phone, body, {
   purpose: "marketing",
