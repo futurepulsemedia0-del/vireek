@@ -260,6 +260,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Dispatch Board', href: '/dashboard/dispatch', icon: Route },
   { label: 'Dispatch Rules', href: '/dashboard/assignment-rules', icon: SlidersHorizontal, requiresPermission: 'can_manage_team' },
   { label: 'Context Engine', href: '/dashboard/context-engine', icon: Radar },
+  { label: 'Labs Console', href: '/dashboard/settings/labs', icon: FlaskConical },
   { label: 'Advanced Routing', href: '/dashboard/routing', icon: Navigation },
   { label: 'Service Areas', href: '/dashboard/service-areas', icon: MapPinned, requiresPermission: 'can_view_all_jobs' },
   { label: 'On-Call Rotation', href: '/dashboard/on-call', icon: AlarmClock },
