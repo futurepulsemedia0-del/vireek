@@ -56,7 +56,7 @@ import {
   UserCheck, UserCog, UserMinus, UserPlus, UserRound, UserRoundCheck, UserRoundPlus, UserRoundSearch,
   UserSearch, Users, UsersRound, Vault, VenetianMask, Vibrate, Video, View,
   Voicemail, Volume2, Vote, Wallet, Wallet2, WalletCards, Warehouse, Waves,
-  Waypoints, Webhook, Workflow, Wrench, XOctagon, Zap, ZapOff, SquareMousePointer,
+  Waypoints, Webhook, Workflow, Wrench, XOctagon, Zap, ZapOff, SquareMousePointer,  PanelsTopLeft,
 } from 'lucide-react';
 
 /**
