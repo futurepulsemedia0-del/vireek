@@ -51,6 +51,21 @@ const TOUR_ENDED_PROPS = {
 };
 
 export const EVENT_REGISTRY = {
+  dq_primary_action_completed: ev('product', 'Data quality: a single-record fix succeeded.', { issue_kind: str('Fix type') }),
+  dq_primary_action_failed: ev('product', 'Data quality: a single-record fix failed.', { issue_kind: str('Fix type') }),
+  dq_bulk_action_completed: ev('product', 'Data quality: a bulk fix finished.', { item_count: num('Fixes applied') }),
+  dq_retry_clicked: ev('product', 'Data quality: a failed section is retried.', { section: str('Tab id') }),
+  dq_record_opened: ev('product', 'Data quality: a record is opened from the inbox.', { record_kind: str('Check kind') }),
+  dq_bulk_action_undone: ev('product', 'Data quality: a bulk fix was undone.', { item_count: num('Fixes restored') }),
+  dq_export_started: ev('product', 'Data quality: CSV export started.', { format: str('File format') }),
+  dq_export_completed: ev('product', 'Data quality: CSV export finished.', { format: str('File format'), row_count: num('Rows exported') }),
+  dq_anomaly_viewed: ev('product', 'Data quality: a flagged anomaly was shown.', { kind: str('Anomaly kind') }),
+  dq_anomaly_dismissed: ev('product', 'Data quality: an anomaly was dismissed.', { kind: str('Anomaly kind') }),
+  dq_sync_retry_clicked: ev('product', 'Data quality: a sync is started manually.', { source_id: str('Provider'), status_before: str('Connection status') }),
+  dq_viewed: ev('product', 'Data quality page: a tab is shown.', { tab: str('Tab id') }),
+  dq_lineage_opened: ev('product', 'Data quality: "Trust this number" is opened.', { metric_id: str('Score dimension id') }),
+  dq_primary_action_started: ev('product', 'Data quality: a single-record fix is started.', { issue_kind: str('Fix type') }),
+  dq_bulk_action_started: ev('product', 'Data quality: a bulk fix is started.', { item_count: num('Number of fixes') }),
   // ---- Navigation -------------------------------------------------------------------------------------------
   page_view: ev('analytics', 'Route change. Sent by trackPageview(): wallboard and /audit paths are never sent, only utm_* query parameters are kept, no hash.', {
     page_path: str('Pathname plus utm_* query only; email/JWT segments redacted'),
