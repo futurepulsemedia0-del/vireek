@@ -25,6 +25,7 @@ export const OUTCOME_LABELS: Record<CapacityOutcome, string> = {
   at_capacity: 'Blocked — at capacity',
   no_technician_available: 'No technician available',
   not_found: 'Not found',
+  blocked_time_off: 'Blocked, technician unavailable',
 };
 
 /** Toast copy for an assignment attempt's result — same message whichever page triggered it. */
