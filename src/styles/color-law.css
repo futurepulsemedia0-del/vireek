@@ -115,7 +115,11 @@ html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-co
   --selection-bg: 74 73 68;
   --selection-fg: 255 255 255;
 }
-
+/* Dark theme: the primary fill is near-white, so its text must be near-black. */
+html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) {
+  --on-accent: 20 20 19;
+  --on-cta: 20 20 19;
+}
 /* 3. Dashboards carry their own token copies: override them with the same values */
 html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation) {
   --bg-primary: 250 249 245;
