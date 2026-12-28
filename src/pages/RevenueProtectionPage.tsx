@@ -7,6 +7,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { fetchCases, runScan, startRecovery } from '@/lib/revenueProtection';
 import { EMPTY_DATA, loadWarRoom, type WarRoomData } from '@/lib/warRoom/data';
 import { mountWarRoom } from '@/lib/warRoom/engine';
+import { closePriceTest } from '@/lib/warRoom/priceTests';
+import { PriceTestForm } from '@/components/PriceTestForm';
 
 const ACTION_ROUTES: Record<string, string> = {
   calls: '/dashboard/calls',
@@ -22,20 +24,36 @@ export function RevenueProtectionPage() {
   const { toggleTheme } = useTheme();
   const host = useRef<HTMLDivElement>(null);
   const [data, setData] = useState<WarRoomData>(EMPTY_DATA);
-  const [status, setStatus] = useState<'ok' | 'loading' | 'error' | 'offline'>('loading');
+  const [status, setStatus] = useState<'ok' | 'loading' | 'error' | 'offline' | 'stale' | 'timeout'>('loading');
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
       await runScan(false).catch(() => undefined); // stale cases are still worth showing
-      setData(await loadWarRoom());
+      let timer: number | undefined;
+      const limit = new Promise<never>((_, reject) => {
+        timer = window.setTimeout(() => reject(new Error('timeout')), 10_000);
+      });
+      try {
+        setData(await Promise.race([loadWarRoom(), limit]));
+      } finally {
+        window.clearTimeout(timer);
+      }
       setStatus('ok');
-    } catch {
-      setStatus(navigator.onLine ? 'error' : 'offline');
+    } catch (error) {
+      const timedOut = error instanceof Error && error.message === 'timeout';
+      setStatus(!navigator.onLine ? 'offline' : timedOut ? 'timeout' : 'error');
     }
   }, []);
 
   useEffect(() => void load(), [load]);
+
+  // Data older than 15 minutes is flagged as stale.
+  useEffect(() => {
+    if (status !== 'ok') return;
+    const timer = window.setTimeout(() => setStatus('stale'), 15 * 60_000);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   useEffect(() => {
     const el = host.current;
@@ -52,7 +70,23 @@ export function RevenueProtectionPage() {
     mountWarRoom(node.attachShadow({ mode: 'open' }), data, {
       status,
       lang: i18n.language?.startsWith('fa') ? 'fa' : 'en',
-      onAction: (id) => navigate(ACTION_ROUTES[id]),
+      onTest: (id, result) => void closePriceTest(id, result).then(load, () => setStatus('error')),
+      onAction: async (id) => {
+        const type = id === 'quotes' ? 'quote_not_followed_up' : id === 'unbilled' ? 'unbilled_job' : null;
+        if (type) {
+          try {
+            const { active } = await fetchCases();
+            const open = active.filter((c) => c.leak_type === type && c.stage === 'explained');
+            const done = await Promise.all(
+              open.map((c) => startRecovery(c.id, 'other', 'Started from Revenue Protection')),
+            );
+            if (done.includes(false)) return setStatus('error');
+          } catch {
+            return setStatus('error');
+          }
+        }
+        navigate(ACTION_ROUTES[id]);
+      },
       onLang: (lang) => void i18n.changeLanguage(lang),
       onTheme: toggleTheme,
       onRetry: () => void load(),
@@ -63,6 +97,7 @@ export function RevenueProtectionPage() {
   return (
     <DashboardLayout activeLabel="Revenue Protection">
       <div ref={host} />
+      <PriceTestForm fa={document.documentElement.dir === 'rtl'} onCreated={load} />
     </DashboardLayout>
   );
 }
