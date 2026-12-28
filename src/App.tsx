@@ -123,6 +123,7 @@ const SpeedToLeadPage = lazy(() => import('@/pages/SpeedToLeadPage').then((m) =>
 const NeighborhoodRevenuePage = lazy(() => import('@/pages/NeighborhoodRevenuePage').then((m) => ({ default: m.NeighborhoodRevenuePage })));
 const JobsPage = lazy(() => import('@/pages/JobsPage').then((m) => ({ default: m.JobsPage })));
 const JobDetailPage = lazy(() => import('@/pages/JobDetailPage').then((m) => ({ default: m.JobDetailPage })));
+const JobsCloseoutQueuePage = lazy(() => import('@/pages/JobsCloseoutQueuePage').then((m) => ({ default: m.JobsCloseoutQueuePage })));
 const CalendarPage = lazy(() => import('@/pages/CalendarPage').then((m) => ({ default: m.CalendarPage })));
 const CalendarFeedsPage = lazy(() => import('@/pages/CalendarFeedsPage').then((m) => ({ default: m.CalendarFeedsPage })));
 const DirectMailPage = lazy(() => import('@/pages/DirectMailPage').then((m) => ({ default: m.DirectMailPage })));
@@ -3165,6 +3166,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <JobsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/jobs-closeout"
+          element={
+            <ProtectedRoute>
+              <JobsCloseoutQueuePage />
             </ProtectedRoute>
           }
         />
