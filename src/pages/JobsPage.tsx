@@ -21,7 +21,6 @@ import {
   User as UserIcon,
   ChevronUp,
   ChevronDown,
-  GripVertical,
   Check,
   FileText,
   Calculator,
@@ -193,10 +192,12 @@ function TechnicianAvatar({ name, size = 'sm' }: { name: string; size?: 'sm' | '
 // ============================================================
 // JOB CARD (Board)
 // ============================================================
-
-function JobCard({
-  job,
-  technician,
+        )}
+        <InvoiceBadge status={job.invoice_status} />
+      </div>
+    </div>
+  );
+}
   onClick,
   onDragStart,
   onDragEnd,
@@ -961,6 +962,8 @@ export function JobsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [prefill, setPrefill] = useState<PrefillData | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('board');
+  const [insight, setInsight] = useState<JobInsight | null>(null);
+  const [marginIds, setMarginIds] = useState<Set<string> | null>(null);
   const { tr } = useJobsText();
   const [search, setSearch] = useState('');
   const [techFilter, setTechFilter] = useState<string>('all');
@@ -1125,8 +1128,8 @@ export function JobsPage() {
     if (statusFilter !== 'all') {
       result = result.filter((j) => j.job_status === statusFilter);
     }
-    return result;
-  }, [allJobs, search, techFilter, statusFilter]);
+    return result.filter((j) => matchesInsight(j, insight) && (!marginIds || marginIds.has(j.id)));
+  }, [allJobs, search, techFilter, statusFilter, insight, marginIds]);
 
   const sortedJobs = useMemo(() => {
     const result = [...filteredJobs];
@@ -1612,6 +1615,8 @@ export function JobsPage() {
           </div>
         </div>
 
+        {!dataLoading && <JobsKpiStrip jobs={allJobs} active={insight} onToggle={setInsight} marginActive={marginIds !== null} onMarginFilter={setMarginIds} />}
+
         {/* Content */}
         {dataLoading ? (
           viewMode === 'board' ? (
@@ -1672,19 +1677,11 @@ export function JobsPage() {
                 onDragOver={(e) => handleDragOver(e, stage.key)}
                 onDragLeave={() => setDragOverStage(null)}
                 onDrop={(e) => handleDrop(e, stage.key)}
-                className={`rounded-xl border-t-4 ${stage.borderColor} border-x border-b border-border bg-bg-secondary p-4 transition-colors ${
+                className={`rounded-xl bg-bg-tertiary p-2 transition-colors ${
                   dragOverStage === stage.key ? 'ring-2 ring-accent/40' : ''
                 }`}
               >
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${stage.dotColor}`} />
-                    <h2 className="text-sm font-semibold text-text-primary">{stage.label}</h2>
-                  </div>
-                  <span className="rounded-full bg-bg-tertiary px-2 py-0.5 text-xs font-medium text-text-secondary">
-                    {jobsByStatus[stage.key].length}
-                  </span>
-                </div>
+                <BoardColumnHeader status={stage.key} label={stage.label} count={jobsByStatus[stage.key].length} />
                 <div className="space-y-2.5 min-h-[100px]">
                   {jobsByStatus[stage.key].map((job) => (
                     <JobCard
@@ -1711,13 +1708,7 @@ export function JobsPage() {
           <div className="space-y-4 lg:hidden">
             {BOARD_STAGES.map((stage) => (
               <div key={stage.key} className="rounded-xl border border-border bg-bg-secondary p-4">
-                <div className="mb-3 flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${stage.dotColor}`} />
-                  <h2 className="text-sm font-semibold text-text-primary">{stage.label}</h2>
-                  <span className="ml-auto rounded-full bg-bg-tertiary px-2 py-0.5 text-xs font-medium text-text-secondary">
-                    {jobsByStatus[stage.key].length}
-                  </span>
-                </div>
+                <BoardColumnHeader status={stage.key} label={stage.label} count={jobsByStatus[stage.key].length} />
                 <div className="space-y-2.5">
                   {jobsByStatus[stage.key].map((job) => (
                     <JobCard
@@ -1795,6 +1786,7 @@ export function JobsPage() {
                       <td className="px-4 py-3 text-sm font-medium text-text-primary whitespace-nowrap">
                         <span className="flex items-center gap-1.5">
                           {job.customer_name}
+                          <JobListFlags job={job} />
                           {job.is_rework && (
                             <span title="Repeat visit — same customer/service type as an earlier job">
                               <RotateCcw size={12} className="text-warning" />
