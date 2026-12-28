@@ -5,6 +5,7 @@ import { SupportHostGate } from '@/components/support-host/SupportHostGate';
 import { TrustHostGate } from '@/components/TrustHostGate';
 import { IntegrationsHostGate } from '@/components/IntegrationsHostGate';
 import { CareersHostGate } from '@/components/CareersHostGate';
+import { MarketplaceHostGate } from '@/components/MarketplaceHostGate';
 import { AcademyHostGate } from '@/components/AcademyHostGate';
 import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
@@ -5555,6 +5556,7 @@ function App() {
       <CustomDomainGate>
         <PdfBrandSync />
         <TrustHostGate>
+           <MarketplaceHostGate>
            <CareersHostGate>
           <PartnersHostGate>
             <SandboxHostGate><SitesHostGate><AppRoutes /></SitesHostGate></SandboxHostGate>
