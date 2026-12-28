@@ -17,7 +17,7 @@ const NEVER = /$^/;
 
 export const HUBS: HubDef[] = [
   // ── Answer ────────────────────────────────────────────────────────────────
-  { id: 'answer-calls', pillar: 'answer', label: 'Calls & inbox', test: /^(live calls|wallboard|call history|call queue|live copilot|csr phone desk|inbox|voicemails|team chat)/i },
+  { id: 'answer-calls', pillar: 'answer', label: 'Calls & inbox', test: /^(live calls|live ops|wallboard|call history|call queue|live copilot|csr phone desk|inbox|voicemails|team chat)/i },
   { id: 'answer-leads', pillar: 'answer', label: 'Leads & outreach', test: /lead|outbound|dialer|voicemail drops|agent callers|widget|call tracking/i },
   { id: 'answer-phone', pillar: 'answer', label: 'Phone system', test: /phone|number|voice platform|blocklist|routing|call flows|call masking|notification/i },
   { id: 'answer-insights', pillar: 'answer', label: 'Insights', test: /quality|leak|command center|insights|ask vireek|intelligence|call qa/i },
