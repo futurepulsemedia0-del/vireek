@@ -33,7 +33,7 @@ function render(){
  $("h_jobs").textContent=t.jobs;$("t_jobsd").textContent=t.jobsd;$("h_exp").textContent=t.exps;$("t_expd").textContent=t.expsd;$("h_c2c").textContent=t.c2c;$("t_c2cd").textContent=t.c2cd;$("t_bound").textContent=t.bound;
  $("bLang").textContent=S.lang==="fa"?"EN":"FA";$("bTheme").textContent=S.lang==="fa"?"تم":"Theme";$("q").placeholder=t.search;$("bCash").textContent=t.cash_btn;$("undo").textContent=t.undo;orb();
  const tot=model.total(S.loc);$("total").textContent=fmt(tot.all);
- $("split").innerHTML=`<span class="tag m">${t.measured}</span> ${fmt(tot.M)} &nbsp; <span class="tag e">${t.estimated}</span> ${fmt(tot.E)}`;
+ $("split").innerHTML=`<span class="tag m">${t.measured}</span> <bdi>${fmt(tot.M)}</bdi> &nbsp; <span class="tag e">${t.estimated}</span> <bdi>${fmt(tot.E)}</bdi>`;
  const ranked=DATA.leaks.slice().sort((a,b)=>(model.leakAmt(b,S.loc)*(b.kind==="M"?1.2:.8))-(model.leakAmt(a,S.loc)*(a.kind==="M"?1.2:.8))).slice(0,3);
  $("top3").innerHTML=ranked.map((l,i)=>`<p style="margin:8px 0;display:flex;justify-content:space-between"><span>${nf(i+1)}. ${t.name[l.id]}</span><b class="num">${fmt(model.leakAmt(l,S.loc))}</b></p>`).join("");
  const mx=Math.max(...DATA.leaks.map(l=>model.leakAmt(l,S.loc)))||1;
