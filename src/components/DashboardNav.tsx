@@ -595,6 +595,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Navigation Center', href: '/dashboard/navigation', icon: LayoutGrid },
   { label: 'Chat Widget', href: '/dashboard/settings/chat-widget', icon: MessageCircle, requiresPermission: 'can_edit_business_profile' },
   { label: 'Website Widgets', href: '/dashboard/settings/website-widgets', icon: Globe, requiresPermission: 'can_edit_business_profile' },
+  { label: 'Widget Studio', href: '/dashboard/settings/widget-studio', icon: Globe, requiresPermission: 'can_edit_business_profile' },
   { label: 'Trust Badge', href: '/dashboard/settings/trust-badge', icon: Globe, requiresPermission: 'can_edit_business_profile' },
   { label: 'Call Tracking', href: '/dashboard/settings/call-tracking', icon: PhoneCall, requiresPermission: 'can_edit_business_profile' },
   { label: 'What’s New', href: '/dashboard/whats-new', icon: FileClock },
