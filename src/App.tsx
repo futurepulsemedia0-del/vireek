@@ -288,6 +288,7 @@ const DocumentsPage = lazy(() => import('@/pages/DocumentsPage').then((m) => ({ 
 const GalleryPage = lazy(() => import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })));
 const CallbackRootCausePage = lazy(() => import('@/pages/CallbackRootCausePage').then((m) => ({ default: m.CallbackRootCausePage })));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const ReportsMetricsPage = lazy(() => import('@/pages/ReportsMetricsPage').then((m) => ({ default: m.ReportsMetricsPage })));
 const ReportsLibraryPage = lazy(() => import('@/pages/ReportsLibraryPage').then((m) => ({ default: m.ReportsLibraryPage })));
 const DataPlatformPage = lazy(() => import('@/pages/DataPlatformPage').then((m) => ({ default: m.DataPlatformPage })));
 const BiConnectorsPage = lazy(() => import('@/pages/BiConnectorsPage').then((m) => ({ default: m.BiConnectorsPage })));
@@ -1605,6 +1606,7 @@ function AppRoutes() {
   }
 />
 <Route path="/dashboard/xero" element={<XeroSyncPage />} />
+<Route path="/dashboard/reports/metrics" element={<ProtectedRoute><ReportsMetricsPage /></ProtectedRoute>} />
 <Route path="/dashboard/reports/builder" element={<ProtectedRoute><ReportsPage /></ProtectedRoute>} />
 <Route path="/dashboard/money-front" element={<ProtectedRoute><MoneyFrontPage /></ProtectedRoute>} />
 <Route
