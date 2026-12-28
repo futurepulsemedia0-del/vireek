@@ -14,6 +14,7 @@ import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
 import { SITES_PLANNED_HOSTNAME } from './sitesRoutes.ts';
+import { ACADEMY_HOSTNAME, decideAcademyHost, decideApexForAcademy, stripAcademyFromSitemap, type AcademyDecision } from './academyRoutes.ts';
 import { rewriteTrustUrls, stripMovedFromSitemap } from './trustRoutes.ts';
 import {
   INTEGRATIONS_HOSTNAME, decideApexForIntegrations, decideIntegrationsHost, rewriteIntegrationUrls, stripIntegrationsFromSitemap,
@@ -37,7 +38,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'academy';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -99,6 +100,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'one', hostname: ONE_HOST, noindex: true },
   // Customer payment pages (rules in ./payRoutes.ts). Payment links are marked noindex by the Worker.
   { id: 'pay', hostname: PAY_HOSTNAME, noindex: false },
+    // Public video lessons (rules in ./academyRoutes.ts).
+  { id: 'academy', hostname: ACADEMY_HOSTNAME, noindex: false },
 ];
 
 /** Exact files an infrastructure host serves. Mail clients and browsers ask for the icons. */
@@ -184,6 +187,7 @@ export type HostDecision =
   | { action: 'alias-redirect'; location: string }
   | TrustDecision
   | CareersDecision
+  | AcademyDecision
   | PayDecision;
 
 /** "/help" -> "/", "/help/x" -> "/x" (trailing slashes dropped). null for every other path. */
@@ -445,6 +449,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     // Before trust: both can claim the apex /sitemap.xml, and the Worker strips each enabled move from it.
     const careers = enabled.has('careers') && decideApexForCareers(url, isRead);
     if (careers) return careers;
+    const academy = enabled.has('academy') && decideApexForAcademy(url, isRead);
+    if (academy) return academy;
     const trust = enabled.has('trust') && decideApexForTrust(url, isRead);
     if (trust) return trust;
     const integrations = enabled.has('integrations') && decideApexForIntegrations(url, isRead);
@@ -474,6 +480,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
   if (host.id === 'legal') return decideLegalHost(url, isRead);
   if (host.id === 'support') return decideSupport(url, method);
   if (host.id === 'careers') return decideCareersHost(url, isRead, isStaticFile);
+  if (host.id === 'academy') return decideAcademyHost(url, isRead, isStaticFile);
   // The destination only exists while the trust host is live; until then this host changes nothing.
   if (host.id === 'security') return enabled.has('trust') ? decideSecurityHost(url, isRead) : { action: 'default' };
   const { pathname, search } = url;
@@ -509,7 +516,8 @@ export function rewriteHostUrls(hostname: string, text: string): string {
 /** The apex sitemap must not list URLs that now redirect. */
 export function stripApexSitemap(xml: string, enabled: ReadonlySet<OptionalHostId>): string {
   const withoutTrust = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml;
-  return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutTrust) : withoutTrust;
+  const withoutAcademy = enabled.has('academy') ? stripAcademyFromSitemap(withoutTrust) : withoutTrust;
+  return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutAcademy) : withoutAcademy;
 }
 /** Origin for links that leave the product (emails, SMS, QR, NFC, embeds). Never an enabled private host. */
 export function publicOriginFor(
