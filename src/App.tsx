@@ -556,6 +556,7 @@ const CapacityGuardPage = lazy(() => import('@/pages/CapacityGuardPage').then((m
 const CashConversionPage = lazy(() => import('@/pages/CashConversionPage').then((m) => ({ default: m.CashConversionPage })));
 const BackfillClaimPage = lazy(() => import('@/pages/BackfillClaimPage').then((m) => ({ default: m.BackfillClaimPage })));
 const StaffingForecastPage = lazy(() => import('@/pages/StaffingForecastPage').then((m) => ({ default: m.StaffingForecastPage })));
+const PlanningBoardPage = lazy(() => import('@/pages/PlanningBoardPage').then((m) => ({ default: m.PlanningBoardPage })));
 const SeasonalRevenueStabilizerPage = lazy(() => import('@/pages/SeasonalRevenueStabilizerPage').then((m) => ({ default: m.SeasonalRevenueStabilizerPage })));
 const WorkforceEquilibriumPage = lazy(() => import('@/pages/WorkforceEquilibriumPage').then((m) => ({ default: m.WorkforceEquilibriumPage })));
 const TechnicianRetentionPage = lazy(() => import('@/pages/TechnicianRetentionPage').then((m) => ({ default: m.TechnicianRetentionPage })));
@@ -5137,6 +5138,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <StaffingForecastPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/planning-board"
+          element={
+            <ProtectedRoute>
+              <PlanningBoardPage />
             </ProtectedRoute>
           }
         />
