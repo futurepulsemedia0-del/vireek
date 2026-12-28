@@ -16,6 +16,7 @@ import { buildPayCsp, renderPayHead, type PayPage } from '../src/lib/payRoutes.t
 import { CAREERS_HOSTNAME, rewriteCareersUrls, stripCareersFromSitemap } from '../src/lib/careersRoutes.ts'
 import { INTEGRATIONS_HOSTNAME, rewriteIntegrationUrls, stripIntegrationsFromSitemap } from '../src/lib/integrationRoutes.ts'
 import { SECURITY_HOSTNAME } from '../src/lib/securityRoutes.ts'
+import { MARKETPLACE_HOSTNAME, rewriteMarketplaceUrls, stripMarketplaceFromSitemap } from '../src/lib/marketplaceRoutes.ts'
 import { ACADEMY_HOSTNAME, renderAcademyHead, stripAcademyFromSitemap } from '../src/lib/academyRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
@@ -379,6 +380,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const page = await route(bodyRequest(request, assetPath), env)
       const rewrite =
         url.hostname === CAREERS_HOSTNAME ? rewriteCareersUrls
+        : url.hostname === MARKETPLACE_HOSTNAME ? rewriteMarketplaceUrls
         : url.hostname === ACADEMY_HOSTNAME ? renderAcademyHead
         : url.hostname === INTEGRATIONS_HOSTNAME ? rewriteIntegrationUrls
         : rewriteTrustUrls
@@ -388,7 +390,8 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const map = await route(bodyRequest(request, url.pathname), env)
       if (!map.ok) return map
       return rewriteBody(map, (xml) => {
-        const trimmed = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml
+        const trustFiltered = enabled.has('trust') ? stripMovedFromSitemap(xml) : xml
+        const trimmed = enabled.has('marketplace') ? stripMarketplaceFromSitemap(trustFiltered) : trustFiltered
         const withoutCareers = enabled.has('careers') ? stripCareersFromSitemap(trimmed) : trimmed
         const withoutAcademy = enabled.has('academy') ? stripAcademyFromSitemap(withoutCareers) : withoutCareers
         return enabled.has('integrations') ? stripIntegrationsFromSitemap(withoutAcademy) : withoutAcademy
