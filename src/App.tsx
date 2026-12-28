@@ -270,6 +270,7 @@ const DispatchBoardPage = lazy(() => import('@/pages/DispatchBoardPage').then((m
 const DispatchRulesPage = lazy(() => import('@/pages/DispatchRulesPage').then((m) => ({ default: m.DispatchRulesPage })));
 const DispatchRandomizationPage = lazy(() => import('@/pages/DispatchRandomizationPage').then((m) => ({ default: m.DispatchRandomizationPage })));
 const InventoryPage = lazy(() => import('@/pages/InventoryPage').then((m) => ({ default: m.InventoryPage })));
+const AssetHubPage = lazy(() => import('@/pages/AssetHubPage').then((m) => ({ default: m.AssetHubPage })));
 const InventoryCountsPage = lazy(() => import('@/pages/InventoryCountsPage').then((m) => ({ default: m.InventoryCountsPage })));
 const ToolCribPage = lazy(() => import('@/pages/ToolCribPage').then((m) => ({ default: m.ToolCribPage })));
 const BreakCompliancePage = lazy(() => import('@/pages/BreakCompliancePage').then((m) => ({ default: m.BreakCompliancePage })));
@@ -4499,6 +4500,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/asset-hub" element={<ProtectedRoute><AssetHubPage /></ProtectedRoute>} />
         <Route path="/dashboard/equipment" element={<Navigate to="/dashboard/equipment-health" replace />} />
         <Route
           path="/dashboard/equipment-health"
