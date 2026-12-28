@@ -72,7 +72,6 @@ Deno.serve(async (req: Request) => {
   if (!expectedSecret || req.headers.get("X-Webhook-Secret") !== expectedSecret) {
     return jsonResponse({ success: false, error: "Unauthorized" }, 401);
   }
-  }
 
   let payload: NotifyPayload;
   try {
