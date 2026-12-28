@@ -61,18 +61,26 @@ Deno.serve(async (req: Request) => {
         .select("email, unsubscribed_at, user_id")
         .eq("token", token)
         .maybeSingle();
-      if (!r) return json({ success: false, error: "This unsubscribe link isn't valid." }, 404);
+      if (!r) {
+        const { data: m } = await admin.from("marketing_campaign_enrollments")
+          .select("contact_email, user_id").eq("unsubscribe_token", token).maybeSingle();
+        if (!m?.contact_email) return json({ success: false, error: "This unsubscribe link isn't valid." }, 404);
+        const { data: mp } = await admin.from("profiles").select("company_name").eq("id", m.user_id).maybeSingle();
+        return json({ success: true, email_masked: mask(m.contact_email), company: mp?.company_name ?? null, already: false });
+      }
       const { data: p } = await admin.from("profiles").select("company_name").eq("id", r.user_id).maybeSingle();
       return json({ success: true, email_masked: mask(r.email), company: p?.company_name ?? null, already: !!r.unsubscribed_at });
     }
 
-    const { data: email, error } = await admin.rpc("email_unsubscribe", { p_token: token });
+    let { data: email, error } = await admin.rpc("email_unsubscribe", { p_token: token });
+    if (!error && !email) ({ data: email, error } = await admin.rpc("marketing_unsubscribe", { p_token: token }));
     if (error) throw error;
     if (!email) return json({ success: false, error: "This unsubscribe link isn't valid." }, 404);
     // Mirror into the cross-channel revocation ledger so SMS/voice gates see it too. Best effort: the
     // email suppression above already took effect, so a failure here must not fail the unsubscribe.
     try {
-      const { data: rcpt } = await admin.from("email_campaign_recipients").select("user_id").eq("token", token).maybeSingle();
+      let { data: rcpt } = await admin.from("email_campaign_recipients").select("user_id").eq("token", token).maybeSingle();
+      rcpt ??= (await admin.from("marketing_campaign_enrollments").select("user_id").eq("unsubscribe_token", token).maybeSingle()).data;
       if (rcpt?.user_id) {
         const cfg = loadRevocationConfig((k) => Deno.env.get(k));
         const { error: revErr } = await admin.rpc("consent_record_revocation", {
