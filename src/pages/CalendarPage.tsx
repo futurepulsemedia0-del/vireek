@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Plus, MapPin, Wrench } from 'lucide-react';
+import { DispatchTabs } from '@/components/dispatch/DispatchTabs';
 import { DurationPredictionBadge } from '@/components/jobs/DurationPredictionBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -625,6 +626,7 @@ export function CalendarPage() {
           ) : null;
         }}
       >
+        <DispatchTabs />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
