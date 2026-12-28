@@ -197,7 +197,7 @@ export async function resolveUnknown(
   text: string,
 ): Promise<void> {
   const clean = text.trim();
-  const row =
+  const row: { job_id: string; dimension: typeof dimension; resolution: typeof kind; value: string | null; note: string | null } =
     kind === 'verified'
       ? { job_id: jobId, dimension, resolution: kind, value: clean, note: null }
       : { job_id: jobId, dimension, resolution: kind, value: null, note: clean };
