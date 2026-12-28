@@ -3,6 +3,7 @@ import { fetchCases, type LeakType } from '@/lib/revenueProtection';
 import { computeClickToCash, fetchAttributionTouches, fetchChannelSpend } from '@/lib/clickToCashAttribution';
 import { fetchProfitabilityRows } from '@/lib/jobCosting';
 import type { UnderpricedJobRow } from '@/lib/underpricing';
+import { loadPriceTests, type PriceTest } from './priceTests';
 
 export interface WarRoomData {
   sub: { fa: string; en: string };
@@ -12,12 +13,13 @@ export interface WarRoomData {
   inflow: number[];
   outflow: number[];
   open: number;
-  exps: never[];
+  exps: PriceTest[];
+  locs: { id: string; name: string }[];
   c2c: { s: string; spend: number; leads: number; jobs: number; rev: number }[];
 }
 
 export const EMPTY_DATA: WarRoomData = {
-  sub: { fa: 'USD', en: 'USD' }, leaks: [], recovered: {}, jobs: [], inflow: [], outflow: [], open: 0, exps: [], c2c: [],
+  sub: { fa: 'USD', en: 'USD' }, leaks: [], recovered: {}, jobs: [], inflow: [], outflow: [], open: 0, exps: [], locs: [], c2c: [],
 };
 
 const DAY = 86_400_000;
@@ -63,6 +65,12 @@ export async function loadWarRoom(): Promise<WarRoomData> {
   );
   const today = new Date();
 
+  const locRes = await supabase.from('business_locations').select('id,name').neq('status', 'archived').order('name');
+  if (locRes.error) throw locRes.error;
+  const jobLoc = new Map(
+    (jobs as (Job & { location_id?: string | null })[]).map((j) => [j.id, j.location_id ?? '']),
+  );
+
   return {
     sub: {
       fa: `دلار · ${today.toLocaleString('fa-IR', { dateStyle: 'full', timeStyle: 'short' })}`,
@@ -77,13 +85,14 @@ export async function loadWarRoom(): Promise<WarRoomData> {
     ],
     recovered: { quotes: won('quote_not_followed_up'), unbilled: won('unbilled_job') },
     jobs: under.map((r) => ({
-      id: esc(r.job_id.slice(0, 8)), svc: esc(r.service_type ?? '—'), tech: esc(r.customer_name), loc: 'all',
+      id: esc(r.job_id.slice(0, 8)), svc: esc(r.service_type ?? '—'), tech: esc(r.customer_name), loc: jobLoc.get(r.job_id) ?? '',
       cost: r.book_price_cents / 100, price: r.invoice_cents / 100, margin: r.margin_pct,
     })),
     inflow: snap?.weeks.map((w) => w.committed_inflow) ?? [],
     outflow: snap?.weeks.map((w) => w.fixed_outflow + w.variable_outflow) ?? [],
     open: snap?.starting_balance ?? 0,
-    exps: [],
+    exps: await loadPriceTests(),
+    locs: (locRes.data ?? []).map((l) => ({ id: String(l.id), name: String(l.name) })),
     c2c: funnel.channels.map((c) => {
       const f = c as unknown as Record<string, number | string>;
       return {
