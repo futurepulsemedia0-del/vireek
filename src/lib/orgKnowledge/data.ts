@@ -3,7 +3,7 @@ import { fetchSops } from '@/lib/sop';
 import { fetchRules, fetchCanReview, reviewRule } from '@/lib/knowledgeCaptureApi';
 
 export interface OrgKnowledgeData {
-  pb: { id: string; i: number; title: string; category: string; summary: string; ver: number; age: number; safety: boolean; draft: boolean; conflict: null }[];
+  pb: { assigned: number; completed: number; id: string; i: number; title: string; category: string; summary: string; ver: number; age: number; safety: boolean; draft: boolean; conflict: null }[];
   caps: { id: string; title: string; summary: string; safety: boolean; done: null }[];
   decs: { title: string; why: string; age: number }[];
   pr: { title: string; type: string; on: boolean }[];
