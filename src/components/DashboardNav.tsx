@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { EmbeddedLayoutContext } from '@/components/EmbeddedLayout';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { usePartsSourcingEnabled } from '@/hooks/usePartsSourcingEnabled';
@@ -1063,7 +1064,12 @@ interface DashboardShellApi {
 
 const DashboardShellContext = createContext<DashboardShellApi | null>(null);
 
-export function DashboardLayout({
+export function DashboardLayout(props: { activeLabel: string; children: React.ReactNode }) {
+  const embedded = useContext(EmbeddedLayoutContext);
+  return embedded ? <>{props.children}</> : <DashboardLayoutView {...props} />;
+}
+
+function DashboardLayoutView({
   activeLabel,
   children,
 }: {
