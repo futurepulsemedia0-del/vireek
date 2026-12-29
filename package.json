@@ -292,7 +292,7 @@
     "test:scripts:governance": "node --test scripts/governance/check-codeowners.test.mjs scripts/governance/check-cron-coverage.test.mjs",
     "cron:check": "node scripts/governance/check-cron-coverage.mjs",
     "prepare": "husky",
-    "test:staging": "vitest run worker/staging.test.ts supabase/functions/_shared/staging && node --test scripts/staging/staging.test.mjs",
+    "test:staging": "vitest run worker/staging.test.ts worker/staging-host.test.ts supabase/functions/_shared/staging && node --test scripts/staging/staging.test.mjs",
     "staging:build": "node scripts/staging/build.mjs",
     "staging:config": "node scripts/staging/deploy.mjs config",
     "staging:secrets": "node scripts/staging/deploy.mjs secrets",
