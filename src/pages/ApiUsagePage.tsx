@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Activity, AlertTriangle, BellRing, CheckCircle2, KeyRound, RefreshCw, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
+import { publicApiBase } from '@/lib/apiRoutes';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/EmptyState';
@@ -296,7 +297,7 @@ export function ApiUsagePage() {
             <Card className="p-5 hover:translate-y-0">
               <h2 className="text-sm font-semibold text-text-primary">No requests in this period</h2>
               <p className="mt-1 text-xs text-text-secondary">Send a request with one of your keys and refresh. Requests that fail authentication are not attributed to a key and are not counted.</p>
-              <pre className="mt-3 overflow-x-auto rounded-xl border border-border bg-bg-primary p-3 text-[11px] text-text-primary"><code>{`curl -H "Authorization: Bearer vrk_live_..." \\\n  "${(import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? 'https://<project>.supabase.co'}/functions/v1/api-v1/calls?limit=1"`}</code></pre>
+              <pre className="mt-3 overflow-x-auto rounded-xl border border-border bg-bg-primary p-3 text-[11px] text-text-primary"><code>{`curl -H "Authorization: Bearer vrk_live_..." \\\n  "${publicApiBase(import.meta.env.VITE_ENABLED_HOSTS as string | undefined) ?? `${(import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? 'https://<project>.supabase.co'}/functions/v1/api-v1`}/calls?limit=1"`}</code></pre>
             </Card>
           )}
 
