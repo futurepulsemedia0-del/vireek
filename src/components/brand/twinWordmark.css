@@ -1,7 +1,0 @@
-.vk-twin{display:block;flex:none;line-height:0;direction:ltr}
-.vk-twin svg{display:block;max-width:none;overflow:visible;fill:rgb(var(--text-primary,13 13 13))}
-.vk-twin__x{transition:opacity .28s ease .22s,transform .45s cubic-bezier(.65,0,.35,1)}
-.vk-twin__m{transition:transform .5s cubic-bezier(.65,0,.35,1)}
-.vk-twin.is-collapsed .vk-twin__x{opacity:0;transform:translateX(-60px);transition:opacity .16s ease,transform .45s cubic-bezier(.65,0,.35,1)}
-.vk-twin.is-collapsed .vk-twin__m{transform:translateX(-250px);transition-delay:.08s}
-@media (prefers-reduced-motion:reduce){.vk-twin *{transition:none!important}}

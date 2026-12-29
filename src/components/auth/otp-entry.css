@@ -1,2 +1,0 @@
-/* Intentionally empty: the one-time-code field is styled by src/styles/auth-design.css (imported by OtpEntry.tsx).
-   Kept so existing `./otp-entry.css` references keep resolving. */
