@@ -42,8 +42,10 @@ export const DEVELOPERS_HOST = `developers.${PUBLIC_HOST}`;
 export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
+/** Pre-release environment. Served only by worker/staging.ts: see docs/STAGING_SUBDOMAIN.md. */
+export const STAGING_SUBDOMAIN_HOST = `staging.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go' | 'staging';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -111,6 +113,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'one', hostname: ONE_HOST, noindex: true },
   // Customer payment pages (rules in ./payRoutes.ts). Payment links are marked noindex by the Worker.
   { id: 'pay', hostname: PAY_HOSTNAME, noindex: false },
+  // Read by worker/staging.ts only. The production Worker refuses this name whatever the flags say.
+  { id: 'staging', hostname: STAGING_SUBDOMAIN_HOST, noindex: true },
   // Public REST API. Routed by worker/api.ts (rules in ./apiRoutes.ts).
   { id: 'api', hostname: `api.${PUBLIC_HOST}`, noindex: true, infrastructure: true },
   // Public app directory (rules in ./marketplaceRoutes.ts).
@@ -491,6 +495,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host && isRead) return { action: 'alias-redirect', location: publicAliasLocation(url) };
     return { action: 'default' };
   }
+    if (host.id === 'staging') return { action: 'not-found' };
     if (host.id === 'one') return decideOneHost(url, isRead);
     if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp' || host.id === 'sites') return { action: 'default' };
