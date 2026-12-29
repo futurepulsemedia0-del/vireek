@@ -234,6 +234,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Usage Dashboard', href: '/dashboard/usage', icon: Gauge, requiresPermission: 'can_view_billing' },
   { label: 'Insights', href: '/dashboard/insights', icon: Lightbulb },
   { label: 'Chief of Staff', href: '/dashboard/chief-of-staff', icon: Compass },
+  { label: 'Quality Board', href: '/dashboard/quality-board', icon: ClipboardCheck, ownerOnly: true },
   { label: 'Decision Engine', href: '/dashboard/decision-engine', icon: Cpu, requiresPermission: 'can_view_billing' },
   { label: 'Ask Vireek', href: '/dashboard/ask-vireek', icon: MessageSquareText, requiresPermission: 'can_view_billing' },
   { label: 'Causal World Simulator', href: '/dashboard/causal-simulator', icon: GitBranch, requiresPermission: 'can_view_billing' },
