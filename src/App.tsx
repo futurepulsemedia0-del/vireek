@@ -183,6 +183,7 @@ const CausalWorldSimulatorPage = lazy(() => import('@/pages/CausalWorldSimulator
 const PartsMarketPage = lazy(() => import('@/pages/PartsMarketPage').then((m) => ({ default: m.PartsMarketPage })));
 const PartsIntelligencePage = lazy(() => import('@/pages/PartsIntelligencePage').then((m) => ({ default: m.PartsIntelligencePage })));
 const SupplierIntelligencePage = lazy(() => import('@/pages/SupplierIntelligencePage').then((m) => ({ default: m.SupplierIntelligencePage })));
+const SupplyIntelligencePage = lazy(() => import('@/pages/SupplyIntelligencePage').then((m) => ({ default: m.SupplyIntelligencePage })));
 const ProcurementNetworkPage = lazy(() => import('@/pages/ProcurementNetworkPage').then((m) => ({ default: m.ProcurementNetworkPage })));
 const SupplierPortalPage = lazy(() => import('@/pages/SupplierPortalPage').then((m) => ({ default: m.SupplierPortalPage })));
 const CommunityModerationPage = lazy(() => import('@/pages/CommunityModerationPage').then((m) => ({ default: m.CommunityModerationPage })));
@@ -2283,6 +2284,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <PartsIntelligencePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/supply-intelligence"
+          element={
+            <ProtectedRoute>
+              <SupplyIntelligencePage />
             </ProtectedRoute>
           }
         />
