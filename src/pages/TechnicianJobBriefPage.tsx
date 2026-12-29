@@ -7,6 +7,7 @@ import {
 } from '@/lib/technicianOS';
 import { createExpertAssistRequest, snapshotFromBrief } from '@/lib/expertAssist';
 import { useComplianceStartGuard } from '@/components/jobs/ComplianceStartGuard';
+import { useConsumerProtectionT } from '@/i18n/consumerProtectionNamespace';
 import { PermitCompliancePanel } from '@/components/jobs/PermitCompliancePanel';
 import { SiteSafetyBriefCard } from '@/components/safety/SiteSafetyBriefCard';
 import { JobRefrigerantPanel } from '@/components/jobs/JobRefrigerantPanel';
@@ -31,6 +32,8 @@ export function TechnicianJobBriefPage() {
   const [brief, setBrief] = useState<JobBrief | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [startBlocked, setStartBlocked] = useState(false);
+  const { t: tProtection } = useConsumerProtectionT();
   const navigate2 = useNavigate();
   const { guardStart, complianceDialog } = useComplianceStartGuard();
   const arEnabled = useFeatureFlag(AR_ASSIST_FLAG_KEY);
@@ -52,9 +55,13 @@ export function TechnicianJobBriefPage() {
     if (!jobId) return;
     if ((status === 'en_route' || status === 'in_progress') && !(await guardStart(jobId))) return;
     setBusy(true);
+    setStartBlocked(false);
     try {
       await advanceJobStatus(jobId, status);
       load();
+    } catch (err) {
+      if (!String((err as { message?: string })?.message).includes('RESCISSION_WORK_HOLD')) throw err;
+      setStartBlocked(true);
     } finally {
       setBusy(false);
     }
@@ -89,6 +96,7 @@ export function TechnicianJobBriefPage() {
       </header>
 
       <main className="mx-auto max-w-lg space-y-4 px-4 py-4">
+        {startBlocked && <p role="alert" className="rounded-inset bg-warning-subtle p-3 text-sm text-text-primary">{tProtection('lock.lede')}</p>}
       <PreJobBriefCard brief={brief} />
             <HandsFreeBrief brief={brief} />
       <Link to={`/tech/job/${job.id}/jha`} className="focus-ring flex min-h-[56px] items-center justify-center rounded-lg border border-border px-4 text-base font-semibold text-text-primary">Hazard analysis</Link>
