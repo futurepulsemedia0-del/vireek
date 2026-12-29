@@ -285,6 +285,12 @@
     }
   ],
   "entries": {
+    "backoffice_scorecard_entries": {
+      "dataClass": "tenant_business",
+      "steward": "billing",
+      "ownership": "customer",
+      "retentionRef": "docs/compliance/policies/data-classification-retention.md"
+    },
     "ai_disclosure_versions": {
       "dataClass": "compliance_evidence",
       "steward": "compliance",
