@@ -43,10 +43,16 @@ export function CloseSaleSheet({ open, onClose, payload, entry, depositCents, te
   const [consent, setConsent] = useState(false);
   const [sig, setSig] = useState<SignaturePadValue | null>(null);
   const [busy, setBusy] = useState(false);
+  const [two, setTwo] = useState(false);
+  const [coName, setCoName] = useState('');
+  const [coEmail, setCoEmail] = useState('');
+  const [coSig, setCoSig] = useState<SignaturePadValue | null>(null);
+  const [coConsent, setCoConsent] = useState(false);
+  const firstSigned = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // The signature covers ONE option + total; changing either invalidates it.
-  const signKey = `${entry.option.id}:${entry.totalCents}`;
+  const signKey = `${entry.option.id}:${entry.totalCents}:${two ? `${coName.trim()}:${coEmail.trim()}` : ''}`;
   const [signed, setSigned] = useState<{ key: string; req: InHomeSignatureRequest } | null>(null);
   const reqRef = useRef<{ key: string; req: InHomeSignatureRequest } | null>(null);
 
@@ -58,7 +64,8 @@ export function CloseSaleSheet({ open, onClose, payload, entry, depositCents, te
   const requestId = useRef(newRequestId());
   const [offerUrl, setOfferUrl] = useState<string | null>(null);
 
-  const canSubmit = consent && sig !== null && (email.trim() !== '' || phone.trim() !== '') && !busy;
+  const coReady = !two || (coName.trim().length > 1 && /\S+@\S+\.\S+/.test(coEmail) && coSig !== null && coConsent);
+  const canSubmit = consent && sig !== null && (email.trim() !== '' || phone.trim() !== '') && coReady && !busy;
 
   const summary = useMemo(
     () => `${entry.option.name} — ${moneyExact(entry.totalCents)} total${depositCents > 0 ? `, ${moneyExact(depositCents)} deposit` : ''}`,
@@ -83,12 +90,20 @@ export function CloseSaleSheet({ open, onClose, payload, entry, depositCents, te
           phone,
           title: `Estimate for ${payload.quote.customer_name}`,
           summary,
+          coSigner: two ? { name: coName, email: coEmail } : undefined,
         });
         current = { key: signKey, req };
         reqRef.current = current;
       }
       if (signed?.key !== signKey) {
-        await submitInHomeSignature(current.req, { type: sig.type, data: sig.data, typedFont: sig.typedFont }, payload.quote.customer_name);
+        // Remember a saved first signature, so a retry after a failed second one does not resubmit it.
+        if (firstSigned.current !== current.req.requestId) {
+          await submitInHomeSignature(current.req, { type: sig.type, data: sig.data, typedFont: sig.typedFont }, payload.quote.customer_name, !two);
+          firstSigned.current = current.req.requestId;
+        }
+        if (two && coSig && current.req.coSignerToken) {
+          await submitInHomeSignature({ requestId: current.req.requestId, signerToken: current.req.coSignerToken }, { type: coSig.type, data: coSig.data, typedFont: coSig.typedFont }, coName.trim());
+        }
         setSigned(current);
       }
       const signatureRequestId = current.req.requestId;
@@ -175,6 +190,23 @@ export function CloseSaleSheet({ open, onClose, payload, entry, depositCents, te
               <input type="checkbox" className="focus-ring mt-1 h-5 w-5 rounded border-border" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>{CONSENT}</span>
             </label>
+            <label className="flex items-center gap-3 text-sm text-text-primary">
+              <input type="checkbox" className="focus-ring h-5 w-5 rounded border-border" checked={two} onChange={(e) => setTwo(e.target.checked)} />
+              <span>Two decision-makers are signing</span>
+            </label>
+            {two && (
+              <div className="space-y-3 rounded-2xl border border-border p-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Input label="Second signer name" autoComplete="off" value={coName} onChange={(e) => setCoName(e.target.value)} />
+                  <Input label="Second signer email" type="email" autoComplete="off" value={coEmail} onChange={(e) => setCoEmail(e.target.value)} />
+                </div>
+                <SignaturePad defaultName={coName} onChange={setCoSig} />
+                <label className="flex items-start gap-3 text-sm text-text-primary">
+                  <input type="checkbox" className="focus-ring mt-1 h-5 w-5 rounded border-border" checked={coConsent} onChange={(e) => setCoConsent(e.target.checked)} />
+                  <span>{CONSENT}</span>
+                </label>
+              </div>
+            )}
             <Button className="w-full" disabled={!canSubmit} onClick={() => void closeSale()}>
               {busy ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <FileSignature size={18} aria-hidden="true" />}
               {busy ? 'Saving…' : 'Sign & close sale'}
