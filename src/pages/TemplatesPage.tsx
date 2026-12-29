@@ -16,15 +16,21 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { StatusPill } from '@/components/templates/StatusPill';
 import { TemplateEditor } from '@/components/templates/TemplateEditor';
+import { Deliverability } from '@/components/templates/Deliverability';
+import { ReplyTester } from '@/components/templates/ReplyTester';
+import { SendRules } from '@/components/templates/SendRules';
+import { TemplateJourney } from '@/components/templates/TemplateJourney';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import {
   CATEGORY_LABELS,
   CHANNEL_LABELS,
   DEFAULT_FILTERS,
+  EMPTY_DRAFT,
   STARTER_TEMPLATES,
   STATUSES,
   STATUS_LABELS,
+  TEMPLATE_EVENTS,
   filterTemplates,
   starterToDraft,
   summarizeTemplates,
@@ -73,6 +79,8 @@ export function TemplatesPage() {
   const canAccess = isOwner || permissions.can_edit_business_profile;
   const canReview = isOwner || permissions.can_manage_team;
   const selectedId = params.get('template');
+  const viewParam = params.get('view');
+  const view = viewParam === 'journey' || viewParam === 'rules' || viewParam === 'replies' || viewParam === 'delivery' ? viewParam : 'library';
 
   const [templates, setTemplates] = useState<MessageTemplate[] | null>(null);
   const [stats, setStats] = useState<Record<string, TemplateStats>>({});
@@ -137,6 +145,22 @@ export function TemplatesPage() {
     if (!confirmDiscard()) return;
     setSelectedParam(null);
     setCreating({ nonce: Date.now(), draft });
+  };
+
+  const goTo = (nextView: 'library' | 'journey' | 'rules' | 'replies' | 'delivery', templateId: string | null = null) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextView !== 'library') next.set('view', nextView);
+      else next.delete('view');
+      if (templateId) next.set('template', templateId);
+      else next.delete('template');
+      return next;
+    });
+
+  const showView = (nextView: 'library' | 'journey' | 'rules' | 'replies' | 'delivery') => {
+    if (nextView === view || !confirmDiscard()) return;
+    setCreating(null);
+    goTo(nextView);
   };
 
   const handleSaved = useCallback(
@@ -238,6 +262,22 @@ export function TemplatesPage() {
           </div>
         )}
 
+        <div role="group" aria-label="View" className="mb-4 flex flex-wrap gap-1.5">
+          {(['library', 'journey', 'rules', 'replies', 'delivery'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => showView(v)}
+              className={`focus-ring min-h-[40px] rounded-xl border px-4 text-sm font-semibold transition-colors ${
+                view === v ? 'border-accent bg-accent/10 text-accent' : 'border-border bg-bg-primary text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              {v === 'library' ? 'Library' : v === 'journey' ? 'Journey' : v === 'rules' ? 'Send rules' : v === 'replies' ? 'Replies' : 'Delivery'}
+            </button>
+          ))}
+        </div>
+
         {showStarters && (
           <section aria-label="Starter templates" className="mb-6 rounded-2xl border border-border bg-bg-secondary p-4">
             <h2 className="text-base font-semibold text-text-primary">Starter templates</h2>
@@ -269,6 +309,34 @@ export function TemplatesPage() {
             </div>
           </section>
         )}
+
+        {view === 'delivery' ? (
+          <Deliverability />
+        ) : view === 'replies' ? (
+          <ReplyTester />
+        ) : view === 'rules' ? (
+          <SendRules />
+        ) : view === 'journey' ? (
+          templates === null ? (
+            <SkeletonCardList count={4} />
+          ) : loadError && templates.length === 0 ? (
+            <EmptyState
+              icon={AlertTriangle}
+              title="We couldn't load your templates"
+              description="Check your connection and try again."
+              action={{ label: 'Try again', onClick: retry }}
+            />
+          ) : (
+            <TemplateJourney
+              templates={templates}
+              onOpen={(id) => goTo('library', id)}
+              onCreate={(event_key, channel) => {
+                setCreating({ nonce: Date.now(), draft: { ...EMPTY_DRAFT, event_key, channel, category: TEMPLATE_EVENTS.find((e) => e.key === event_key)!.category } });
+                goTo('library');
+              }}
+            />
+          )
+        ) : (
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div className={panelOpen ? 'hidden lg:block' : ''}>
@@ -422,6 +490,7 @@ export function TemplatesPage() {
             )}
           </div>
         </div>
+        )}
       </div>
     </DashboardLayout>
   );
