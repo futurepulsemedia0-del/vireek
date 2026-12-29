@@ -14,6 +14,7 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/lib/seo', () => ({ useSEO: () => undefined }));
 vi.mock('@/components/Header', () => ({ Header: () => null }));
 vi.mock('@/components/Footer', () => ({ Footer: () => null }));
+vi.mock('@/components/academy/AcademyFooter', () => ({ AcademyFooter: () => null }));
 vi.mock('@/components/CookieConsent', () => ({ CookieConsent: () => null }));
 vi.mock('@/components/ui/BackButton', () => ({ BackButton: () => null }));
 vi.mock('@/components/ui/Button', () => ({
@@ -51,7 +52,19 @@ describe('AcademyHubPage', () => {
     open('/academy?lesson=nope');
     expect(screen.getByRole('heading', { level: 1, name: /one short lesson/i })).toBeInTheDocument();
   });
+  it('shows a public course outline from ?course= and ignores an unknown one', () => {
+    const view = open('/academy?course=dispatcher');
+    expect(screen.getByRole('heading', { level: 1, name: 'Dispatcher course' })).toBeInTheDocument();
+    view.unmount();
+    open('/academy?course=nope');
+    expect(screen.getByRole('heading', { level: 1, name: /one short lesson/i })).toBeInTheDocument();
+  });
 
+  it('finds a lesson from a full question', () => {
+    open();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'How do I forward my business number?' } });
+    expect(screen.getAllByRole('link', { name: /forwarding your business number/i }).length).toBeGreaterThan(1);
+  });
   it('resumes a learner and stays on the lesson after completing it', async () => {
     auth.user = { id: 'u1' };
     open();
