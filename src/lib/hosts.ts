@@ -39,7 +39,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -101,6 +101,8 @@ export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   { id: 'one', hostname: ONE_HOST, noindex: true },
   // Customer payment pages (rules in ./payRoutes.ts). Payment links are marked noindex by the Worker.
   { id: 'pay', hostname: PAY_HOSTNAME, noindex: false },
+  // Public REST API. Routed by worker/api.ts (rules in ./apiRoutes.ts).
+  { id: 'api', hostname: `api.${PUBLIC_HOST}`, noindex: true, infrastructure: true },
   // Public app directory (rules in ./marketplaceRoutes.ts).
   { id: 'marketplace', hostname: MARKETPLACE_HOSTNAME, noindex: false },
     // Public video lessons (rules in ./academyRoutes.ts).
