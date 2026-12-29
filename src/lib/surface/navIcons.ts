@@ -214,6 +214,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/refrigerant-leaks': Snowflake,
   '/dashboard/permits': Stamp,
   '/dashboard/documents': FolderLock,
+  '/dashboard/compliance-workspace': FolderLock,
   '/dashboard/gallery': Images,
   '/dashboard/callback-root-cause': SearchX,
   '/dashboard/job-autopsy': ScanSearch,
