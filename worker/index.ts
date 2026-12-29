@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, SUPPORT_HOST, activeHost, apexRedirect, decideHost, parseEnabledHosts, parseRedirectStatus } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, STAGING_SUBDOMAIN_HOST, SUPPORT_HOST, activeHost, apexRedirect, decideHost, parseEnabledHosts, parseRedirectStatus } from '../src/lib/hosts'
 import { rewriteAppShell } from './app-head'
 import { isConsoleBundlePath, serveConsole } from './one'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
@@ -60,6 +60,8 @@ interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv {
   /** Required when ENABLED_HOSTS contains "one": the staff console fails closed without them. */
   ONE_ACCESS_TEAM_DOMAIN?: string
   ONE_ACCESS_AUD?: string
+  /** Set in code by worker/staging.ts after its Access check. A boolean, so a text variable cannot fake it. */
+  STAGING_GATE_PASSED?: boolean
 }
 interface Rewrite {
   source: string
@@ -333,6 +335,10 @@ async function communityPage(request: Request, env: Env, indexable: boolean): Pr
 
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
+    // Fail closed: a route or DNS mistake must never publish this build under the staging name.
+    if (new URL(request.url).hostname === STAGING_SUBDOMAIN_HOST && baseEnv.STAGING_GATE_PASSED !== true) {
+      return new Response('Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
+    }
     // First: webhooks must not pass through redirects, rewrites or page headers.
     const hooks = await handleHooks(request, baseEnv)
     if (hooks) return hooks
