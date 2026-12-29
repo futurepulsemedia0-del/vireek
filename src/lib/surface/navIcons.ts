@@ -369,6 +369,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/click-to-cash': MousePointerClick,
   '/dashboard/demand-os': Magnet,
   '/dashboard/skill-graph': GitFork,
+  '/dashboard/trust-hub': SquareUserRound,
   '/dashboard/trust-passport': SquareUserRound,
   '/dashboard/technician-identity': CircleUser,
   '/dashboard/reputation-credentials': Ribbon,
