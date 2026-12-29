@@ -311,6 +311,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Tax Center', href: '/dashboard/tax', icon: Receipt, requiresPermission: 'can_view_billing' },
   { label: 'Expenses', href: '/dashboard/expenses', icon: Receipt },
   { label: 'Commissions', href: '/dashboard/commissions', icon: Coins, requiresPermission: 'can_view_billing' },
+  { label: 'Money Back-office', href: '/dashboard/money-scorecard', icon: ClipboardCheck, requiresPermission: 'can_view_billing' },
   { label: 'Payroll Sync', href: '/dashboard/payroll-sync', icon: Plug, requiresPermission: 'can_view_billing' },
   { label: 'Payroll Connectors', href: '/dashboard/payroll-connectors', icon: ArrowRightLeft, requiresPermission: 'can_view_billing' },
   { label: 'Job Quality Gate', href: '/dashboard/job-quality-gate', icon: ClipboardCheck, ownerOnly: true },
