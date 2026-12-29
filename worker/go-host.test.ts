@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import worker from './index';
 import { handleGo } from './go';
@@ -58,6 +59,24 @@ describe('go.vireek.com', () => {
       handleGo(new Request(`${HOST}/demo`), { ...env('go'), GO_RATE_LIMIT: { limit } }, same, LINKS);
     expect((await run(async () => ({ success: false })))!.status).toBe(429);
     expect((await run(async () => { throw new Error('down'); }))!.status).toBe(302);
+  });
+
+  it('counts followed links only, by slug only', async () => {
+    const points: unknown[] = [];
+    const counted = { ...env('go'), GO_CLICKS: { writeDataPoint: (p: unknown) => void points.push(p) } };
+    for (const [path, method] of [['/demo', 'GET'], ['/demo', 'HEAD'], ['/demo', 'POST'], ['/unknown', 'GET']]) {
+      await handleGo(new Request(`${HOST}${path}`, { method, headers: { 'user-agent': 'x', 'cf-connecting-ip': '1.2.3.4' } }), counted, same, LINKS);
+    }
+    expect(points).toEqual([{ blobs: ['demo'], doubles: [1], indexes: ['demo'] }]);
+  });
+
+  it('lists only pages that are in the sitemap', () => {
+    const sitemap = readFileSync('public/sitemap.xml', 'utf8');
+    expect(Object.keys(GO_LINKS).length).toBeGreaterThan(0);
+    for (const to of Object.values(GO_LINKS)) {
+      const u = new URL(to);
+      expect(sitemap, to).toContain(`<loc>${u.origin}${u.pathname}</loc>`);
+    }
   });
 
   it('is wired into the Worker', async () => {
