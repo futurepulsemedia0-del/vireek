@@ -105,6 +105,7 @@
   {"href":"/dashboard/technician-retention","old":"Retention Engine","new":"Technician Retention","synonyms":["retention engine","turnover","quit risk"]},
   {"href":"/dashboard/risk-intelligence","old":"Risk Intelligence","new":"Risk Overview","synonyms":["risk intelligence","exposure"]},
   {"href":"/dashboard/supplier-intelligence","old":"Supplier Intelligence","new":"Suppliers","synonyms":["supplier intelligence","vendors"]},
+  {"href":"/dashboard/supply-intelligence","old":"Supply Intelligence","new":"Supply Intelligence","synonyms":["supply intelligence","supply overview"]},
   {"href":"/dashboard/talent","old":"Talent Network","new":"Talent Pool","synonyms":["talent network","hiring","candidates"]},
   {"href":"/dashboard/trust-passport","old":"Trust Passport","new":"Trust Profile","synonyms":["trust passport","credentials","badges"]},
   {"href":"/dashboard/takeoff","old":"AI Takeoff","new":"Takeoff","synonyms":["ai takeoff","estimating","plans"]},
