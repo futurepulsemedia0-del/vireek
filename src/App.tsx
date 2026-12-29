@@ -174,6 +174,7 @@ const RevenueProtectionPage = lazy(() => import('@/pages/RevenueProtectionPage')
 const BusinessDecisionEnginePage = lazy(() => import('@/pages/BusinessDecisionEnginePage').then((m) => ({ default: m.BusinessDecisionEnginePage })));
 const ChiefOfStaffPage = lazy(() => import('@/pages/ChiefOfStaffPage').then((m) => ({ default: m.ChiefOfStaffPage })));
 const AskVireekPage = lazy(() => import('@/pages/AskVireekPage').then((m) => ({ default: m.AskVireekPage })));
+const QualityBoardPage = lazy(() => import('@/pages/QualityBoardPage').then((m) => ({ default: m.QualityBoardPage })));
 const CsrDeskPage = lazy(() => import('@/pages/CsrDeskPage').then((m) => ({ default: m.CsrDeskPage })));
 const InterpreterSettingsPage = lazy(() => import('@/pages/InterpreterSettingsPage').then((m) => ({ default: m.InterpreterSettingsPage })));
 const LeadAssignmentPage = lazy(() => import('@/pages/LeadAssignmentPage').then((m) => ({ default: m.LeadAssignmentPage })));
@@ -2228,6 +2229,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <BusinessDecisionEnginePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/quality-board"
+          element={
+            <ProtectedRoute>
+              <QualityBoardPage />
             </ProtectedRoute>
           }
         />
