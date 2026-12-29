@@ -50,7 +50,7 @@ URL: `https://<project-ref>.supabase.co/functions/v1/email-webhook`, event: `ema
 ## Limits
 
 - Attachments are not stored.
-- Custom relays are deduplicated only when they send `message_id`.
+- Custom relays are deduplicated only when they send `message_id` or a `Message-ID` header.
 - Automatic replies are skipped when DMARC fails. The message is still stored.
 
 ## Rollback
