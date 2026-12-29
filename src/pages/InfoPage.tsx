@@ -1,9 +1,14 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { useSEO } from '@/lib/seo';
 import { eyebrowClass, sectionHeadingClass, bodyClass } from '@/lib/motion';
 import type { InfoPageContent } from '@/lib/infoPages';
+import { parseEnabledHosts } from '@/lib/hosts';
+import { INVESTORS_APPROVAL, investorsRedirect, isInvestorsReady } from '@/lib/investorsRoutes';
+
+const ENABLED = parseEnabledHosts(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
 
 export function InfoPage({ page }: { page: InfoPageContent }) {
   useSEO({
@@ -11,6 +16,13 @@ export function InfoPage({ page }: { page: InfoPageContent }) {
     description: page.description,
     canonical: `https://vireek.com${page.path}`,
   });
+
+  // In-app navigation never reaches the Worker, so the move to investors.vireek.com is repeated here.
+  useEffect(() => {
+    if (!ENABLED.has('investors')) return;
+    const to = investorsRedirect(new URL(`${window.location.origin}${page.path}`), 'GET', isInvestorsReady(INVESTORS_APPROVAL));
+    if (to) window.location.replace(to);
+  }, [page.path]);
 
   const { href, label } = page.cta;
   const ctaClass =
