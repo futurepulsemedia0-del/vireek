@@ -91,6 +91,7 @@ const ProcurementPage = lazy(() => import('@/pages/ProcurementPage').then((m) =>
 const CallsPage = lazy(() => import('@/pages/CallsPage').then((m) => ({ default: m.CallsPage })));
 const CustomersPage = lazy(() => import('@/pages/CustomersPage').then((m) => ({ default: m.CustomersPage })));
 const CallDetailPage = lazy(() => import('@/pages/CallDetailPage').then((m) => ({ default: m.CallDetailPage })));
+const CallReviewPage = lazy(() => import('@/pages/CallReviewPage').then((m) => ({ default: m.CallReviewPage })));
 const UnifiedInboxPage = lazy(() => import('@/pages/UnifiedInboxPage').then((m) => ({ default: m.UnifiedInboxPage })));
 const RichMessagingSettingsPage = lazy(() => import('@/pages/RichMessagingSettingsPage').then((m) => ({ default: m.RichMessagingSettingsPage })));
 const SettingsHubPage = lazy(() => import('@/pages/SettingsHubPage').then((m) => ({ default: m.SettingsHubPage })));
@@ -2172,6 +2173,14 @@ function AppRoutes() {
     </ProtectedRoute>
   }
 />
+        <Route
+          path="/dashboard/call-review"
+          element={
+            <ProtectedRoute>
+              <CallReviewPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/dashboard/calls"
           element={
