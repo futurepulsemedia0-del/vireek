@@ -55,7 +55,7 @@ export function OrgKnowledgePage() {
         void reviewCapture(id, approve)
           .catch(() => toast(fa ? 'ثبت بازبینی انجام نشد' : 'Could not save the review', 'error'))
           .finally(() => void load()),
-      onOpenSop: () => navigate('/dashboard/sop-library'),
+      onOpenSop: (id) => navigate(id ? `/dashboard/sop-library?sop=${encodeURIComponent(id)}` : '/dashboard/sop-library'),
       onLang: (lang) => void i18n.changeLanguage(lang),
       onTheme: toggleTheme,
       onRetry: () => void load(),
