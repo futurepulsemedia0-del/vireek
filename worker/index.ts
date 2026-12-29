@@ -20,6 +20,7 @@ import { MARKETPLACE_HOSTNAME, rewriteMarketplaceUrls, stripMarketplaceFromSitem
 import { ACADEMY_HOSTNAME, renderAcademyHead, stripAcademyFromSitemap } from '../src/lib/academyRoutes.ts'
 import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
+import { COMMUNITY_HOSTNAME, COMMUNITY_ORIGIN, renderCommunityHead } from '../src/lib/communityRoutes.ts'
 import { handleCdn } from './cdn'
 import { handleMcp } from './mcp'
 import { handleApi, type ApiEnv } from './api'
@@ -51,6 +52,8 @@ interface Env extends HooksEnv, SitesEnv, ApiEnv {
   BILLING_REDIRECT_STATUS?: string
   /** "301" makes auth.vireek.com redirects permanent. Anything else keeps the reversible 302. */
   AUTH_REDIRECT_STATUS?: string
+  /** "301" makes /community -> community.vireek.com permanent. Anything else keeps the reversible 302. */
+  COMMUNITY_REDIRECT_STATUS?: string
   /** Required when ENABLED_HOSTS contains "one": the staff console fails closed without them. */
   ONE_ACCESS_TEAM_DOMAIN?: string
   ONE_ACCESS_AUD?: string
@@ -312,6 +315,19 @@ async function payPage(request: Request, env: Env, page: PayPage | 'not-found'):
   return new Response(rewritten.body, { status: page === 'not-found' ? 404 : 200, headers })
 }
 
+/** The app shell with the community host's own head; signed-in pages are never indexed or cached. */
+async function communityPage(request: Request, env: Env, indexable: boolean): Promise<Response> {
+  const shell = await route(bodyRequest(request, '/_spa.html'), env)
+  if (!shell.ok) return shell
+  const res = await rewriteBody(shell, (html) => renderCommunityHead(html, indexable))
+  res.headers.set('Content-Type', 'text/html; charset=utf-8')
+  if (!indexable) {
+    res.headers.set('X-Robots-Tag', 'noindex, nofollow')
+    res.headers.set('Cache-Control', 'no-store')
+  }
+  return res
+}
+
 export default {
   async fetch(request: Request, baseEnv: Env): Promise<Response> {
     // First: webhooks must not pass through redirects, rewrites or page headers.
@@ -359,6 +375,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
       return withVercelHeaders(new Response(null, { status, headers }), url.pathname)
     }
     if (decision.action === 'pay-page') return payPage(request, env, decision.page)
+    if (decision.action === 'community-page') return communityPage(request, env, decision.indexable)
     if (decision.action === 'alias-redirect') {
       const status = url.hostname === CONSOLE_HOST ? env.CONSOLE_REDIRECT_STATUS : env.WWW_REDIRECT_STATUS
       return aliasRedirect(decision.location, url.pathname, status)
@@ -369,6 +386,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
         url.hostname === SECURITY_HOSTNAME ? env.SECURITY_REDIRECT_STATUS
         : url.hostname === BILLING_HOSTNAME ? env.BILLING_REDIRECT_STATUS
         : url.hostname === AUTH_HOSTNAME ? env.AUTH_REDIRECT_STATUS
+        : url.hostname === COMMUNITY_HOSTNAME || decision.location.startsWith(`${COMMUNITY_ORIGIN}/`) ? env.COMMUNITY_REDIRECT_STATUS
         : env.LEGAL_REDIRECT_STATUS
       const permanent = status === '301'
       const headers = new Headers({ Location: decision.location })
@@ -378,7 +396,7 @@ async function respond(request: Request, env: Env): Promise<Response> {
     }
 
     // Public trust and careers pages: serve the existing prerendered page under its clean URL.
-    if (decision.action === 'serve' && !decision.noindex) {
+    if (decision.action === 'serve' && !decision.noindex && url.hostname !== COMMUNITY_HOSTNAME) {
       const assetPath = 'assetPath' in decision ? decision.assetPath : undefined
       if (!assetPath) return route(request, env)
       const page = await route(bodyRequest(request, assetPath), env)
@@ -406,6 +424,13 @@ async function respond(request: Request, env: Env): Promise<Response> {
       const source = new URL('/sitemap-careers.xml', url.origin)
       const map = await route(new Request(source.toString(), { method: request.method }), env)
       return map.ok ? rewriteBody(map, rewriteCareersUrls) : map
+    }
+
+    // robots, sitemap, static files and refusals of the community host: only refusals are marked noindex here.
+    if (url.hostname === COMMUNITY_HOSTNAME && (decision.action === 'robots' || decision.action === 'sitemap' || (decision.action === 'serve' && !decision.noindex))) {
+      if (decision.action === 'serve') return route(request, env)
+      const type = decision.action === 'robots' ? 'text/plain' : 'application/xml'
+      return withVercelHeaders(new Response(decision.body, { headers: { 'Content-Type': `${type}; charset=utf-8` } }), url.pathname)
     }
 
     let res: Response
