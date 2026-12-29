@@ -145,6 +145,7 @@ export async function signJobPhotoUrls(paths: string[]): Promise<Map<string, str
 export interface InHomeSignatureRequest {
   requestId: string;
   signerToken: string;
+  coSignerToken?: string;
 }
 
 /**
@@ -159,6 +160,7 @@ export async function createInHomeSignatureRequest(i: {
   phone: string;
   title: string;
   summary: string;
+  coSigner?: { name: string; email: string };
 }): Promise<InHomeSignatureRequest> {
   const email = i.email.trim();
   const phone = i.phone.trim();
@@ -170,20 +172,28 @@ export async function createInHomeSignatureRequest(i: {
     title: i.title,
     document_summary: i.summary,
     expires_in_days: 1,
-    signers: [{ name: i.customerName, email: email || undefined, phone: phone || undefined, role: 'signer' }],
+    signers: [
+      { name: i.customerName, email: email || undefined, phone: phone || undefined, role: 'signer' },
+      ...(i.coSigner ? [{ name: i.coSigner.name.trim(), email: i.coSigner.email.trim(), role: 'signer' as const }] : []),
+    ],
   });
   const url = res.signers[0]?.sign_url ?? '';
   const signerToken = url.split('/').pop() ?? '';
   if (!res.request?.id || !signerToken) throw new SalesError('Could not start the signature. Try again.');
-  return { requestId: res.request.id, signerToken };
+  if (!i.coSigner) return { requestId: res.request.id, signerToken };
+  const coSignerToken = res.signers[1]?.sign_url.split('/').pop() ?? '';
+  if (!coSignerToken) throw new SalesError('Could not add the second signer. Try again.');
+  return { requestId: res.request.id, signerToken, coSignerToken };
 }
 
 export async function submitInHomeSignature(
   req: InHomeSignatureRequest,
   signature: { type: SignatureType; data: string; typedFont?: string },
-  signedName: string
+  signedName: string,
+  /** False while another signer still has to sign. */
+  completes = true
 ): Promise<void> {
   recordSignatureConsent(req.signerToken);
   const res = await submitSignature(req.signerToken, { ...signature, signedName });
-  if (!res.ok || !res.completed) throw new SalesError(res.error ?? 'Could not save the signature. Try again.');
+  if (!res.ok || (completes && !res.completed)) throw new SalesError(res.error ?? 'Could not save the signature. Try again.');
 }
