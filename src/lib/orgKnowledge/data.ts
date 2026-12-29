@@ -3,7 +3,7 @@ import { fetchSops } from '@/lib/sop';
 import { fetchRules, fetchCanReview, reviewRule } from '@/lib/knowledgeCaptureApi';
 
 export interface OrgKnowledgeData {
-  pb: { i: number; title: string; category: string; summary: string; ver: number; age: number; safety: boolean; draft: boolean; conflict: null }[];
+  pb: { id: string; i: number; title: string; category: string; summary: string; ver: number; age: number; safety: boolean; draft: boolean; conflict: null }[];
   caps: { id: string; title: string; summary: string; safety: boolean; done: null }[];
   decs: { title: string; why: string; age: number }[];
   pr: { title: string; type: string; on: boolean }[];
@@ -30,7 +30,7 @@ export async function loadOrgKnowledge(accountOwnerId: string): Promise<OrgKnowl
 
   return {
     pb: sops.filter((s) => s.status !== 'archived').map((s, i) => ({
-      i, title: s.title, category: s.category ?? '—', summary: s.summary ?? '',
+      id: s.id, i, title: s.title, category: s.category ?? '—', summary: s.summary ?? '',
       ver: s.published_version ?? 0, age: days(s.updated_at), conflict: null,
       safety: /safety|ایمنی/i.test(s.category ?? ''), draft: s.status === 'draft',
     })),
