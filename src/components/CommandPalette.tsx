@@ -33,6 +33,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEntitlements } from '@/hooks/useEntitlement';
 import { ALL_NAV_ITEMS, filterItems } from '@/components/DashboardNav';
 import { audienceFor, pillarFor, plainLabel, searchTerms, visibleToAudience } from '@/lib/surface/surface';
+import { HELP_ARTICLES, filterByPermission, searchArticles } from '@/lib/helpCenter';
 
 interface StaticPage {
   label: string;
@@ -123,6 +124,10 @@ export function CommandPalette() {
       setResults([]);
     }
   }, [open]);
+  const helpHits = useMemo(
+    () => (query.trim().length < 2 ? [] : searchArticles(query, filterByPermission(HELP_ARTICLES, { isOwner, permissions })).slice(0, 4)),
+    [query, isOwner, permissions],
+  );
 
   const filteredPages = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -204,7 +209,21 @@ export function CommandPalette() {
   const operatorText = query.trim().replace(/^>\s*/, '');
   const operatorIntent =
     query.trim().startsWith('>') ||
-    (operatorText.length >= 6 && filteredPages.length === 0 && results.length === 0 && !searching);
+              {helpHits.length > 0 && (
+                <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Help articles</p>
+              )}
+              {helpHits.map(({ article }) => (
+                <button
+                  key={article.id}
+                  type="button"
+                  onClick={() => go(`/dashboard/help?article=${encodeURIComponent(article.id)}`)}
+                  className="focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-bg-tertiary"
+                >
+                  <LifeBuoy size={16} className="text-text-secondary" />
+                  <span className="flex-1 truncate text-sm text-text-primary">{article.title}</span>
+                </button>
+              ))}
+              {filteredPages.length === 0 && helpHits.length === 0 && results.length === 0 && !searching && (
   const startOperator = () => {
     if (operatorText.length >= 2) setOperatorQuery(operatorText);
   };
