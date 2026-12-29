@@ -4,7 +4,10 @@ import { Footer } from '@/components/Footer';
 import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { AcademyDesk } from '@/components/academy/AcademyDesk';
-import { AcademySyllabus } from '@/components/academy/AcademySyllabus';
+import { AcademyHome } from '@/components/academy/AcademyHome';
+import { AcademyCourse } from '@/components/academy/AcademyCourse';
+import { AcademyFooter } from '@/components/academy/AcademyFooter';
+import { courseFromParam } from '@/lib/academyHome';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAcademyProgress } from '@/hooks/useAcademyProgress';
 import { findLessonById, firstIncompleteLesson } from '@/lib/academyProgress';
@@ -33,7 +36,8 @@ export function AcademyHubPage() {
   const lesson = requested ?? firstIncompleteLesson(completed);
   // Without ?lesson the default depends on saved progress, so wait for it instead of jumping afterwards.
   const waiting = authLoading || (!requested && Boolean(user) && status === 'loading');
-
+  const course = requested ? undefined : courseFromParam(params.get('course'));
+  const showHome = !course && !requested && !user && !authLoading;
   const complete = (lessonId: string) => {
     // Pin the lesson in the URL so finishing it does not move the reader to another one.
     if (!requested) setParams({ lesson: lessonId }, { replace: true });
@@ -56,7 +60,9 @@ export function AcademyHubPage() {
             </p>
           )}
         </div>
-        {waiting ? (
+        {course ? (
+          <AcademyCourse course={course} />
+        ) : waiting ? (
           <p role="status" className="mx-auto max-w-6xl py-24 font-nav text-sm text-text-muted">
             Loading your lessons…
           </p>
@@ -72,10 +78,10 @@ export function AcademyHubPage() {
             onComplete={complete}
           />
         ) : (
-          <AcademySyllabus />
+          <AcademyHome />
         )}
       </main>
-      <Footer />
+      {showHome ? <AcademyFooter /> : <Footer />}
       <CookieConsent />
     </>
   );
