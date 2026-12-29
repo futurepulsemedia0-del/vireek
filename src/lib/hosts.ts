@@ -10,6 +10,9 @@ import { HOOKS_HOSTNAME } from './hooksRoutes.ts';
 import { CDN_HOSTNAME } from './cdnRoutes.ts';
 import { MCP_HOSTNAME } from './mcpRoutes.ts';
 import { FILES_HOST } from './filesHost.ts';
+import { SHOP_HOSTNAME } from './shopRoutes.ts';
+import { INVESTORS_HOSTNAME } from './investorsRoutes.ts';
+import { GO_HOSTNAME } from './goRoutes.ts';
 import { AUTH_HOSTNAME, decideAuthHost } from './authHost.ts';
 import { SECURITY_HOSTNAME, decideSecurityHost } from './securityRoutes.ts';
 import { BILLING_HOSTNAME, decideBillingHost } from './billingRoutes.ts';
@@ -40,7 +43,7 @@ export const ACCOUNTS_HOST = `accounts.${PUBLIC_HOST}`;
 /** Alias of platform.vireek.com/docs: only redirects there, never serves a page. */
 export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -56,6 +59,12 @@ export interface HostDefinition {
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
   // Redirects only while "platform" is enabled as well.
   { id: 'console', hostname: CONSOLE_HOST, noindex: false },
+  // Store. Routed by worker/shop.ts (rules in ./shopRoutes.ts); answers no page until the catalog is filled.
+  { id: 'shop', hostname: SHOP_HOSTNAME, noindex: false },
+  // Investor relations. Routed by worker/investors.ts (rules in ./investorsRoutes.ts).
+  { id: 'investors', hostname: INVESTORS_HOSTNAME, noindex: false },
+  // Short links. Routed by worker/go.ts (rules in ./goRoutes.ts).
+  { id: 'go', hostname: GO_HOSTNAME, noindex: true },
   // Off = the older 301 in worker/seo-routing.ts keeps applying. See docs/WWW_SUBDOMAIN.md.
   { id: 'www', hostname: WWW_HOST, noindex: false, aliasOfPublic: true },
   { id: 'app', hostname: APP_HOST, noindex: true },
@@ -485,6 +494,8 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host.id === 'one') return decideOneHost(url, isRead);
     if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp' || host.id === 'sites') return { action: 'default' };
+  // Answered completely by their own handlers in worker/ before this function is reached.
+  if (host.id === 'shop' || host.id === 'investors' || host.id === 'go') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
