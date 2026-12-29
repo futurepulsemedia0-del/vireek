@@ -17,6 +17,7 @@ import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, staggerContainer, fadeUpItem, viewport } from '@/lib/motion';
 import { useSEO } from '@/lib/seo';
+import { communityCanonical, forumHref } from '@/lib/communityHost';
 import { supabase } from '@/lib/supabase';
 
 // ============================================================
@@ -120,7 +121,7 @@ function SEO() {
     title: 'Community — Vireek',
     description:
       'Join other home service business owners running Vireek to trade setup tips, dispatch workflows, and what actually works.',
-    canonical: 'https://vireek.com/community',
+    canonical: communityCanonical(),
   });
   return null;
 }
@@ -135,8 +136,14 @@ export function CommunityPage() {
         <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24 lg:py-28">
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
           <div className="mx-auto max-w-4xl">
-            <div className="mb-8">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
               <BackButton />
+              <a
+                href={forumHref()}
+                className="focus-ring inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium text-text-primary hover:text-accent"
+              >
+                Open the member forum <ArrowRight size={16} aria-hidden="true" />
+              </a>
             </div>
             <motion.div
               initial={{ opacity: 0, y: 18 }}
