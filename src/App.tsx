@@ -231,6 +231,7 @@ const FinancingOfferPage = lazy(() => import('@/pages/FinancingOfferPage').then(
 const ContinuousImprovementPage = lazy(() => import('@/pages/ContinuousImprovementPage').then((m) => ({ default: m.ContinuousImprovementPage })));
 const LearningCompilerPage = lazy(() => import('@/pages/LearningCompilerPage').then((m) => ({ default: m.LearningCompilerPage })));
 const OperationsSandboxPage = lazy(() => import('@/pages/OperationsSandboxPage').then((m) => ({ default: m.OperationsSandboxPage })));
+const TestModePage = lazy(() => import('@/pages/TestModePage').then((m) => ({ default: m.TestModePage })));
 const OperationsLoopPage = lazy(() => import('@/pages/OperationsLoopPage').then((m) => ({ default: m.OperationsLoopPage })));
 const PricingFlywheelPage = lazy(() => import('@/pages/PricingFlywheelPage').then((m) => ({ default: m.PricingFlywheelPage })));
 const IdentityLearnerPage = lazy(() => import('@/pages/IdentityLearnerPage').then((m) => ({ default: m.IdentityLearnerPage })));
@@ -2377,6 +2378,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <LearningCompilerPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/test-mode"
+          element={
+            <ProtectedRoute>
+              <TestModePage />
             </ProtectedRoute>
           }
         />
