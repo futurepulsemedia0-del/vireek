@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Lock, XCircle } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { DraftWithSarah } from '@/components/templates/DraftWithSarah';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { StatusPill } from '@/components/templates/StatusPill';
@@ -13,6 +14,9 @@ import {
   CHANNELS,
   CHANNEL_LABELS,
   EMPTY_DRAFT,
+  LANGUAGE_LABELS,
+  TEMPLATE_EVENTS,
+  TEMPLATE_LANGUAGES,
   NAME_LIMIT,
   TEMPLATE_VARIABLES,
   VARIABLE_GROUP_LABELS,
@@ -29,6 +33,8 @@ import {
   type TemplateCategory,
   type TemplateChannel,
   type TemplateDraft,
+  type TemplateEvent,
+  type TemplateLanguage,
   type TemplateStats,
   type VariableGroup,
 } from '@/lib/messageTemplates';
@@ -270,6 +276,28 @@ export function TemplateEditor({
             </div>
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-text-primary">
+              Journey event
+              <select className={`${SELECT_CLASS} mt-1.5`} value={draft.event_key ?? ''} disabled={locked} onChange={(e) => patch({ event_key: (e.target.value || null) as TemplateEvent | null })}>
+                <option value="">None</option>
+                {TEMPLATE_EVENTS.map((ev) => (
+                  <option key={ev.key} value={ev.key}>{ev.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm font-medium text-text-primary">
+              Language
+              <select className={`${SELECT_CLASS} mt-1.5`} value={draft.language} disabled={locked} onChange={(e) => patch({ language: e.target.value as TemplateLanguage })}>
+                {TEMPLATE_LANGUAGES.map((l) => (
+                  <option key={l} value={l}>{LANGUAGE_LABELS[l]}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <DraftWithSarah draft={draft} disabled={locked} onAccept={patch} />
+
           {!isSms && (
             <Input
               ref={subjectRef}
@@ -286,6 +314,7 @@ export function TemplateEditor({
 
           <Textarea
             ref={bodyRef}
+            dir="auto"
             label="Message"
             required
             rows={isSms ? 6 : 12}
