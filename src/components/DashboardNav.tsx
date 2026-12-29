@@ -161,6 +161,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Team kiosk', href: '/dashboard/kiosk', icon: Tablet, ownerOnly: true },
   { label: 'Data protection', href: '/dashboard/data-protection', icon: ShieldCheck, ownerOnly: true },
   { label: 'Call History', href: '/dashboard/calls', icon: PhoneCall },
+  { label: 'Call Review', href: '/dashboard/call-review', icon: PhoneCall },
   { label: 'Call Scripts', href: '/dashboard/call-scripts', icon: ScrollText, requiresPermission: 'can_edit_business_profile' },
   { label: 'Shadow Mode', href: '/dashboard/shadow-mode', icon: Eye, requiresPermission: 'can_edit_business_profile' },
   { label: 'AI Quality', href: '/dashboard/ai-quality', icon: Gauge, requiresPermission: 'can_edit_business_profile' },
