@@ -230,6 +230,11 @@ export async function fetchCompiledWorkflows(): Promise<CompiledWorkflow[]> {
 export async function setCompiledWorkflowStatus(id: string, status: 'test' | 'live' | 'paused' | 'archived'): Promise<CompiledWorkflow> {
   const { data, error } = await supabase.rpc('set_compiled_workflow_status', { p_id: id, p_status: status });
   if (error) throw new Error(friendlyRpcError(error.message));
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel('vireek.test-mode');
+    channel.postMessage('changed');
+    channel.close();
+  }
   return data as CompiledWorkflow;
 }
 
@@ -293,6 +298,9 @@ export async function decideCompiledApproval(id: string, approve: boolean, price
 }
 
 function friendlyRpcError(message: string): string {
+  if (message.includes('LIVE_PERMISSION_DENIED')) return 'You do not have permission to take workflows live.';
+  if (message.includes('REPORT_NOT_OK')) return 'Fix the compile report problems before going live.';
+  if (message.includes('NO_COMPLETED_TEST_RUN')) return 'Complete a test run before going live.';
   if (message.includes('DRAFT_MUST_PASS_TEST_FIRST')) return 'Start it in test mode first, then promote it to live.';
   if (message.includes('ARCHIVED_IS_FINAL')) return 'Archived workflows cannot be changed.';
   if (message.includes('CONTEXT_TOO_LARGE')) return 'The sample event is too large.';
