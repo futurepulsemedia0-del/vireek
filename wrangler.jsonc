@@ -17,7 +17,8 @@
   // One "ratelimits" key only: a second one silently replaces the first. namespace_id must be unique in the account.
   "ratelimits": [
     { "name": "HOOKS_RATE_LIMITER", "namespace_id": "7301", "simple": { "limit": 1200, "period": 60 } },
-    { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } }
+    { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "API_RATE_LIMITER", "namespace_id": "7302", "simple": { "limit": 1200, "period": 60 } }
   ],
   // Customer-page domain (worker/sites.ts): add it and its www name here only after the zone exists in
   // Cloudflare, otherwise the deploy fails. See docs/SITES_DOMAIN.md.
@@ -29,5 +30,7 @@
     { "pattern": "security.vireek.com", "custom_domain": true }
     // pay.vireek.com: deploying this route creates its DNS record. Uncomment only when ready (docs/PAY_SUBDOMAIN.md).
     // , { "pattern": "pay.vireek.com", "custom_domain": true }
+    // api.vireek.com: same rule (docs/API_SUBDOMAIN.md).
+    // , { "pattern": "api.vireek.com", "custom_domain": true }
   ]
 }
