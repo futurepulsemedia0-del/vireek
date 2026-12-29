@@ -42,7 +42,7 @@ export function parseOrThrow<T>(schema: SchemaLike<T>, input: unknown): T {
 }
 
 /** Streams the body and aborts at the cap, so a chunked/unknown-length upload never buffers unbounded memory. */
-async function readBoundedText(req: Request, maxBytes: number): Promise<string> {
+export async function readBoundedText(req: Request, maxBytes: number): Promise<string> {
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > maxBytes) throw new HttpError("payload_too_large", "Payload too large.");
   if (!req.body) return "";
