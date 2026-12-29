@@ -7,6 +7,7 @@ import { Skeleton, SkeletonCard } from '@/components/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ProjectDetail } from '@/components/projects/ProjectDetail';
+import { ProjectRail } from '@/components/projects/ProjectCockpit';
 import { ProjectForm } from '@/components/projects/ProjectForm';
 import { Pill, ProgressBar, Stat, panelClass, projectStatusTone, scheduleTone } from '@/components/projects/projectUi';
 import { useAuth } from '@/contexts/AuthContext';
@@ -195,7 +196,10 @@ export function InstallProjectsPage() {
       ) : !ownerId ? (
         <EmptyStateError icon={FolderKanban} title="Account not ready" description="We couldn't determine which account this belongs to. Refresh the page or sign in again." />
       ) : projectId ? (
-        <ProjectDetail key={projectId} ownerId={ownerId} projectId={projectId} />
+        <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+          <ProjectRail ownerId={ownerId} activeId={projectId} />
+          <div className="min-w-0"><ProjectDetail key={projectId} ownerId={ownerId} projectId={projectId} /></div>
+        </div>
       ) : (
         <ProjectList ownerId={ownerId} />
       )}
