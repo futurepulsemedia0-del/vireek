@@ -733,6 +733,7 @@ const ReschedulePage = lazy(() => import('@/pages/ReschedulePage').then((m) => (
 const TrackingPage = lazy(() => import('@/pages/TrackingPage').then((m) => ({ default: m.TrackingPage })));
 const TrackingHomePage = lazy(() => import('@/pages/TrackingHomePage').then((m) => ({ default: m.TrackingHomePage })));
 const ReviewSubmitPage = lazy(() => import('@/pages/ReviewSubmitPage').then((m) => ({ default: m.ReviewSubmitPage })));
+const CustomerExperiencePage = lazy(() => import('@/pages/CustomerExperiencePage').then((m) => ({ default: m.CustomerExperiencePage })));
 const SurveysPage = lazy(() => import('@/pages/SurveysPage').then((m) => ({ default: m.SurveysPage })));
 const JobSummariesPage = lazy(() => import('@/pages/JobSummariesPage').then((m) => ({ default: m.JobSummariesPage })));
 const JobSummaryPublicPage = lazy(() => import('@/pages/JobSummaryPublicPage').then((m) => ({ default: m.JobSummaryPublicPage })));
@@ -4351,6 +4352,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <JobBoardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/customer-experience"
+          element={
+            <ProtectedRoute>
+              <CustomerExperiencePage />
             </ProtectedRoute>
           }
         />
