@@ -609,6 +609,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Compliance Rules', href: '/dashboard/compliance-rules', icon: Scale, requiresPermission: 'can_edit_business_profile' },
   { label: 'Fair Sale', href: '/dashboard/fair-sale', icon: Scale, requiresPermission: 'can_edit_business_profile' },
   { label: 'Right to cancel', href: '/dashboard/right-to-cancel', icon: Scale, requiresPermission: 'can_edit_business_profile' },
+  { label: 'Consumer protection', href: '/dashboard/consumer-protection', icon: ShieldCheck, requiresPermission: 'can_edit_business_profile' },
   { label: 'Trash', href: '/dashboard/trash', icon: Trash2, requiresPermission: 'can_view_billing' },
   { label: 'API Usage', href: '/dashboard/settings/api-usage', icon: Activity, ownerOnly: true },
   { label: 'Webhook Deliveries', href: '/dashboard/webhook-deliveries', icon: PlugZap, ownerOnly: true, flag: 'public_api_v2' },
