@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { Skeleton, SkeletonCardList } from '@/components/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
+import { QueueTab, ResultsTab, SimulatorTab } from '@/components/lifecycle/LifecycleInsights';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import {
@@ -57,10 +58,13 @@ import {
   type TouchStats,
 } from '@/lib/lifecycleApi';
 
-type Tab = 'calendar' | 'automations' | 'activity';
+type Tab = 'queue' | 'calendar' | 'automations' | 'simulator' | 'results' | 'activity';
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'queue', label: 'Queue' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'automations', label: 'Automations' },
+  { id: 'simulator', label: 'Simulator' },
+  { id: 'results', label: 'Results' },
   { id: 'activity', label: 'Activity & offers' },
 ];
 
@@ -79,7 +83,7 @@ const STATE_STYLE: Record<string, string> = {
 export default function LifecycleTouchesPage() {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [tab, setTab] = useState<Tab>('calendar');
+  const [tab, setTab] = useState<Tab>('queue');
   const [settings, setSettings] = useState<TouchSettings[]>([]);
   const [campaigns, setCampaigns] = useState<CampaignInfo[]>([]);
   const [steps, setSteps] = useState<TemplateStep[]>([]);
@@ -109,7 +113,7 @@ export default function LifecycleTouchesPage() {
   }, [user, load]);
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Lifecycle Touches">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-2 flex items-center gap-3">
           <CalendarHeart className="h-7 w-7 text-accent" aria-hidden="true" />
@@ -120,7 +124,7 @@ export default function LifecycleTouchesPage() {
           Built on your <Link to="/dashboard/marketing" className="text-accent underline">marketing campaigns</Link>.
         </p>
 
-        <div role="tablist" className="mb-6 flex gap-2 border-b border-border">
+        <div role="tablist" className="mb-6 flex gap-2 overflow-x-auto border-b border-border">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -163,6 +167,9 @@ export default function LifecycleTouchesPage() {
                 })}
               </div>
             )}
+            {tab === 'queue' && <QueueTab settings={settings} campaigns={campaigns} />}
+            {tab === 'simulator' && <SimulatorTab settings={settings} onChanged={load} />}
+            {tab === 'results' && <ResultsTab />}
             {tab === 'activity' && <ActivityTab />}
           </>
         )}
