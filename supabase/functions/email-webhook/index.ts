@@ -12,7 +12,8 @@
 // Deploy: supabase functions deploy email-webhook --no-verify-jwt
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.4";
-import { checkSharedSecret } from "../_shared/http/core.ts";
+import { checkSharedSecret, HttpError } from "../_shared/http/core.ts";
+import { readBoundedText } from "../_shared/http/zodRequest.ts";
 import { guardPublic } from "../_shared/http/publicGuardDeno.ts";
 import { dbWebhookEventStore, runOnce, sha256Hex } from "../_shared/http/webhookGuard.ts";
 import { verifySvix } from "../_shared/email-campaigns/svix.ts";
@@ -150,7 +151,6 @@ async function route(admin: SupabaseClient, mail: InboundEmail, targets: AliasTa
 
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (Number(req.headers.get("content-length") ?? "0") > MAX_BODY_BYTES) return json({ error: "Payload too large" }, 413);
 
   // Only failed authentication is rate limited, so real mail is never throttled.
   const unauthorized = async () =>
@@ -164,8 +164,8 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ error: "Payload too large" }, 413);
+    // Stops reading at the cap, also for chunked bodies that declare no length.
+    const raw = await readBoundedText(req, MAX_BODY_BYTES);
 
     if (svixId) {
       const secret = Deno.env.get("RESEND_INBOUND_WEBHOOK_SECRET");
@@ -204,7 +204,8 @@ Deno.serve(async (req: Request) => {
       dedupeKey = `resend:${emailId}`;
     } else {
       mail = fromRelayPayload(payload);
-      const messageId = typeof payload.message_id === "string" ? payload.message_id.trim() : "";
+      // The mail's own Message-ID deduplicates relays that send no message_id field.
+      const messageId = (typeof payload.message_id === "string" && payload.message_id.trim()) || mail?.headers?.["message-id"]?.trim();
       if (messageId) dedupeKey = `relay:${await sha256Hex(messageId)}`;
     }
 
@@ -217,6 +218,7 @@ Deno.serve(async (req: Request) => {
     );
     return await route(admin, mail, selectAliases(mail.recipients, domain), dedupeKey);
   } catch (error) {
+    if (error instanceof HttpError && error.code === "payload_too_large") return json({ error: "Payload too large" }, 413);
     console.error(JSON.stringify({ event: "email_webhook_failed", error: error instanceof Error ? error.message : String(error) }));
     return json({ error: "Temporary failure" }, 500);
   }
