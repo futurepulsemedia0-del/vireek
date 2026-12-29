@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { motion } from 'framer-motion';
-import { ChevronDown, Cookie, Mail, SlidersHorizontal } from 'lucide-react';
+import { Cookie, Mail, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EASE, viewport } from '@/lib/motion';
 
@@ -87,61 +88,13 @@ function openPrivacyCenter() {
 }
 
 export function CookiePolicyContent() {
-  const [activeId, setActiveId] = useState<string>('introduction');
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-96px 0px -72% 0px' }
-    );
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section className="py-28 md:py-32">
+      <SectionBar sections={SECTIONS} />
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
-          {/* Desktop sticky TOC */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-28">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">
-                Table of Contents
-              </p>
-              <nav className="flex flex-col gap-1 border-l border-border">
-                {SECTIONS.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className={`-ml-px border-l-2 py-1.5 pl-4 text-sm transition-colors ${
-                      activeId === s.id
-                        ? 'border-accent font-medium text-accent'
-                        : 'border-transparent text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                    {s.title}
-                  </a>
-                ))}
-              </nav>
-              <button
-                type="button"
-                onClick={openPrivacyCenter}
-                className="focus-ring mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
-              >
-                <SlidersHorizontal size={15} />
-                Manage cookie preferences
-              </button>
-            </div>
+        <div className="vk-reading">
+          <div className="min-w-0">
           </aside>
 
           {/* Main content */}
