@@ -886,6 +886,7 @@ const AccountActivityPage = lazy(() => import('@/pages/AccountActivityPage'));
 const EmailPreviewPage = lazy(() => import('@/pages/dev/EmailPreviewPage'));
 const SiemStreamingPage = lazy(() => import('@/pages/SiemStreamingPage').then((m) => ({ default: m.SiemStreamingPage })));
 const RegionalPacksSettingsPage = lazy(() => import('@/pages/RegionalPacksSettingsPage').then((m) => ({ default: m.RegionalPacksSettingsPage })));
+const IndustryRegionPacksPage = lazy(() => import('@/pages/IndustryRegionPacksPage').then((m) => ({ default: m.IndustryRegionPacksPage })));
 const AcquisitionsPage = lazy(() => import('@/pages/AcquisitionsPage').then((m) => ({ default: m.AcquisitionsPage })));
 const DealDeskPage = lazy(() => import('@/pages/DealDeskPage').then((m) => ({ default: m.DealDeskPage })));
 const AcquisitionDetailPage = lazy(() => import('@/pages/AcquisitionDetailPage').then((m) => ({ default: m.AcquisitionDetailPage })));
@@ -1934,6 +1935,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/packs" element={<ProtectedRoute><IndustryRegionPacksPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/settings/regional-packs"
           element={
