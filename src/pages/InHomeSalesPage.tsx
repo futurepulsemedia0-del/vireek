@@ -11,6 +11,8 @@ import { DashboardLayout } from '@/components/DashboardNav';
 import { EmptyState, EmptyStateError } from '@/components/EmptyState';
 import { AdvisorPerformance } from '@/components/sales/AdvisorPerformance';
 import { AdvisorTeamPanel } from '@/components/sales/AdvisorTeamPanel';
+import { VisitPrepDialog } from '@/components/sales/VisitPrepDialog';
+import { useSalesCopy } from '@/components/sales/salesCopy';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { useToast } from '@/contexts/ToastContext';
@@ -225,6 +227,8 @@ function Appointments({ access }: { access: SalesAccess }) {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [starting, setStarting] = useState<SalesAppointment | null>(null);
+  const [preparing, setPreparing] = useState<SalesAppointment | null>(null);
+  const { copy } = useSalesCopy();
 
   const load = useCallback(async () => {
     setError(null);
@@ -263,6 +267,7 @@ function Appointments({ access }: { access: SalesAccess }) {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         {r.presentation_status === 'sold' && r.sold_total_cents !== null && <span className="text-sm font-semibold text-success">{money(r.sold_total_cents)}</span>}
+        <Button size="sm" variant="secondary" onClick={() => setPreparing(r)}>{copy.prepare}</Button>
         <Button size="sm" variant={r.presentation_status === 'sold' || r.presentation_status === 'lost' ? 'secondary' : 'primary'}
           onClick={() => (r.presentation_id ? navigate(`/dashboard/sales/present/${r.presentation_id}`) : setStarting(r))}>
           <Presentation size={16} aria-hidden="true" />
@@ -295,6 +300,7 @@ function Appointments({ access }: { access: SalesAccess }) {
       )}
       {creating && <NewAppointmentDialog access={access} onClose={() => setCreating(false)} onCreated={() => { setCreating(false); void load(); }} />}
       {starting && <StartDialog row={starting} onClose={() => setStarting(null)} />}
+      {preparing && <VisitPrepDialog row={preparing} onClose={() => setPreparing(null)} />}
     </>
   );
 }
