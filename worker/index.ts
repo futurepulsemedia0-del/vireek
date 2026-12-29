@@ -27,10 +27,13 @@ import { handleApi, type ApiEnv } from './api'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { handleFiles } from './files'
+import { handleShop } from './shop'
+import { handleInvestors, withoutInvestorsInSitemap, type InvestorsEnv } from './investors'
+import { handleGo, type GoEnv } from './go'
 import { handleSites, type SitesEnv } from './sites'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
-interface Env extends HooksEnv, SitesEnv, ApiEnv {
+interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
@@ -339,6 +342,14 @@ export default {
     // Before every other handler, so that none of them can claim a console path such as /partners.
     const one = await handleOne(request, baseEnv)
     if (one) return one
+    // These three own their whole host, so no later handler can claim /partners or /sandbox on it.
+    // handleInvestors also moves vireek.com/investors once that host is enabled and approved.
+    const shop = await handleShop(request, baseEnv, withVercelHeaders)
+    if (shop) return shop
+    const investors = await handleInvestors(request, baseEnv, withVercelHeaders)
+    if (investors) return investors
+    const go = await handleGo(request, baseEnv, withVercelHeaders)
+    if (go) return go
     // Before the other handlers: the alias host must not let /partners or /sandbox be claimed by them.
     const alias = handleDevelopersAlias(request, baseEnv)
     if (alias) return alias
@@ -356,7 +367,7 @@ export default {
     const env = withSandboxSitemap(request, baseEnv)
     const partners = await handlePartners(request, env.ENABLED_HOSTS, (r) => route(r, env), withVercelHeaders)
     if (partners) return partners
-    return withoutPartnersInSitemap(request, env.ENABLED_HOSTS, (r) => respond(r, env))
+    return withoutPartnersInSitemap(request, env.ENABLED_HOSTS, (r) => withoutInvestorsInSitemap(r, env, (q) => respond(q, env)))
   },
 }
 
