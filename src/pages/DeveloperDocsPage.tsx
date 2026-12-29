@@ -5,10 +5,13 @@ import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/Button';
 import { CookieConsent } from '@/components/CookieConsent';
 import { useSEO } from '@/lib/seo';
+import { publicApiBase } from '@/lib/apiRoutes';
 import { WebhookCatalog } from '@/components/developers/WebhookCatalog';
 import { DocsFeedback, DocsHeaderBar, DocsPager } from '@/components/developers/DocsChrome';
 
-const API_BASE_URL = 'https://<your-project-ref>.supabase.co/functions/v1/api-v1';
+const API_BASE_URL =
+  publicApiBase(import.meta.env.VITE_ENABLED_HOSTS as string | undefined) ??
+  'https://<your-project-ref>.supabase.co/functions/v1/api-v1';
 
 const ENDPOINTS: {
   method: string; path: string; scope: string; description: string;
