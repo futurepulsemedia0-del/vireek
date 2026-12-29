@@ -237,6 +237,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/tax': Percent,
   '/dashboard/expenses': Receipt,
   '/dashboard/commissions': HandCoins,
+  '/dashboard/money-scorecard': ClipboardPen,
   '/dashboard/payroll-sync': RefreshCw,
   '/dashboard/payroll-connectors': Cable,
   '/dashboard/job-quality-gate': CheckCircle2,
