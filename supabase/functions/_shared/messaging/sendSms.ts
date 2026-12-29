@@ -100,6 +100,10 @@ export async function sendViaTwilioGuarded(
   opts: SendSmsOptions = {},
   deps: TwilioSendDeps = {},
 ): Promise<SendSmsResult> {
+  // Test window: capture instead of send. If the check itself fails, do not send.
+  const test = await admin.rpc("capture_test_sms", { p_user: userId, p_to: to, p_body: body, p_source: opts.source ?? "sendCompliantSms" });
+  if (test.error) return { ok: false, reason: "QUEUE_ERROR", detail: "SMS test check failed" };
+  if (test.data === true) return { ok: true, sid: `test:${crypto.randomUUID()}` };
   const env = deps.env ?? ((k: string) => Deno.env.get(k));
   const accountSid = env("TWILIO_ACCOUNT_SID");
   const authToken = env("TWILIO_AUTH_TOKEN");
