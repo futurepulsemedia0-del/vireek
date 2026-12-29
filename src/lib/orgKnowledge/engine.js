@@ -79,7 +79,7 @@ const empty=(a,b)=>`<div class="empty">${orb("idle",40)}<h3>${t(a)}</h3><p>${t(b
 function libList(){let L=DATA.pb.filter(p=>(S.f==="all"||(S.f==="safety"?p.safety:status(p)===S.f))&&p.title.toLowerCase().includes(S.q.toLowerCase()));
 const h=`<div class="tag" aria-live="polite">${nf(L.length)} ${t("results")}</div>`;
 if(!L.length)return h+empty("em1","em1b");
-return h+L.map(p=>`<button class="item" data-pb="${p.i}"><div class="main"><div class="t">${esc(p.title)}</div><div class="tag">${esc(p.category)} · ${t("reviewed")}: ${ago(p.age)}</div></div>${p.safety?badge("safety"):""}${badge(status(p))}</button>`).join("")}
+return h+L.map(p=>`<button class="item" data-pb="${p.i}"><div class="main"><div class="t">${esc(p.title)}</div><div class="tag">${esc(p.category)} · ${t("reviewed")}: ${ago(p.age)}${p.assigned?" · "+(document.documentElement.lang==="fa"?"تکمیل":"completed")+": "+nf(p.completed)+"/"+nf(p.assigned):""}</div></div>${p.safety?badge("safety"):""}${badge(status(p))}</button>`).join("")}
 function vLibrary(){const m=model(DATA);
 const chips=["all","live","stale","draft","safety"].map(k=>`<button class="chip" aria-pressed="${S.f===k}" data-f="${k}">${t(k)}</button>`).join("");
 return `${m.safeStale?`<div class="banner w"><b>${nf(m.safeStale)}</b> ${t("kSafe")}. ${t("needOwner")}</div>`:""}<div class="row" style="margin-bottom:12px"><input type="search" id="q" value="${esc(S.q)}" placeholder="${t("search")}" aria-label="${t("search")}"> </div><div class="row" style="margin-bottom:12px">${chips}</div><div id="list">${libList()}</div>`}
@@ -111,7 +111,7 @@ opts.loadSteps(p.id).catch(()=>[]).then(steps=>{if(!box.isConnected)return;total
 box.innerHTML=total?steps.map(s=>`<label class="item static" style="min-height:44px"><input type="checkbox" style="width:20px;height:20px;accent-color:rgb(var(--cta-fill))"><span>${esc(s)}</span></label>`).join(""):`<p class="tag">${t("noSteps")}</p>`;
 if(!total)$("#run").textContent=t("open");count()});
 box.onchange=count;$("#x").onclick=$("#scrim").onclick=closeD;
-$("#run").onclick=$("#mr").onclick=()=>opts.onOpenSop()}
+$("#run").onclick=$("#mr").onclick=()=>opts.onOpenSop(p.id)}
 let lastFocus=null;function closeD(){S.sel=null;drawer();if(lastFocus)lastFocus.focus()}
 /* events */
 root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
