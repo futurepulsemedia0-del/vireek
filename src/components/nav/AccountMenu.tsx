@@ -536,7 +536,7 @@ export function AccountMenu({
               {view === 'help' && (
                 <>
                   {subHeader(t('help.title', { defaultValue: 'Help & resources' }))}
-                  <Row to="/dashboard/help" onClick={navClick} icon={BookOpen} label={t('items.helpCenter', { defaultValue: 'Help center' })} />
+                  <Row to="/dashboard/help/hub" onClick={navClick} icon={BookOpen} label={t('items.helpCenter', { defaultValue: 'Help center' })} />
                   <Row
                     onClick={run(onShortcuts)}
                     icon={Keyboard}
