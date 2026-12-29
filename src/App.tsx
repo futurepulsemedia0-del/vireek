@@ -469,6 +469,7 @@ const CustomerTrustBankPage = lazy(() => import('@/pages/CustomerTrustBankPage')
 const SwitchingShieldPage = lazy(() => import('@/pages/SwitchingShieldPage').then((m) => ({ default: m.SwitchingShieldPage })));
 const NextBestActionsPage = lazy(() => import('@/pages/NextBestActionsPage').then((m) => ({ default: m.NextBestActionsPage })));
 const CallQueuePage = lazy(() => import('@/pages/CallQueuePage').then((m) => ({ default: m.CallQueuePage })));
+const DeskPage = lazy(() => import('@/pages/DeskPage').then((m) => ({ default: m.DeskPage })));
 const RescueLoopPage = lazy(() => import('@/pages/RescueLoopPage').then((m) => ({ default: m.RescueLoopPage })));
 const DiagnosisCopilotPage = lazy(() => import('@/pages/DiagnosisCopilotPage').then((m) => ({ default: m.DiagnosisCopilotPage })));
 const ServiceIntelligenceLoopPage = lazy(() => import('@/pages/ServiceIntelligenceLoopPage').then((m) => ({ default: m.ServiceIntelligenceLoopPage })));
@@ -5606,6 +5607,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <WhatsNewPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/desk"
+          element={
+            <ProtectedRoute>
+              <DeskPage />
             </ProtectedRoute>
           }
         />
