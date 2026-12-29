@@ -18,7 +18,7 @@ import { Select } from '@/components/ui/Select';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { useSalesPipelineT } from '@/i18n/salesPipelineNamespace';
-import { PipelineHealth } from '@/components/sales/PipelineHealth';
+import { PipelineOverview } from '@/components/sales/PipelineOverview';
 import { useCanManageCrm, useCrmOwnerId } from '@/lib/crmSync';
 import {
   FORECAST_CATEGORIES, LIMITS, buildForecast, canDecide, canWithdraw, dealDeskMetrics, isCurrencyCode, parseAmount,
@@ -250,7 +250,15 @@ export function SalesPipelinePage() {
           <Button key={k} role="tab" aria-selected={tab === k} selected={tab === k} variant="secondary" size="sm" onClick={() => setTab(k)}>{t(`tabs.${k}`)}</Button>
         ))}
       </div>
-      {tab === 'pipeline' && <PipelineHealth deals={deals} language={language} />}
+      {tab === 'pipeline' && (
+        <PipelineOverview deals={deals} stages={stages} dealsByStage={grouped.byStage} money={money}
+          forecastText={(list) => {
+            const f = buildForecast(list, stages, { now: new Date() });
+            if (f.currency === null) return null;
+            const low = f.byCategory.commit.amountCents;
+            return `${money(low, f.currency)} – ${money(low + f.byCategory.best_case.amountCents, f.currency)}`;
+          }} />
+      )}
       {tab === 'pipeline' && (
         stages.length === 0 ? (
           <EmptyState title={t('pipeline.noStagesTitle')} description={canManage ? t('pipeline.noStagesBody') : t('pipeline.noStagesNoPermission')}
