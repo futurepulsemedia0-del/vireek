@@ -49,7 +49,8 @@ ad0:"مالک هر پلی‌بوک ایمنی را تأیید می‌کند|به
 Object.assign(I18N.en,{emCon:"No rules added yet.",emExp:"No experiments yet",emExpB:"Experiments you run will appear here."});
 Object.assign(I18N.fa,{emCon:"هنوز قانونی ثبت نشده.",emExp:"هنوز آزمایشی نیست",emExpB:"آزمایش‌های شما اینجا نمایش داده می‌شوند."});
 export function mountOrgKnowledge(root,DATA,opts){
-root.innerHTML="<style>"+CSS+"</style><div class=\"vk\">"+HTML+"</div>";
+const css=CSS.replace(/--(?:accent-fill|accent-subtle|accent-text|bg-primary|bg-secondary|bg-tertiary|border-default|border-strong|cta-fill|cta-hover|cta-subtle|cta-subtle-border|cta-text|danger-subtle|danger-text|disabled-bg|disabled-fg|focus-ring|info-subtle|info-text|on-cta|success-subtle|success-text|text-muted|text-primary|text-secondary|warning-subtle|warning-text):[^;}]+;?/g,"")+":host,:host([lang=fa]){--sans:var(--font-sans);--disp:var(--font-display,var(--font-sans))}";
+root.innerHTML="<style>"+css+"</style><div class=\"vk\">"+HTML+"</div>";
 
 
 const model=d=>{const stale=d.pb.filter(p=>p.age>180);return{stale:stale.length,safeStale:stale.filter(p=>p.safety).length,queue:d.caps.length,onTime:d.pb.length?Math.round(100*(d.pb.length-stale.length)/d.pb.length):0,conf:0}};
