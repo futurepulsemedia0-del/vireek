@@ -619,7 +619,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Trust Badge', href: '/dashboard/settings/trust-badge', icon: Globe, requiresPermission: 'can_edit_business_profile' },
   { label: 'Call Tracking', href: '/dashboard/settings/call-tracking', icon: PhoneCall, requiresPermission: 'can_edit_business_profile' },
   { label: 'What’s New', href: '/dashboard/whats-new', icon: FileClock },
-  { label: 'Help', href: '/dashboard/help', icon: LifeBuoy },
+  { label: 'Help', href: '/dashboard/help/hub', icon: LifeBuoy },
 ];
 
 type NavGates = Partial<Record<'landscaping', boolean>>;
