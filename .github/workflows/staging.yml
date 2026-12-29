@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 180
     env:
       STAGING_HOSTNAME: ${{ vars.STAGING_HOSTNAME }}
+      # Only for staging.vireek.com; both stay empty (off) otherwise.
+      STAGING_ALLOW_VIREEK_SUBDOMAIN: ${{ vars.STAGING_ALLOW_VIREEK_SUBDOMAIN }}
+      STAGING_ENABLED_HOSTS: ${{ vars.STAGING_ENABLED_HOSTS }}
       STAGING_PROJECT_REF: ${{ vars.STAGING_PROJECT_REF }}
       STAGING_SUPABASE_ANON_KEY: ${{ vars.STAGING_SUPABASE_ANON_KEY }}
       ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
