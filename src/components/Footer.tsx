@@ -24,7 +24,7 @@ import {
   type AccordionRowData,
   type Group,
 } from './footerData';
-
+import { FooterDirectory } from './FooterDirectory';
 /*
  * Black footer in both themes: a logo, one accordion and three short columns. Every colour is an on-inverse token.
  * Never use text-text-* or border-border in here: those follow the PAGE theme and turn dark-on-dark on this panel.
@@ -161,7 +161,7 @@ function AccordionRow({ row, open, onToggle, extra }: { row: AccordionRowData; o
 /*  Link list: a plain accordion. Every link stays in the DOM.         */
 /* ------------------------------------------------------------------ */
 
-function LinkList() {
+function LinkList({ directory }: { directory: boolean }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [openRows, setOpenRows] = useState<readonly string[]>([]);
@@ -184,7 +184,7 @@ function LinkList() {
       </BottomButton>
     </div>
   );
-
+  if (directory) return <FooterDirectory extra={legalExtra} />;
   return (
     <ul className={`border-t border-on-inverse/15 ${DIM_ROWS}`}>
       {ACCORDION_ROWS.map((row) => (
@@ -216,11 +216,11 @@ function BottomButton({ onClick, children }: { onClick: () => void; children: Re
 /*  Footer                                                             */
 /* ------------------------------------------------------------------ */
 
-export function Footer() {
-  return isOnPortalHost() ? null : <SiteFooter />;
+export function Footer({ directory = false }: { directory?: boolean }) {
+  return isOnPortalHost() ? null : <SiteFooter directory={directory} />;
 }
 
-function SiteFooter() {
+function SiteFooter({ directory }: { directory: boolean }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const showEndorsement = getEndorsementLineForPath(pathname) !== null;
@@ -234,8 +234,8 @@ function SiteFooter() {
           <div className="mb-12 lg:col-span-4 lg:mb-0">
             <FooterLogo />
           </div>
-          <nav aria-label="Footer" className="min-w-0 lg:col-span-8">
-            <LinkList />
+          <nav aria-label="Footer" className={`min-w-0 ${directory ? 'lg:col-span-12 lg:mt-12' : 'lg:col-span-8'}`}>
+            <LinkList directory={directory} />
           </nav>
         </div>
 
