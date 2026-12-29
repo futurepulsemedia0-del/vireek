@@ -55,6 +55,7 @@ export type TaskType =
   | "permit_packet_draft"
   | "bank_categorization"
   | "review_reply"
+  | "message_template_draft"
   | "onboarding_extract"
   | "onboarding_concierge";
 
