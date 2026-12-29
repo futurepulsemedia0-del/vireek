@@ -4,7 +4,7 @@
 - Repository و کد Backend همان Production است؛ پروژه‌ی Supabase، Secretها و Worker جدا هستند.
 - Worker جدا با نام `vireek-staging` و ورودی `worker/staging.ts`. تنظیم آن از `npm run staging:config` ساخته می‌شود و `workers_dev` و `preview_urls` خاموش‌اند.
 - خاموش به‌صورت پیش‌فرض: CI فقط وقتی `STAGING_DEPLOY_ENABLED=true` باشد اجرا می‌شود و Worker بدون `DEPLOY_ENV=staging` پاسخ 503 می‌دهد.
-- `src/lib/hosts.ts` مدخل تازه‌ای نگرفت: آن رجیستری زیردامنه‌های ثابت `vireek.com` است، اما دامنه‌ی Staging قابل تنظیم و جداست. Staging مثل Preview یک Origin واحد است و `ENABLED_HOSTS` ندارد.
+- دامنه‌ی Staging قابل تنظیم است. برای `staging.vireek.com` مدخل `staging` در `src/lib/hosts.ts` و تنظیمات اضافه لازم است: [STAGING_SUBDOMAIN.md](./STAGING_SUBDOMAIN.md).
 - گارد خروجی در کپی موقت همه‌ی Edge Functionها تزریق می‌شود. کد Production آن را Import نمی‌کند.
 
 ## آنچه گارد پوشش می‌دهد و نمی‌دهد
