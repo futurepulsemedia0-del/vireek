@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { EASE, eyebrowClass, sectionHeadingClass, viewport } from '@/lib/motion';
 import { useLiveStatus } from '@/hooks/useLiveStatus';
+import { CallPathSection } from '@/components/status/CallPathSection';
 import { LiveReliabilityPanel } from '@/components/status/LiveReliabilityPanel';
 import { ComponentHistorySection, IncidentHistorySection } from '@/components/status/PublicStatusSections';
 import { usePublicStatus } from '@/hooks/usePublicStatus';
@@ -351,7 +352,7 @@ export function StatusPage() {
                 <ShieldCheck className="h-4 w-4 text-accent" />
                 Vireek Status
               </div>
-              <h1 className="text-balance text-4xl font-extrabold tracking-tight text-text-primary sm:text-5xl">
+              <h1 className="text-balance font-display text-5xl tracking-tight text-text-primary sm:text-7xl">
                 Vireek System Status
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-text-secondary">
@@ -383,7 +384,7 @@ export function StatusPage() {
             </p>
           </div>
         </section>
-
+        <CallPathSection systems={effectiveSystems} />
         {/* Subscribe to updates */}
         <section className="px-6 pb-4">
           <motion.div
