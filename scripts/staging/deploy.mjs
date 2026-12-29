@@ -56,6 +56,7 @@ if (command === 'config') {
     vars: {
       DEPLOY_ENV: 'staging',
       STAGING_HOSTNAME: hostname,
+      ENABLED_HOSTS: env.STAGING_ENABLED_HOSTS ?? '',
       STAGING_SUPABASE_HOST: `${ref}.supabase.co`,
       ACCESS_TEAM_DOMAIN: env.ACCESS_TEAM_DOMAIN,
       ACCESS_AUD: env.ACCESS_AUD,
