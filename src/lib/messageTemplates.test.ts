@@ -30,6 +30,8 @@ function draft(over: Partial<TemplateDraft> = {}): TemplateDraft {
     category: 'appointment',
     subject: '',
     body: '{{business_name}}: Hi {{first_name|there}}, see you soon. Reply STOP to opt out.',
+    event_key: null,
+    language: 'en',
     ...over,
   };
 }
@@ -43,6 +45,8 @@ function tpl(over: Partial<MessageTemplate> = {}): MessageTemplate {
     category: 'appointment',
     subject: null,
     body: 'hello',
+    event_key: null,
+    language: 'en',
     status: 'draft',
     review_note: null,
     created_by: 'u1',
