@@ -249,7 +249,14 @@ export function SopLibraryPage() {
       setBusyId(null);
     }
   };
-
+  useEffect(() => {
+    if (!sopParam || loading) return;
+    const target = sops.find((s) => s.id === sopParam);
+    setParams((prev) => { prev.delete('sop'); return prev; }, { replace: true });
+    if (target) void openEditor(target);
+    else if (!loadError) toast('That SOP was not found.', 'error');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sopParam, loading]);
   const toggleArchive = async (sop: SopSummary) => {
     setBusyId(sop.id);
     try {
