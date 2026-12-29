@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileText } from 'lucide-react';
 import {
   attachPostIncident, countHistory, formatDuration, formatUptime, formatUtcDate,
@@ -32,34 +33,42 @@ function dayTitle(date: string, status: DayStatus, outageMinutes: number | null)
   return `${date}: ${DAY_LABEL[status]}${extra}`;
 }
 
-function ComponentHistoryRow({ component }: { component: PublicComponent }) {
-  const counts = countHistory(component.history);
+function ComponentHistoryRow({ component, range }: { component: PublicComponent; range: number }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const days = component.history.slice(-range);
+  const counts = countHistory(days);
   const uptime = formatUptime(component.uptimePercent);
   return (
-    <li className="py-5 first:pt-0 last:pb-0">
+    <li className="py-6 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-text-primary">{component.name}</h3>
+        <h3 className="text-lg font-semibold text-text-primary">{component.name}</h3>
         <span className="text-sm text-text-secondary">
           {STATUS_TEXT[component.status]}
           {' · '}
           {uptime ? <span className="font-semibold text-text-primary">{uptime} uptime</span> : <span>Uptime not measured yet</span>}
         </span>
       </div>
-      {component.history.length > 0 ? (
+      {days.length > 0 ? (
         <>
           <div
             role="img"
-            aria-label={`${component.name}: ${counts.operational} operational, ${counts.degraded} degraded and ${counts.outage} outage days, ${counts.noData} days not tracked, over the last ${component.history.length} days`}
-            className="mt-3 flex h-8 items-stretch gap-[2px]"
+            aria-label={`${component.name}: ${counts.operational} operational, ${counts.degraded} degraded and ${counts.outage} outage days, ${counts.noData} days not tracked, over the last ${days.length} days`}
+            className="mt-3 flex h-12 items-stretch gap-px sm:gap-[2px]"
           >
-            {component.history.map((d) => (
-              <span key={d.date} title={dayTitle(d.date, d.status, d.outageMinutes)} className={`h-full flex-1 rounded-sm ${DAY_CLASS[d.status]}`} />
-            ))}
+            {days.map((d) => {
+              const title = dayTitle(d.date, d.status, d.outageMinutes);
+              return (
+                <span
+                  key={d.date}
+                  title={title}
+                  onPointerEnter={() => setPicked(title)}
+                  onClick={() => setPicked(title)}
+                  className={`h-full flex-1 rounded-sm transition-transform hover:scale-y-110 motion-reduce:transition-none ${DAY_CLASS[d.status]}`}
+                />
+              );
+            })}
           </div>
-          <div className="mt-2 flex justify-between text-xs text-text-muted">
-            <span>{component.history.length} days ago</span>
-            <span>Today</span>
-          </div>
+          <p className="mt-2 text-xs text-text-muted" aria-live="polite">{picked ?? `Last ${days.length} days`}</p>
         </>
       ) : (
         <p className="mt-3 text-sm text-text-secondary">No history yet.</p>
@@ -68,16 +77,38 @@ function ComponentHistoryRow({ component }: { component: PublicComponent }) {
   );
 }
 
+function UptimeList({ components }: { components: PublicComponent[] }) {
+  const [range, setRange] = useState(90);
+  return (
+    <>
+      <div className="mb-6 flex justify-end gap-2" role="group" aria-label="History range">
+        {[30, 90].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={range === n}
+            onClick={() => setRange(n)}
+            className={`focus-ring rounded-lg border border-border px-4 py-2 text-sm font-semibold ${range === n ? 'bg-text-primary text-bg-primary' : 'text-text-primary'}`}
+          >
+            {n} days
+          </button>
+        ))}
+      </div>
+      <ul className="divide-y divide-border">
+        {components.map((c) => <ComponentHistoryRow key={c.id} component={c} range={range} />)}
+      </ul>
+    </>
+  );
+}
+
 /** 90-day history per component, from the status API. Grey = not tracked, never "operational". */
 export function ComponentHistorySection({ summary }: { summary: PublicSummary }) {
   return (
     <section className="px-6 py-16 sm:py-20" aria-labelledby="status-history-heading">
       <div className="mx-auto max-w-4xl">
-        <h2 id="status-history-heading" className="text-center text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Last 90 days</h2>
+        <h2 id="status-history-heading" className="text-center text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Reliability over time</h2>
         <div className="mt-8 rounded-2xl border border-border bg-bg-secondary/90 p-6 shadow-card dark:shadow-card-dark sm:p-8">
-          <ul className="divide-y divide-border">
-            {summary.components.map((c) => <ComponentHistoryRow key={c.id} component={c} />)}
-          </ul>
+          <UptimeList components={summary.components} />
           <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-xs text-text-secondary" aria-hidden="true">
             {(['operational', 'degraded', 'outage', 'no_data'] as DayStatus[]).map((s) => (
               <span key={s} className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-sm ${DAY_CLASS[s]}`} />{DAY_LABEL[s]}</span>
