@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import worker from './index';
 import { handleInvestors, withoutInvestorsInSitemap } from './investors';
-import { INVESTORS_APPROVAL, isInvestorsReady } from '../src/lib/investorsRoutes';
+import { INVESTORS_APPROVAL, decideInvestors, isInvestorsReady } from '../src/lib/investorsRoutes';
 import { OPTIONAL_HOSTS } from '../src/lib/hosts';
 
 const assets = {
@@ -62,6 +62,12 @@ describe('investors.vireek.com', () => {
     expect(html).toContain('<h1>Investor relations</h1>');
     expect(html).toContain('TEST NOTICE');
     expect(html).not.toContain('<script');
+  });
+
+  it('shares its card and lets the Worker serve it', async () => {
+    const html = await (await call(`${HOST}/`))!.text();
+    expect(html).toContain(`content="${HOST}/brand/investors-og.png"`);
+    expect(decideInvestors('/brand/investors-og.png', 'GET', true)).toEqual({ action: 'file', path: '/brand/investors-og.png' });
   });
 
   it('drops the moved page from the apex sitemap', async () => {
