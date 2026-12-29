@@ -67,7 +67,7 @@ export function TemplatePreview({ channel, subject, body }: TemplatePreviewProps
         </p>
       ) : channel === 'sms' ? (
         <div className="rounded-xl bg-bg-primary p-4">
-          <div className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-bg-tertiary px-4 py-2.5 text-sm leading-relaxed text-text-primary">
+          <div dir="auto" className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-md bg-bg-tertiary px-4 py-2.5 text-sm leading-relaxed text-text-primary">
             <Segments segments={bodySegments} />
           </div>
           <p className="mt-2 text-[11px] text-text-secondary">Sample data shown. Estimated length can vary with real names.</p>
@@ -83,7 +83,7 @@ export function TemplatePreview({ channel, subject, body }: TemplatePreviewProps
               {subject.trim() === '' ? <span className="italic">(no subject)</span> : <Segments segments={subjectSegments} />}
             </p>
           </div>
-          <div className="whitespace-pre-wrap break-words px-4 py-4 text-sm leading-relaxed text-text-primary">
+          <div dir="auto" className="whitespace-pre-wrap break-words px-4 py-4 text-sm leading-relaxed text-text-primary">
             <Segments segments={bodySegments} />
           </div>
         </div>
