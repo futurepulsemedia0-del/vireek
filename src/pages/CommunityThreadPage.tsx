@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle2, Eye, EyeOff, ThumbsUp } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
-import { DashboardLayout } from '@/components/DashboardNav';
+import { CommunityLayout as DashboardLayout } from '@/components/community/CommunityLayout';
 import { ReportContentButton } from '@/components/ReportContentButton';
 import {
   acceptCommunityReply,
