@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { fetchSops } from '@/lib/sop';
+import { fetchCompletionReport, fetchSops } from '@/lib/sop';
 import { fetchRules, fetchCanReview, reviewRule } from '@/lib/knowledgeCaptureApi';
 
 export interface OrgKnowledgeData {
@@ -25,12 +25,15 @@ export async function loadOrgKnowledge(accountOwnerId: string): Promise<OrgKnowl
     supabase.from('constitution_articles').select('title,rule_type,enabled').order('created_at'),
     supabase.from('outcome_experiments').select('id,name,status,created_at,stopped_at').order('created_at', { ascending: false }),
   ]);
+  const report = await fetchCompletionReport(null).catch(() => []);
   const error = decs.error ?? con.error ?? exps.error;
   if (error) throw error;
 
   return {
     pb: sops.filter((s) => s.status !== 'archived').map((s, i) => ({
-      id: s.id, i, title: s.title, category: s.category ?? '—', summary: s.summary ?? '',
+      id: s.id, i, title: s.title,
+      assigned: report.filter((r) => r.sop_id === s.id).length,
+      completed: report.filter((r) => r.sop_id === s.id && r.acknowledged_at && (!r.quiz_required || r.quiz_passed)).length, category: s.category ?? '—', summary: s.summary ?? '',
       ver: s.published_version ?? 0, age: days(s.updated_at), conflict: null,
       safety: /safety|ایمنی/i.test(s.category ?? ''), draft: s.status === 'draft',
     })),
