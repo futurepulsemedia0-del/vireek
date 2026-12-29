@@ -45,7 +45,7 @@
 
 - Deploy: `supabase functions deploy rescission --no-verify-jwt` (auth is enforced in the function).
 - Schedule once a day (service role): `select public.rescission_close_expired();`
-- Job start is **not** blocked by code. `rescission_work_blocked(job_id)` exists; wiring it into the job-start flow is an open decision.
+- Moving a job to `in_progress` is blocked by the database while a work hold is in force (`20290415000000_rescission_work_hold_enforcement.sql`).
 
 ## Verification checklist
 
