@@ -324,6 +324,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Verification Network', href: '/dashboard/verification-network', icon: BadgeCheck },
   { label: 'Physical Economy Network', href: '/dashboard/physical-economy-network', icon: Network },
   { label: 'Service Recovery', href: '/dashboard/service-recovery', icon: HeartHandshake },
+  { label: 'Customer Experience', href: '/dashboard/customer-experience', icon: MessageSquareHeart, requiresPermission: 'can_view_billing' },
   { label: 'Surveys', href: '/dashboard/surveys', icon: MessageSquareHeart, requiresPermission: 'can_view_billing' },
   { label: 'Self-Healing', href: '/dashboard/self-healing', icon: HeartPulse },
   { label: 'Regulation Graph', href: '/dashboard/regulation-graph', icon: Landmark },
