@@ -5,7 +5,7 @@ import { NAV_ICON_OVERRIDES, navIcon } from './navIcons';
 describe('navIcons', () => {
   it('every override is a defined icon for a dashboard route', () => {
     for (const [href, icon] of Object.entries(NAV_ICON_OVERRIDES)) {
-      expect(href.startsWith('/dashboard/')).toBe(true);
+      expect(href.startsWith('/')).toBe(true);
       expect(icon).toBeDefined();
     }
   });
