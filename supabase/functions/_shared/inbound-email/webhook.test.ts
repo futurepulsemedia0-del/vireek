@@ -136,6 +136,22 @@ describe("delivery", () => {
     expect(db.messages).toHaveLength(1);
     expect(db.autoReply).toBe(1);
   });
+  it("deduplicates a relay without message_id by the Message-ID header", async () => {
+    const msg = { ...mail, headers: { "Message-ID": "<2@x.co>" } };
+    expect((await relay(msg)).status).toBe(200);
+    expect((await relay(msg)).status).toBe(200);
+    expect(db.messages).toHaveLength(1);
+  });
+  it("refuses an oversized body that declares no length", async () => {
+    const chunk = new Uint8Array(1_000_000).fill(32);
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull: (c) => { if (sent++ < 6) c.enqueue(chunk); else c.close(); },
+    });
+    const req = new Request("http://x/email-webhook?secret=s3cret", { method: "POST", body, duplex: "half" } as RequestInit);
+    expect((await handler(req)).status).toBe(413);
+    expect(db.messages).toHaveLength(0);
+  });
   it("delivers a signed Resend event and suppresses auto-reply on DMARC fail", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ from: "jane@x.co", text: "hi", authentication: { dmarc: "fail" } })));
     vi.spyOn(globalThis, "fetch").mockImplementation(fetchMock as unknown as typeof fetch);
