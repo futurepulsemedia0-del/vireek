@@ -72,6 +72,7 @@ export const TASK_ROUTES: Record<TaskType, RouteEntry[]> = {
   opportunity_cost_ranking: JSON_CHAIN,
   business_drift_narrative: JSON_CHAIN,
   review_reply: JSON_CHAIN,
+  message_template_draft: JSON_CHAIN,
   inbound_auto_reply: JSON_CHAIN,
   workforce_equilibrium_narrative: DEFAULT_CHAIN,
   cash_flow_war_room_plan: DEFAULT_CHAIN,
