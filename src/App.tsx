@@ -5564,7 +5564,7 @@ function App() {
           </PartnersHostGate>
            </CareersHostGate>
         </TrustHostGate>
-        </TrustHostGate>
+        <UpdatePrompt />
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
