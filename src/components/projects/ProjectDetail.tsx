@@ -17,6 +17,8 @@ import {
 } from '@/lib/installProjects';
 import { rfiSummary } from '@/lib/projectRfis';
 import { BillingTab } from './BillingTab';
+import { ProjectCockpit } from './ProjectCockpit';
+import { CloseoutTab, SubcontractorsTab } from './ProjectExtraTabs';
 import { ChangeOrdersTab } from './ChangeOrdersTab';
 import { JobsTab } from './JobsTab';
 import { MaterialsTab } from './MaterialsTab';
@@ -48,6 +50,8 @@ const TABS = [
   { key: 'punch', label: 'Punch list' },
   { key: 'daily-logs', label: 'Daily logs' },
   { key: 'rfis', label: 'RFIs' },
+  { key: 'subs', label: 'Subcontractors' },
+  { key: 'closeout', label: 'Closeout' },
 ] as const;
 type TabKey = (typeof TABS)[number]['key'];
 
@@ -152,6 +156,7 @@ export function ProjectDetail({ ownerId, projectId }: { ownerId: string; project
         </div>
       </div>
 
+      <ProjectCockpit {...tabProps} onGo={(next) => setParams({ tab: next }, { replace: true })} />
       <div role="tablist" aria-label="Project sections" className="-mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0">
         {TABS.map((t) => (
           <button
@@ -185,6 +190,8 @@ export function ProjectDetail({ ownerId, projectId }: { ownerId: string; project
         {tab === 'punch' && <PunchListTab {...tabProps} />}
         {tab === 'daily-logs' && <DailyLogsTab {...tabProps} />}
         {tab === 'rfis' && <RfisTab {...tabProps} />}
+        {tab === 'subs' && <SubcontractorsTab {...tabProps} />}
+        {tab === 'closeout' && <CloseoutTab {...tabProps} />}
       </div>
       {dialog}
     </div>
