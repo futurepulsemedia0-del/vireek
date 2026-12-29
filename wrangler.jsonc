@@ -28,6 +28,8 @@
     { "pattern": "billing.vireek.com", "custom_domain": true },
     { "pattern": "platform.vireek.com", "custom_domain": true },
     { "pattern": "security.vireek.com", "custom_domain": true }
+    // investors.vireek.com: uncomment only after owner approval (docs/INVESTORS_SUBDOMAIN.md).
+    // , { "pattern": "investors.vireek.com", "custom_domain": true }
     // pay.vireek.com: deploying this route creates its DNS record. Uncomment only when ready (docs/PAY_SUBDOMAIN.md).
     // , { "pattern": "pay.vireek.com", "custom_domain": true }
     // shop.vireek.com: uncomment only after the catalog is filled (docs/SHOP_SUBDOMAIN.md).
