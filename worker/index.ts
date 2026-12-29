@@ -22,13 +22,14 @@ import { BILLING_HOSTNAME } from '../src/lib/billingRoutes.ts'
 import { AUTH_HOSTNAME } from '../src/lib/authHost.ts'
 import { handleCdn } from './cdn'
 import { handleMcp } from './mcp'
+import { handleApi, type ApiEnv } from './api'
 import { handlePartners, withoutPartnersInSitemap } from './partners'
 import { handlePlatform } from './platform'
 import { handleFiles } from './files'
 import { handleSites, type SitesEnv } from './sites'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
-interface Env extends HooksEnv, SitesEnv {
+interface Env extends HooksEnv, SitesEnv, ApiEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
@@ -316,6 +317,9 @@ export default {
     // First: webhooks must not pass through redirects, rewrites or page headers.
     const hooks = await handleHooks(request, baseEnv)
     if (hooks) return hooks
+    // Same reason: API calls must never be redirected or rewritten.
+    const api = await handleApi(request, baseEnv, (r) => route(r, baseEnv))
+    if (api) return api
     // Before every other handler, so that none of them can claim a console path such as /partners.
     const one = await handleOne(request, baseEnv)
     if (one) return one
