@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, CircleDollarSign, Home, Layers, Loader2, Scale, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CircleDollarSign, Loader2, XCircle } from 'lucide-react';
 import { EmptyStateError } from '@/components/EmptyState';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -34,22 +34,35 @@ import {
 } from '@/lib/inHomeSales';
 import { closeSalesLost, getSalesPresentation, markSalesPresented, signJobPhotoUrls } from '@/lib/inHomeSalesApi';
 import { FAIR_SALE_CHECKS, FairSaleChecklist } from '@/components/sales/FairSaleChecklist';
-type Tab = 'options' | 'compare' | 'home';
+import { SalesStepper } from '@/components/sales/SalesStepper';
+import { useSalesCopy } from '@/components/sales/salesCopy';
+import { recordFairSaleChecks, scheduleSalesFollowups } from '@/lib/salesExtrasApi';
+import { composeLostReason, equipmentAge, LOSS_REASONS } from '@/lib/salesInsights';
 
 function LostDialog({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: (reason: string) => Promise<void> }) {
   const ref = useFocusTrap(true);
   useEscapeToClose(true, onCancel);
   const [reason, setReason] = useState('');
+  const [reasonId, setReasonId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { copy, isFa } = useSalesCopy();
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Not today">
       <div ref={ref} className="w-full max-w-md rounded-t-3xl border border-border bg-bg-primary p-6 sm:rounded-3xl">
         <h2 className="text-lg font-bold text-text-primary">Not buying today?</h2>
         <p className="mb-4 text-sm text-text-secondary">A quick note helps the team follow up and learn.</p>
+        <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={copy.mainReason}>
+          {LOSS_REASONS.map((r) => (
+            <button key={r.id} type="button" aria-pressed={reasonId === r.id} onClick={() => setReasonId(reasonId === r.id ? null : r.id)}
+              className={`focus-ring min-h-[44px] rounded-lg border px-3 text-sm ${reasonId === r.id ? 'border-accent bg-accent/10 text-accent' : 'border-border text-text-secondary'}`}>
+              {isFa ? r.fa : r.en}
+            </button>
+          ))}
+        </div>
         <Input label="Reason (optional)" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. wants a second quote, price, timing" maxLength={500} />
         <div className="mt-5 flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={onCancel} disabled={busy}>Keep presenting</Button>
-          <Button className="flex-1" disabled={busy} onClick={async () => { setBusy(true); try { await onConfirm(reason); } finally { setBusy(false); } }}>
+          <Button className="flex-1" disabled={busy} onClick={async () => { setBusy(true); try { await onConfirm(composeLostReason(reasonId, reason)); } finally { setBusy(false); } }}>
             {busy ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : null} Mark as lost
           </Button>
         </div>
@@ -66,7 +79,8 @@ export function SalesPresentationPage() {
   const [payload, setPayload] = useState<PresentationPayload | null>(null);
   const [fairChecks, setFairChecks] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>('options');
+  const [step, setStep] = useState(0);
+  const { copy } = useSalesCopy();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<PaymentMode>('total');
   const [termMonths, setTermMonths] = useState<number | null>(null);
@@ -75,6 +89,8 @@ export function SalesPresentationPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [lostOpen, setLostOpen] = useState(false);
   const presentedMarked = useRef(false);
+  const [priceChange, setPriceChange] = useState<{ from: number; to: number } | null>(null);
+  const seenPrice = useRef<{ id: string; total: number } | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -109,6 +125,25 @@ export function SalesPresentationPage() {
   const term = terms.find((t) => t.term_months === termMonths) ?? terms[Math.floor((terms.length - 1) / 2)];
   const entry = ladder.find((l) => l.option.id === selectedId) ?? null;
 
+  // Reload when the tablet comes back to the foreground, so an edited estimate is not signed unnoticed.
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible' && !sheetOpen) void load(); };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [load, sheetOpen]);
+
+  useEffect(() => {
+    if (!entry) return;
+    const seen = seenPrice.current;
+    if (seen && seen.id === entry.option.id && seen.total !== entry.totalCents) {
+      setPriceChange({ from: seen.total, to: entry.totalCents });
+      setFairChecks([]);
+    } else if (seen && seen.id !== entry.option.id) {
+      setPriceChange(null);
+    }
+    seenPrice.current = { id: entry.option.id, total: entry.totalCents };
+  }, [entry]);
+
   const defaultDeposit = entry && payload ? defaultDepositCents(entry.totalCents, payload.quote.deposit_percent) : 0;
   const parsedDeposit = depositText === null ? defaultDeposit : dollarsToCents(depositText);
   const depositError = entry && parsedDeposit !== null ? validateDeposit(parsedDeposit, entry.totalCents) : depositText !== null ? 'Enter a valid deposit.' : null;
@@ -134,32 +169,20 @@ export function SalesPresentationPage() {
   const sp = payload.presentation;
   const closed = sp.status === 'sold' || sp.status === 'lost';
   const monthly = entry && mode === 'monthly' ? monthlyForTerm(entry.totalCents, depositCents, term) : null;
-  const tabs: { id: Tab; label: string; icon: typeof Layers }[] = [
-    { id: 'options', label: 'Your options', icon: Layers },
-    { id: 'compare', label: 'Repair vs replace', icon: Scale },
-    { id: 'home', label: 'Your home', icon: Home },
-  ];
 
   return (
     <div className="flex min-h-screen flex-col bg-bg-primary pb-28">
       <header className="sticky top-0 z-30 border-b border-border bg-bg-primary/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <p className="truncate text-lg font-bold text-text-primary">Prepared for {payload.quote.customer_name}</p>
+            <p className="truncate text-lg font-bold text-text-primary">{copy.preparedFor} {payload.quote.customer_name}</p>
             {payload.job.address && <p className="truncate text-sm text-text-secondary">{payload.job.address}</p>}
           </div>
           <Link to="/dashboard/sales" className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-sm font-medium text-text-secondary hover:text-text-primary">
-            <ArrowLeft size={16} aria-hidden="true" /> Exit
+            <ArrowLeft size={16} aria-hidden="true" /> {copy.exit}
           </Link>
         </div>
-        <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2" aria-label="Presentation sections">
-          {tabs.map((t) => (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}
-              className={`focus-ring inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold ${tab === t.id ? 'bg-accent text-on-accent' : 'text-text-secondary hover:bg-bg-tertiary'}`}>
-              <t.icon size={16} aria-hidden="true" /> {t.label}
-            </button>
-          ))}
-        </nav>
+        <SalesStepper step={step} onStep={setStep} />
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6">
@@ -172,16 +195,34 @@ export function SalesPresentationPage() {
         {sp.status === 'lost' && (
           <div role="status" className="rounded-2xl border border-border bg-bg-secondary p-4 text-sm text-text-secondary">This presentation was closed without a sale{sp.lost_reason ? `: ${sp.lost_reason}` : '.'}</div>
         )}
-        {payload.quote.presentation_note && tab === 'options' && (
-          <p className="rounded-2xl border border-border bg-bg-secondary p-4 text-sm text-text-primary">{payload.quote.presentation_note}</p>
+        {priceChange && (
+          <p role="alert" className="rounded-surface border border-warning/40 bg-warning-subtle p-4 text-sm font-semibold text-warning">
+            {copy.priceChanged}: {moneyExact(priceChange.from)} → {moneyExact(priceChange.to)}. {copy.priceFromTo}.
+          </p>
         )}
-
-        {tab === 'options' && (
+        {step === 0 && (
           <>
-            {ladder.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">This estimate has no options yet.</p>
-            ) : (
-              <>
+            <section className="rounded-surface border border-border bg-bg-secondary p-6">
+              <h2 className="text-base font-semibold text-text-primary">{copy.problemTitle}</h2>
+              {payload.quote.presentation_note && <p className="mt-3 font-display text-3xl leading-tight text-text-primary">{payload.quote.presentation_note}</p>}
+              {payload.equipment.length === 0 ? <p className="mt-3 text-sm text-text-secondary">{copy.noEquipment}</p> : (
+                <ul className="mt-3 space-y-1 text-sm text-text-secondary">
+                  {payload.equipment.map((eq) => {
+                    const age = equipmentAge(eq.install_date, new Date());
+                    return <li key={eq.id}>{[eq.equipment_type, eq.make, eq.model].filter(Boolean).join(' ')}: {age === null ? copy.ageUnknown : `${age} ${copy.years}`}</li>;
+                  })}
+                </ul>
+              )}
+            </section>
+            <RepairReplacePanel ladder={ladder} equipment={payload.equipment} onChoose={(optionId) => { setSelectedId(optionId); setStep(1); toast('Option selected.', 'info'); }} />
+          </>
+        )}
+        {step === 1 && (ladder.length === 0 ? <p className="rounded-surface border border-dashed border-border p-8 text-center text-sm text-text-secondary">This estimate has no options yet.</p> : (
+          <LadderView ladder={ladder} selectedId={selectedId} onSelect={setSelectedId} mode={mode} term={term} depositCents={depositCents} locked={closed} />
+        ))}
+        {step === 2 && ladder.length > 0 && (
+          <>
+            {entry && <p className="font-display text-4xl text-text-primary">{entry.option.name}: {monthly !== null ? `${moneyExact(monthly)}/mo` : money(entry.totalCents)}</p>}
                 <section aria-label="Payment display" className="flex flex-wrap items-end gap-4 rounded-2xl border border-border bg-bg-secondary p-4">
                   <div role="radiogroup" aria-label="Show prices as" className="flex gap-1 rounded-xl border border-border bg-bg-tertiary p-1">
                     {([['total', 'Total price'], ['monthly', 'Monthly payment']] as const).map(([m, label]) => (
@@ -208,14 +249,24 @@ export function SalesPresentationPage() {
                     </p>
                   )}
                 </section>
-                <LadderView ladder={ladder} selectedId={selectedId} onSelect={setSelectedId} mode={mode} term={term} depositCents={depositCents} locked={closed} />
-              </>
-            )}
           </>
         )}
-        {tab === 'compare' && <RepairReplacePanel ladder={ladder} equipment={payload.equipment} onChoose={(optionId) => { setSelectedId(optionId); setTab('options'); toast('Option selected.', 'info'); }} />}
-        {!closed && entry && <FairSaleChecklist checked={fairChecks} onChange={setFairChecks} />}
-        {tab === 'home' && <HomeHistoryPanel equipment={payload.equipment} history={payload.history} estimatePhotos={payload.quote.photos} jobPhotos={payload.job_photos} signedUrls={signedUrls} />}
+        {step === 3 && (
+          <>
+            <section className="rounded-surface border border-border bg-bg-secondary p-4">
+              <h2 className="text-base font-semibold text-text-primary">{copy.warranty}</h2>
+              <p className="mt-1 text-sm text-text-secondary">{entry ? entry.option.warranty_label ?? copy.noWarranty : copy.chooseFirst}</p>
+            </section>
+            <HomeHistoryPanel equipment={payload.equipment} history={payload.history} estimatePhotos={payload.quote.photos} jobPhotos={payload.job_photos} signedUrls={signedUrls} />
+          </>
+        )}
+        {step === 4 && (
+          <section className="rounded-surface border border-border bg-bg-secondary p-6">
+            <p className="font-display text-3xl leading-tight text-text-primary">{copy.promise}</p>
+            <p className="mt-3 text-lg font-semibold text-text-primary">{entry ? `${entry.option.name}: ${money(entry.totalCents)}` : copy.chooseFirst}</p>
+            {!closed && entry && <FairSaleChecklist checked={fairChecks} onChange={setFairChecks} />}
+          </section>
+        )}
       </main>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg-primary/95 backdrop-blur">
@@ -234,8 +285,19 @@ export function SalesPresentationPage() {
               <Button variant="secondary" onClick={() => navigate('/dashboard/sales')}>Back to appointments</Button>
             ) : (
               <>
-                <Button variant="secondary" onClick={() => setLostOpen(true)}>Not today</Button>
-                <Button disabled={!entry || Boolean(depositError) || fairChecks.length < FAIR_SALE_CHECKS.length} onClick={() => setSheetOpen(true)}>Choose this option</Button>
+                <Button variant="secondary" onClick={() => setLostOpen(true)}>{copy.notToday}</Button>
+                <Button variant="secondary" onClick={() => void scheduleSalesFollowups(sp.id)
+                  .then((n) => toast(n ? copy.followUpDone : copy.followUpExists, 'success'))
+                  .catch(() => toast(copy.followUpFail, 'error'))}>{copy.followUp}</Button>
+                {step > 0 && <Button variant="secondary" onClick={() => setStep(step - 1)}>{copy.back}</Button>}
+                {step < 4 ? (
+                  <Button onClick={() => setStep(step + 1)}>{copy.next}</Button>
+                ) : (
+                  <Button disabled={!entry || Boolean(depositError) || fairChecks.length < FAIR_SALE_CHECKS.length} onClick={() => {
+                    void recordFairSaleChecks(sp.id, fairChecks).catch(() => toast(copy.recordFail, 'error'));
+                    setSheetOpen(true);
+                  }}>{copy.choose}</Button>
+                )}
               </>
             )}
           </div>
