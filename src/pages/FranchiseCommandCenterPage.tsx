@@ -28,6 +28,8 @@ import {
   formatRating,
   sumStats,
 } from '@/lib/franchise';
+import { NetworkConsole } from '@/components/franchise/NetworkConsole';
+import { BranchPanel } from '@/components/franchise/BranchPanel';
 
 const inputClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-4 py-2.5 text-sm text-text-primary placeholder:text-text-placeholder transition-colors';
@@ -163,7 +165,7 @@ export function FranchiseCommandCenterPage() {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Franchise Command Center">
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
@@ -222,6 +224,7 @@ export function FranchiseCommandCenterPage() {
               </div>
             )}
 
+            <BranchPanel />
             {!group ? (
               <Card className="mx-auto max-w-lg p-8 text-center">
                 <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
@@ -269,6 +272,7 @@ export function FranchiseCommandCenterPage() {
                   </div>
                 </div>
 
+                <NetworkConsole groupId={group.id} locations={locations} />
                 <Card className="mb-8 p-6">
                   <h2 className="text-sm font-semibold text-text-primary">Invite a location</h2>
                   <p className="mt-1 text-xs text-text-secondary">
