@@ -208,3 +208,5 @@ verify_jwt = false
 # Bounce/spam reports from the fallback mail providers (shared secret, checked inside the function)
 [functions.mail-provider-events]
 verify_jwt = false
+[functions.api-v1]
+verify_jwt = false
