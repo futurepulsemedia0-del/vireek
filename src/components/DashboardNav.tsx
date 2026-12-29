@@ -50,6 +50,7 @@ import { ActivePlaybookBanner } from '@/components/playbooks/ActivePlaybookBanne
 import { PaymentFailedBanner } from '@/components/PaymentFailedBanner';
 import { UsageLimitBanner } from '@/components/UsageLimitBanner';
 import { TrialBanner } from '@/components/TrialBanner';
+import { TestModeBar } from '@/components/TestModeBar';
 import { DeprecationBanner } from '@/components/DeprecationBanner';
 import { PlanResumeBanner } from '@/components/onboarding/PlanResumeBanner';
 import { NotificationBell } from '@/components/NotificationBell';
@@ -413,6 +414,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Company Reflexes', href: '/dashboard/reflexes', icon: Zap },
   { label: 'Workflows', href: '/dashboard/workflows', icon: Workflow },
   { label: 'Workflow Compiler', href: '/dashboard/workflow-compiler', icon: GitMerge },
+  { label: 'Test mode', href: '/dashboard/test-mode', icon: FlaskConical },
   { label: 'Franchise Command Center', href: '/dashboard/franchise', icon: Building2 },
   { label: 'Franchise Governance', href: '/dashboard/franchise/governance', icon: Gavel },
   { label: 'Event Bus', href: '/dashboard/event-bus', icon: Webhook },
@@ -1010,6 +1012,7 @@ function DashboardChrome({
                   <ActivePlaybookBanner />
                   <PwaInstallBanner />
                 </div>
+                <TestModeBar />
                 <div key={i18n.language} className="contents">
                   <LoaderInsetProvider>
                     <ReportsHubNav />
