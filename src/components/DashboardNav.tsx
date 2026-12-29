@@ -447,6 +447,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Click-to-Cash', href: '/dashboard/click-to-cash', icon: MousePointerClick, requiresPermission: 'can_view_billing' },
   { label: 'Demand OS', href: '/dashboard/demand-os', icon: Megaphone, requiresPermission: 'can_view_billing' },
   { label: 'Skill Graph', href: '/dashboard/skill-graph', icon: GitBranch, requiresPermission: 'can_view_billing' },
+  { label: 'Trust Hub', href: '/dashboard/trust-hub', icon: ShieldCheck },
   { label: 'Trust Passport', href: '/dashboard/trust-passport', icon: Fingerprint, requiresPermission: 'can_view_billing' },
   { label: 'Technician Identity Graph', href: '/dashboard/technician-identity', icon: Network },
   { label: 'Reputation credentials', href: '/dashboard/reputation-credentials', icon: BadgeCheck },
