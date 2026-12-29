@@ -16,7 +16,7 @@ import {
  */
 
 const COLUMNS =
-  'id, user_id, name, channel, category, subject, body, status, review_note, created_by, submitted_at, reviewed_by, reviewed_at, created_at, updated_at';
+  'id, user_id, name, channel, category, subject, body, status, review_note, created_by, submitted_at, reviewed_by, reviewed_at, created_at, updated_at, event_key, language';
 
 export class TemplateConflictError extends Error {
   constructor() {
@@ -30,6 +30,8 @@ function payload(draft: TemplateDraft) {
     name: draft.name.trim(),
     channel: draft.channel,
     category: draft.category,
+    event_key: draft.event_key,
+    language: draft.language,
     subject: draft.channel === 'email' ? draft.subject.trim() : null,
     body: draft.body,
   };
