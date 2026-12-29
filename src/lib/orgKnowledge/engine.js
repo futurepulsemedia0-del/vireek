@@ -48,6 +48,8 @@ pm0:"پلی‌بوک‌ها قدیمی و ناایمن شدند|بازبینی �
 ad0:"مالک هر پلی‌بوک ایمنی را تأیید می‌کند|به‌روزرسانی ایمنی کندتر|انتظار بیش از ۲ روز",ad1:"هوش مصنوعی فقط پیش‌نویس می‌کند|اتوماسیون کمتر|دقت پیش‌نویس ۹۰ روز اثبات شود",ad2:"پلی‌بوک محدود از غیرمالک پنهان است|شفافیت کمتر|نقش مالی در کد بیاید",ad3:"ترا‌کوتا فقط برای وضعیت زنده|تأکید رنگی کمتر|هرگز",ad4:"فعلاً جستجوی کلمه‌ای، بعداً معنایی|بازیابی ضعیف‌تر|بک‌اند آماده شود",ad5:"یک صفحه با نماهای hash|بدون لینک عمیق|روتر پذیرفته شود"}};
 Object.assign(I18N.en,{emCon:"No rules added yet.",emExp:"No experiments yet",emExpB:"Experiments you run will appear here."});
 Object.assign(I18N.fa,{emCon:"هنوز قانونی ثبت نشده.",emExp:"هنوز آزمایشی نیست",emExpB:"آزمایش‌های شما اینجا نمایش داده می‌شوند."});
+Object.assign(I18N.en,{off2:"Disabled",noSteps:"No listed steps. Open the procedure to read it.",open:"Open procedure",memSearch:"Search decisions"});
+Object.assign(I18N.fa,{off2:"غیرفعال",noSteps:"مرحله‌ای فهرست نشده. متن دستورالعمل را باز کنید.",open:"باز کردن دستورالعمل",memSearch:"جستجوی تصمیم‌ها"});
 export function mountOrgKnowledge(root,DATA,opts){
 const css=CSS.replace(/--(?:accent-fill|accent-subtle|accent-text|bg-primary|bg-secondary|bg-tertiary|border-default|border-strong|cta-fill|cta-hover|cta-subtle|cta-subtle-border|cta-text|danger-subtle|danger-text|disabled-bg|disabled-fg|focus-ring|info-subtle|info-text|on-cta|success-subtle|success-text|text-muted|text-primary|text-secondary|warning-subtle|warning-text):[^;}]+;?/g,"")+":host,:host([lang=fa]){--sans:var(--font-sans);--disp:var(--font-display,var(--font-sans))}";
 root.innerHTML="<style>"+css+"</style><div class=\"vk\">"+HTML+"</div>";
@@ -85,13 +87,13 @@ function vCapture(){const L=DATA.caps;if(!L.length)return empty("em2","em2b");
 return L.map(c=>`<div class="item static"><div class="main"><div class="t">${esc(c.title)}</div><div class="tag">${esc(c.summary)}</div><div class="row" style="margin-top:6px"><span class="st ai">${t("aiDraft")}</span></div><details class="tag"><summary>${t("why")}</summary>${t("whyTxt")}</details></div><button class="btn sm pri" data-ap="${c.id}" ${DATA.canReview?"":"disabled"}>${t("approve")}</button><button class="btn sm" data-dm="${c.id}" ${DATA.canReview?"":"disabled"}>${t("dismiss")}</button></div>`).join("")}
 function vMemory(){const L=DATA.decs.filter(d=>(d.title+" "+d.why).toLowerCase().includes(S.mq.toLowerCase()));
 return `<input type="search" id="mq" value="${esc(S.mq)}" placeholder="${t("memSearch")}" aria-label="${t("memSearch")}" style="margin-bottom:12px"><h2 style="font-size:16px">${t("decisions")}</h2>`+(L.length?L.map(d=>`<div class="item static"><div class="main"><div class="t">${esc(d.title)}</div><div class="tag">${esc(d.why)} · ${ago(d.age)}</div></div></div>`).join(""):empty("em3","em3b"))}
-function vCon(){return `<div class="card" style="margin-bottom:12px"><h2 style="font:500 22px var(--disp);margin:0">${t("conTitle")}</h2></div>`+(DATA.pr.length?DATA.pr.map((p,i)=>`<div class="item static"><span class="st ${p.on?"safety":"draft"}">${esc(p.type)}</span><div class="main">${esc(p.title)}</div><span class="tag">${nf(i+1)}</span></div>`).join(""):empty("em3","emCon"))}
+function vCon(){return `<div class="card" style="margin-bottom:12px"><h2 style="font:500 22px var(--disp);margin:0">${t("conTitle")}</h2></div>`+(DATA.pr.length?DATA.pr.map((p,i)=>`<div class="item static"><span class="st ${p.on?"live":"draft"}">${shape(p.on?"live":"draft")}${p.on?t("live"):t("off2")}</span><div class="main">${esc(p.title)}<div class="tag">${esc(p.type.replace(/_/g," "))}</div></div><span class="tag">${nf(i+1)}</span></div>`).join(""):empty("em3","emCon"))}
 function vExp(){const L=DATA.exps;if(!L.length)return empty("emExp","emExpB");
 return `<div class="banner i">${t("flow")}</div>`+L.map(e=>`<div class="item static"><div class="main"><div class="t">${esc(e.name)}</div><div class="tag">${nf(e.days)} ${t("days")}</div></div><span class="st ${e.done?"live":"draft"}">${shape(e.done?"live":"draft")}${e.done?t("concluded"):t("running")}</span>${e.done?`<button class="btn sm" data-ls="${e.id}">${t("saveLesson")}</button>`:""}</div>`).join("")}
 const VIEWS={library:vLibrary,capture:vCapture,memory:vMemory,constitution:vCon,experiments:vExp};
 function kpis(){const m=model(DATA);return [[m.stale,"kStale",t("meas")],[m.safeStale,"kSafe",t("meas")],[m.queue,"kQueue",t("meas")],[m.onTime+"%","kOn",t("meas")]].map(k=>`<div class="card kpi"><span>${t(k[1])}</span><b>${typeof k[0]==="number"?nf(k[0]):k[0].replace(/\d+/,x=>nf(+x))}</b><span class="tag">${k[2]}</span></div>`).join("")}
 function render(){const d=root.host;d.lang=S.lang;d.dir=S.lang==="fa"?"rtl":"ltr";
-$("#h1").textContent=t("title");$("#sub").textContent=t("sub");$("#orb").innerHTML=orb("idle",32);$("#cta").textContent=t("capture");$("#disc").textContent=t("disc");$("#theme").textContent=t("theme");
+$("#h1").textContent=t("title");$("#sub").textContent=opts.company||t("sub");$("#orb").innerHTML=orb("idle",32);$("#cta").textContent=t("capture");$("#disc").textContent=t("disc");$("#theme").textContent=t("theme");
 $("#tabs").innerHTML=[["library","lib"],["capture","cap"],["memory","mem"],["constitution","con"],["experiments","exp"]].map(v=>`<a href="#${v[0]}" ${S.view===v[0]?'aria-current="page"':""}>${t(v[1])}</a>`).join("");
 $("#kpis").innerHTML=S.sim==="loading"?'<div class="sk" style="grid-column:1/-1;height:88px"></div>':kpis();
 $("#main").innerHTML=(S.sim==="offline"?`<div class="banner w">${t("offline")}</div>`:"")+(state()||VIEWS[S.view]());
@@ -101,9 +103,14 @@ function drawer(){const L=$("#layer");if(S.sel===null){L.innerHTML="";return}con
 L.innerHTML=`<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="row" style="justify-content:space-between"><h2 id="dt" style="font:500 22px var(--disp);margin:0">${esc(p.title)}</h2><button class="btn sm" id="x">${t("close")}</button></div>
 <div class="row" style="margin:8px 0">${badge(status(p))}${p.safety?badge("safety"):""}</div>
 <p class="tag">${esc(p.category)} · ${t("ver")} ${nf(p.ver)} · ${t("reviewed")}: ${ago(p.age)} (${fdate(p.age)})</p><p>${esc(p.summary)}</p>
-<h3 style="font-size:16px">${t("steps")}</h3><div id="chk">${[0,1,2,3].map(i=>`<label class="item static" style="min-height:44px"><input type="checkbox" style="width:20px;height:20px;accent-color:rgb(var(--cta-fill))"><span>${t("st"+i)}</span></label>`).join("")}</div>
-<div class="row"><button class="btn pri" id="run" disabled>${t("run")}</button><span class="tag" id="pg" aria-live="polite">${nf(0)}/${nf(4)}</span><button class="btn" id="mr" ${isOwner()?"":"disabled"}>${t("markRev")}</button></div></aside>`;
-$("#x").focus();$("#chk").onchange=()=>{const n=root.querySelectorAll("#chk input:checked").length;$("#run").disabled=n<4;$("#pg").textContent=nf(n)+"/"+nf(4)};$("#x").onclick=$("#scrim").onclick=closeD;
+<h3 style="font-size:16px">${t("steps")}</h3><div id="chk"><div class="sk"></div></div>
+<div class="row"><button class="btn pri" id="run" disabled>${t("run")}</button><span class="tag" id="pg" aria-live="polite"></span><button class="btn" id="mr" ${isOwner()?"":"disabled"}>${t("markRev")}</button></div></aside>`;
+$("#x").focus();const box=$("#chk");let total=0;
+const count=()=>{const n=box.querySelectorAll("input:checked").length;$("#run").disabled=n<total;$("#pg").textContent=total?nf(n)+"/"+nf(total):""};
+opts.loadSteps(p.id).catch(()=>[]).then(steps=>{if(!box.isConnected)return;total=steps.length;
+box.innerHTML=total?steps.map(s=>`<label class="item static" style="min-height:44px"><input type="checkbox" style="width:20px;height:20px;accent-color:rgb(var(--cta-fill))"><span>${esc(s)}</span></label>`).join(""):`<p class="tag">${t("noSteps")}</p>`;
+if(!total)$("#run").textContent=t("open");count()});
+box.onchange=count;$("#x").onclick=$("#scrim").onclick=closeD;
 $("#run").onclick=$("#mr").onclick=()=>opts.onOpenSop()}
 let lastFocus=null;function closeD(){S.sel=null;drawer();if(lastFocus)lastFocus.focus()}
 /* events */
