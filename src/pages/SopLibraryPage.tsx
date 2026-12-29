@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -193,6 +194,8 @@ function CompletionDialog({ sop, onClose }: { sop: SopSummary; onClose: () => vo
 // ============================================================
 
 export function SopLibraryPage() {
+  const [params, setParams] = useSearchParams();
+  const sopParam = params.get('sop');
   const { isOwner, profile, teamMember, permissions } = useAuth();
   const { toast } = useToast();
   const accountOwnerId = isOwner ? profile?.id : teamMember?.account_owner_id;
