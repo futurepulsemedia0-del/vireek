@@ -14,8 +14,16 @@ export interface InvestorsApproval {
   readonly legalNotice: string;
 }
 
-// TODO(owner): fill both after review. While empty, the host is closed and vireek.com/investors stays.
-export const INVESTORS_APPROVAL: InvestorsApproval = { approvedOn: '', legalNotice: '' };
+// The notice is a draft, not reviewed by counsel. TODO(owner): read it, then set approvedOn.
+// While approvedOn is empty, the host is closed and vireek.com/investors stays.
+export const INVESTORS_APPROVAL: InvestorsApproval = {
+  approvedOn: '',
+  legalNotice:
+    'This page is for general information only. It is not an offer to sell, or a solicitation of an offer to buy, ' +
+    'any security or other financial instrument, and it is not investment, legal or tax advice. Do not rely on it ' +
+    'to make an investment decision. Any offer would be made only through definitive written documents and only ' +
+    'where the law permits. Statements about what we are building describe current intentions and may change.',
+};
 
 export const investorsPage = (): InfoPageContent | undefined => INFO_PAGES.find((p) => p.path === INVESTORS_PATH);
 
@@ -38,6 +46,7 @@ export const stripInvestorsFromSitemap = (xml: string): string =>
 
 const FILES: readonly string[] = [
   '/favicon.ico', '/favicon.svg', '/favicon-96x96.png', '/apple-touch-icon.png', '/.well-known/security.txt',
+  '/brand/investors-og.png',
 ];
 
 export type InvestorsDecision =
@@ -89,7 +98,13 @@ export function renderInvestorsPage(page: InfoPageContent, a: InvestorsApproval,
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${INVESTORS_ORIGIN}/">
+<meta property="og:image" content="${INVESTORS_ORIGIN}/brand/investors-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${title}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style nonce="${nonce}">
 :root{color-scheme:light dark}
 body{margin:0 auto;max-width:44rem;padding:2rem 1.5rem;font:1rem/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
