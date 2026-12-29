@@ -3,8 +3,19 @@
 
 export const GO_HOSTNAME = 'go.vireek.com';
 
-/** slug -> full destination. TODO(owner): real links. While empty, every link answers 404. */
-export const GO_LINKS: Readonly<Record<string, string>> = {};
+const campaign = (path: string, slug: string) =>
+  `https://vireek.com${path}?utm_source=go&utm_medium=shortlink&utm_campaign=${slug}`;
+
+/** slug -> full destination. Every path is a public page listed in public/sitemap.xml. */
+export const GO_LINKS: Readonly<Record<string, string>> = {
+  home: campaign('/', 'home'),
+  features: campaign('/features', 'features'),
+  pricing: campaign('/pricing', 'pricing'),
+  roi: campaign('/roi', 'roi'),
+  integrations: campaign('/integrations', 'integrations'),
+  enterprise: campaign('/enterprise', 'enterprise'),
+  about: campaign('/about', 'about'),
+};
 
 const SLUG = /^[a-z0-9-]{1,64}$/;
 
