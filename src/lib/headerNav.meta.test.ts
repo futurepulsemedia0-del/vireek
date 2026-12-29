@@ -14,7 +14,7 @@ describe('headerNav metadata (icons and descriptions)', () => {
   });
 
   it('gives every panel link an icon', () => {
-    for (const { itemId, link } of allLinks) expect(link.icon, `${itemId}:${link.label}`).toBeDefined();
+    for (const { itemId, link } of allLinks) expect(link.glyph, `${itemId}:${link.label}`).toBeDefined();
   });
 
   it('gives every link in a non-compact group a short, non-empty description', () => {
@@ -36,7 +36,7 @@ describe('headerNav metadata (icons and descriptions)', () => {
     for (const item of NAV_ITEMS) {
       const f = item.panel?.featured;
       if (!f) continue;
-      expect(f.icon, item.id).toBeDefined();
+      expect(f.glyph, item.id).toBeDefined();
       for (const field of [f.eyebrow, f.title, f.description, f.cta.label]) expect(field.trim().length, item.id).toBeGreaterThan(0);
     }
   });
