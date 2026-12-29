@@ -565,6 +565,7 @@ const DuplicatesPage = lazy(() => import('@/pages/DuplicatesPage').then((m) => (
 const ComplianceRulesPage = lazy(() => import('@/pages/ComplianceRulesPage').then((m) => ({ default: m.ComplianceRulesPage })));
 const FairSalePage = lazy(() => import('@/pages/FairSalePage').then((m) => ({ default: m.FairSalePage })));
 const RescissionPage = lazy(() => import('@/pages/RescissionPage').then((m) => ({ default: m.RescissionPage })));
+const ConsumerProtectionPage = lazy(() => import('@/pages/ConsumerProtectionPage').then((m) => ({ default: m.ConsumerProtectionPage })));
 const RescissionPublicPage = lazy(() => import('@/pages/RescissionPublicPage').then((m) => ({ default: m.RescissionPublicPage })));
 const FairSalePromisePage = lazy(() => import('@/pages/FairSalePromisePage').then((m) => ({ default: m.FairSalePromisePage })));
 const TechnicianCapacityPage = lazy(() => import('@/pages/TechnicianCapacityPage').then((m) => ({ default: m.TechnicianCapacityPage })));
@@ -5148,6 +5149,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <TechnicianCapacityPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/consumer-protection"
+          element={
+            <ProtectedRoute>
+              <ConsumerProtectionPage />
             </ProtectedRoute>
           }
         />
