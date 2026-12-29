@@ -84,6 +84,7 @@ const PricingPage = lazy(() => import('@/pages/PricingPage').then((m) => ({ defa
 const DashboardHome = lazy(() => import('@/pages/DashboardHome').then((m) => ({ default: m.DashboardHome })));
 const SupportTicketsPage = lazy(() => import('@/pages/SupportTicketsPage').then((m) => ({ default: m.SupportTicketsPage })));
 const GettingStartedPage = lazy(() => import('@/pages/GettingStartedPage').then((m) => ({ default: m.GettingStartedPage })));
+const ActivationScorecardPage = lazy(() => import('@/pages/ActivationScorecardPage').then((m) => ({ default: m.ActivationScorecardPage })));
 const SuccessCenterPage = lazy(() => import('@/pages/SuccessCenterPage').then((m) => ({ default: m.SuccessCenterPage })));
 const PropertyIntelligencePage = lazy(() => import('@/pages/PropertyIntelligencePage').then((m) => ({ default: m.PropertyIntelligencePage })));
 const ProcurementPage = lazy(() => import('@/pages/ProcurementPage').then((m) => ({ default: m.ProcurementPage })));
@@ -1513,6 +1514,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/activation" element={<ProtectedRoute><ActivationScorecardPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/getting-started"
           element={
