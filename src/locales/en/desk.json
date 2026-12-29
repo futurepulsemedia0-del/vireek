@@ -1,0 +1,99 @@
+{
+  "title": "Today at the desk",
+  "tabs": {
+    "today": "Today",
+    "promises": "Promises",
+    "cadence": "Cadence",
+    "team": "Team"
+  },
+  "kind": {
+    "queue": "Follow-up",
+    "promise": "Promise",
+    "task": "Task"
+  },
+  "next": "Do this next",
+  "why": "Why first",
+  "done": "Mark done",
+  "snooze": "Snooze 1 h",
+  "dismiss": "Dismiss",
+  "call": "Call",
+  "open": "Open record",
+  "left": "Left today: {{n}}",
+  "focus": "Focus mode",
+  "list": "Show full list",
+  "selected": "Selected: {{n}}",
+  "select": "Select {{title}}",
+  "assign": "Assign to…",
+  "clear": "Clear",
+  "undo": "Undo",
+  "saving": "Saving in a few seconds.",
+  "saveError": "Could not save. The item is back in your list.",
+  "due": "Due {{t}}",
+  "status": {
+    "overdue": "Overdue",
+    "soon": "Due soon",
+    "later": "On track"
+  },
+  "afterHours": "After hours",
+  "money": "Involves money",
+  "factor": {
+    "promise": "Promise to the customer",
+    "money": "Involves money",
+    "overdue": "Overdue",
+    "soon": "Due within 2 hours",
+    "priority_urgent": "Urgent task",
+    "priority_high": "High priority",
+    "priority_normal": "Task",
+    "priority_low": "Low priority"
+  },
+  "outcomeTitle": "What happened?",
+  "cancel": "Cancel",
+  "confirmDnc": "Mark {{name}} as do-not-contact? All texts and calls to them will be blocked.",
+  "sarah": {
+    "title": "Promises Sarah logged from calls",
+    "body": "Logged in the last 24 hours. Keep the right ones and dismiss the wrong ones.",
+    "keep": "Keep",
+    "note": "Sarah can make mistakes. Check what matters."
+  },
+  "promises": {
+    "title": "Promises to customers",
+    "sub": "Active: {{a}} · Due soon: {{n}} · Overdue: {{b}}",
+    "empty": "No open promises.",
+    "all": "Open promise tracker"
+  },
+  "cadence": {
+    "title": "Morning meeting",
+    "sub": "Built from today’s queue.",
+    "yesterday": "Yesterday",
+    "yesterdayLine": "Items closed: {{n}} · Promises kept: {{p}}",
+    "today": "Today",
+    "blockers": "Blockers",
+    "noBlockers": "Nothing overdue.",
+    "weekly": "Open weekly review"
+  },
+  "team": {
+    "title": "Team load",
+    "sub": "Unassigned tasks: {{n}}. Only tasks can be assigned.",
+    "row": "Open: {{n}} · Overdue: {{o}}",
+    "manage": "Manage tasks"
+  },
+  "empty": {
+    "title": "Nothing left for today.",
+    "body": "Snoozed items return on their own."
+  },
+  "error": {
+    "title": "The queue didn’t load.",
+    "body": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "partial": "Some sources did not load: {{list}}.",
+  "source": {
+    "queue": "call queue",
+    "promises": "promises",
+    "tasks": "tasks"
+  },
+  "offline": "You’re offline. Showing the last loaded list; changes cannot be saved now.",
+  "loading": "Loading the queue",
+  "noAccess": "Ask your account owner to grant the “view all jobs” permission.",
+  "keys": "J/K move · E done · S snooze · F focus. Snooze is kept on this device."
+}
