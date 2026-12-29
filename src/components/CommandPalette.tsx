@@ -61,6 +61,7 @@ const PAGES: StaticPage[] = [
   { label: 'Property Management', href: '/dashboard/property-management', icon: Building2, keywords: 'buildium appfolio yardi propertyware rentvine property management work orders' },
   { label: 'Custom Fields', href: '/dashboard/custom-fields', icon: SlidersHorizontal, keywords: 'fields custom properties' },
   { label: 'Exports', href: '/dashboard/exports', icon: FolderDown, keywords: 'export csv excel xlsx pdf download' },
+  { label: 'Activation', href: '/dashboard/activation', icon: Rocket, keywords: 'activation scorecard setup progress' },
   { label: 'Getting Started', href: '/dashboard/getting-started', icon: Rocket, keywords: 'setup checklist onboarding tour' },
   { label: 'Business Profile', href: '/dashboard/business-profile', icon: Settings, keywords: 'settings' },
   { label: 'Support', href: '/dashboard/support', icon: LifeBuoy, keywords: 'help ticket contact' },
