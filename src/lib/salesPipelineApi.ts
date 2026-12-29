@@ -71,7 +71,7 @@ export async function updateStage(id: string, patch: StagePatch): Promise<void> 
 // ---- deals (existing crm_deals table) --------------------------------------
 
 export const DEAL_LIMIT = 1000;
-const DEAL_COLUMNS = 'id, title, amount, currency, status, stage, close_date, discount_pct, updated_at';
+const DEAL_COLUMNS = 'id, title, amount, currency, status, stage, close_date, discount_pct, updated_at, owner_user_id';
 
 export async function fetchDeals(): Promise<{ deals: PipelineDeal[]; truncated: boolean }> {
   const { data, error } = await supabase
