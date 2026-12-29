@@ -295,6 +295,7 @@ const ComplianceCenterPage = lazy(() => import('@/pages/ComplianceCenterPage').t
 const LeakCasesPage = lazy(() => import('@/pages/LeakCasesPage').then((m) => ({ default: m.LeakCasesPage })));
 const PermitCenterPage = lazy(() => import('@/pages/PermitCenterPage').then((m) => ({ default: m.PermitCenterPage })));
 const DocumentsPage = lazy(() => import('@/pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
+const ComplianceWorkspacePage = lazy(() => import('@/pages/ComplianceWorkspacePage').then((m) => ({ default: m.ComplianceWorkspacePage })));
 const GalleryPage = lazy(() => import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })));
 const CallbackRootCausePage = lazy(() => import('@/pages/CallbackRootCausePage').then((m) => ({ default: m.CallbackRootCausePage })));
 const ReportsPage = lazy(() => import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
@@ -3676,7 +3677,8 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
-<Route path="/dashboard/refrigerant-leaks" element={<ProtectedRoute><LeakCasesPage /></ProtectedRoute>} />
+        <Route path="/dashboard/compliance-workspace" element={<ProtectedRoute><ComplianceWorkspacePage /></ProtectedRoute>} />
+        <Route path="/dashboard/refrigerant-leaks" element={<ProtectedRoute><LeakCasesPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/documents"
           element={
