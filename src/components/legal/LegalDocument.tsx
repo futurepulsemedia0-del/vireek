@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Fragment, type ReactNode } from 'react';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { Link } from 'react-router-dom';
 import type { LegalDoc } from '@/lib/legalDocs';
 
@@ -35,77 +35,18 @@ function formatDate(iso: string): string {
 }
 
 export function LegalDocument({ doc }: { doc: LegalDoc }) {
-  const [activeId, setActiveId] = useState<string>(doc.sections[0]?.id ?? '');
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-96px 0px -72% 0px' },
-    );
-    doc.sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [doc]);
-
-  const toc = (
-    <>
-      {doc.sections.map((s, i) => (
-        <a
-          key={s.id}
-          href={`#${s.id}`}
-          onClick={() => setMobileTocOpen(false)}
-          aria-current={activeId === s.id ? 'true' : undefined}
-          className={`-ml-px border-l-2 py-1.5 pl-4 text-sm transition-colors ${
-            activeId === s.id ? 'border-accent font-medium text-accent' : 'border-transparent text-text-secondary hover:text-text-primary'
-          }`}
-        >
-          <span className="mr-1.5 text-text-muted">{i + 1}.</span>
-          {s.title}
-        </a>
-      ))}
-    </>
-  );
-
   return (
     <section className="py-12 md:py-16">
       <div className="mx-auto max-w-7xl px-6">
-        <header className="mb-12 max-w-3xl">
+        <header className="vk-reading mb-12">
           <h1 className="text-4xl font-bold tracking-tight text-text-primary md:text-5xl">{doc.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-text-secondary">{doc.summary}</p>
           <p className="mt-3 text-sm text-text-secondary">Last updated: {formatDate(doc.updated)}</p>
         </header>
 
-        <div className="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
-          <aside className="hidden lg:block">
-            <div className="sticky top-28">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">Table of Contents</p>
-              <nav aria-label="Table of contents" className="flex flex-col gap-1 border-l border-border">{toc}</nav>
-            </div>
-          </aside>
-
-          <div className="min-w-0 max-w-3xl">
-            <div className="mb-8 lg:hidden">
-              <button
-                type="button"
-                aria-expanded={mobileTocOpen}
-                onClick={() => setMobileTocOpen((v) => !v)}
-                className="focus-ring flex min-h-[48px] w-full items-center justify-between rounded-xl border border-border bg-bg-secondary px-4 py-3 text-sm font-medium text-text-primary"
-              >
-                Jump to section
-                <ChevronDown size={18} aria-hidden="true" className={`text-text-secondary transition-transform ${mobileTocOpen ? 'rotate-180' : ''}`} />
-              </button>
-              {mobileTocOpen && (
-                <nav aria-label="Table of contents" className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3">{toc}</nav>
-              )}
-            </div>
-
+        <SectionBar sections={doc.sections} />
+        <div className="vk-reading">
+          <div className="min-w-0">
             {doc.sections.map((s, i) => (
               <div key={s.id} className="mt-14 first:mt-0">
                 <h2 id={s.id} className="scroll-mt-24 text-2xl font-bold tracking-tight text-text-primary md:text-3xl">

@@ -5,7 +5,8 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { ArticleBody, CtaCard } from '@/components/blog/ArticleBody';
-import { AuthorCard, FaqAccordion, ShareBar, SourcesList, TableOfContents, useScrollDepth } from '@/components/blog/ArticleChrome';
+import { AuthorCard, FaqAccordion, ShareBar, SourcesList, useScrollDepth } from '@/components/blog/ArticleChrome';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { BlogCard } from '@/components/blog/BlogCard';
 import { NewsletterSignup } from '@/components/blog/NewsletterSignup';
 import {
@@ -119,7 +120,8 @@ export function BlogArticlePage() {
               </div>
             </header>
 
-            <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-14">
+            <SectionBar sections={tocFor(post).map((t) => ({ id: t.id, title: t.text, level: t.level }))} />
+            <div className="vk-reading px-6 py-12">
               <article ref={articleRef} className="min-w-0 lg:col-start-1 lg:row-start-1">
                 <div className="mx-auto max-w-3xl">
                   {post.cover && (
@@ -127,7 +129,6 @@ export function BlogArticlePage() {
                       <img src={post.cover.src} alt={post.cover.alt} width={post.cover.width} height={post.cover.height} decoding="async"loading="eager"  fetchPriority="high" className="h-auto w-full rounded-2xl border border-border" />
                     </figure>
                   )}
-                  <TableOfContentsMobile post={post} />
                   <ArticleBody blocks={post.body} slug={post.slug} />
                   <div className="mt-14 space-y-12">
                     <FaqAccordion faq={post.faq} />
@@ -138,7 +139,6 @@ export function BlogArticlePage() {
                   </div>
                 </div>
               </article>
-              <aside className="hidden lg:col-start-2 lg:row-start-1 lg:block"><TableOfContentsDesktop post={post} /></aside>
             </div>
 
             <section className="px-6 pb-14"><div className="mx-auto max-w-3xl"><NewsletterSignup source={`post:${post.slug}`} /></div></section>
@@ -184,10 +184,4 @@ export function BlogArticlePage() {
 /** FAQ is rendered outside the body AST, so it is appended to the table of contents here. */
 function tocFor(post: BlogPost) {
   return post.faq.length ? [...post.toc, { id: 'faq', text: 'Frequently asked questions', level: 2 as const }] : post.toc;
-}
-function TableOfContentsMobile({ post }: { post: BlogPost }) {
-  return <div className="lg:hidden"><TableOfContents items={tocFor(post)} variant="mobile" /></div>;
-}
-function TableOfContentsDesktop({ post }: { post: BlogPost }) {
-  return <TableOfContents items={tocFor(post)} variant="desktop" />;
 }

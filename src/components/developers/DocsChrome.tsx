@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Pencil } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { API_VERSIONS, DOCS_PAGES, editOnGithubUrl, pagerFor } from '@/lib/docsIndex';
@@ -78,46 +79,26 @@ export function DocsLayout({
 }) {
   const { pathname } = useLocation();
   return (
-    <div className="mx-auto grid max-w-[88rem] gap-0 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_13rem]">
-      <nav
-        aria-label="Developer docs"
-        className="sticky top-24 hidden self-start px-6 py-10 lg:block"
-      >
-        <ul className="space-y-1 text-sm">
-          {DOCS_PAGES.map((p) => (
-            <li key={p.path}>
-              <Link
-                to={p.path}
-                aria-current={pathname === p.path ? 'page' : undefined}
-                className={`focus-ring block rounded-lg px-3 py-1.5 ${pathname === p.path ? 'bg-accent/10 font-semibold text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
-              >
-                {p.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="min-w-0">{children}</div>
-      <nav
-        aria-label="On this page"
-        className="sticky top-24 hidden self-start px-6 py-10 xl:block"
-      >
-        <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">
-          On this page
-        </p>
-        <ul className="mt-3 space-y-1.5 text-sm">
-          {toc.map((t) => (
-            <li key={t.id}>
-              <a
-                href={`#${t.id}`}
-                className="focus-ring rounded text-text-secondary hover:text-text-primary"
-              >
-                {t.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+    <div className="px-6 pb-10">
+      <SectionBar sections={toc.map((t) => ({ id: t.id, title: t.label }))} />
+      <div className="vk-reading vk-reading--wide">
+        <nav aria-label="Developer docs" className="mb-8">
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {DOCS_PAGES.map((p) => (
+              <li key={p.path}>
+                <Link
+                  to={p.path}
+                  aria-current={pathname === p.path ? 'page' : undefined}
+                  className={`focus-ring block rounded-full border px-4 py-2 ${pathname === p.path ? 'border-border-strong font-semibold text-text-primary' : 'border-border text-text-secondary hover:text-text-primary'}`}
+                >
+                  {p.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-w-0">{children}</div>
+      </div>
     </div>
   );
 }

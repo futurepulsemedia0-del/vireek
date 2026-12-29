@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { Mail, ShieldCheck } from 'lucide-react';
 
 const CONTACT_EMAIL = 'ali@vireek.com';
@@ -80,21 +81,7 @@ export function AccessibilityStatementContent() {
         <strong className="text-text-primary">Web Content Accessibility Guidelines (WCAG) 2.2, Level AA</strong>.
       </p>
 
-      <nav
-        aria-label="On this page"
-        className="mt-8 rounded-2xl border border-border bg-bg-secondary p-5"
-      >
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">On this page</p>
-        <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} className="focus-ring text-text-secondary hover:text-accent hover:underline">
-                {s.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SectionBar sections={SECTIONS} />
 
       <section className="mt-10">
         <H2 id="commitment">Our commitment</H2>

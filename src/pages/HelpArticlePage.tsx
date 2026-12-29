@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight, FileQuestion, MessageCircle } from 'lucide-react';
 import { Header } from '@/components/Header';
+import '@/styles/reading-layout.css';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
 import { BackButton } from '@/components/ui/BackButton';
@@ -144,7 +145,7 @@ function ArticleView({ article }: { article: HelpArticleRecord }) {
             </Link>
           </div>
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="vk-reading space-y-10">
             <div className="min-w-0">
               <nav aria-label="Breadcrumb" className="mb-5">
                 <ol className="flex flex-wrap items-center gap-1 text-sm text-text-secondary">

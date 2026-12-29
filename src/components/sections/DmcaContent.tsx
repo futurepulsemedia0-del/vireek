@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { motion } from 'framer-motion';
-import { ChevronDown, Mail, ShieldAlert } from 'lucide-react';
+import { Mail, ShieldAlert } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { EASE, viewport } from '@/lib/motion';
 import { DmcaForm } from '@/components/dmca/DmcaForm';
@@ -64,28 +65,9 @@ function SectionBody({ children }: { children: ReactNode }) {
 }
 
 export function DmcaContent() {
-  const [activeId, setActiveId] = useState<string>('overview');
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const initialType: DmcaNoticeType = searchParams.get('type') === 'counter' ? 'counter' : 'takedown';
 
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-96px 0px -72% 0px' },
-    );
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
 
   // Deep link: /dmca?type=counter jumps straight to the form.
   useEffect(() => {
@@ -97,65 +79,10 @@ export function DmcaContent() {
 
   return (
     <section className="py-28 md:py-32">
+      <SectionBar sections={SECTIONS} />
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
-          <aside className="hidden lg:block">
-            <div className="sticky top-28">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">Table of Contents</p>
-              <nav aria-label="Table of contents" className="flex flex-col gap-1 border-l border-border">
-                {SECTIONS.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className={`-ml-px border-l-2 py-1.5 pl-4 text-sm transition-colors ${
-                      activeId === s.id
-                        ? 'border-accent font-medium text-accent'
-                        : 'border-transparent text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                    {s.title}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
-
-          <div className="min-w-0 max-w-3xl">
-            <div className="mb-8 lg:hidden">
-              <button
-                type="button"
-                aria-expanded={mobileTocOpen}
-                onClick={() => setMobileTocOpen((v) => !v)}
-                className="focus-ring flex min-h-[48px] w-full items-center justify-between rounded-xl border border-border bg-bg-secondary px-4 py-3 text-sm font-medium text-text-primary"
-              >
-                Jump to section
-                <ChevronDown
-                  size={18}
-                  aria-hidden="true"
-                  className={`text-text-secondary transition-transform ${mobileTocOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {mobileTocOpen && (
-                <nav aria-label="Table of contents" className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3">
-                  {SECTIONS.map((s) => (
-                    <a
-                      key={s.id}
-                      href={`#${s.id}`}
-                      onClick={() => setMobileTocOpen(false)}
-                      className={`rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                        activeId === s.id
-                          ? 'bg-accent/10 font-medium text-accent'
-                          : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-                      }`}
-                    >
-                      <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                      {s.title}
-                    </a>
-                  ))}
-                </nav>
-              )}
-            </div>
+        <div className="vk-reading">
+          <div className="min-w-0 min-w-0">
 
             <motion.div
               initial={{ opacity: 0, y: 16 }}

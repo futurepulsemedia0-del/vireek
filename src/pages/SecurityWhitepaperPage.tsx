@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useState } from 'react';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Download, FileText, Loader2, ShieldCheck } from 'lucide-react';
@@ -11,7 +12,6 @@ import { EASE } from '@/lib/motion';
 import {
   RELATED_DOCS,
   SECTIONS,
-  SECTION_IDS,
   WHITEPAPER,
   estimateReadMinutes,
   formatWhitepaperDate,
@@ -28,38 +28,7 @@ function SEO() {
 }
 
 /** Highlights the section currently in view. No-ops where IntersectionObserver is unavailable. */
-function useActiveSection(ids: readonly string[]): [string, (id: string) => void] {
-  const [active, setActive] = useState(ids[0] ?? '');
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { rootMargin: '-15% 0px -70% 0px' },
-    );
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
-  }, [ids]);
-  return [active, setActive];
-}
 
-function jumpTo(e: MouseEvent<HTMLAnchorElement>, id: string, onJump: (id: string) => void) {
-  const el = document.getElementById(id);
-  if (!el) return; // fall back to the native anchor
-  e.preventDefault();
-  const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  el.focus({ preventScroll: true });
-  window.history.replaceState(null, '', `#${id}`);
-  onJump(id);
-}
 
 function Block({ block }: { block: WhitepaperBlock }) {
   if (block.type === 'p') {
@@ -90,7 +59,6 @@ type DownloadState = 'idle' | 'loading' | 'error';
 
 export function SecurityWhitepaperPage() {
   const [download, setDownload] = useState<DownloadState>('idle');
-  const [current, setCurrent] = useActiveSection(SECTION_IDS);
 
   const handleDownload = useCallback(async () => {
     if (download === 'loading') return;
@@ -163,28 +131,8 @@ export function SecurityWhitepaperPage() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-12">
-          <nav aria-label="Whitepaper contents" className="mb-8 lg:mb-0">
-            <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 lg:sticky lg:top-28 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
-              <p className="mb-2 hidden text-xs font-semibold uppercase tracking-[0.16em] text-text-secondary lg:block">Contents</p>
-              {SECTIONS.map((s, i) => (
-                <a
-                  key={s.id}
-                  href={`#${s.id}`}
-                  onClick={(e) => jumpTo(e, s.id, setCurrent)}
-                  aria-current={current === s.id ? 'location' : undefined}
-                  className={`focus-ring min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-sm transition-colors lg:flex lg:whitespace-normal lg:rounded-lg lg:border-0 lg:px-3 lg:py-2 ${
-                    current === s.id
-                      ? 'border-accent/40 bg-accent/10 font-semibold text-accent'
-                      : 'border-border text-text-secondary hover:text-text-primary'
-                  }`}
-                >
-                  <span className="mr-2 tabular-nums opacity-60">{i + 1}.</span>
-                  {s.title}
-                </a>
-              ))}
-            </div>
-          </nav>
+        <div className="vk-reading px-6 py-12 sm:py-16">
+          <SectionBar label="Whitepaper contents" sections={SECTIONS} />
 
           <div className="min-w-0 space-y-6">
             {SECTIONS.map((s, i) => (

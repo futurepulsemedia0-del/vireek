@@ -377,7 +377,6 @@ export function SiteHeader() {
                   <span className="hidden sm:inline-flex">
                     <ThemeWaveToggle size="header" rounded="lg" />
                     </span>
-                  <TabletCta />
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => {
                     setTryOpen(false);
                     setDrawerOpen((v) => !v);

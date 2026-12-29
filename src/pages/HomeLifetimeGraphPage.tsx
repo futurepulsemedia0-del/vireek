@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Home, Wrench, FileText, HardHat, ShieldCheck, DollarSign, AlertTriangle, CalendarClock, Users,
-  History, Loader2, ArrowLeft, Plus, Trash2, Network, KeyRound, Sparkles, Gauge,
+  History, Loader2, ArrowLeft, Plus, Trash2, Network, KeyRound, Sparkles, Gauge, Fingerprint,
 } from 'lucide-react';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';

@@ -348,6 +348,7 @@ usePortalTracking(token, tab);
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               )}
 

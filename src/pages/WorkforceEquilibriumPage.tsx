@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Scale, ArrowLeft, RefreshCw, CircleCheck, X, UserPlus, GraduationCap, Megaphone } from 'lucide-react';
+import { Scale, ArrowLeft, RefreshCw, CircleCheck, X, UserPlus, GraduationCap, Megaphone, Route } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';

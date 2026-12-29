@@ -1,5 +1,6 @@
 import { useEffect, useId } from 'react';
 import { Link } from 'react-router-dom';
+import { SectionBar } from '@/components/reading/SectionBar';
 import type { DeepBlock, DeepContentData } from '@/lib/deepContent/types';
 import { eyebrowClass, sectionHeadingClass, bodyClass } from '@/lib/motion';
 
@@ -130,47 +131,23 @@ export function DeepContent({ data, idPrefix, emitFaqSchema = false }: DeepConte
           <p className={bodyClass()}>{data.intro}</p>
         </header>
 
-        <div className="mt-14 grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav aria-label={data.title} className="lg:sticky lg:top-28 lg:self-start">
-            <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">On this page</p>
-            <ul className="mt-3 space-y-1 border-s border-border">
-              {data.sections.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={`#${anchor(s.id)}`}
-                    className="focus-ring -ms-px block border-s border-transparent py-1.5 ps-4 text-sm text-text-secondary hover:border-accent hover:text-text-primary"
-                  >
-                    {s.title}
-                  </a>
+        <SectionBar
+          label={data.title}
+          sections={[
+            ...data.sections.map((s) => ({ id: anchor(s.id), title: s.title })),
+            ...(faqs.length > 0 ? [{ id: anchor('faq'), title: 'Common questions' }] : []),
+          ]}
+        />
+        <div className="vk-reading mt-14">
+          {data.related && data.related.length > 0 && (
+            <ul aria-label="Related" className="mb-10 flex flex-wrap gap-x-5 gap-y-1">
+              {data.related.map((r) => (
+                <li key={r.href}>
+                  <Link to={r.href} className="focus-ring block rounded py-1 text-sm text-accent hover:underline">{r.label}</Link>
                 </li>
               ))}
-              {faqs.length > 0 && (
-                <li>
-                  <a
-                    href={`#${anchor('faq')}`}
-                    className="focus-ring -ms-px block border-s border-transparent py-1.5 ps-4 text-sm text-text-secondary hover:border-accent hover:text-text-primary"
-                  >
-                    Common questions
-                  </a>
-                </li>
-              )}
             </ul>
-            {data.related && data.related.length > 0 && (
-              <div className="mt-8">
-                <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Related</p>
-                <ul className="mt-3 space-y-1">
-                  {data.related.map((r) => (
-                    <li key={r.href}>
-                      <Link to={r.href} className="focus-ring block rounded py-1 text-sm text-accent hover:underline">
-                        {r.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </nav>
-
+          )}
           <div className="min-w-0 space-y-16">
             {data.sections.map((section) => (
               <article key={section.id} id={anchor(section.id)} className="scroll-mt-28 space-y-5">
