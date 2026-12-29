@@ -12,6 +12,7 @@ export const FOCUSED_DEFAULT_SINCE = '2026-12-09T00:00:00Z';
 export const SIMPLE_NAV_HREFS = [
   '/dashboard',
   '/dashboard/getting-started',
+  '/dashboard/activation',
   '/dashboard/sarah',
   '/dashboard/calls',
   '/dashboard/inbox',
