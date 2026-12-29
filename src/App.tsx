@@ -11,6 +11,7 @@ import { SandboxHostGate } from '@/components/SandboxHostGate';
 import { PartnersHostGate } from '@/components/PartnersHostGate';
 import { SitesHostGate } from '@/components/SitesHostGate';
 import { PayHostGate } from '@/components/PayHostGate';
+import { CommunityHostGate } from '@/components/CommunityHostGate';
 import { PlanFeatureGate } from '@/components/PlanFeatureGate';
 import { PdfBrandSync } from '@/components/PdfBrandSync';
 import { GrowthAttributionSync } from '@/components/GrowthAttributionSync';
@@ -5559,9 +5560,10 @@ function App() {
            <MarketplaceHostGate>
            <CareersHostGate>
           <PartnersHostGate>
-            <SandboxHostGate><SitesHostGate><AppRoutes /></SitesHostGate></SandboxHostGate>
+            <SandboxHostGate><SitesHostGate><CommunityHostGate><AppRoutes /></CommunityHostGate></SitesHostGate></SandboxHostGate>
           </PartnersHostGate>
            </CareersHostGate>
+        </TrustHostGate>
         </TrustHostGate>
         <UpdatePrompt />
         <NetworkStatusStrip />
