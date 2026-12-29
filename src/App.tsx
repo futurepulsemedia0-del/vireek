@@ -537,6 +537,7 @@ const KnowledgeCapturePage = lazy(() => import('@/pages/KnowledgeCapturePage').t
 const FailureAtlasPage = lazy(() => import('@/pages/FailureAtlasPage').then((m) => ({ default: m.FailureAtlasPage })));
 const FeedbackAnalyticsPage = lazy(() => import('@/pages/FeedbackAnalyticsPage').then((m) => ({ default: m.FeedbackAnalyticsPage })));
 const WeeklyScorecardPage = lazy(() => import('@/pages/WeeklyScorecardPage').then((m) => ({ default: m.WeeklyScorecardPage })));
+const MoneyScorecardPage = lazy(() => import('@/pages/MoneyScorecardPage').then((m) => ({ default: m.MoneyScorecardPage })));
 const ImportsPage = lazy(() => import('@/pages/ImportsPage').then((m) => ({ default: m.ImportsPage })));
 const MigrationChecklistPage = lazy(() => import('@/pages/MigrationChecklistPage').then((m) => ({ default: m.MigrationChecklistPage })));
 const LearnPage = lazy(() => import('@/pages/LearnPage').then((m) => ({ default: m.LearnPage })));
@@ -3895,6 +3896,7 @@ function AppRoutes() {
     </ProtectedRoute>
   }
 />
+<Route path="/dashboard/money-scorecard" element={<ProtectedRoute><MoneyScorecardPage /></ProtectedRoute>} />
 <Route
   path="/dashboard/commissions"
   element={
