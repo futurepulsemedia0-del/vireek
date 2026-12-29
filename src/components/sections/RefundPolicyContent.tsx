@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { SectionBar } from '@/components/reading/SectionBar';
 import { motion } from 'framer-motion';
-import { ChevronDown, RotateCcw, Mail } from 'lucide-react';
+import { RotateCcw, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EASE, viewport } from '@/lib/motion';
 
@@ -72,87 +73,13 @@ function SectionBody({ children }: { children: ReactNode }) {
 }
 
 export function RefundPolicyContent() {
-  const [activeId, setActiveId] = useState<string>('introduction');
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: '-96px 0px -72% 0px' }
-    );
-    SECTIONS.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <section className="py-28 md:py-32">
+      <SectionBar sections={SECTIONS} />
       <div className="mx-auto max-w-7xl px-6">
-        <div className="grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-16">
-          <aside className="hidden lg:block">
-            <div className="sticky top-28">
-              <p className="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-text-secondary">
-                Table of Contents
-              </p>
-              <nav className="flex flex-col gap-1 border-l border-border">
-                {SECTIONS.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className={`-ml-px border-l-2 py-1.5 pl-4 text-sm transition-colors ${
-                      activeId === s.id
-                        ? 'border-accent font-medium text-accent'
-                        : 'border-transparent text-text-secondary hover:text-text-primary'
-                    }`}
-                  >
-                    <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                    {s.title}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
-
-          <div className="max-w-3xl">
-            <div className="mb-8 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileTocOpen((v) => !v)}
-                className="focus-ring flex w-full items-center justify-between rounded-xl border border-border bg-bg-secondary px-4 py-3 text-sm font-medium text-text-primary"
-              >
-                Jump to section
-                <ChevronDown
-                  size={18}
-                  className={`text-text-secondary transition-transform ${mobileTocOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {mobileTocOpen && (
-                <nav className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3">
-                  {SECTIONS.map((s) => (
-                    <a
-                      key={s.id}
-                      href={`#${s.id}`}
-                      onClick={() => setMobileTocOpen(false)}
-                      className={`rounded-lg px-3 py-2 text-sm transition-colors ${
-                        activeId === s.id
-                          ? 'bg-accent/10 font-medium text-accent'
-                          : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-                      }`}
-                    >
-                      <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                      {s.title}
-                    </a>
-                  ))}
-                </nav>
-              )}
-            </div>
+        <div className="vk-reading">
+          <div className="min-w-0">
 
             <motion.div
               initial={{ opacity: 0, y: 16 }}
