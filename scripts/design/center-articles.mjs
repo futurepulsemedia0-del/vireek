@@ -227,7 +227,7 @@ function whitepaper(e) {
 
 const S = (n) => [`src/components/sections/${n}Content.tsx`, legalSection];
 const TARGETS = [
-  ...['Terms', 'Privacy', 'CookiePolicy', 'AcceptableUse', 'RefundPolicy', 'SmsTerms', 'Sla', 'Msa', 'Dpa', 'GdprDpa', 'Ccpa', 'Dmca', 'TrademarkPolicy', 'AiDisclosure', 'ResponsibleAi', 'VulnerabilityDisclosure'].map(S),
+  ...['Terms', 'Privacy', 'CookiePolicy', 'AcceptableUse', 'RefundPolicy', 'SmsTerms', 'Sla', 'Msa', 'Dpa', 'GdprDpa', 'Ccpa', 'Dmca', 'TrademarkPolicy', 'AiDisclosure', 'ResponsibleAi'].map(S),
   ['src/components/legal/LegalDocument.tsx', legalDocument],
   ['src/pages/BlogArticlePage.tsx', blog],
   ['src/pages/HelpArticlePage.tsx', help],
