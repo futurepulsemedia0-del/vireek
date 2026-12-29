@@ -3,6 +3,7 @@
 // Production never imports this file. It adds the staging rules around the production Worker:
 // Access check, staging Supabase instead of production, noindex and staging metadata.
 import vercel from '../vercel.json'
+import { STAGING_SUBDOMAIN_HOST, parseEnabledHosts } from '../src/lib/hosts'
 import production from './index'
 import { verifyAccess, type AccessConfig } from './staging-access'
 
@@ -13,6 +14,8 @@ export interface StagingEnv {
   STAGING_SUPABASE_HOST?: string
   ACCESS_TEAM_DOMAIN?: string
   ACCESS_AUD?: string
+  /** Must list "staging" before staging.vireek.com answers. Not used by a separate domain. */
+  ENABLED_HOSTS?: string
 }
 
 const PRODUCTION_SUPABASE_HOST = 'tagpfcwwxnmsmjneciqh.supabase.co'
@@ -147,6 +150,9 @@ export function createStagingWorker(verify: (r: Request, c: AccessConfig) => Pro
         return refuse(503, 'Staging is not configured')
       }
       if (url.hostname !== env.STAGING_HOSTNAME) return refuse(404, 'Not found')
+      if (url.hostname === STAGING_SUBDOMAIN_HOST && !parseEnabledHosts(env.ENABLED_HOSTS).has('staging')) {
+        return refuse(503, 'Staging is switched off')
+      }
       const access = { teamDomain: env.ACCESS_TEAM_DOMAIN ?? '', audience: env.ACCESS_AUD ?? '' }
       if (!(await verify(request, access))) return refuse(403, 'Cloudflare Access is required')
 
@@ -165,8 +171,8 @@ export function createStagingWorker(verify: (r: Request, c: AccessConfig) => Pro
         if (!target) return refuse(502, 'Unknown rewrite target')
         return finish(await fetch(withoutAccess(request, target)), url, supabaseHost)
       }
-      // ENABLED_HOSTS is deliberately absent: staging is one origin, like a preview deployment.
-      const response = await production.fetch(request, { ASSETS: env.ASSETS })
+      // ENABLED_HOSTS is not passed on: staging is one origin, like a preview deployment.
+      const response = await production.fetch(request, { ASSETS: env.ASSETS, STAGING_GATE_PASSED: true })
       return finish(response, url, supabaseHost)
     },
   }
