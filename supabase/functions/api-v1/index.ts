@@ -21,7 +21,6 @@ import {
   MODE_HEADER,
   NOT_FOUND_MESSAGE,
   RATE_LIMIT_PER_MINUTE,
-  clientIp,
   deprecationHeaders,
   errorBody,
   errorStatus,
@@ -36,6 +35,7 @@ import {
   sandboxResponse,
   type ErrorCode,
 } from "./contract.ts";
+import { callerIpFrom } from "./proxy.ts";
 import { apiDeprecationList } from "../_shared/lifecycle/deprecations.ts";
 import { DEPRECATION_REGISTRY } from "../_shared/lifecycle/registry.ts";
 // Live deprecations (policy: docs/product/lifecycle-policy.md). Empty today; see _shared/lifecycle/registry.ts.
@@ -112,7 +112,7 @@ async function handle(req: Request, ctx: LogCtx): Promise<Response> {
   ctx.mode = keyRow.mode === "test" ? "test" : "live";
 
   // ---- IP allowlist (empty = any address; unknown address with a list = denied) ----
-  const callerIp = clientIp(req.headers);
+  const callerIp = callerIpFrom(req.headers, Deno.env.get("API_PROXY_SECRET"));
   if (!ipAllowed(callerIp, (keyRow.ip_allowlist ?? []) as string[])) {
     return fail(
       ctx,
