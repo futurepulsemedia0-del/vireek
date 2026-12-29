@@ -76,7 +76,28 @@ export const SMS_HARD_LIMIT = 1600;
 export const EMAIL_BODY_LIMIT = 10000;
 export const EMAIL_SUBJECT_LIMIT = 200;
 
+export const TEMPLATE_EVENTS = [
+  { key: 'booking_confirm', label: 'Booking confirmed', category: 'appointment' },
+  { key: 'reminder_24h', label: 'Reminder, 24 h', category: 'appointment' },
+  { key: 'reminder_2h', label: 'Reminder, 2 h', category: 'appointment' },
+  { key: 'on_the_way', label: 'Technician on the way', category: 'service_update' },
+  { key: 'running_late', label: 'Running late', category: 'service_update' },
+  { key: 'arrived', label: 'Arrived', category: 'service_update' },
+  { key: 'quote_sent', label: 'Quote sent', category: 'follow_up' },
+  { key: 'invoice_sent', label: 'Invoice sent', category: 'payment' },
+  { key: 'payment_reminder', label: 'Payment reminder', category: 'payment' },
+  { key: 'survey', label: 'Survey', category: 'review_request' },
+  { key: 'renewal', label: 'Plan renewal', category: 'follow_up' },
+  { key: 'missed_call', label: 'Missed call', category: 'follow_up' },
+] as const;
+export type TemplateEvent = (typeof TEMPLATE_EVENTS)[number]['key'];
+export const TEMPLATE_LANGUAGES = ['en', 'es', 'fa', 'ar'] as const;
+export type TemplateLanguage = (typeof TEMPLATE_LANGUAGES)[number];
+export const LANGUAGE_LABELS: Record<TemplateLanguage, string> = { en: 'English', es: 'Español', fa: 'فارسی', ar: 'العربية' };
+
 export interface MessageTemplate {
+  event_key: TemplateEvent | null;
+  language: TemplateLanguage;
   id: string;
   user_id: string;
   name: string;
@@ -95,6 +116,8 @@ export interface MessageTemplate {
 }
 
 export interface TemplateDraft {
+  event_key: TemplateEvent | null;
+  language: TemplateLanguage;
   name: string;
   channel: TemplateChannel;
   category: TemplateCategory;
@@ -109,10 +132,10 @@ export interface TemplateStats {
   last_used_at: string | null;
 }
 
-export const EMPTY_DRAFT: TemplateDraft = { name: '', channel: 'sms', category: 'appointment', subject: '', body: '' };
+export const EMPTY_DRAFT: TemplateDraft = { name: '', channel: 'sms', category: 'appointment', subject: '', body: '', event_key: null, language: 'en' };
 
 export function toDraft(t: MessageTemplate): TemplateDraft {
-  return { name: t.name, channel: t.channel, category: t.category, subject: t.subject ?? '', body: t.body };
+  return { name: t.name, channel: t.channel, category: t.category, subject: t.subject ?? '', body: t.body, event_key: t.event_key, language: t.language };
 }
 
 export function draftsEqual(a: TemplateDraft, b: TemplateDraft): boolean {
@@ -120,6 +143,8 @@ export function draftsEqual(a: TemplateDraft, b: TemplateDraft): boolean {
     a.name.trim() === b.name.trim() &&
     a.channel === b.channel &&
     a.category === b.category &&
+    a.event_key === b.event_key &&
+    a.language === b.language &&
     (a.channel === 'email' ? a.subject.trim() === b.subject.trim() : true) &&
     a.body === b.body
   );
@@ -536,6 +561,8 @@ export function normalizeTemplate(raw: unknown): MessageTemplate | null {
   const userId = str(r.user_id);
   if (!id || !userId || !channel || !category || !status) return null;
   return {
+    event_key: TEMPLATE_EVENTS.find((e) => e.key === r.event_key)?.key ?? null,
+    language: oneOf(r.language, TEMPLATE_LANGUAGES) ?? 'en',
     id,
     user_id: userId,
     name: str(r.name) ?? '',
@@ -580,7 +607,7 @@ export function normalizeStats(rows: unknown): Record<string, TemplateStats> {
 // A2P-safe starter library (copied into the account as drafts; nothing is auto-approved)
 // ---------------------------------------------------------------------------
 
-export interface StarterTemplate extends TemplateDraft {
+export interface StarterTemplate extends Omit<TemplateDraft, 'event_key' | 'language'> {
   id: string;
   summary: string;
 }
@@ -714,5 +741,5 @@ export const STARTER_TEMPLATES: readonly StarterTemplate[] = [
 ];
 
 export function starterToDraft(s: StarterTemplate): TemplateDraft {
-  return { name: s.name, channel: s.channel, category: s.category, subject: s.subject, body: s.body };
+  return { name: s.name, channel: s.channel, category: s.category, subject: s.subject, body: s.body, event_key: null, language: 'en' };
 }
