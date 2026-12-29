@@ -8,7 +8,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
 import { EMPTY_DATA, loadOrgKnowledge, reviewCapture, type OrgKnowledgeData } from '@/lib/orgKnowledge/data';
 import { mountOrgKnowledge } from '@/lib/orgKnowledge/engine';
-
+import { fetchSopReader } from '@/lib/sop';
 export function OrgKnowledgePage() {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -50,9 +50,15 @@ export function OrgKnowledgePage() {
       status,
       lang: fa ? 'fa' : 'en',
       owner: isOwner,
+      company: profile?.company_name ?? undefined,
+      loadSteps: async (id) =>
+        ((await fetchSopReader(id)).body_md ?? '')
+          .split('\n')
+          .flatMap((line) => line.match(/^\s*(?:\d+[.)]|[-*])\s+(.+)/)?.[1] ?? []),
       signal: abort.signal,
       onReview: (id, approve) =>
         void reviewCapture(id, approve)
+          .then(() => toast(fa ? (approve ? 'تأیید شد' : 'رد شد') : approve ? 'Approved' : 'Dismissed', 'success'))
           .catch(() => toast(fa ? 'ثبت بازبینی انجام نشد' : 'Could not save the review', 'error'))
           .finally(() => void load()),
       onOpenSop: (id) => navigate(id ? `/dashboard/sop-library?sop=${encodeURIComponent(id)}` : '/dashboard/sop-library'),
@@ -64,7 +70,7 @@ export function OrgKnowledgePage() {
       abort.abort();
       watcher.disconnect();
     };
-  }, [data, status, isOwner, i18n, i18n.language, navigate, toggleTheme, toast, load]);
+  }, [data, status, isOwner, i18n, i18n.language, navigate, toggleTheme, toast, load, profile?.company_name]);
 
   return (
     <DashboardLayout activeLabel="Org Knowledge">
