@@ -7,6 +7,7 @@ import { usePublicStatus } from '@/hooks/usePublicStatus';
 import { useSEO } from '@/lib/seo';
 import { DEVELOPER_CHANGELOG_RELEASES } from '@/lib/developerChangelog';
 import { buildCodeSamples } from '../../supabase/functions/api-v1/contract';
+import { publicApiBase } from '@/lib/apiRoutes';
 import type { ComponentStatus } from '@/lib/publicStatus';
 
 const STATUS: Record<ComponentStatus, { label: string; dot: string }> = {
@@ -66,7 +67,7 @@ export function DevelopersPage() {
   const base =
     (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
     'https://YOUR_PROJECT_REF.supabase.co';
-  const curl = buildCodeSamples(`${base}/functions/v1/api-v1/calls?limit=5`)[0].source;
+  const curl = buildCodeSamples(`${publicApiBase(import.meta.env.VITE_ENABLED_HOSTS as string | undefined) ?? `${base}/functions/v1/api-v1`}/calls?limit=5`)[0].source;
   const latest = DEVELOPER_CHANGELOG_RELEASES[0];
 
   return (
