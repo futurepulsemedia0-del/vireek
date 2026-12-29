@@ -33,10 +33,12 @@ import type {
 // Contract lives next to the edge function (single source of truth); re-exported for existing imports.
 export { API_VERSION, ERROR_RESPONSES, LIST_PARAMETERS, RESOURCES, listOperations, resourceByName, resourceOfEndpoint, toOpenApiPath };
 export type { ApiOperation, FieldDef, FieldType, OpenApiOperation, OpenApiSpec, ResourceDef };
-
+import { publicApiBase } from './apiRoutes.ts';
 export const PLACEHOLDER_BASE_URL = 'https://<your-project-ref>.supabase.co/functions/v1/api-v1';
 
 export function resolveApiBaseUrl(): string {
+    const branded = publicApiBase(import.meta.env.VITE_ENABLED_HOSTS as string | undefined);
+  if (branded) return branded;
   const raw = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim().replace(/\/$/, '');
   return raw ? `${raw}/functions/v1/api-v1` : PLACEHOLDER_BASE_URL;
 }
