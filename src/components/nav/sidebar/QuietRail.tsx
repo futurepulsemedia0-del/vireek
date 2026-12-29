@@ -561,7 +561,7 @@ export function QuietRail(props: QuietRailProps) {
               <div className="qr-sep" />
             </>
           )}
-          <Link to="/dashboard/help" onClick={() => { closePop(false); onNavigate(); }} className="qr-item">
+          <Link to="/dashboard/help/hub" onClick={() => { closePop(false); onNavigate(); }} className="qr-item">
             <RailIcon name="help" />
             <span className="qr-label">{t('nav.helpCenter', { defaultValue: 'Help center' })}</span>
           </Link>
