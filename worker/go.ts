@@ -1,6 +1,6 @@
 // worker/go.ts
 // go.vireek.com. Returns null for every other host and while "go" is not in ENABLED_HOSTS.
-// No page, cookie, log or counter: nothing is tracked here.
+// No page, cookie or visitor data. The only statistic is one count per followed link.
 import { activeHost, parseEnabledHosts } from '../src/lib/hosts.ts'
 import { GO_LINKS, goDestination } from '../src/lib/goRoutes.ts'
 
@@ -9,6 +9,8 @@ export interface GoEnv {
   ENABLED_HOSTS?: string
   /** Optional Cloudflare rate limiting binding (wrangler.jsonc "ratelimits"). */
   GO_RATE_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Optional Analytics Engine dataset for click counts. */
+  GO_CLICKS?: { writeDataPoint(point: { blobs: string[]; doubles: number[]; indexes: string[] }): void }
 }
 
 type Decorate = (res: Response, pathname: string) => Response
@@ -54,6 +56,15 @@ export async function handleGo(
     return finish(res, res.ok ? 'public, max-age=3600' : 'no-store')
   }
   const to = goDestination(url.pathname, links)
+  if (to && request.method === 'GET') {
+    // The slug only: no IP, user agent, referrer or identifier. HEAD is not a click.
+    const slug = url.pathname.slice(1)
+    try {
+      env.GO_CLICKS?.writeDataPoint({ blobs: [slug], doubles: [1], indexes: [slug] })
+    } catch {
+      console.warn('go: click count failed')
+    }
+  }
   // 302 + no-store: a link can be changed or withdrawn at once.
   return to ? finish(new Response(null, { status: 302, headers: { Location: to } })) : text('Not found', 404)
 }
