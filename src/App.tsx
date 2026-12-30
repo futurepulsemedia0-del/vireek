@@ -897,6 +897,7 @@ const IndustryRegionPacksPage = lazy(() => import('@/pages/IndustryRegionPacksPa
 const AcquisitionsPage = lazy(() => import('@/pages/AcquisitionsPage').then((m) => ({ default: m.AcquisitionsPage })));
 const DealDeskPage = lazy(() => import('@/pages/DealDeskPage').then((m) => ({ default: m.DealDeskPage })));
 const AcquisitionDetailPage = lazy(() => import('@/pages/AcquisitionDetailPage').then((m) => ({ default: m.AcquisitionDetailPage })));
+const MaWorkspacePage = lazy(() => import('@/pages/MaWorkspacePage').then((m) => ({ default: m.MaWorkspacePage })));
 const AssistantPersonaPage = lazy(() => import('@/pages/AssistantPersonaPage').then((m) => ({ default: m.AssistantPersonaPage })));
 const VoiceStudioPage = lazy(() => import('@/pages/VoiceStudioPage').then((m) => ({ default: m.VoiceStudioPage })));
 const AiDisclosureLedgerPage = lazy(() => import('@/pages/AiDisclosureLedgerPage').then((m) => ({ default: m.AiDisclosureLedgerPage })));
@@ -1965,6 +1966,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <AcquisitionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/ma-workspace"
+          element={
+            <ProtectedRoute>
+              <MaWorkspacePage />
             </ProtectedRoute>
           }
         />
