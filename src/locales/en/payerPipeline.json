@@ -1,0 +1,161 @@
+{
+  "tabs": {
+    "pipeline": "Claim pipeline",
+    "intake": "Intake",
+    "scorecard": "Payer scorecard",
+    "network": "Outcome network",
+    "setup": "Payers & import"
+  },
+  "title": "Claims & payers",
+  "subtitle": "Jobs paid by insurers, warranty companies and property managers. Entered by hand or imported; no payer system is connected.",
+  "kpi": {
+    "open": "Money in open claims",
+    "openCount": "{{count}} open claims",
+    "noAmount": "{{count}} without an amount",
+    "days": "Average days to pay",
+    "daysValue": "{{count}} days",
+    "denied": "Denied claims",
+    "of": "{{a}} of {{b}}",
+    "documented": "Fully documented"
+  },
+  "search": "Search claims",
+  "results": "{{count}} results",
+  "filter": {
+    "label": "Filter claims",
+    "all": "All",
+    "open": "Open",
+    "needs_docs": "Needs documents",
+    "appeal": "In appeal",
+    "denied": "Denied",
+    "paid": "Paid"
+  },
+  "stage": {
+    "submitted": "Submitted",
+    "needs_docs": "Needs documents",
+    "approved": "Approved, unpaid",
+    "partial": "Partially paid",
+    "appeal": "In appeal",
+    "denied": "Denied",
+    "paid": "Paid",
+    "closed": "Closed"
+  },
+  "col": {
+    "claim": "Claim",
+    "payer": "Payer",
+    "amount": "Requested",
+    "due": "Due",
+    "status": "Status",
+    "select": "Select claim {{name}}"
+  },
+  "due": {
+    "none": "No deadline",
+    "over": "{{count}} days overdue",
+    "today": "Today",
+    "left": "{{count}} days left"
+  },
+  "empty": {
+    "title": "No claims yet",
+    "body": "Add a payer to a job from the job’s details, or import a CSV.",
+    "filtered": "Nothing matches these filters."
+  },
+  "bulk": {
+    "selected": "{{count}} selected",
+    "copy": "Copy missing-document list",
+    "copied": "List copied. Send it to your team.",
+    "nothing": "The selected claims have no missing documents."
+  },
+  "copyFailed": "Could not copy. Select the text and copy it manually.",
+  "reasons": {
+    "title": "Why claims were denied",
+    "none": "No denial reasons recorded yet."
+  },
+  "reason": {
+    "photo": "Missing photo",
+    "unapproved": "Work not pre-approved",
+    "preexisting": "Pre-existing damage",
+    "late": "Late filing",
+    "other": "Other",
+    "unset": "Not recorded"
+  },
+  "doc": {
+    "photos": "Job photos",
+    "report": "Inspection report",
+    "invoice": "Sent invoice",
+    "coverage": "Authorization number"
+  },
+  "drawer": {
+    "close": "Close",
+    "evidence": "Evidence",
+    "present": "attached",
+    "missing": "missing",
+    "complete": "All required documents are attached.",
+    "openJob": "Open the job",
+    "followup": "Follow-up",
+    "requested": "Requested amount",
+    "paid": "Amount paid",
+    "due": "Payer deadline",
+    "reason": "Denial reason",
+    "disputed": "The customer disputes this claim",
+    "save": "Save",
+    "saved": "Saved.",
+    "badAmount": "Enter amounts like 1250.00."
+  },
+  "risk": {
+    "work_before_approval": "The job was completed while authorization is still pending. Check coverage before sending.",
+    "disputed": "The customer disputes this claim. Attach the signed authorization and photos."
+  },
+  "appeal": {
+    "title": "Appeal",
+    "draft": "Draft with Sarah",
+    "label": "Appeal text (review before sending)",
+    "save": "Save draft",
+    "copy": "Copy text",
+    "sent": "I sent this appeal",
+    "confirm": "Confirm: I sent it to the payer",
+    "note": "Vireek does not send anything to the payer. Send the text yourself, then record it here.",
+    "done": "Appeal recorded as sent on {{date}}.",
+    "unavailable": "The draft could not be generated. You can write it here yourself.",
+    "replace": "Replace the current text with a new draft"
+  },
+  "score": {
+    "days": "Median days to pay",
+    "claims": "Claims",
+    "denied": "Denied",
+    "top": "Top denial reason",
+    "empty": "The scorecard appears after you record claims."
+  },
+  "intake": {
+    "open": "Open in third-party intake",
+    "empty": "No new requests from payers.",
+    "duplicate": "Possible duplicate of an existing claim",
+    "review": "Needs review"
+  },
+  "net": {
+    "join": "Share anonymized amounts and compare",
+    "leave": "Stop sharing",
+    "body": "Only a median per job type is shared. A figure appears when at least 5 businesses have that job type.",
+    "owner": "Only the account owner can change sharing.",
+    "type": "Job type",
+    "mine": "Your median",
+    "network": "Network median",
+    "hidden": "Hidden (fewer than 5 businesses)",
+    "empty": "No claims with an amount and job type in the last 12 months."
+  },
+  "terms": {
+    "title": "Payer rules",
+    "category": "Category",
+    "window": "Filing window (days)",
+    "docs": "Required documents",
+    "badWindow": "Enter 1 to 730 days, or leave empty."
+  },
+  "category": {
+    "home_warranty": "Home warranty",
+    "insurance": "Insurer",
+    "property_manager": "Property manager",
+    "other": "Other"
+  },
+  "loadError": "Could not load this data",
+  "loading": "Loading…",
+  "noAccessTitle": "No access",
+  "noAccess": "Claims are visible to the owner and team members who can view billing."
+}
