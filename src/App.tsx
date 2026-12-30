@@ -122,6 +122,7 @@ const PointsLedgerPage = lazy(() => import('@/pages/PointsLedgerPage').then((m) 
 const VoicemailDropsPage = lazy(() => import('@/pages/VoicemailDropsPage').then((m) => ({ default: m.VoicemailDropsPage })));
 const VoiceBrandPage = lazy(() => import('@/pages/VoiceBrandPage').then((m) => ({ default: m.VoiceBrandPage })));
 const AgentCallersPage = lazy(() => import('@/pages/AgentCallersPage').then((m) => ({ default: m.AgentCallersPage })));
+const AgentCommercePage = lazy(() => import('@/pages/AgentCommercePage').then((m) => ({ default: m.AgentCommercePage })));
 const CallMaskingPage = lazy(() => import('@/pages/CallMaskingPage').then((m) => ({ default: m.CallMaskingPage })));
 const PowerDialerPage = lazy(() => import('@/pages/PowerDialerPage').then((m) => ({ default: m.PowerDialerPage })));
 const SpeedToLeadPage = lazy(() => import('@/pages/SpeedToLeadPage').then((m) => ({ default: m.SpeedToLeadPage })));
@@ -3529,6 +3530,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <AgentNetworkPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/agent-commerce"
+          element={
+            <ProtectedRoute>
+              <AgentCommercePage />
             </ProtectedRoute>
           }
         />
