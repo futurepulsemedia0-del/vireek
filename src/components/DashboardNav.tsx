@@ -586,6 +586,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Billing', href: '/dashboard/billing', icon: CreditCard, requiresPermission: 'can_view_billing' },
   { label: 'Slack & Teams', href: '/dashboard/settings/slack-teams', icon: MessageSquareWarning, requiresPermission: 'can_manage_team' },
   { label: 'Billing Invoices', href: '/dashboard/billing/invoices', icon: Receipt, requiresPermission: 'can_view_billing' },
+  { label: 'Plan Limits', href: '/dashboard/plan-limits', icon: Rocket },
   { label: 'Plans & Upgrades', href: '/dashboard/billing/plans', icon: Rocket, requiresPermission: 'can_view_billing' },
   { label: 'Payments', href: '/dashboard/payments', icon: CreditCard, requiresPermission: 'can_view_billing' },
   { label: 'Payment Plans', href: '/dashboard/payment-plans', icon: Calendar, requiresPermission: 'can_view_billing' },
