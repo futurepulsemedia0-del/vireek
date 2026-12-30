@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
 const ITEMS = [
   { to: '/login', label: 'cta.login' },
   { to: '/signup', label: 'tryMenu.signup' },
+  { to: '/demo', label: 'tryMenu.demo' },
 ] as const;
 
 const ROW =
