@@ -5,6 +5,7 @@ import { CheckCircle2, Users } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
+import { DemoGuide } from '@/components/demo/DemoGuide';
 import { EnterpriseDemoBookingCalendar } from '@/components/EnterpriseDemoBookingCalendar';
 import { EASE } from '@/lib/motion';
 
@@ -60,6 +61,9 @@ export function DemoPage() {
                 calls before signing up, book a walkthrough with us — pick a time below and
                 it's confirmed instantly, no back-and-forth required.
               </p>
+              <a href="#book" className="focus-ring mt-8 inline-flex h-12 items-center rounded-full bg-accent px-6 text-sm font-semibold text-on-accent lg:hidden">
+                Choose a demo time
+              </a>
               <ul className="mt-8 space-y-4">
                 {[
                   'A live demo tailored to your trade and call volume',
@@ -82,6 +86,8 @@ export function DemoPage() {
 
             {/* Right: real-calendar booking */}
             <motion.div
+              id="book"
+              className="scroll-mt-24"
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: EASE, delay: 0.1 }}
@@ -92,6 +98,7 @@ export function DemoPage() {
             </motion.div>
           </div>
         </section>
+        <DemoGuide />
       </main>
       <Footer />
       <CookieConsent />
