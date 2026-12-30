@@ -34,6 +34,7 @@ export type TaskType =
   | "cash_flow_war_room_plan"
   | "bank_transaction_categorization"
   | "regional_demand_narrative"
+  | "payer_appeal_draft"
   | "outcome_benchmark_advice"
   | "dispatch_copilot"
   | "promise_extraction"
