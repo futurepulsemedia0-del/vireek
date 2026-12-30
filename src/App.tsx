@@ -109,6 +109,7 @@ const OrgKnowledgePage = lazy(() => import('@/pages/OrgKnowledgePage').then((m) 
 const PlaybookLibraryPage = lazy(() => import('@/pages/PlaybookLibraryPage').then((m) => ({ default: m.PlaybookLibraryPage })));
 const AgentGovernancePage = lazy(() => import('@/pages/AgentGovernancePage').then((m) => ({ default: m.AgentGovernancePage })));
 const AgentActionsPage = lazy(() => import('@/pages/AgentActionsPage').then((m) => ({ default: m.AgentActionsPage })));
+const AiControlRoomRoute = lazy(() => import('@/pages/AiControlRoomRoute').then((m) => ({ default: m.AiControlRoomRoute })));
 const AgentCompanyPage = lazy(() => import('@/pages/AgentCompanyPage').then((m) => ({ default: m.AgentCompanyPage })));
 const AgentNetworkPage = lazy(() => import('@/pages/AgentNetworkPage').then((m) => ({ default: m.AgentNetworkPage })));
 const OAuthAuthorizePage = lazy(() => import('@/pages/OAuthAuthorizePage').then((m) => ({ default: m.OAuthAuthorizePage })));
@@ -3534,6 +3535,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <AgentActionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/ai-control-room"
+          element={
+            <ProtectedRoute>
+              <AiControlRoomRoute />
             </ProtectedRoute>
           }
         />
