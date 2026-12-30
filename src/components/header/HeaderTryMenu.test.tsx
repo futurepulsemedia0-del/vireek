@@ -29,7 +29,7 @@ describe('HeaderTryMenu', () => {
     expect(screen.queryByRole('link')).toBeNull();
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/login', '/signup']);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/login', '/signup', '/demo']);
   });
 
   it('closes on Escape and returns focus to the button', () => {
