@@ -1,33 +1,25 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Building2, Loader2, Upload } from 'lucide-react';
-import { DashboardLayout } from '@/components/DashboardNav';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { EmptyState, EmptyStateError } from '@/components/EmptyState';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/contexts/ToastContext';
 import {
-  CLAIM_STATUSES,
-  CLAIM_STATUS_LABEL,
   IMPORT_FIELDS,
   MAX_CSV_BYTES,
   REJECT_LABEL,
   buildImportRows,
   canManagePayerClaims,
-  formatCents,
   importPayerClaims,
-  listPayerClaims,
   listPayers,
   parseCsv,
   savePayer,
   suggestMapping,
-  type ClaimListRow,
-  type ClaimStatus,
   type ColumnMapping,
   type ImportResult,
   type ParsedCsv,
   type Payer,
 } from '@/lib/payerClaims';
+import { fetchPipeline } from '@/lib/payerPipelineApi';
+import type { PipelineClaim } from '@/lib/payerPipeline';
+import { usePayerT } from '@/i18n/payerPipelineNamespace';
+import { PipelineView } from '@/components/payer-claims/PipelineView';
+import { ClaimDrawer } from '@/components/payer-claims/ClaimDrawer';
+import { IntakeView, NetworkView, PayerTermsPanel, ScorecardView } from '@/components/payer-claims/InsightViews';
 
 const selectClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary transition-colors focus-visible:border-accent';
@@ -183,13 +175,20 @@ function ImportPanel({ payers, onDone }: { payers: Payer[]; onDone: () => void }
   );
 }
 
+const TABS = ['pipeline', 'intake', 'scorecard', 'network', 'setup'] as const;
+type Tab = (typeof TABS)[number];
+const tabFromHash = (): Tab => TABS.find((x) => `#${x}` === window.location.hash) ?? 'pipeline';
+
 export function PayerClaimsPage() {
-  const { isOwner, permissions } = useAuth();
+  const { profile, teamMember, isOwner, permissions } = useAuth();
   const { toast } = useToast();
+  const { t } = usePayerT();
   const allowed = canManagePayerClaims(isOwner, permissions);
+  const accountOwnerId = isOwner ? profile?.id : teamMember?.account_owner_id;
+  const [tab, setTab] = useState<Tab>(tabFromHash);
   const [payers, setPayers] = useState<Payer[] | null>(null);
-  const [claims, setClaims] = useState<ClaimListRow[] | null>(null);
-  const [filter, setFilter] = useState<ClaimStatus | ''>('');
+  const [claims, setClaims] = useState<PipelineClaim[] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
@@ -197,17 +196,38 @@ export function PayerClaimsPage() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [p, c] = await Promise.all([listPayers(), listPayerClaims(filter)]);
+      const [p, c] = await Promise.all([listPayers(), fetchPipeline()]);
       setPayers(p);
       setClaims(c);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load payer claims.');
+      setError(e instanceof Error ? e.message : 'load_failed');
     }
-  }, [filter]);
+  }, []);
 
   useEffect(() => {
     if (allowed) void load();
   }, [allowed, load]);
+
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  function select(next: Tab) {
+    window.history.replaceState(window.history.state, '', `#${next}`);
+    setTab(next);
+  }
+
+  function onTabKey(e: React.KeyboardEvent) {
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
+    const next = TABS[(TABS.indexOf(tab) + step * rtl + TABS.length) % TABS.length];
+    select(next);
+    document.getElementById(`claims-tab-${next}`)?.focus();
+  }
 
   async function addPayer() {
     if (!newName.trim()) return;
@@ -232,105 +252,79 @@ export function PayerClaimsPage() {
     }
   }
 
+  const openClaim = claims?.find((c) => c.id === openId) ?? null;
+
   return (
     <DashboardLayout activeLabel="Payer Claims">
-      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+      <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
         <header>
-          <h1 className="text-2xl font-semibold text-text-primary">Payer claims</h1>
-          <p className="text-sm text-text-secondary">
-            Track home-warranty jobs: payer, authorization number, approved amount and claim status. Entered by hand or imported from a CSV. No payer
-            system is connected.
-          </p>
+          <h1 className="text-page-title text-text-primary">{t('title')}</h1>
+          <p className="text-sm text-text-secondary">{t('subtitle')}</p>
         </header>
 
         {!allowed ? (
-          <EmptyState icon={Building2} title="No access" description="Payer claims are visible to the account owner and team members who can view billing." />
+          <EmptyState icon={Building2} title={t('noAccessTitle')} description={t('noAccess')} />
         ) : error ? (
-          <EmptyStateError icon={Building2} title="Could not load payer claims" description={error} onRetry={() => void load()} />
+          <EmptyStateError icon={Building2} title={t('loadError')} description={error} onRetry={() => void load()} />
         ) : payers === null || claims === null ? (
           <p className="flex items-center gap-2 text-sm text-text-secondary" role="status">
-            <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Loading…
+            <Loader2 size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t('loading')}
           </p>
         ) : (
           <>
-            <section className="space-y-3 rounded-2xl border border-border p-4 sm:p-6" aria-label="Payers">
-              <h2 className="text-lg font-semibold text-text-primary">Payers</h2>
-              <div className="flex items-end gap-2">
-                <div className="flex-1">
-                  <Input label="Add a payer (company name)" value={newName} maxLength={120} onChange={(e) => setNewName(e.target.value)} />
-                </div>
-                <Button type="button" loading={adding} disabled={!newName.trim()} onClick={() => void addPayer()}>
-                  Add
-                </Button>
-              </div>
-              {payers.length === 0 ? (
-                <p className="text-sm text-text-secondary">No payers yet. Type the company name exactly as you want it to appear.</p>
-              ) : (
-                <ul className="divide-y divide-border/70">
-                  {payers.map((p) => (
-                    <li key={p.id} className="flex items-center gap-3 py-2">
-                      <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
-                        {p.name} {!p.is_active && <span className="ml-2 rounded-full bg-bg-tertiary px-2 py-0.5 text-xs text-text-secondary">Inactive</span>}
-                      </span>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => void toggle(p)}>
-                        {p.is_active ? 'Deactivate' : 'Activate'}
+            <div role="tablist" aria-label={t('title')} onKeyDown={onTabKey} className="flex gap-1 overflow-x-auto border-b border-border">
+              {TABS.map((x) => (
+                <button key={x} id={`claims-tab-${x}`} type="button" role="tab" aria-selected={tab === x} aria-controls="claims-panel" tabIndex={tab === x ? 0 : -1}
+                  onClick={() => select(x)}
+                  className={`focus-ring min-h-touch whitespace-nowrap border-b-2 px-3 text-sm ${tab === x ? 'border-accent text-accent' : 'border-transparent text-text-secondary'}`}>
+                  {t(`tabs.${x}`)}
+                </button>
+              ))}
+            </div>
+
+            <div id="claims-panel" role="tabpanel" aria-labelledby={`claims-tab-${tab}`} className="space-y-5">
+              {tab === 'pipeline' && <PipelineView claims={claims} onOpen={setOpenId} />}
+              {tab === 'intake' && accountOwnerId && <IntakeView accountOwnerId={accountOwnerId} claims={claims} />}
+              {tab === 'scorecard' && <ScorecardView claims={claims} />}
+              {tab === 'network' && <NetworkView isOwner={isOwner} />}
+              {tab === 'setup' && (
+                <>
+                  <section className="space-y-3 rounded-surface border border-border bg-bg-secondary p-4 sm:p-6" aria-label="Payers">
+                    <h2 className="text-lg font-semibold text-text-primary">Payers</h2>
+                    <div className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <Input label="Add a payer (company name)" value={newName} maxLength={120} onChange={(e) => setNewName(e.target.value)} />
+                      </div>
+                      <Button type="button" loading={adding} disabled={!newName.trim()} onClick={() => void addPayer()}>
+                        Add
                       </Button>
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                    {payers.length === 0 ? (
+                      <p className="text-sm text-text-secondary">No payers yet. Type the company name exactly as you want it to appear.</p>
+                    ) : (
+                      <ul className="divide-y divide-border/70">
+                        {payers.map((p) => (
+                          <li key={p.id} className="flex items-center gap-3 py-2">
+                            <span className="min-w-0 flex-1 break-words text-sm text-text-primary">
+                              {p.name} {!p.is_active && <span className="ms-2 rounded-full bg-bg-tertiary px-2 py-0.5 text-xs text-text-secondary">Inactive</span>}
+                            </span>
+                            <Button type="button" variant="ghost" size="sm" onClick={() => void toggle(p)}>
+                              {p.is_active ? 'Deactivate' : 'Activate'}
+                            </Button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                  <PayerTermsPanel key={payers.map((p) => p.id).join()} onSaved={load} />
+                  {payers.some((p) => p.is_active) && <ImportPanel payers={payers} onDone={() => void load()} />}
+                </>
               )}
-            </section>
-
-            {payers.some((p) => p.is_active) && <ImportPanel payers={payers} onDone={() => void load()} />}
-
-            <section className="space-y-3" aria-label="Claims">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-text-primary">Claims</h2>
-                <label className="text-xs text-text-secondary">
-                  <span className="sr-only">Filter by status</span>
-                  <select className={selectClass} value={filter} onChange={(e) => setFilter(e.target.value as ClaimStatus | '')}>
-                    <option value="">All statuses</option>
-                    {CLAIM_STATUSES.map((s) => (
-                      <option key={s} value={s}>{CLAIM_STATUS_LABEL[s]}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              {claims.length === 0 ? (
-                <EmptyState icon={Building2} title="No claims yet" description="Add a payer to a job from the job’s details, or import a CSV." />
-              ) : (
-                <div className="overflow-x-auto rounded-2xl border border-border">
-                  <table className="w-full min-w-[640px] text-left text-sm">
-                    <caption className="sr-only">Payer claims</caption>
-                    <thead className="bg-bg-tertiary text-xs text-text-secondary">
-                      <tr>
-                        <th scope="col" className="p-3">Customer</th>
-                        <th scope="col" className="p-3">Payer</th>
-                        <th scope="col" className="p-3">Authorization</th>
-                        <th scope="col" className="p-3 text-right">Approved</th>
-                        <th scope="col" className="p-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border/70">
-                      {claims.map((c) => (
-                        <tr key={c.id}>
-                          <td className="p-3 text-text-primary">
-                            <a className="text-accent underline" href={`/dashboard/jobs?job=${c.job_id}`}>{c.jobs?.customer_name ?? 'Job'}</a>
-                          </td>
-                          <td className="p-3 text-text-secondary">{c.payers?.name ?? '—'}</td>
-                          <td className="p-3 text-text-secondary">{c.authorization_number ?? '—'}</td>
-                          <td className="p-3 text-right text-text-primary">{formatCents(c.approved_amount_cents)}</td>
-                          <td className="p-3 text-text-secondary">{CLAIM_STATUS_LABEL[c.claim_status]}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
+            </div>
           </>
         )}
       </div>
+      {openClaim && <ClaimDrawer key={openClaim.id} claim={openClaim} onClose={() => setOpenId(null)} onChanged={load} />}
     </DashboardLayout>
   );
 }
