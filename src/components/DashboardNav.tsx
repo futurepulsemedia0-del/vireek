@@ -579,6 +579,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Org Chart', href: '/dashboard/team/org-chart', icon: Network },
   { label: 'Time Off', href: '/dashboard/time-off', icon: CalendarOff, requiresPermission: 'can_manage_team' },
   { label: 'HR & Onboarding', href: '/dashboard/hr', icon: ClipboardList, ownerOnly: true },
+  { label: 'Workforce', href: '/dashboard/workforce', icon: ShieldCheck, ownerOnly: true },
   { label: 'Billing', href: '/dashboard/billing', icon: CreditCard, requiresPermission: 'can_view_billing' },
   { label: 'Slack & Teams', href: '/dashboard/settings/slack-teams', icon: MessageSquareWarning, requiresPermission: 'can_manage_team' },
   { label: 'Billing Invoices', href: '/dashboard/billing/invoices', icon: Receipt, requiresPermission: 'can_view_billing' },
