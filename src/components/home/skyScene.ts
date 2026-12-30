@@ -5,27 +5,26 @@
 //     "opens" over the first half-screen of scroll. Nothing ever holds the page back.
 //  2. Zero layout work per frame. Only `clip-path` / `transform` are written (and only when the value changed);
 //     the only thing read is `scrollY`. Geometry is cached in fit() and refreshed by ResizeObserver.
-//  3. Two-pass WebGL. The expensive part (the cloud noise) is rendered into a small texture (~0.5 texel per CSS px);
-//     the full-resolution pass only samples it and adds grain + the grid. That is ~8x fewer noise evaluations than
-//     one full-resolution shader, so a scroll frame no longer competes with the GPU work.
+//  3. Two-pass WebGL. The clouds are a pre-painted seamless texture that only slides; the second pass adds
+//     the print grain and the grid at full resolution.
 //  4. A resolution governor lowers the pixel ratio by itself if frames take too long.
 //  5. The loop only runs while the section is on screen, idles when paused and goes fully idle under reduced motion.
 
 // ───────────────────────────── tuning ─────────────────────────────
-const SKY_SPEED = 6; //             cloud drift at rest (the previous release used 2.4)
-const SCROLL_BOOST = 0.0022; //     extra drift per px/s of scroll velocity: clouds "rush" when you scroll
+const SKY_SPEED = 25; //            cloud drift, CSS px per second (measured from the reference)
+const SCROLL_BOOST = 0; //     extra drift per px/s of scroll velocity: clouds "rush" when you scroll
 const MAX_BOOST = 3.5; //           cap for that boost (x multiplier on top of SKY_SPEED)
-const PARALLAX = 0.6; //            clouds move this fraction of the scrolled distance (depth)
+const PARALLAX = 0; //            clouds move this fraction of the scrolled distance (depth)
 const MAX_DPR = 1.25; //               start resolution cap (the cloud pass is resolution independent, so this is cheap)
 const MIN_DPR = 0.75; //            the governor never goes below this
-const CLOUD_TEXELS = 0.5; //       cloud texture resolution, texels per CSS px
+const CLOUD_TEXELS = 0.8; //       cloud texture resolution, texels per CSS px
 const GROW_DIST = 0.5; //           the frame is fully open after scrolling this fraction of its own height
 // Entrance, in seconds: flat grid, then it sinks into a tunnel, then the card rises out of it.
-const DRAW_FOR = 0.9; //            the grid lines draw themselves in
-const SINK_AT = 1.1;
-const SINK_FOR = 1.3;
-const RISE_AT = 2.65;
-const RISE_FOR = 1.1;
+const DRAW_FOR = 2; //              the sky fades in from paper while the grid draws itself
+const SINK_AT = 2.5;
+const SINK_FOR = 1.1;
+const RISE_AT = 3.6;
+const RISE_FOR = 0.9;
 const TUNNEL_SCALE = 0.2; //        size of the tunnel's back wall relative to its mouth
 
 // ───────────────────────────── shaders ─────────────────────────────
@@ -43,20 +42,17 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 
 /** Pass 1 (small texture): cloud coverage c (R), deep-blue weight (G), slow paper tint (B). */
 const FS_CLOUD = `${HEAD}
-uniform vec2 R,S;uniform float D,T,Z,Y;
-float fbm3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v*1.107;}
-float fbm5(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return v;}
+uniform sampler2D K;uniform vec2 R,S;uniform float D,T,Z,Y;
 void main(){
  vec2 P=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
- vec2 u=(P-S*.5+vec2(0.,Y))/640.*Z;u.y*=1.35;
- vec2 w=vec2(fbm3(u*1.3+vec2(T*.05,0.)),fbm3(u*1.3+vec2(5.2,T*.04)));
- float f=fbm5(u*1.7+w*1.7+vec2(T*.055,-T*.008));
- float top=1.-P.y/S.y;
- float c=smoothstep(.32,.7,f+(top-.5)*.34);
- float dp=0.;
- if(c>.5){dp=smoothstep(.55,.95,fbm3(u*3.1-w+T*.02))*c;}
- gl_FragColor=vec4(c,dp,n(P/70.),1.);
+ /* one tile is at least as large as the frame, so no repeat is ever on screen */
+ float tw=max(max(S.x,S.y*2.),1600.);
+ vec2 uv=(P+vec2(T,Y))/vec2(tw,tw*.5)*Z;
+ gl_FragColor=vec4(texture2D(K,uv).r,0.,0.,1.);
 }`;
+
+/** Cloud painting, seamless in both directions (2048 x 1024, served from /public). */
+const CLOUDS_URL = '/sky-clouds.webp';
 
 /**
  * Pass 2 (full resolution): grain, colour, and the grid.
@@ -67,7 +63,7 @@ void main(){
  */
 const FS_COMPOSE = `${HEAD}
 uniform sampler2D U;uniform vec2 R,O;uniform vec4 C,B;uniform float D,G,RG,A;
-float line(float d){return 1.-smoothstep(.4,1.2,d);}
+float line(float d){return 1.-smoothstep(.6,1.6,d);}
 void main(){
  vec2 P=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y)/D;
  vec2 ctr=C.xy+C.zw*.5;
@@ -75,20 +71,20 @@ void main(){
  float rr=length((P-ctr)*vec2(1.,1.15))-RG*620.;
  float rg=exp(-rr*rr/1800.)*step(0.,RG)*max(0.,1.-RG*.6);
  vec2 Q=P+normalize(P-ctr+.001)*rg*8.;
- /* clouds as grain */
- vec4 tx=texture2D(U,gl_FragCoord.xy/R);
+ /* clouds as grain: one tone ramp, colours sampled from the reference */
+ /* printed look: a 45 degree dot screen dithers the tone between cream and blue */
  float cs=max(1.,floor(D+.25));
  vec2 cell=floor(gl_FragCoord.xy/cs);
- float g1=h(cell),g2=n(P/4.5)*.6+n(P/13.)*.4;
- float ink=clamp(tx.r+(g1-.5)*.4+(g2-.5)*.18,0.,1.);
- ink=smoothstep(.22,.78,ink);
- vec3 paper=vec3(.910,.902,.863)+(tx.b-.5)*.035;
- vec3 pale=vec3(.612,.796,.855),sky=vec3(.310,.604,.702),deep=vec3(.114,.455,.561);
- vec3 blue=mix(pale,sky,smoothstep(.25,.75,tx.r+(g2-.5)*.5));
- blue=mix(blue,deep,tx.g);
+ float v=texture2D(U,gl_FragCoord.xy/R).r;
+ vec2 r=vec2(P.x+P.y,P.x-P.y)*1.2;
+ float screen=.5+.25*(sin(r.x)+sin(r.y));
+ float tone=clamp(v+(h(cell)-.5)*.34+(n(P/2.6)-.5)*.3,0.,1.);
+ float ink=mix(tone,smoothstep(-.14,.14,tone-screen*.8-.1),.55);
+ vec3 paper=vec3(.918,.894,.847);
+ vec3 blue=mix(vec3(.482,.659,.722),vec3(.306,.561,.659),smoothstep(.4,.95,v));
  vec3 col=mix(paper,blue,ink);
- col=mix(col,paper,step(.965,h(cell+17.))*.35*tx.r);
- col+=(h(cell+3.)-.5)*.024;
+ col+=(h(cell+3.)-.5)*.07;
+ col=mix(paper,col,smoothstep(0.,.6,A));
  /* grid */
  vec2 I0=C.xy,I1=C.xy+C.zw;
  float dL=I0.x-B.x,dR=B.z-I1.x,dT=I0.y-B.y,dB=B.w-I1.y;
@@ -168,10 +164,10 @@ export type SkyCardLayout = {
 /** Cell size, ring thickness and card width: the card plus its ring always spans a whole number of cells. */
 export function planGrid(W: number): SkyGrid {
   const narrow = W < 700;
-  const G = narrow ? Math.max(34, Math.round(W / 10)) : Math.round(clamp(W / 30, 42, 52));
-  const gap = Math.round(G * (narrow ? 0.6 : 0.8));
+  const G = narrow ? Math.max(34, Math.round(W / 10)) : Math.round(clamp(W / 24, 42, 80));
+  const gap = Math.round(G * (narrow ? 0.6 : 0.95));
   const room = Math.max(4, 2 * Math.floor((narrow ? W - 8 : W - 2 * G) / G / 2)); // most even cell count that fits
-  const nx = narrow ? room : Math.min(room, 2 * Math.ceil(440 / G / 2)); // phones: as wide as fits; else about 440px
+  const nx = narrow ? room : Math.min(room, 2 * Math.ceil(660 / G / 2)); // phones: as wide as fits; else about 660px
   return { G, gap, nx, cw: nx * G - 2 * gap };
 }
 
@@ -285,8 +281,8 @@ function destroyScene(gl: WebGLRenderingContext, s: Scene) {
 /** Starts the scene inside `root` and returns a cleanup function. `isPaused` is read on every frame. */
 export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () => void {
   const $ = <T extends Element = HTMLElement>(name: string) => root.querySelector(`[data-sky="${name}"]`) as T;
-  const stage = $('stage'), pin = $('pin'), frame = $('frame'), card = $('card'), jobs = $('jobs');
-  const quote = $('quote'), kind = $('kind'), who = $('who'), bar = $('bar'), button = $<HTMLButtonElement>('pause');
+  const stage = $('stage'), pin = $('pin'), card = $('card'), jobs = $('jobs');
+  const quote = $('quote'), kind = $('kind'), who = $('who'), bar = $('bar');
   const canvas = $<HTMLCanvasElement>('canvas');
   const steps = Array.from(root.querySelectorAll<HTMLLIElement>('.sky-steps li'));
 
@@ -294,8 +290,20 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   const isStill = () => Boolean(media?.matches) || /^(reduce|stop)$/.test(document.documentElement.dataset.motion ?? '');
 
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'default' });
-  let scene = gl ? createScene(gl) : null;
-  if (!scene) root.classList.add('sky-static'); // CSS fallback: flat paper + grid, the card still works
+  let scene: Scene | null = null;
+  let booting = Boolean(gl);
+  let warm = 0; // frames painted since the shaders were built; the entrance waits for a few smooth ones
+  let bootTimer = 0;
+  // Shader compilation blocks the main thread, so it runs after the page's first paint.
+  const bootFrame = requestAnimationFrame(() => {
+    bootTimer = window.setTimeout(() => {
+      scene = gl ? createScene(gl) : null;
+      booting = false;
+      if (!scene) root.classList.add('sky-static');
+      sizeDirty = true;
+    }, 0);
+  });
+  if (!gl) root.classList.add('sky-static'); // CSS fallback: flat paper + grid, the card still works
 
   // layout cache (refreshed in fit(), never in the frame loop)
   let W = 0, H = 0, D = 0, G = 64, OX = 0, OY = 0;
@@ -307,14 +315,38 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   let lastY = window.scrollY, scrollSpeed = 0, drawnY = NaN, drawnK = NaN;
   let raf = 0, last = 0, visible = false, sizeDirty = true, dirty = true, wasStill = false;
   let ema = 16.7, slowFrames = 0;
-  let halfRate = false;
-  let lastClip = '', lastBtn = '', lastBar = -1, lastWho = '';
+  let lastBar = -1, lastWho = '';
+
+  const clouds = new Image();
+  let cloudTex: WebGLTexture | null = null;
+  clouds.onload = () => { cloudTex = null; dirty = true; };
+  clouds.onerror = () => root.classList.add('sky-static');
+  clouds.src = CLOUDS_URL;
+
+  /** Uploads the painting once (again after a lost context) and keeps it on texture unit 1. */
+  function bindClouds(g: WebGLRenderingContext, program: WebGLProgram) {
+    if (!clouds.complete || !clouds.naturalWidth) return false;
+    g.activeTexture(g.TEXTURE1);
+    if (!cloudTex) {
+      cloudTex = g.createTexture();
+      g.bindTexture(g.TEXTURE_2D, cloudTex);
+      g.texImage2D(g.TEXTURE_2D, 0, g.LUMINANCE, g.LUMINANCE, g.UNSIGNED_BYTE, clouds);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.REPEAT);
+    } else g.bindTexture(g.TEXTURE_2D, cloudTex);
+    g.uniform1i(g.getUniformLocation(program, 'K'), 1);
+    g.activeTexture(g.TEXTURE0);
+    return true;
+  }
   const placed: Placed[] = [];
   const timers = new Set<number>();
 
   function resizeCanvas() {
-    canvas.width = Math.max(1, Math.round(W * D));
-    canvas.height = Math.max(1, Math.round(H * D));
+    // assigning width/height clears and reallocates the buffer, even with the same value
+    const cw = Math.max(1, Math.round(W * D)), ch = Math.max(1, Math.round(H * D));
+    if (canvas.width !== cw) canvas.width = cw;
+    if (canvas.height !== ch) canvas.height = ch;
     if (gl && scene) {
       const texel = Math.min(D, 1) * CLOUD_TEXELS;
       if (!sizeTexture(gl, scene, Math.max(2, Math.ceil(W * texel)), Math.max(2, Math.ceil(H * texel)))) {
@@ -359,7 +391,6 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     stageTop = stage.getBoundingClientRect().top + window.scrollY;
     jobs.textContent = '';
     placed.length = 0;
-    lastClip = lastBtn = '';
     lastRise = -1;
     sizeDirty = false;
   }
@@ -475,11 +506,12 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fbo);
     gl.viewport(0, 0, scene.tw, scene.th);
     gl.useProgram(scene.pa);
+    if (!bindClouds(gl, scene.pa)) return;
     gl.uniform2f(ua.R, scene.tw, scene.th);
     gl.uniform2f(ua.S, W, H);
     gl.uniform1f(ua.D, scene.tw / W);
     gl.uniform1f(ua.T, still ? 8 : flow + 8);
-    gl.uniform1f(ua.Z, mix(1.22, 0.94, k));
+    gl.uniform1f(ua.Z, 1);
     gl.uniform1f(ua.Y, still ? 0 : scrolled * PARALLAX);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // pass 2: grain + grid at full resolution
@@ -499,6 +531,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     gl.uniform1f(ub.A, still ? 1 : ease(clamp(intro / DRAW_FOR)));
     gl.uniform1f(ub.RG, still || age > 1.6 ? -1 : age);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    root.classList.add('sky-ready');
   }
 
   function draw(now: number) {
@@ -519,13 +552,6 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     scrollSpeed += (Math.abs(sy - lastY) / dt - scrollSpeed) * (1 - Math.exp(-dt * 5));
     lastY = sy;
 
-    // ── frame + button: clip-path / transform only, written only when the value changed
-    const wide = W >= 700;
-    const clip = `inset(${mix(2, 0, k).toFixed(3)}% ${mix(wide ? 4.5 : 3, 0, k).toFixed(3)}% round ${mix(wide ? 20 : 16, 0, k).toFixed(2)}px)`;
-    if (clip !== lastClip) { frame.style.clipPath = clip; lastClip = clip; }
-    const btnTf = `translate3d(${(-mix(W * (wide ? 0.045 : 0.03), 0, k)).toFixed(1)}px,${(-mix(H * 0.02, 0, k)).toFixed(1)}px,0)`;
-    if (btnTf !== lastBtn) { button.style.transform = btnTf; lastBtn = btnTf; }
-
     // ── story + clock
     if (still) {
       if (step !== 3) {
@@ -539,31 +565,28 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
       }
     } else if (paused) {
       card.classList.remove('talk');
+    } else if (booting || (scene && (!clouds.complete || warm++ < 4))) {
+      // hold the entrance on blank paper until the first frames are out
     } else {
       time += dt;
       flow += dt * SKY_SPEED * (1 + Math.min(MAX_BOOST, scrollSpeed * SCROLL_BOOST)); // scrolling makes the sky rush
-      intro += dt;
+      intro += dt; // dt is capped at 50 ms, so one slow frame cannot skip the entrance
       if (!scene || intro >= RISE_AT + RISE_FOR) advanceCall(dt);
     }
-    placeCard(scene ? introProgress(still, RISE_AT, RISE_FOR) : 1);
+    placeCard(scene || booting ? introProgress(still, RISE_AT, RISE_FOR) : 1);
 
     // Under reduced motion nothing changes between frames: draw once, then stay idle. Paused: redraw only on scroll.
     const moved = sy !== drawnY || Math.abs(k - drawnK) > 1e-4;
     const needsDraw = still ? dirty || !wasStill : !paused || dirty || moved;
     wasStill = still;
     if (!needsDraw) return;
-    // وقتی اسکرول نمی‌شود، آسمان با ۳۰fps کافی است (نصف بار GPU)
-    if (!still && !dirty && !moved && intro > RISE_AT + RISE_FOR) {
-      halfRate = !halfRate;
-      if (halfRate) return;
-    }
     dirty = false;
     drawnY = sy;
     drawnK = k;
     if (!gl || !scene) return;
 
     // ── resolution governor: if frames are consistently slow, render fewer pixels (never visible as a jump)
-    if (!still && !paused && rawDt < 120) {
+    if (!still && !paused && intro > RISE_AT + RISE_FOR && rawDt < 120) {
       ema += (rawDt - ema) * 0.1;
       slowFrames = ema > 19 ? slowFrames + 1 : 0;
       if (slowFrames > 20 && D > MIN_DPR + 0.01) {
@@ -591,7 +614,7 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
   const onLoad = () => { sizeDirty = true; }; // fonts / images may have moved the stage
   const onMotion = () => { dirty = true; };
   const onVisibility = () => { if (!document.hidden) { last = performance.now(); lastY = window.scrollY; } };
-  const onLost = (e: Event) => { e.preventDefault(); scene = null; };
+  const onLost = (e: Event) => { e.preventDefault(); scene = null; cloudTex = null; root.classList.remove('sky-ready'); };
   const onRestored = () => { if (gl) scene = createScene(gl); sizeDirty = true; };
 
   window.addEventListener('resize', onResize, { passive: true });
@@ -627,6 +650,8 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
 
   return () => {
     setVisible(false);
+    cancelAnimationFrame(bootFrame);
+    window.clearTimeout(bootTimer);
     io?.disconnect();
     ro?.disconnect();
     timers.forEach((id) => window.clearTimeout(id));
@@ -641,6 +666,9 @@ export function mountSkyScene(root: HTMLElement, isPaused: () => boolean): () =>
     placed.length = 0;
     root.classList.remove('sky-static');
     // The context itself is kept: React StrictMode mounts twice on the same canvas.
+    clouds.onload = clouds.onerror = null;
+    root.classList.remove('sky-ready');
+    if (gl && cloudTex) gl.deleteTexture(cloudTex);
     if (gl && scene) destroyScene(gl, scene);
   };
 }
