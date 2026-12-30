@@ -211,6 +211,7 @@ const OutcomeVerifyPage = lazy(() => import('@/pages/OutcomeVerifyPage').then((m
 const EvidenceMarketplacePage = lazy(() => import('@/pages/EvidenceMarketplacePage').then((m) => ({ default: m.EvidenceMarketplacePage })));
 const EvidencePartnersAdminPage = lazy(() => import('@/pages/admin/EvidencePartnersAdminPage').then((m) => ({ default: m.EvidencePartnersAdminPage })));
 const StaffCustomersPage = lazy(() => import('@/pages/admin/StaffCustomersPage').then((m) => ({ default: m.StaffCustomersPage })));
+const StaffConsolePage = lazy(() => import('@/pages/admin/StaffConsolePage').then((m) => ({ default: m.StaffConsolePage })));
 const StaffUsagePage = lazy(() => import('@/pages/admin/StaffUsagePage').then((m) => ({ default: m.StaffUsagePage })));
 const StaffNexusPage = lazy(() => import('@/pages/admin/StaffNexusPage').then((m) => ({ default: m.StaffNexusPage })));
 const StaffMarginsPage = lazy(() => import('@/pages/admin/StaffMarginsPage').then((m) => ({ default: m.StaffMarginsPage })));
@@ -1075,6 +1076,14 @@ function AppRoutes() {
           element={
             <StaffRoute>
               <PartnerApplicationsAdminPage />
+            </StaffRoute>
+          }
+        />
+        <Route
+          path="/staff/console"
+          element={
+            <StaffRoute>
+              <StaffConsolePage />
             </StaffRoute>
           }
         />
