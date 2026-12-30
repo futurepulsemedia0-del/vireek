@@ -386,6 +386,7 @@ const PacksPage = lazy(() => import('@/pages/PacksPage').then((m) => ({ default:
 const PestOpsPage = lazy(() => import('@/pages/PestOpsPage').then((m) => ({ default: m.PestOpsPage })));
 const StaffPacksPage = lazy(() => import('@/pages/staff/StaffPacksPage').then((m) => ({ default: m.StaffPacksPage })));
 const TechnicianTodayPage = lazy(() => import('@/pages/TechnicianTodayPage').then((m) => ({ default: m.TechnicianTodayPage })));
+const TechnicianFieldPage = lazy(() => import('@/pages/TechnicianFieldPage').then((m) => ({ default: m.TechnicianFieldPage })));
 const TechnicianTimesheetPage = lazy(() => import('@/pages/TechnicianTimesheetPage').then((m) => ({ default: m.TechnicianTimesheetPage })));
 const TechnicianJobBriefPage = lazy(() => import('@/pages/TechnicianJobBriefPage').then((m) => ({ default: m.TechnicianJobBriefPage })));
 const TechnicianMessagesPage = lazy(() => import('@/pages/TechnicianMessagesPage').then((m) => ({ default: m.TechnicianMessagesPage })));
@@ -4223,6 +4224,14 @@ function AppRoutes() {
             <ProtectedRoute>
               <PortalSubmissionsPage />
             </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tech/field"
+          element={
+            <TechnicianRoute>
+              <TechnicianFieldPage />
+            </TechnicianRoute>
           }
         />
         <Route
