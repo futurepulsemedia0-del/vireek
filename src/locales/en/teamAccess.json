@@ -1,0 +1,63 @@
+{
+  "teamAccess": {
+    "title": "Team access",
+    "ownerOnly": "Only the account owner can manage access.",
+    "loadError": "Access settings could not be loaded.",
+    "retry": "Retry",
+    "matrix": "Role permissions",
+    "owner": "Owner",
+    "newRole": "New role name",
+    "addRole": "Add role",
+    "empty": "No team members yet. Invite someone from the directory.",
+    "viewAs": "View as",
+    "member": "Team member",
+    "pick": "Choose a member",
+    "role": "Custom role",
+    "noRole": "No custom role",
+    "saved": "Saved.",
+    "failed": "That change could not be saved.",
+    "offboard": "Offboarding",
+    "offboardHint": "Open jobs, leads, customers, quotes, invoices and calls move to the person you choose. The member is then removed. This cannot be undone.",
+    "leaving": "Who is leaving",
+    "successor": "Transfer work to",
+    "confirm": "I understand this removes the member.",
+    "finish": "Transfer and remove",
+    "done": "Member offboarded.",
+    "counts": "Will move: {{jobs}} open jobs, {{leads}} leads, {{customers}} customers, {{quotes}} quotes, {{invoices}} invoices, {{calls}} calls.",
+    "countError": "The work to be moved could not be counted.",
+    "checkGear": "Company equipment and keys returned",
+    "checkTools": "Access to outside tools removed",
+    "rename": "Rename",
+    "remove": "Delete",
+    "removeSure": "Delete role? Members fall back to their own permissions.",
+    "conflict": "{{role}}: {{a}} is on but {{b}} is off.",
+    "history": "History",
+    "noHistory": "No changes yet.",
+    "event": {
+      "role_created": "Role created",
+      "role_updated": "Role updated",
+      "role_deleted": "Role deleted",
+      "role_assigned": "Member role changed",
+      "member_removed": "Member removed"
+    },
+    "link": {
+      "Directory": "Directory",
+      "Org chart": "Org chart",
+      "Time off": "Time off",
+      "Performance": "Performance",
+      "Training": "Training",
+      "Team chat": "Team chat"
+    },
+    "perm": {
+      "can_view_billing": "View billing",
+      "can_manage_numbers": "Manage phone numbers",
+      "can_manage_team": "Manage team",
+      "can_edit_business_profile": "Edit business profile",
+      "can_view_all_jobs": "View all jobs",
+      "can_view_audit_log": "View audit log",
+      "can_manage_security": "Manage security settings",
+      "can_issue_refunds": "Issue refunds",
+      "can_export_data": "Export data"
+    }
+  }
+}
