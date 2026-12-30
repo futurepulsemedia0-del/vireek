@@ -280,7 +280,7 @@ export function SiteHeader() {
 
   // The drawer only exists in the menu-button layout; close it if the desktop layout takes over.
   useEffect(() => {
-        if (desktop) {
+    if (desktop) {
       setDrawerOpen(false);
       setTryOpen(false);
     }
@@ -369,15 +369,13 @@ export function SiteHeader() {
                 </Tooltip>
               )}
               {desktop ? (
-                <>
                 <DesktopActions />
-                  </>
               ) : (
                 <>
                   <span className="hidden sm:inline-flex">
                     <ThemeWaveToggle size="header" rounded="lg" />
-                    </span>
-                  <TabletCta />
+                  </span>
+                  {!signedIn && <HeaderTryMenu open={tryOpen} onOpenChange={setTryOpen} />}
                   <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => {
                     setTryOpen(false);
                     setDrawerOpen((v) => !v);
