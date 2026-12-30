@@ -11,11 +11,19 @@ const IVORY = '#FAF9F5';
 /** symbol width / tile width, as in public/brand/vireek-tile.svg */
 export const SYMBOL_RATIO = 0.64;
 export const RADIUS_RATIO = 0.225;
+const DEVELOPER = '#0D0D0D';
+const INTERNAL = '#7F1D1D';
+const TEST_DATA = '#B45309';
 /**
  * Every host shows the original brand icon (ivory tile, black mark) unless it is listed here.
- * Developer surfaces use the inverse black tile; the internal console has its own warning colour.
+ * The colour says what kind of place a tab is: developer, internal staff, or test data.
+ * Keys are the subdomain names under vireek.com; worker/product-icons.ts must list the same ones.
  */
-export const PRODUCTS = { platform: '#0D0D0D', sandbox: '#0D0D0D', mcp: '#0D0D0D', one: '#7F1D1D' };
+export const PRODUCTS = {
+  platform: DEVELOPER, mcp: DEVELOPER, api: DEVELOPER, hooks: DEVELOPER,
+  one: INTERNAL,
+  sandbox: TEST_DATA, staging: TEST_DATA,
+};
 
 const n = (v) => Math.round(v * 1000) / 1000;
 function layout(size) {
