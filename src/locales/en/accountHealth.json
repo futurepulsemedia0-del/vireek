@@ -1,0 +1,182 @@
+{
+  "title": "Account health",
+  "context": "Finish setup, then keep an eye on what needs you.",
+  "tabs": {
+    "home": "Home",
+    "settings": "Settings",
+    "import": "Import"
+  },
+  "noAccess": {
+    "title": "You don't have access to this page",
+    "body": "Ask your account owner for the \"Edit Business Profile\" permission."
+  },
+  "sarah": {
+    "title": "Sarah, your AI receptionist",
+    "connected": "Your phone number is connected to Sarah",
+    "noNumber": "No active phone number yet",
+    "calls_one": "{{count}} call in the last 7 days",
+    "calls_other": "{{count}} calls in the last 7 days"
+  },
+  "setup": {
+    "title": "Set up your account",
+    "progress": "{{done}} of {{total}} steps done",
+    "left_one": "About {{count}} minute left.",
+    "left_other": "About {{count}} minutes left.",
+    "unknown": "Some steps couldn't be checked. Refresh to try again.",
+    "continue": "Continue: {{step}}",
+    "open": "Open step: {{step}}",
+    "openShort": "Open"
+  },
+  "steps": {
+    "business": "Business profile",
+    "hours": "Hours and holidays",
+    "area": "Service area",
+    "import": "Import your customers",
+    "connections": "Fix your connections",
+    "testCall": "Make a test call to Sarah"
+  },
+  "stepHelp": {
+    "business": "Your trade and the services you offer.",
+    "hours": "So Sarah knows when to book.",
+    "area": "Where you take jobs.",
+    "import": "Bring a CSV or spreadsheet, or add a customer.",
+    "connections": "Calendar, accounting and CRM working.",
+    "testCall": "Hear how she answers."
+  },
+  "state": {
+    "done": "Done",
+    "minutes_one": "About {{count}} min",
+    "minutes_other": "About {{count}} min",
+    "unchecked": "Couldn't check",
+    "needsFix_one": "{{count}} needs a fix",
+    "needsFix_other": "{{count}} need a fix",
+    "failed_one": "{{count}} webhook delivery failed",
+    "failed_other": "{{count}} webhook deliveries failed",
+    "healthy": "Healthy",
+    "notSet": "Not set up",
+    "protected": "Protected",
+    "addProtection": "Add protection",
+    "nearLimit": "Near the limit",
+    "atLimit": "Limit reached"
+  },
+  "health": {
+    "good": "Everything checked is healthy",
+    "partial": "Some checks couldn't run",
+    "needs_one": "{{count}} thing needs you",
+    "needs_other": "{{count}} things need you",
+    "reconnectHelp": "Reconnect it on the Integrations page. No data was deleted.",
+    "tableCaption": "Status by area"
+  },
+  "rows": {
+    "connections": "Connections",
+    "webhooks": "Webhooks",
+    "data": "Data imports",
+    "security": "Sign-in security",
+    "billing": "Plan and usage"
+  },
+  "detail": {
+    "connected_one": "{{count}} connected",
+    "connected_other": "{{count}} connected",
+    "noConnections": "Nothing connected yet",
+    "delivered_one": "{{count}} delivered",
+    "delivered_other": "{{count}} delivered",
+    "lastImport": "Last import: {{created}} created, {{updated}} updated, {{errors}} errors",
+    "noImports": "No imports yet",
+    "passkeys_one": "{{count}} passkey",
+    "passkeys_other": "{{count}} passkeys",
+    "minutes": "{{used}} of {{total}} minutes",
+    "unlimited": "{{used}} minutes, no limit",
+    "retry": "We couldn't load this. Refresh to try again."
+  },
+  "importStatus": {
+    "pending": "Waiting",
+    "running": "Running",
+    "completed": "Completed",
+    "completed_with_errors": "Completed with errors",
+    "failed": "Failed",
+    "rolling_back": "Undoing",
+    "rolled_back": "Undone"
+  },
+  "failure": {
+    "token_expired": "access expired",
+    "token_revoked": "access revoked",
+    "refresh_failed": "access could not be renewed",
+    "provider_unreachable": "service not responding",
+    "provider_auth_failed": "sign-in rejected",
+    "scope_missing": "missing permissions",
+    "webhook_delivery_failed": "delivery failed",
+    "webhook_invalid_url": "invalid address",
+    "rate_limited": "temporarily limited",
+    "account_suspended": "provider account problem",
+    "manual_disconnect": "disconnected",
+    "unknown": "connection problem"
+  },
+  "integration": {
+    "quickbooks": "QuickBooks",
+    "google_calendar": "Google Calendar",
+    "microsoft_calendar": "Microsoft 365 Calendar",
+    "hubspot": "HubSpot",
+    "salesforce": "Salesforce",
+    "zapier": "Zapier",
+    "webhook": "Webhook",
+    "housecall_pro": "Housecall Pro",
+    "jobber": "Jobber",
+    "servicetitan": "ServiceTitan"
+  },
+  "advice": {
+    "no-mfa": {
+      "title": "Turn on two-step sign-in or a passkey",
+      "why": "A stolen password alone would not be enough to get into your account."
+    },
+    "no-hours": {
+      "title": "Set your business hours",
+      "why": "Sarah needs them to tell callers whether you are open and when to book."
+    },
+    "stale-key": {
+      "title": "Review an API key that is old or unused",
+      "why": "Keys nobody uses are risk without benefit. Revoke or rotate them."
+    }
+  },
+  "actions": {
+    "refresh": "Refresh",
+    "manage": "Manage",
+    "open": "Open",
+    "fix": "Reconnect"
+  },
+  "replay": {
+    "button": "Retry failed",
+    "help": "Fix the receiving address first, then retry. Up to 25 are sent at a time.",
+    "confirmTitle": "Send failed deliveries again?",
+    "confirmBody": "Up to 25 of the oldest failed events will be queued again for your endpoint. Each retry is recorded in the audit log.",
+    "done_one": "{{count}} delivery queued again",
+    "done_other": "{{count}} deliveries queued again",
+    "partial": "{{ok}} queued, {{failed}} could not be retried",
+    "error": "Couldn't retry the deliveries"
+  },
+  "search": {
+    "label": "Search settings",
+    "placeholder": "Search settings, or press /",
+    "all": "All",
+    "recent": "Recently opened",
+    "empty": "No setting matches. Try another word.",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results",
+    "lockedOwner": "Only Owners can change this.",
+    "lockedPermission": "Ask an Owner to give you access to this.",
+    "changed": "Changed {{when}}",
+    "changedBy": "Changed {{when}} by {{who}}"
+  },
+  "value": {
+    "openDays_one": "Open {{count}} day a week",
+    "openDays_other": "Open {{count}} days a week",
+    "areas_one": "{{count}} service area",
+    "areas_other": "{{count}} service areas",
+    "noHours": "Hours not set",
+    "members_one": "{{count}} team member",
+    "members_other": "{{count}} team members",
+    "keys_one": "{{count}} active key",
+    "keys_other": "{{count}} active keys",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions"
+  }
+}
