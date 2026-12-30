@@ -127,3 +127,25 @@ html:has(.sky-hero) { scroll-behavior: auto; }
 /* The canvas stays hidden (paper shows) until its first real frame, and for good if it cannot draw. */
 .sky-canvas { opacity: 0; }
 .sky-ready .sky-canvas { opacity: 1; }
+/* Card theme: terracotta. One accent for the whole card. */
+.sky-hero .sky-card {
+  --sky-paper: #f6f4ec;
+  --sky-ink: #171614;
+  --sky-muted: #6b685f;
+  --sky-brand: #a4432b;
+  --sky-blue: #a4432b;
+  --sky-soft: #efdcd3;
+  color: var(--sky-ink);
+  background: var(--sky-paper);
+}
+.sky-hero .sky-card .sky-wave b { background: var(--sky-brand); }
+.sky-hero .sky-card .sky-who { color: var(--sky-brand); }
+.sky-hero .sky-card .sky-who::before { background: var(--sky-brand); }
+.sky-hero .sky-card .sky-steps li { color: var(--sky-muted); border-top-color: #dedbd0; }
+.sky-hero .sky-card .sky-steps li.on { color: var(--sky-ink); }
+.sky-hero .sky-card .sky-steps li.on i,
+.sky-hero .sky-card .sky-steps li.on.hot i {
+  background: var(--sky-brand);
+  box-shadow: 0 0 0 4px var(--sky-soft);
+}
+.sky-hero .sky-card .sky-bar { height: 4px; background: var(--sky-brand); }
