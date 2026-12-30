@@ -106,7 +106,7 @@ export const NAV_ITEMS: NavItem[] = [
         {
           title: 'See it in action',
           links: [
-            link('demo-screen', 'cta', 'Book a Demo', '/demo', 'A guided walkthrough for your business.'),
+            link('demo-screen', 'cta', 'Get Demo', '/demo', 'A guided walkthrough for your business.'),
             link('calculator', 'accent', 'Revenue Calculator', '/calculator', 'What missed calls cost you each month.'),
             link('star-badge', 'warning', 'Customer Stories', '/customers', 'How other contractors use Sarah.'),
           ],
