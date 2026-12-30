@@ -541,6 +541,7 @@ const FeedbackAnalyticsPage = lazy(() => import('@/pages/FeedbackAnalyticsPage')
 const WeeklyScorecardPage = lazy(() => import('@/pages/WeeklyScorecardPage').then((m) => ({ default: m.WeeklyScorecardPage })));
 const MoneyScorecardPage = lazy(() => import('@/pages/MoneyScorecardPage').then((m) => ({ default: m.MoneyScorecardPage })));
 const ImportsPage = lazy(() => import('@/pages/ImportsPage').then((m) => ({ default: m.ImportsPage })));
+const AccountHealthPage = lazy(() => import('@/pages/AccountHealthPage').then((m) => ({ default: m.AccountHealthPage })));
 const MigrationChecklistPage = lazy(() => import('@/pages/MigrationChecklistPage').then((m) => ({ default: m.MigrationChecklistPage })));
 const LearnPage = lazy(() => import('@/pages/LearnPage').then((m) => ({ default: m.LearnPage })));
 const PhonePaymentsPage = lazy(() => import('@/pages/PhonePaymentsPage').then((m) => ({ default: m.PhonePaymentsPage })));
@@ -2845,6 +2846,14 @@ function AppRoutes() {
           element={
             <ProtectedRoute>
               <NegativeKnowledgeStorePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/account-health"
+          element={
+            <ProtectedRoute>
+              <AccountHealthPage />
             </ProtectedRoute>
           }
         />
