@@ -1,0 +1,854 @@
+{
+ "en": [
+  {
+   "text": "ADR",
+   "heading": true
+  },
+  {
+   "row": [
+    "تصمیم",
+    "انتخاب",
+    "از دست دادیم",
+    "شرط بازبینی"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "ثبت مبرد داخل Job",
+    "بدون صفحه‌ی جدا؛ جدول + Gate",
+    "دید کلی دفتر انطباق",
+    "اگر تکنسین‌ها برای ثبت جمعی شکایت کردند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "ترا‌کوتا",
+    "فقط برای «زنده/فوری»؛ نقض و نشت با danger",
+    "تأکید بصری بیشتر",
+    "هرگز"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "CTA ایندیگو",
+    "طبق BRAND_MOTION",
+    "یکدستی با ترا‌کوتا",
+    "با تغییر برند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Override با دلیل اجباری",
+    "عبور ممکن ولی ثبت‌شده",
+    "Gate سخت",
+    "اگر Override >۱۵٪ Jobها شد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "وقفه‌ها بدون نام برای CSR",
+    "ماسک تکنسین",
+    "گزارش فردی",
+    "با تأیید حقوقی"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "آستانه‌ها نمونه",
+    "برچسب «متخصص تأیید کند»",
+    "عدد قطعی",
+    "پس از تأیید متخصص"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "موتور مشترک DATA/model/api",
+    "توابع خالص با seed ثابت",
+    "داده‌ی زنده",
+    "هنگام اتصال بک‌اند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جدول ۸۰ ردیفی بدون virtualization",
+    "ساده و قابل‌ارزیابی",
+    "اثبات ۱٬۰۰۰+ ردیف",
+    "اگر داده >۵۰۰ شد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "#name برای تب‌ها",
+    "طبق قواعد لینک",
+    "URL فیلتر",
+    "با پشتیبانی پلتفرم"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Spec فقط فارسی",
+    "حجم Artifact",
+    "نسخه‌ی EN",
+    "پیش از انتشار بین‌المللی"
+   ],
+   "head": false
+  },
+  {
+   "text": "Premortem",
+   "heading": true
+  },
+  {
+   "row": [
+    "ریسک",
+    "احتمال",
+    "اثر",
+    "پیشگیری",
+    "نشانه‌ی زودهنگام",
+    "مسئول"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "قانون قدیمی در ابزار",
+    "متوسط",
+    "زیاد",
+    "برچسب نسخه + تاریخ بازبینی",
+    "tmod_regulation_change_viewed کم",
+    "Compliance"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جریمه‌ی ثبت ناقص",
+    "متوسط",
+    "زیاد",
+    "Gate + یادآوری",
+    "درصد Job با ثبت کامل",
+    "Owner"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Gate کلافه‌کننده",
+    "بالا",
+    "متوسط",
+    "Override سریع",
+    "نرخ Override",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "وقفه = نظارت",
+    "متوسط",
+    "زیاد",
+    "ماسک + لحن",
+    "بازخورد منفی",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "آستانه‌ی اشتباه",
+    "کم",
+    "زیاد",
+    "تأیید متخصص",
+    "اختلاف با مشاور",
+    "Legal"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "گواهی منقضی نادیده",
+    "متوسط",
+    "زیاد",
+    "چیپ هشدار",
+    "ثبت با گواهی منقضی",
+    "Ops"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "نشت تکراری دیده نشد",
+    "کم",
+    "زیاد",
+    "KPI تجهیز تکراری",
+    "زمان تا اقدام",
+    "Owner"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "دو ایالت یک شعبه",
+    "کم",
+    "متوسط",
+    "قانون به‌ازای Location",
+    "گزارش خطا",
+    "Eng"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "گزارش ممیزی ناقص",
+    "کم",
+    "زیاد",
+    "پیش‌نمایش پیش از خروجی",
+    "زمان آماده‌سازی",
+    "Compliance"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "اعتماد بیش‌ازحد به Sarah",
+    "متوسط",
+    "زیاد",
+    "جمله‌ی ثابت + تأیید",
+    "tmod_ai_suggestion_action",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "text": "نگاشت فایل‌به‌فایل",
+   "heading": true
+  },
+  {
+   "row": [
+    "فایل",
+    "نوع",
+    "مسئولیت"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "LeakCasesPage (511)",
+    "تغییر جزئی",
+    "جدول مبرد + Gate"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "PestOpsPage (72)",
+    "تقسیم به ماژول",
+    "از ۷۲ خط به ثبت کامل"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "BreakCompliancePage (771)",
+    "تغییر جزئی",
+    "ماسک و متن غیرتنبیهی"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "TemporalRegulationPage (1048)",
+    "تقسیم به ماژول",
+    "جدول + وضعیت قانون"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "src/lib/tmod/model.ts",
+    "جدید",
+    "model() خالص"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "src/lib/tmod/event-registry.ts",
+    "جدید",
+    "رویدادهای tmod_"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "DataTable / Stat / StatusDot",
+    "استفاده‌ی دوباره",
+    "بدون جزء جدید"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "dashboard i18n namespace",
+    "تغییر جزئی",
+    "کلیدهای trademod.*"
+   ],
+   "head": false
+  },
+  {
+   "text": "قرارداد بک‌اند (DEFERRED)",
+   "heading": true
+  },
+  {
+   "row": [
+    "Endpoint",
+    "مجوز",
+    "خطا/کش"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "GET /refrigerant/entries",
+    "مجوز: compliance.read",
+    "صفحه‌بندی؛ خطا 429/503 با Retry"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /refrigerant/entries",
+    "گواهی معتبر",
+    "Idempotency-Key"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /jobs/:id/gate-override",
+    "مالک/ادمین",
+    "دلیل اجباری + Audit log"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "GET /regulations",
+    "read",
+    "کش ۱ ساعته + نسخه"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /reports/audit",
+    "compliance.export",
+    "ناهمگام + لینک"
+   ],
+   "head": false
+  },
+  {
+   "text": "رویدادهای تحلیلی",
+   "heading": true
+  },
+  {
+   "text": "tmod_viewed\ntmod_filter_applied\ntmod_primary_action_started/completed/failed\ntmod_audit_report_exported\ntmod_retry_clicked\ntmod_refrigerant_logged\ntmod_leak_threshold_alert\ntmod_pesticide_logged\ntmod_break_violation_prevented\ntmod_regulation_change_viewed",
+   "heading": false
+  },
+  {
+   "text": "وضعیت ممیزی",
+   "heading": true
+  },
+  {
+   "row": [
+    "مورد",
+    "وضعیت",
+    "شاهد"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "مقادیر و عدد‌های داده",
+    "NOT RUN",
+    "selfCheck() با Alt+D؛ من اجرا نکرده‌ام"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "کنتراست WCAG",
+    "NOT RUN",
+    "محاسبه نشده"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Screen Reader / axe / Lighthouse",
+    "NOT RUN",
+    "ابزار در دسترس نیست"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "لینت‌های پروژه",
+    "NOT RUN",
+    "روی پروژه اجرا نشد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "RBAC سمت سرور، Audit log، تست E2E",
+    "DEFERRED",
+    "فقط قرارداد بالا"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جدول ۱٬۰۰۰+ ردیف",
+    "FAIL",
+    "پیاده نشد"
+   ],
+   "head": false
+  }
+ ],
+ "fa": [
+  {
+   "text": "ADR",
+   "heading": true
+  },
+  {
+   "row": [
+    "تصمیم",
+    "انتخاب",
+    "از دست دادیم",
+    "شرط بازبینی"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "ثبت مبرد داخل Job",
+    "بدون صفحه‌ی جدا؛ جدول + Gate",
+    "دید کلی دفتر انطباق",
+    "اگر تکنسین‌ها برای ثبت جمعی شکایت کردند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "ترا‌کوتا",
+    "فقط برای «زنده/فوری»؛ نقض و نشت با danger",
+    "تأکید بصری بیشتر",
+    "هرگز"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "CTA ایندیگو",
+    "طبق BRAND_MOTION",
+    "یکدستی با ترا‌کوتا",
+    "با تغییر برند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Override با دلیل اجباری",
+    "عبور ممکن ولی ثبت‌شده",
+    "Gate سخت",
+    "اگر Override >۱۵٪ Jobها شد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "وقفه‌ها بدون نام برای CSR",
+    "ماسک تکنسین",
+    "گزارش فردی",
+    "با تأیید حقوقی"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "آستانه‌ها نمونه",
+    "برچسب «متخصص تأیید کند»",
+    "عدد قطعی",
+    "پس از تأیید متخصص"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "موتور مشترک DATA/model/api",
+    "توابع خالص با seed ثابت",
+    "داده‌ی زنده",
+    "هنگام اتصال بک‌اند"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جدول ۸۰ ردیفی بدون virtualization",
+    "ساده و قابل‌ارزیابی",
+    "اثبات ۱٬۰۰۰+ ردیف",
+    "اگر داده >۵۰۰ شد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "#name برای تب‌ها",
+    "طبق قواعد لینک",
+    "URL فیلتر",
+    "با پشتیبانی پلتفرم"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Spec فقط فارسی",
+    "حجم Artifact",
+    "نسخه‌ی EN",
+    "پیش از انتشار بین‌المللی"
+   ],
+   "head": false
+  },
+  {
+   "text": "Premortem",
+   "heading": true
+  },
+  {
+   "row": [
+    "ریسک",
+    "احتمال",
+    "اثر",
+    "پیشگیری",
+    "نشانه‌ی زودهنگام",
+    "مسئول"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "قانون قدیمی در ابزار",
+    "متوسط",
+    "زیاد",
+    "برچسب نسخه + تاریخ بازبینی",
+    "tmod_regulation_change_viewed کم",
+    "Compliance"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جریمه‌ی ثبت ناقص",
+    "متوسط",
+    "زیاد",
+    "Gate + یادآوری",
+    "درصد Job با ثبت کامل",
+    "Owner"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Gate کلافه‌کننده",
+    "بالا",
+    "متوسط",
+    "Override سریع",
+    "نرخ Override",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "وقفه = نظارت",
+    "متوسط",
+    "زیاد",
+    "ماسک + لحن",
+    "بازخورد منفی",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "آستانه‌ی اشتباه",
+    "کم",
+    "زیاد",
+    "تأیید متخصص",
+    "اختلاف با مشاور",
+    "Legal"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "گواهی منقضی نادیده",
+    "متوسط",
+    "زیاد",
+    "چیپ هشدار",
+    "ثبت با گواهی منقضی",
+    "Ops"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "نشت تکراری دیده نشد",
+    "کم",
+    "زیاد",
+    "KPI تجهیز تکراری",
+    "زمان تا اقدام",
+    "Owner"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "دو ایالت یک شعبه",
+    "کم",
+    "متوسط",
+    "قانون به‌ازای Location",
+    "گزارش خطا",
+    "Eng"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "گزارش ممیزی ناقص",
+    "کم",
+    "زیاد",
+    "پیش‌نمایش پیش از خروجی",
+    "زمان آماده‌سازی",
+    "Compliance"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "اعتماد بیش‌ازحد به Sarah",
+    "متوسط",
+    "زیاد",
+    "جمله‌ی ثابت + تأیید",
+    "tmod_ai_suggestion_action",
+    "Product"
+   ],
+   "head": false
+  },
+  {
+   "text": "نگاشت فایل‌به‌فایل",
+   "heading": true
+  },
+  {
+   "row": [
+    "فایل",
+    "نوع",
+    "مسئولیت"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "LeakCasesPage (511)",
+    "تغییر جزئی",
+    "جدول مبرد + Gate"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "PestOpsPage (72)",
+    "تقسیم به ماژول",
+    "از ۷۲ خط به ثبت کامل"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "BreakCompliancePage (771)",
+    "تغییر جزئی",
+    "ماسک و متن غیرتنبیهی"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "TemporalRegulationPage (1048)",
+    "تقسیم به ماژول",
+    "جدول + وضعیت قانون"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "src/lib/tmod/model.ts",
+    "جدید",
+    "model() خالص"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "src/lib/tmod/event-registry.ts",
+    "جدید",
+    "رویدادهای tmod_"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "DataTable / Stat / StatusDot",
+    "استفاده‌ی دوباره",
+    "بدون جزء جدید"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "dashboard i18n namespace",
+    "تغییر جزئی",
+    "کلیدهای trademod.*"
+   ],
+   "head": false
+  },
+  {
+   "text": "قرارداد بک‌اند (DEFERRED)",
+   "heading": true
+  },
+  {
+   "row": [
+    "Endpoint",
+    "مجوز",
+    "خطا/کش"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "GET /refrigerant/entries",
+    "مجوز: compliance.read",
+    "صفحه‌بندی؛ خطا 429/503 با Retry"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /refrigerant/entries",
+    "گواهی معتبر",
+    "Idempotency-Key"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /jobs/:id/gate-override",
+    "مالک/ادمین",
+    "دلیل اجباری + Audit log"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "GET /regulations",
+    "read",
+    "کش ۱ ساعته + نسخه"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "POST /reports/audit",
+    "compliance.export",
+    "ناهمگام + لینک"
+   ],
+   "head": false
+  },
+  {
+   "text": "رویدادهای تحلیلی",
+   "heading": true
+  },
+  {
+   "text": "tmod_viewed\ntmod_filter_applied\ntmod_primary_action_started/completed/failed\ntmod_audit_report_exported\ntmod_retry_clicked\ntmod_refrigerant_logged\ntmod_leak_threshold_alert\ntmod_pesticide_logged\ntmod_break_violation_prevented\ntmod_regulation_change_viewed",
+   "heading": false
+  },
+  {
+   "text": "وضعیت ممیزی",
+   "heading": true
+  },
+  {
+   "row": [
+    "مورد",
+    "وضعیت",
+    "شاهد"
+   ],
+   "head": true
+  },
+  {
+   "row": [
+    "مقادیر و عدد‌های داده",
+    "NOT RUN",
+    "selfCheck() با Alt+D؛ من اجرا نکرده‌ام"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "کنتراست WCAG",
+    "NOT RUN",
+    "محاسبه نشده"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "Screen Reader / axe / Lighthouse",
+    "NOT RUN",
+    "ابزار در دسترس نیست"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "لینت‌های پروژه",
+    "NOT RUN",
+    "روی پروژه اجرا نشد"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "RBAC سمت سرور، Audit log، تست E2E",
+    "DEFERRED",
+    "فقط قرارداد بالا"
+   ],
+   "head": false
+  },
+  {
+   "row": [
+    "جدول ۱٬۰۰۰+ ردیف",
+    "FAIL",
+    "پیاده نشد"
+   ],
+   "head": false
+  }
+ ]
+}
