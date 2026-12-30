@@ -441,6 +441,7 @@ export const NAV_ICON_OVERRIDES: Readonly<Record<string, LucideIcon>> = {
   '/dashboard/ai-transparency': Lamp,
   '/dashboard/agent-company': SquareStack,
   '/dashboard/agent-network': Spline,
+  '/dashboard/agent-commerce': Waypoints,
   '/dashboard/evaluation-plane': ListFilter,
   '/dashboard/agent-marketplace': ToyBrick,
   '/dashboard/autonomy-budget': CircleEqual,
