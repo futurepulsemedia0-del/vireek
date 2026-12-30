@@ -634,6 +634,7 @@ const OrgChartPage = lazy(() => import('@/pages/OrgChartPage').then((m) => ({ de
 const TechnicianDetailPage = lazy(() => import('@/pages/TechnicianDetailPage').then((m) => ({ default: m.TechnicianDetailPage })));
 const BillingPage = lazy(() => import('@/pages/BillingPage').then((m) => ({ default: m.BillingPage })));
 const BillingPlansPage = lazy(() => import('@/pages/BillingPlansPage').then((m) => ({ default: m.BillingPlansPage })));
+const PlanLimitsPage = lazy(() => import('@/pages/PlanLimitsPage').then((m) => ({ default: m.PlanLimitsPage })));
 const CancelSubscriptionPage = lazy(() => import('@/pages/CancelSubscriptionPage').then((m) => ({ default: m.CancelSubscriptionPage })));
 const FinancingCenterPage = lazy(() => import('@/pages/FinancingCenterPage').then((m) => ({ default: m.FinancingCenterPage })));
 const FinancingPartnersPage = lazy(() => import('@/pages/FinancingPartnersPage').then((m) => ({ default: m.FinancingPartnersPage })));
@@ -5576,6 +5577,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+<Route path="/dashboard/plan-limits" element={<ProtectedRoute><PlanLimitsPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/billing/plans"
           element={
