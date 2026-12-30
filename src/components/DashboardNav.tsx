@@ -527,6 +527,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'AI Transparency', href: '/dashboard/ai-transparency', icon: Fingerprint, requiresPermission: 'can_manage_security' },
   { label: 'Multi-Agent Company', href: '/dashboard/agent-company', icon: Users2, requiresPermission: 'can_manage_security' },
   { label: 'Agent Network', href: '/dashboard/agent-network', icon: Network, requiresPermission: 'can_manage_security' },
+  { label: 'Agent Commerce', href: '/dashboard/agent-commerce', icon: Network, requiresPermission: 'can_manage_security' },
   { label: 'Evaluation Plane', href: '/dashboard/evaluation-plane', icon: Microscope, requiresPermission: 'can_view_billing' },
   { label: 'Agent Marketplace', href: '/dashboard/agent-marketplace', icon: Store },
   { label: 'Autonomy Budget', href: '/dashboard/autonomy-budget', icon: Timer, requiresPermission: 'can_manage_security' },
