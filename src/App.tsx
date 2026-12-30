@@ -873,7 +873,7 @@ const ExportsPage = lazy(() => import('@/pages/ExportsPage').then((m) => ({ defa
 const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const SecuritySettingsPage = lazy(() => import('@/pages/SecuritySettingsPage').then((m) => ({ default: m.SecuritySettingsPage })));
 const EnterpriseSecurityPage = lazy(() => import('@/pages/EnterpriseSecurityPage').then((m) => ({ default: m.EnterpriseSecurityPage })));
-const DataGovernancePage = lazy(() => import('@/pages/DataGovernancePage').then((m) => ({ default: m.DataGovernancePage })));
+const DataGovernancePage = lazy(() => import('@/pages/DataGovernanceHubPage').then((m) => ({ default: m.DataGovernanceHubPage })));
 const AiSecurityCenterPage = lazy(() => import('@/pages/AiSecurityCenterPage').then((m) => ({ default: m.AiSecurityCenterPage })));
 const SsoLoginPage = lazy(() => import('@/pages/SsoLoginPage').then((m) => ({ default: m.SsoLoginPage })));
 const ReliabilityPage = lazy(() => import('@/pages/ReliabilityPage').then((m) => ({ default: m.ReliabilityPage })));
