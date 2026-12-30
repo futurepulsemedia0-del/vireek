@@ -191,6 +191,7 @@ const ProcurementNetworkPage = lazy(() => import('@/pages/ProcurementNetworkPage
 const SupplierPortalPage = lazy(() => import('@/pages/SupplierPortalPage').then((m) => ({ default: m.SupplierPortalPage })));
 const CommunityModerationPage = lazy(() => import('@/pages/CommunityModerationPage').then((m) => ({ default: m.CommunityModerationPage })));
 const StaffWebVitalsPage = lazy(() => import('@/pages/StaffWebVitalsPage').then((m) => ({ default: m.StaffWebVitalsPage })));
+const StaffCodeQualityPage = lazy(() => import('@/pages/StaffCodeQualityPage').then((m) => ({ default: m.StaffCodeQualityPage })));
 const StaffPricingGovernancePage = lazy(() => import('@/pages/StaffPricingGovernancePage').then((m) => ({ default: m.StaffPricingGovernancePage })));
 const StaffDataRightsPage = lazy(() => import('@/pages/StaffDataRightsPage').then((m) => ({ default: m.StaffDataRightsPage })));
 const StaffLegalTermsPage = lazy(() => import('@/pages/StaffLegalTermsPage').then((m) => ({ default: m.StaffLegalTermsPage })));
@@ -999,6 +1000,7 @@ function AppRoutes() {
         <Route path="/ambassador" element={<AmbassadorPage />} />
         <Route path="/staff/packs" element={<StaffRoute><StaffPacksPage /></StaffRoute>} />
         <Route path="/staff/web-vitals" element={<StaffRoute><StaffWebVitalsPage /></StaffRoute>} />
+        <Route path="/staff/code-quality" element={<StaffRoute><StaffCodeQualityPage /></StaffRoute>} />
         <Route path="/staff/community-moderation" element={<StaffRoute><CommunityModerationPage /></StaffRoute>} />
         <Route path="/staff/dispute-ratio" element={<StaffRoute><StaffDisputeRatioPage /></StaffRoute>} />
         <Route path="/staff/legal-terms" element={<StaffRoute><StaffLegalTermsPage /></StaffRoute>} />
@@ -1346,6 +1348,13 @@ function AppRoutes() {
         <Route path="/dashboard/call-scripts" element={<ProtectedRoute><CallScriptsPage /></ProtectedRoute>} />
         <Route path="/dashboard/shadow-mode" element={<ProtectedRoute><ShadowModePage /></ProtectedRoute>} />
         <Route path="/dashboard/ai-quality" element={<ProtectedRoute><AiQualityCenterPage /></ProtectedRoute>} />
+        <Route path="/dashboard/site-sketches" element={<ProtectedRoute><SiteSketchesPage /></ProtectedRoute>} />
+        <Route path="/dashboard/site-sketches/new" element={<ProtectedRoute><SiteSketchEditorPage /></ProtectedRoute>} />
+        <Route path="/dashboard/site-sketches/:id" element={<ProtectedRoute><SiteSketchEditorPage /></ProtectedRoute>} />
+        <Route path="/dashboard/field-evidence" element={<ProtectedRoute><FieldEvidencePage /></ProtectedRoute>} />
+        <Route path="/dashboard/pay-by-bank" element={<ProtectedRoute><PayByBankPage /></ProtectedRoute>} />
+        <Route path="/dashboard/weekly-scorecard" element={<ProtectedRoute><WeeklyScorecardPage /></ProtectedRoute>} />
+        <Route path="/dashboard/phone-payments" element={<ProtectedRoute><PhonePaymentsPage /></ProtectedRoute>} />
         <Route path="/dashboard/ai-disclosure-ledger" element={<ProtectedRoute><AiDisclosureLedgerPage /></ProtectedRoute>} />
         <Route path="/dashboard/technician-retention" element={<ProtectedRoute><TechnicianRetentionPage /></ProtectedRoute>} />
         <Route path="/dashboard/voice-platform" element={<ProtectedRoute><VoicePlatformPage /></ProtectedRoute>} />
