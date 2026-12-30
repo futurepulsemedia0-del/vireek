@@ -5,6 +5,7 @@
 import vercel from '../vercel.json'
 import { STAGING_SUBDOMAIN_HOST, parseEnabledHosts } from '../src/lib/hosts'
 import production from './index'
+import { iconAssets } from './product-icons'
 import { verifyAccess, type AccessConfig } from './staging-access'
 
 export interface StagingEnv {
@@ -172,7 +173,7 @@ export function createStagingWorker(verify: (r: Request, c: AccessConfig) => Pro
         return finish(await fetch(withoutAccess(request, target)), url, supabaseHost)
       }
       // ENABLED_HOSTS is not passed on: staging is one origin, like a preview deployment.
-      const response = await production.fetch(request, { ASSETS: env.ASSETS, STAGING_GATE_PASSED: true })
+      const response = await production.fetch(request, { ASSETS: iconAssets(env.ASSETS, 'staging'), STAGING_GATE_PASSED: true })
       return finish(response, url, supabaseHost)
     },
   }
