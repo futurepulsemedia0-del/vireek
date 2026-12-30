@@ -33,6 +33,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useEntitlements } from '@/hooks/useEntitlement';
 import { ALL_NAV_ITEMS, filterItems } from '@/components/DashboardNav';
 import { audienceFor, pillarFor, plainLabel, searchTerms, visibleToAudience } from '@/lib/surface/surface';
+import { SETTINGS_REGISTRY } from '@/lib/settings/registry';
+import { resolveAccess } from '@/lib/settings/access';
+import { searchSettings } from '@/lib/settings/search';
 import { HELP_ARTICLES, filterByPermission, searchArticles } from '@/lib/helpCenter';
 
 interface StaticPage {
