@@ -522,6 +522,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Local Rank Grid', href: '/dashboard/geo-grid', icon: MapPin, requiresPermission: 'can_edit_business_profile' },
   { label: 'Trade Playbooks', href: '/dashboard/trade-playbooks', icon: ClipboardCheck, requiresPermission: 'can_edit_business_profile' },
   { label: 'Agent Governance', href: '/dashboard/agent-governance', icon: ShieldCheck, requiresPermission: 'can_manage_security' },
+  { label: 'AI Control Room', href: '/dashboard/ai-control-room', icon: ShieldCheck, requiresPermission: 'can_manage_security', requiresFlag: 'agent_action_framework' },
   { label: 'Agent Actions', href: '/dashboard/agent-actions', icon: MousePointerClick, requiresPermission: 'can_manage_security', requiresFlag: 'agent_action_framework' },
   { label: 'AI Security Center', href: '/dashboard/security-center', icon: LockKeyhole, requiresPermission: 'can_manage_security' },
   { label: 'AI Reliability', href: '/dashboard/ai-reliability', icon: ShieldCheck, requiresPermission: 'can_manage_security' },
