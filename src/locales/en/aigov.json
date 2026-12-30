@@ -1,0 +1,158 @@
+{
+  "page": {
+    "title": "AI control room",
+    "warn": "Sarah can make mistakes; check important items.",
+    "tabs": {
+      "today": "Today",
+      "rules": "Rules and budget",
+      "audit": "Audit",
+      "workflows": "Workflows",
+      "transparency": "Transparency"
+    }
+  },
+  "state": {
+    "errorTitle": "Couldn't load this section.",
+    "errorBody": "Other sections still work. Your data is unchanged.",
+    "retry": "Retry",
+    "stale": "Couldn't refresh. Showing the last loaded data.",
+    "actionError": {
+      "decide": "Some decisions didn't complete. The list shows the current state.",
+      "undo": "Couldn't undo. The action stays as decided.",
+      "policy": "Couldn't save the rule. Reloading current settings."
+    },
+    "disabledTitle": "Agent actions are not available",
+    "disabledBody": "The module must be enabled for your account and you need security permission."
+  },
+  "inbox": {
+    "title": "To approve",
+    "count_one": "{{count}} ready",
+    "count_other": "{{count}} ready",
+    "empty": "Nothing to approve. Sarah queues new actions here.",
+    "why": "Why",
+    "approve": "Approve",
+    "reject": "Reject",
+    "selectAll": "Select all",
+    "approveSelected_one": "Approve {{count}} selected",
+    "approveSelected_other": "Approve {{count}} selected",
+    "bulkSkip": "Actions that may not be undoable are approved one by one.",
+    "irreversible": "May not be undoable",
+    "confirmTitle": "This may not be undoable. Approve anyway?",
+    "confirm": "Yes, approve",
+    "cancel": "Cancel",
+    "expired": "Expired",
+    "noPermission": "Your role can see this queue but not decide. Ask the Owner or a Dispatcher.",
+    "decidedApprove_one": "{{count}} approved",
+    "decidedApprove_other": "{{count}} approved",
+    "decidedReject_one": "{{count}} rejected",
+    "decidedReject_other": "{{count}} rejected",
+    "undo": "Undo",
+    "noReason": "No reason given"
+  },
+  "rules": {
+    "title": "What Sarah may do",
+    "hint": "Agent permissions can still lower these levels. Caps are per day; empty means no cap.",
+    "readOnly": "Only the Owner can change rules.",
+    "action": "Action",
+    "level": "Level",
+    "cap": "Cap",
+    "whatIfTitle": "Last 7 days with this setting",
+    "whatIf": "{{auto}} automatic, {{queue}} sent to you, of {{total}}.",
+    "whatIfNone": "No such actions in the last 7 days.",
+    "levels": {
+      "suggest": "Suggest",
+      "ask": "Ask me",
+      "auto": "Automatic"
+    },
+    "capUnit": {
+      "day": "per day",
+      "cents": "USD max"
+    },
+    "locked": "This tool doesn't allow a higher level."
+  },
+  "budget": {
+    "title": "Last 7 days",
+    "actions": "Actions",
+    "money": "Money moved",
+    "of": "{{used}} of {{cap}}",
+    "near": "Close to the limit. Raising it needs your approval.",
+    "over": "Limit reached. New actions wait for you.",
+    "noCap": "{{used}} · no weekly limit"
+  },
+  "audit": {
+    "title": "Audit",
+    "search": "Search ID",
+    "status": "Status",
+    "type": "Action",
+    "all": "All",
+    "count_one": "{{count}} decision",
+    "count_other": "{{count}} decisions",
+    "empty": "No decisions yet. They appear after the first AI action.",
+    "noMatch": "No decisions match these filters.",
+    "export": "Export CSV",
+    "more": "Show more",
+    "cols": {
+      "id": "ID",
+      "action": "Action",
+      "status": "Status",
+      "at": "When"
+    },
+    "rule": "Prompt version",
+    "by": "Decided by",
+    "reason": "Decision code",
+    "statuses": {
+      "executed": "Executed",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "blocked": "Blocked",
+      "expired": "Expired",
+      "undone": "Undone"
+    },
+    "deciders": {
+      "auto": "Automatic",
+      "owner": "Owner",
+      "team": "Team member",
+      "system": "System"
+    }
+  },
+  "workflows": {
+    "title": "Workflows",
+    "empty": "No active workflows yet.",
+    "healthy": "Healthy",
+    "broken": "Needs attention",
+    "paused": "Paused",
+    "runs_one": "{{count}} run in 24 h",
+    "runs_other": "{{count}} runs in 24 h",
+    "success": "{{pct}}% succeeded",
+    "noRuns": "No runs yet",
+    "lastError": "Last error",
+    "simulate": "Check yesterday",
+    "simError": "Simulation failed. Try again.",
+    "trigger": "Trigger: {{name}}",
+    "simResult_one": "The trigger event happened {{count}} time(s) yesterday (conditions not applied).",
+    "simResult_other": "The trigger event happened {{count}} time(s) yesterday (conditions not applied)."
+  },
+  "kill": {
+    "stop": "Stop agent actions",
+    "confirmTitle": "Stop all agent actions now?",
+    "confirmBody": "No agent action will be proposed, approved or run. Call answering is not affected. Undo still works.",
+    "confirm": "Yes, stop",
+    "keep": "Keep running",
+    "stopped": "Agent actions are stopped.",
+    "resume": "Resume",
+    "error": "Couldn't change the switch. Nothing changed. Try again."
+  },
+  "transparency": {
+    "doesTitle": "What Sarah does",
+    "dontsTitle": "What Sarah never does",
+    "does": [
+      "Follows the level and limits you set for each action",
+      "Asks for approval where your rules require it",
+      "Records each action request in a tamper-evident audit log"
+    ],
+    "donts": [
+      "Runs an agent action while actions are stopped",
+      "Acts without a permission you granted",
+      "Shows you another company's action records"
+    ]
+  }
+}
