@@ -150,9 +150,18 @@ export function CommandPalette() {
         keywords: `${n.label} ${searchTerms(n.href)} ${pillarFor(n.href) ?? ''}`.toLowerCase(),
       });
     }
-    return [...byHref.values()]
+    const pages = [...byHref.values()]
       .filter((p) => p.label.toLowerCase().includes(q) || p.keywords?.includes(q))
       .slice(0, 15);
+    // Individual settings ("passkey", "voice"), only the ones this person may open.
+    const allowed = SETTINGS_REGISTRY.filter((e) => resolveAccess(e, { isOwner, permissions }).state === 'allowed');
+    const shown = new Set(pages.map((p) => p.href));
+    for (const { entry } of searchSettings(q, allowed).slice(0, 5)) {
+      if (shown.has(entry.route)) continue;
+      shown.add(entry.route);
+      pages.push({ label: entry.label, href: entry.route, icon: Settings });
+    }
+    return pages;
   }, [query, isOwner, permissions, hasModule]);
 
   useEffect(() => {
