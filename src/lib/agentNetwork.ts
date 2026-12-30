@@ -1,3 +1,4 @@
+import { supabase } from '@/lib/supabase';
 import { parseEnabledHosts } from './hosts';
 import { MCP_ORIGIN } from './mcpRoutes';
 
