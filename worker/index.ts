@@ -9,6 +9,7 @@ import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, ST
 import { rewriteAppShell } from './app-head'
 import { isConsoleBundlePath, serveConsole } from './one'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
+import { iconAssets } from './product-icons'
 import { handleHooks, type HooksEnv } from './hooks'
 import { LEGAL_HOST } from '../src/lib/legalRoutes.ts'
 import { rewriteTrustUrls, stripMovedFromSitemap } from '../src/lib/trustRoutes.ts'
@@ -334,7 +335,9 @@ async function communityPage(request: Request, env: Env, indexable: boolean): Pr
 }
 
 export default {
-  async fetch(request: Request, baseEnv: Env): Promise<Response> {
+  async fetch(request: Request, rawEnv: Env): Promise<Response> {
+    // Every handler below reads files through this, so each subdomain gets its own tab icon.
+    const baseEnv: Env = { ...rawEnv, ASSETS: iconAssets(rawEnv.ASSETS) }
     // Fail closed: a route or DNS mistake must never publish this build under the staging name.
     if (new URL(request.url).hostname === STAGING_SUBDOMAIN_HOST && baseEnv.STAGING_GATE_PASSED !== true) {
       return new Response('Not found', { status: 404, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
