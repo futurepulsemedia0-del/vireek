@@ -939,7 +939,7 @@ const TokensPreview = DEV_PAGES_ON ? lazy(() => import('@/pages/TokensPreview').
 const InterpreterPlayground = import.meta.env.DEV ? lazy(() => import('@/pages/dev/InterpreterPlayground')) : null; // dev-only
 
 const AppMovePage = lazy(() => import('@/pages/AppMovePage'));
-
+const DownloadPage = lazy(() => import('@/pages/DownloadPage'));
 function RouteLoadingFallback() {
   return <RouteFallback variant="app" immediate />;
 }
@@ -973,6 +973,7 @@ function AppRoutes() {
         */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/app-move" element={<AppMovePage />} />
+        <Route path="/download" element={<DownloadPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/mfa" element={<MfaChallengePage />} />
         <Route path="/legal/accept" element={<ProtectedRoute><Suspense fallback={<PageLoader />}><LegalReacceptancePage /></Suspense></ProtectedRoute>} />
