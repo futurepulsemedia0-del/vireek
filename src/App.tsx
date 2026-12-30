@@ -25,6 +25,7 @@ import { LEGACY_ONBOARDING_REDIRECTS } from '@/lib/onboardingRoutes';
 import { HomePage } from '@/pages/HomePage';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { StaffRoute } from '@/components/StaffRoute';
+import { RouteGovernance } from '@/components/RouteGovernance';
 import { SupplierRoute } from '@/components/SupplierRoute';
 import { UpdatePrompt } from '@/components/system/UpdatePrompt';
 import { NetworkStatusStrip } from '@/components/system/NetworkStatusStrip';
@@ -781,6 +782,7 @@ const SecurityPage = lazy(() => import('@/pages/SecurityPage').then((m) => ({ de
 const SecurityWhitepaperPage = lazy(() => import('@/pages/SecurityWhitepaperPage').then((m) => ({ default: m.SecurityWhitepaperPage })));
 const StatusPage = lazy(() => import('@/pages/StatusPage').then((m) => ({ default: m.StatusPage })));
 const StaffReliabilityPage = lazy(() => import('@/pages/admin/StaffReliabilityPage').then((m) => ({ default: m.StaffReliabilityPage })));
+const StaffRouteAuditPage = lazy(() => import('@/pages/admin/StaffRouteAuditPage').then((m) => ({ default: m.StaffRouteAuditPage })));
 const StaffFairnessAuditPage = lazy(() => import('@/pages/admin/StaffFairnessAuditPage').then((m) => ({ default: m.StaffFairnessAuditPage })));
 const StaffComplianceControlsPage = lazy(() => import('@/pages/admin/StaffComplianceControlsPage').then((m) => ({ default: m.StaffComplianceControlsPage })));
 const StaffPolicyApprovalsPage = lazy(() => import('@/pages/admin/StaffPolicyApprovalsPage').then((m) => ({ default: m.StaffPolicyApprovalsPage })));
@@ -962,6 +964,7 @@ function AppRoutes() {
     <Suspense fallback={<RouteLoadingFallback />}>
       <GoogleOneTap />
       <PlatformRedirect />
+      <RouteGovernance />
       <Routes>
         {LoadingDemo && <Route path="/dev/loading" element={<Suspense fallback={<RouteFallback />}><LoadingDemo /></Suspense>} />}
         {DesignSystemPage && <Route path="/dev/design-system" element={<Suspense fallback={<RouteFallback />}><DesignSystemPage /></Suspense>} />}
@@ -1114,6 +1117,7 @@ function AppRoutes() {
             </StaffRoute>
           }
         />
+<Route path="/staff/route-audit" element={<StaffRoute><Suspense fallback={<PageLoader />}><StaffRouteAuditPage /></Suspense></StaffRoute>} />
         <Route
           path="/staff/fairness-audit"
           element={
