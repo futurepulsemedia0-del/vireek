@@ -577,6 +577,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Industry Packs', href: '/dashboard/packs', icon: Globe },
   { label: 'Team', href: '/dashboard/team', icon: ShieldCheck, requiresPermission: 'can_manage_team' },
   { label: 'Org Chart', href: '/dashboard/team/org-chart', icon: Network },
+  { label: 'Team Access', href: '/dashboard/team/access', icon: ShieldCheck, ownerOnly: true },
   { label: 'Time Off', href: '/dashboard/time-off', icon: CalendarOff, requiresPermission: 'can_manage_team' },
   { label: 'HR & Onboarding', href: '/dashboard/hr', icon: ClipboardList, ownerOnly: true },
   { label: 'Workforce', href: '/dashboard/workforce', icon: ShieldCheck, ownerOnly: true },
