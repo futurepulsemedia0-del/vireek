@@ -1,32 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Copy, Loader2, PhoneCall, Plus, Wifi } from 'lucide-react';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { ResolutionConsole } from '@/components/resolution/ResolutionConsole';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
-import { EmptyState } from '@/components/EmptyState';
-import { SkeletonStatGrid } from '@/components/Skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import {
   BUCKET_LABELS,
-  CATEGORY_LABELS,
-  STATUS_META,
   brierLabel,
   calibrationReady,
-  formatUsd,
-  pct,
-  rate,
   validateSettings,
-  type RrCase,
   type RrDevice,
   type RrSettings,
   type RrStats,
-  type RrTone,
 } from '@/lib/remoteResolution';
 import {
-  fetchActiveCases,
   fetchDevices,
   fetchEquipmentOptions,
   fetchSettings,
@@ -36,37 +26,17 @@ import {
   setDeviceActive,
 } from '@/lib/remoteResolutionApi';
 
-const TONE_TEXT: Record<RrTone, string> = {
-  success: 'text-success',
-  warning: 'text-warning',
-  danger: 'text-danger',
-  neutral: 'text-text-secondary',
-};
 const SELECT_CLASS =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-3 py-3 text-sm text-text-primary focus-visible:border-accent';
-
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <Card className="p-5">
-      <p className="text-xs font-medium text-text-secondary">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-text-primary">{value}</p>
-      {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
-    </Card>
-  );
-}
-
-type CaseRowT = RrCase & { job: { customer_name: string; service_type: string | null } | null };
 
 export function RemoteResolutionPage() {
   const { isOwner } = useAuth();
   const { toast } = useToast();
   const [days, setDays] = useState(90);
   const [stats, setStats] = useState<RrStats | null>(null);
-  const [cases, setCases] = useState<CaseRowT[]>([]);
   const [settings, setSettings] = useState<RrSettings | null>(null);
   const [devices, setDevices] = useState<RrDevice[]>([]);
   const [equipment, setEquipment] = useState<{ id: string; label: string }[]>([]);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [costDollars, setCostDollars] = useState('');
@@ -79,29 +49,29 @@ export function RemoteResolutionPage() {
 
   const load = useCallback(async () => {
     try {
-      const [st, cs, se, dv, eq] = await Promise.all([
+      const [st, se, dv, eq] = await Promise.all([
         fetchStats(days),
-        fetchActiveCases(25),
         fetchSettings(),
         fetchDevices().catch(() => [] as RrDevice[]),
         fetchEquipmentOptions().catch(() => [] as { id: string; label: string }[]),
       ]);
       setStats(st);
-      setCases(cs as CaseRowT[]);
       setSettings(se);
       setCostDollars(String(se.truck_roll_cost_cents / 100));
       setDevices(dv);
       setEquipment(eq);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not load remote resolution.', 'error');
-    } finally {
-      setLoading(false);
     }
   }, [days, toast]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  const refreshStats = useCallback(() => {
+    fetchStats(days).then(setStats).catch(() => undefined);
+  }, [days]);
 
   const onSave = async () => {
     if (!settings || saving) return;
