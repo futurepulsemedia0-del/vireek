@@ -440,6 +440,7 @@ const RecallCenterPage = lazy(() => import('@/pages/RecallCenterPage').then((m) 
 const LocationsSettingsPage = lazy(() => import('@/pages/LocationsSettingsPage').then((m) => ({ default: m.LocationsSettingsPage })));
 const TimeOffPage = lazy(() => import('@/pages/TimeOffPage').then((m) => ({ default: m.TimeOffPage })));
 const HrOnboardingPage = lazy(() => import('@/pages/HrOnboardingPage').then((m) => ({ default: m.HrOnboardingPage })));
+const WorkforcePage = lazy(() => import('@/pages/WorkforcePage').then((m) => ({ default: m.WorkforcePage })));
 const TemplatesPage = lazy(() => import('@/pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 const GeoGridPage = lazy(() => import('@/pages/GeoGridPage').then((m) => ({ default: m.GeoGridPage })));
 const UniversalIdentityPage = lazy(() => import('@/pages/UniversalIdentityPage').then((m) => ({ default: m.UniversalIdentityPage })));
@@ -4774,6 +4775,7 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/workforce" element={<ProtectedRoute><WorkforcePage /></ProtectedRoute>} />
         <Route
           path="/dashboard/hr"
           element={
