@@ -1,5 +1,6 @@
 import { handleAuditWebhookEvent } from "../_shared/audit/webhookHook.ts";
 import { checkInboundBlock } from "../_shared/compliance/callBlockCheck.ts";
+import { overageCapReached } from "../_shared/billing/overageCap.ts";
 import { runInboundAllowanceGate } from "../_shared/fraud/inboundGate.ts";
 import type { FraudDb } from "../_shared/fraud/guard.ts";
 import { applyPlanToSquad, buildCallStartPlan, parseGateMode, planOverrides } from "../_shared/compliance/callStartPlan.ts";
@@ -839,7 +840,20 @@ async function handleAssistantRequest(admin: SupabaseClient, message: VapiMessag
       return jsonResponse(gate.response);
     }
   }
-
+  // Owner's overage cap: forward to a person instead of adding billable AI minutes. Fails open.
+  if (
+    await overageCapReached(admin, tenant.userId, {
+      forwardingNumber: tenant.forwardingNumber,
+      callerNumber,
+      priorityNumbers: [
+        ...(tenant.onCallSchedule ?? []).map((e) => e.phone),
+        ...(tenant.escalationRules ?? []).map((r) => r.target),
+      ],
+    })
+  ) {
+    logEvent("assistant_request_overage_cap", requestId, { user_id: tenant.userId });
+    return jsonResponse({ destination: { type: "number", number: tenant.forwardingNumber, message: "Connecting you to our team." } });
+  }
   // Published call-routing flow BEFORE the AI answers (flags call_routing_runtime + call_routing_live + call_routing_preai,
   // all off by default). Only a human destination changes anything: the call is forwarded and the AI is skipped (Vapi
   // assistant-request `destination`; Vapi allows 7.5 s, evaluation is capped at 800 ms). Time-based rules only: nothing is
