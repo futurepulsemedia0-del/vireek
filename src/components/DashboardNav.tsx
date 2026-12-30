@@ -571,6 +571,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'AI Agent Requests', href: '/dashboard/consumer-agent', icon: MessageSquareText, requiresPermission: 'can_manage_team' },
   { label: 'Locations', href: '/dashboard/settings/locations', icon: Building2, requiresPermission: 'can_edit_business_profile' },
   { label: 'Acquisitions', href: '/dashboard/acquisitions', icon: Building2, requiresPermission: 'can_edit_business_profile' },
+  { label: 'M&A Workspace', href: '/dashboard/ma-workspace', icon: Building2, requiresPermission: 'can_edit_business_profile' },
   { label: 'Deal Desk', href: '/dashboard/deals', icon: Handshake, requiresPermission: 'can_edit_business_profile' },
   { label: 'Regional Packs', href: '/dashboard/settings/regional-packs', icon: Globe, requiresPermission: 'can_edit_business_profile' },
   { label: 'Industry Packs', href: '/dashboard/packs', icon: Globe },
