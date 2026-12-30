@@ -293,7 +293,7 @@
     "cron:check": "node scripts/governance/check-cron-coverage.mjs",
     "prepare": "husky",
     "test:staging": "vitest run worker/staging.test.ts worker/staging-host.test.ts supabase/functions/_shared/staging && node --test scripts/staging/staging.test.mjs",
-    "staging:build": "node scripts/staging/build.mjs",
+    "staging:build": "node scripts/brand/product-identity.mjs && node scripts/staging/build.mjs",
     "staging:config": "node scripts/staging/deploy.mjs config",
     "staging:secrets": "node scripts/staging/deploy.mjs secrets",
     "staging:functions": "node scripts/staging/deploy.mjs functions"
