@@ -1,0 +1,19 @@
+name: Code quality ratchet
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ratchet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: test -f .quality/baseline.json
+      - run: node scripts/quality/audit.mjs . --out quality-out
+      - run: node scripts/quality/ratchet.mjs
+        env:
+          QUALITY_MODE: warn
