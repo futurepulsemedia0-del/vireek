@@ -623,6 +623,7 @@ export const ACCOUNT_ITEMS: NavItem[] = [
   { label: 'Developer Hub', href: '/dashboard/developer-hub', icon: PlugZap, requiresPermission: 'can_manage_security' },
   { label: 'Email Settings', href: '/dashboard/settings/email', icon: Mail, requiresPermission: 'can_edit_business_profile' },
   { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+  { label: 'Account Health', href: '/dashboard/account-health', icon: HeartPulse, requiresPermission: 'can_edit_business_profile' },
   { label: 'Navigation Center', href: '/dashboard/navigation', icon: LayoutGrid },
   { label: 'Chat Widget', href: '/dashboard/settings/chat-widget', icon: MessageCircle, requiresPermission: 'can_edit_business_profile' },
   { label: 'Website Widgets', href: '/dashboard/settings/website-widgets', icon: Globe, requiresPermission: 'can_edit_business_profile' },
