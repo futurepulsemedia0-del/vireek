@@ -45,8 +45,8 @@ test('rectangles cover exactly the outline area', () => {
   assert.equal(area, shoelace);
 });
 
-test('only developer and internal hosts differ, same geometry, AA contrast', () => {
-  assert.deepEqual(Object.keys(PRODUCTS).sort(), ['mcp', 'one', 'platform', 'sandbox']);
+test('only developer, internal and test-data hosts differ, same geometry, AA contrast', () => {
+  assert.deepEqual(Object.keys(PRODUCTS).sort(), ['api', 'hooks', 'mcp', 'one', 'platform', 'sandbox', 'staging']);
   const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
     .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
     .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
