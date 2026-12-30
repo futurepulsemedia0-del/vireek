@@ -2,7 +2,7 @@ export const GROUPS = ['customers', 'revenue', 'partners', 'trust', 'reliability
 export type GroupId = (typeof GROUPS)[number] | 'other';
 
 const BY_GROUP: Record<(typeof GROUPS)[number], string> = {
-  customers: 'customers customer-health churn-risk churn-save renewals offboarding support-inbox assistant-gaps feedback customer-references activation pmf',
+  customers: 'console customers customer-health churn-risk churn-save renewals offboarding support-inbox assistant-gaps feedback customer-references activation pmf',
   revenue: 'margins unit-economics usage pricing-governance price-book results-plan invoice-outcomes value-scoreboard pay-controls payment-protection dispute-ratio nexus sales-pipeline win-loss growth entitlements',
   partners: 'partners partner-programmes partner-tiers partner-commissions partner-payouts mdf evidence-partners procurement-network marketplace-vetting design-partners territories packs',
   trust: 'trust-admin legal-terms data-rights privacy-requests mfa-policy abuse community-moderation content-reports rating-disputes compliance-controls compliance-policies access-review pentest-program fairness-audit transparency coi ai-incidents telemarketing-registrations',
