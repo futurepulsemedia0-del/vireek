@@ -356,6 +356,7 @@ const PublicProtectionPlanPage = lazy(() => import('@/pages/PublicProtectionPlan
 const ServiceRecoveryPage = lazy(() => import('@/pages/ServiceRecoveryPage').then((m) => ({ default: m.ServiceRecoveryPage })));
 const SelfHealingPage = lazy(() => import('@/pages/SelfHealingPage').then((m) => ({ default: m.SelfHealingPage })));
 const TemporalRegulationPage = lazy(() => import('@/pages/TemporalRegulationPage').then((m) => ({ default: m.TemporalRegulationPage })));
+const TradeCompliancePage = lazy(() => import('@/pages/TradeCompliancePage').then((m) => ({ default: m.TradeCompliancePage })));
 const CompoundingFlywheelPage = lazy(() => import('@/pages/CompoundingFlywheelPage').then((m) => ({ default: m.CompoundingFlywheelPage })));
 const BusinessImmuneSystemPage = lazy(() => import('@/pages/BusinessImmuneSystemPage').then((m) => ({ default: m.BusinessImmuneSystemPage })));
 const LaborMarketplacePage = lazy(() => import('@/pages/LaborMarketplacePage').then((m) => ({ default: m.LaborMarketplacePage })));
@@ -4187,6 +4188,7 @@ function AppRoutes() {
        </ProtectedRoute>
      }
    />
+<Route path="/dashboard/trade-compliance" element={<ProtectedRoute><TradeCompliancePage /></ProtectedRoute>} />
 <Route
   path="/dashboard/pest-ops"
   element={
