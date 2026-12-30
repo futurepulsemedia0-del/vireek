@@ -160,6 +160,7 @@ export function TechnicianTodayPage() {
           </ContextualTip>
           <NavPill to="/tech/pay" icon={<Wallet className="h-4 w-4" aria-hidden="true" />} label="Pay" />
           <NavPill to="/tech/truck-stock" icon={<Truck className="h-4 w-4" aria-hidden="true" />} label="Truck" />
+          <NavPill to="/tech/field" icon={<Navigation className="h-4 w-4" aria-hidden="true" />} label="Field" />
           <NavPill to="/tech/profile" icon={<UserRound className="h-4 w-4" aria-hidden="true" />} label="Profile" />
         </nav>
       </header>
