@@ -1,0 +1,182 @@
+{
+  "title": "سلامت حساب",
+  "context": "راه‌اندازی را تمام کنید و بعد فقط مواردی را که به شما نیاز دارند ببینید.",
+  "tabs": {
+    "home": "خانه",
+    "settings": "تنظیمات",
+    "import": "ورود داده"
+  },
+  "noAccess": {
+    "title": "به این صفحه دسترسی ندارید",
+    "body": "از مالک حساب بخواهید دسترسی «ویرایش پروفایل کسب‌وکار» را به شما بدهد."
+  },
+  "sarah": {
+    "title": "سارا، منشی هوش مصنوعی شما",
+    "connected": "شمارهٔ تلفن شما به سارا وصل است",
+    "noNumber": "هنوز شمارهٔ فعالی ندارید",
+    "calls_one": "{{count}} تماس در ۷ روز گذشته",
+    "calls_other": "{{count}} تماس در ۷ روز گذشته"
+  },
+  "setup": {
+    "title": "حساب خود را راه‌اندازی کنید",
+    "progress": "{{done}} از {{total}} مرحله انجام شده",
+    "left_one": "حدود {{count}} دقیقه باقی مانده است.",
+    "left_other": "حدود {{count}} دقیقه باقی مانده است.",
+    "unknown": "بعضی مرحله‌ها بررسی نشد. صفحه را تازه کنید.",
+    "continue": "ادامه: {{step}}",
+    "open": "باز کردن مرحله: {{step}}",
+    "openShort": "باز کردن"
+  },
+  "steps": {
+    "business": "پروفایل کسب‌وکار",
+    "hours": "ساعت کاری و تعطیلات",
+    "area": "محدودهٔ خدمت",
+    "import": "ورود مشتریان",
+    "connections": "رفع مشکل اتصال‌ها",
+    "testCall": "تماس آزمایشی با سارا"
+  },
+  "stepHelp": {
+    "business": "حرفه و خدماتی که ارائه می‌دهید.",
+    "hours": "تا سارا بداند چه زمانی وقت بدهد.",
+    "area": "جاهایی که کار می‌پذیرید.",
+    "import": "فایل CSV یا صفحه‌گسترده بیاورید، یا مشتری اضافه کنید.",
+    "connections": "تقویم، حسابداری و CRM سالم باشند.",
+    "testCall": "بشنوید چطور جواب می‌دهد."
+  },
+  "state": {
+    "done": "انجام شد",
+    "minutes_one": "حدود {{count}} دقیقه",
+    "minutes_other": "حدود {{count}} دقیقه",
+    "unchecked": "بررسی نشد",
+    "needsFix_one": "{{count}} مورد نیاز به رفع دارد",
+    "needsFix_other": "{{count}} مورد نیاز به رفع دارد",
+    "failed_one": "{{count}} ارسال وب‌هوک ناموفق",
+    "failed_other": "{{count}} ارسال وب‌هوک ناموفق",
+    "healthy": "سالم",
+    "notSet": "تنظیم نشده",
+    "protected": "محافظت‌شده",
+    "addProtection": "محافظت اضافه کنید",
+    "nearLimit": "نزدیک سقف",
+    "atLimit": "سقف پر شده"
+  },
+  "health": {
+    "good": "همهٔ موارد بررسی‌شده سالم‌اند",
+    "partial": "بعضی بررسی‌ها انجام نشد",
+    "needs_one": "{{count}} مورد به رسیدگی شما نیاز دارد",
+    "needs_other": "{{count}} مورد به رسیدگی شما نیاز دارد",
+    "reconnectHelp": "در صفحهٔ اتصال‌ها دوباره وصلش کنید. هیچ داده‌ای حذف نشده است.",
+    "tableCaption": "وضعیت هر بخش"
+  },
+  "rows": {
+    "connections": "اتصال‌ها",
+    "webhooks": "وب‌هوک‌ها",
+    "data": "ورود داده",
+    "security": "امنیت ورود",
+    "billing": "طرح و مصرف"
+  },
+  "detail": {
+    "connected_one": "{{count}} اتصال برقرار",
+    "connected_other": "{{count}} اتصال برقرار",
+    "noConnections": "هنوز چیزی وصل نیست",
+    "delivered_one": "{{count}} ارسال موفق",
+    "delivered_other": "{{count}} ارسال موفق",
+    "lastImport": "آخرین ورود: {{created}} جدید، {{updated}} به‌روز، {{errors}} خطا",
+    "noImports": "هنوز ورودی انجام نشده",
+    "passkeys_one": "{{count}} کلید عبور",
+    "passkeys_other": "{{count}} کلید عبور",
+    "minutes": "{{used}} از {{total}} دقیقه",
+    "unlimited": "{{used}} دقیقه، بدون سقف",
+    "retry": "بارگذاری نشد. صفحه را تازه کنید."
+  },
+  "importStatus": {
+    "pending": "در انتظار",
+    "running": "در حال اجرا",
+    "completed": "کامل شد",
+    "completed_with_errors": "کامل شد، با خطا",
+    "failed": "ناموفق",
+    "rolling_back": "در حال برگرداندن",
+    "rolled_back": "برگردانده شد"
+  },
+  "failure": {
+    "token_expired": "دسترسی منقضی شده",
+    "token_revoked": "دسترسی لغو شده",
+    "refresh_failed": "تمدید دسترسی ناموفق بود",
+    "provider_unreachable": "سرویس پاسخ نمی‌دهد",
+    "provider_auth_failed": "ورود رد شد",
+    "scope_missing": "مجوزها ناقص است",
+    "webhook_delivery_failed": "ارسال ناموفق",
+    "webhook_invalid_url": "نشانی نامعتبر",
+    "rate_limited": "موقتاً محدود شده",
+    "account_suspended": "مشکل حساب در سرویس",
+    "manual_disconnect": "قطع شده",
+    "unknown": "مشکل اتصال"
+  },
+  "integration": {
+    "quickbooks": "QuickBooks",
+    "google_calendar": "تقویم گوگل",
+    "microsoft_calendar": "تقویم Microsoft 365",
+    "hubspot": "HubSpot",
+    "salesforce": "Salesforce",
+    "zapier": "Zapier",
+    "webhook": "وب‌هوک",
+    "housecall_pro": "Housecall Pro",
+    "jobber": "Jobber",
+    "servicetitan": "ServiceTitan"
+  },
+  "advice": {
+    "no-mfa": {
+      "title": "ورود دومرحله‌ای یا کلید عبور را روشن کنید",
+      "why": "رمز دزدیده‌شده به تنهایی برای ورود کافی نخواهد بود."
+    },
+    "no-hours": {
+      "title": "ساعت کاری را تنظیم کنید",
+      "why": "سارا برای اعلام باز بودن و تعیین وقت به آن نیاز دارد."
+    },
+    "stale-key": {
+      "title": "یک کلید API قدیمی یا بی‌استفاده را بررسی کنید",
+      "why": "کلید بی‌استفاده فقط ریسک دارد. آن را باطل یا تعویض کنید."
+    }
+  },
+  "actions": {
+    "refresh": "تازه‌سازی",
+    "manage": "مدیریت",
+    "open": "باز کردن",
+    "fix": "اتصال دوباره"
+  },
+  "replay": {
+    "button": "ارسال دوبارهٔ ناموفق‌ها",
+    "help": "اول نشانی گیرنده را درست کنید، بعد دوباره بفرستید. هر بار حداکثر ۲۵ مورد ارسال می‌شود.",
+    "confirmTitle": "ارسال‌های ناموفق دوباره فرستاده شود؟",
+    "confirmBody": "حداکثر ۲۵ رویداد ناموفقِ قدیمی‌تر دوباره در صف ارسال قرار می‌گیرد. هر تلاش در گزارش ممیزی ثبت می‌شود.",
+    "done_one": "{{count}} ارسال دوباره در صف قرار گرفت",
+    "done_other": "{{count}} ارسال دوباره در صف قرار گرفت",
+    "partial": "{{ok}} مورد در صف قرار گرفت و {{failed}} مورد ارسال نشد",
+    "error": "ارسال دوباره انجام نشد"
+  },
+  "search": {
+    "label": "جستجوی تنظیمات",
+    "placeholder": "جستجو در تنظیمات، یا کلید /",
+    "all": "همه",
+    "recent": "اخیراً بازشده",
+    "empty": "تنظیمی پیدا نشد. واژهٔ دیگری امتحان کنید.",
+    "results_one": "{{count}} نتیجه",
+    "results_other": "{{count}} نتیجه",
+    "lockedOwner": "فقط مالک می‌تواند این را تغییر دهد.",
+    "lockedPermission": "از مالک بخواهید دسترسی بدهد.",
+    "changed": "تغییر {{when}}",
+    "changedBy": "تغییر {{when}} توسط {{who}}"
+  },
+  "value": {
+    "openDays_one": "{{count}} روز کاری در هفته",
+    "openDays_other": "{{count}} روز کاری در هفته",
+    "areas_one": "{{count}} محدودهٔ خدمت",
+    "areas_other": "{{count}} محدودهٔ خدمت",
+    "noHours": "ساعت کاری تنظیم نشده",
+    "members_one": "{{count}} عضو تیم",
+    "members_other": "{{count}} عضو تیم",
+    "keys_one": "{{count}} کلید فعال",
+    "keys_other": "{{count}} کلید فعال",
+    "sessions_one": "{{count}} نشست",
+    "sessions_other": "{{count}} نشست"
+  }
+}
