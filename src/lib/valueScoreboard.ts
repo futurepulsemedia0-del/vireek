@@ -9,7 +9,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseDollarsToCents, parseRecipients, MAX_EXTRA_RECIPIENTS } from '@/lib/moneyRecovered';
 import {
-  DEFAULT_TREND_MONTHS,
   computeScoreboard,
   isValidTimeZone,
   monthWindowFor,
@@ -181,7 +180,7 @@ const EVENT_COLUMNS = 'id,source_feature,type,amount,unit,currency,confidence,me
 export async function loadScoreboard(ctx: BoardContext): Promise<Scoreboard> {
   const window = monthWindowFor(ctx.month, ctx.timezone);
   if (!window) throw new Error('Invalid month or time zone.');
-  const from = monthWindowFor(shiftMonth(ctx.month, -(DEFAULT_TREND_MONTHS - 1)), ctx.timezone)!.startUtc;
+  const from = monthWindowFor(shiftMonth(ctx.month, -11), ctx.timezone)!.startUtc;
 
   const events: ValueEvent[] = [];
   for (let off = 0; off < MAX_ROWS; off += PAGE) {
@@ -200,7 +199,7 @@ export async function loadScoreboard(ctx: BoardContext): Promise<Scoreboard> {
     reviews.push(...((data ?? []) as ValueReview[]));
     if (!data || data.length < PAGE) break;
   }
-  return computeScoreboard({ events, reviews, window, currency: ctx.currency, subscription: subscriptionFor(ctx) });
+  return computeScoreboard({ events, reviews, window, currency: ctx.currency, subscription: subscriptionFor(ctx), trendMonths: 12 });
 }
 
 /** True when the account has never had a value event (used to run the one-time history import). */
