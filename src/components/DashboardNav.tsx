@@ -158,6 +158,7 @@ export const PRIMARY_ITEMS: NavItem[] = [
   { label: 'Live Ops', href: '/dashboard/live-ops', icon: Radio },
   { label: 'Mass Incidents', href: '/dashboard/mass-incidents', icon: Siren, requiresPermission: 'can_manage_numbers' },
   { label: 'Live Interpreter', href: '/dashboard/interpreter', icon: Languages, requiresPermission: 'can_manage_numbers' },
+  { label: 'Language Center', href: '/dashboard/language-center', icon: Languages, requiresPermission: 'can_manage_numbers' },
   { label: 'Wallboard (TV)', href: '/dashboard/wallboard', icon: Monitor, ownerOnly: true },
   { label: 'Team kiosk', href: '/dashboard/kiosk', icon: Tablet, ownerOnly: true },
   { label: 'Data protection', href: '/dashboard/data-protection', icon: ShieldCheck, ownerOnly: true },
