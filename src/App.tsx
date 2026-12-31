@@ -530,7 +530,7 @@ const PaymentPlansPage = lazy(() => import('@/pages/PaymentPlansPage').then((m) 
 const PayByBankPage = lazy(() => import('@/pages/PayByBankPage').then((m) => ({ default: m.PayByBankPage })));
 const DisputesPage = lazy(() => import('@/pages/DisputesPage').then((m) => ({ default: m.DisputesPage })));
 const CollectionsPage = lazy(() => import('@/pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage })));
-const MoneyFrontPage = lazy(() => import('@/pages/MoneyFrontPage').then((m) => ({ default: m.MoneyFrontPage })));
+const MoneyFrontPage = lazy(() => import('@/pages/MoneyDeskPage').then((m) => ({ default: m.MoneyDeskPage })));
 const CustomerStatementsPage = lazy(() => import('@/pages/CustomerStatementsPage').then((m) => ({ default: m.CustomerStatementsPage })));
 const RevenueCausalityGraphPage = lazy(() => import('@/pages/RevenueCausalityGraphPage').then((m) => ({ default: m.RevenueCausalityGraphPage })));
 const AdaptiveDiagnosticsPage = lazy(() => import('@/pages/AdaptiveDiagnosticsPage').then((m) => ({ default: m.AdaptiveDiagnosticsPage })));
