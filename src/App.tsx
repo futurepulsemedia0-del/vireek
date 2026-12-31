@@ -816,6 +816,7 @@ const SearchPage = lazy(() => import('@/pages/SearchPage').then((m) => ({ defaul
 const NewsPage = lazy(() => import('@/pages/NewsPage').then((m) => ({ default: m.NewsPage })));
 const DeveloperCliPage = lazy(() => import('@/pages/DeveloperCliPage').then((m) => ({ default: m.DeveloperCliPage })));
 const DevelopersPage = lazy(() => import('@/pages/DevelopersPage').then((m) => ({ default: m.DevelopersPage })));
+const PlatformConsolePage = lazy(() => import('@/pages/PlatformConsolePage').then((m) => ({ default: m.PlatformConsolePage })));
 const DeveloperChangelogPage = lazy(() => import('@/pages/DeveloperChangelogPage').then((m) => ({ default: m.DeveloperChangelogPage })));
 const AccessibilityPage = lazy(() => import('@/pages/AccessibilityPage').then((m) => ({ default: m.AccessibilityPage })));
 const AccessibilityConformancePage = lazy(() => import('@/pages/AccessibilityConformancePage').then((m) => ({ default: m.AccessibilityConformancePage })));
@@ -977,7 +978,7 @@ function AppRoutes() {
         {DocumentsGalleryPage && <Route path="/dev/documents" element={<Suspense fallback={<RouteFallback />}><DocumentsGalleryPage /></Suspense>} />}
         {TokensPreview && <Route path="/dev/tokens" element={<Suspense fallback={<RouteFallback />}><TokensPreview /></Suspense>} />}
        {InterpreterPlayground && <Route path="/dev/interpreter" element={<Suspense fallback={<RouteFallback />}><InterpreterPlayground /></Suspense>} />}
-                <Route path="/" element={<PlatformHome fallback={<HomeTargetGate><HomePage /></HomeTargetGate>}><DevelopersPage /></PlatformHome>} />
+                <Route path="/" element={<PlatformHome fallback={<HomeTargetGate><HomePage /></HomeTargetGate>}><PlatformConsolePage /></PlatformHome>} />
         <Route path="/login" element={<LoginPage />} />
         {/*
           /forgot-password and /reset-password are intentionally plain,
