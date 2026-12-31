@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useMemo, type ReactNode } from 'react';
+import { Component, Suspense, lazy, type ReactNode } from 'react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -9,7 +9,7 @@ import { IntegrationsMarquee } from '@/components/sections/IntegrationsMarquee';
 import { StickyMobileCta } from '@/components/home/StickyMobileCta';
 import { useSEO } from '@/lib/seo';
 import { useScrollDepthTracking } from '@/lib/homeAnalytics';
-import { HOME_FAQS, HOME_SEO, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeContent';
+import { HOME_SEO, SARAH_SAMPLE_AUDIO, SITE_URL } from '@/lib/homeContent';
 import { LIVE_DEMO_SECTION_ID } from '@/lib/site';
 import '@/components/home/homeRhythm.css';
 
@@ -17,15 +17,11 @@ import '@/components/home/homeRhythm.css';
 const CostOfSilence = lazy(() => import('@/components/home/CostOfSilence').then((m) => ({ default: m.CostOfSilence })));
 const PlatformMap = lazy(() => import('@/components/home/PlatformMap').then((m) => ({ default: m.PlatformMap })));
 const Spotlight = lazy(() => import('@/components/home/Spotlight').then((m) => ({ default: m.Spotlight })));
-const HowItWorks = lazy(() => import('@/components/home/HowItWorks').then((m) => ({ default: m.HowItWorks })));
 const LiveDemo = lazy(() => import('@/components/sections/LiveDemoStage').then((m) => ({ default: m.LiveDemoStage })));
 const StackingShowcase = lazy(() => import('@/components/home/StackingShowcase').then((m) => ({ default: m.StackingShowcase })));
-const MoreInside = lazy(() => import('@/components/home/MoreInside').then((m) => ({ default: m.MoreInside })));
 const FoundingProgram = lazy(() => import('@/components/home/FoundingProgram').then((m) => ({ default: m.FoundingProgram })));
 const HomePricing = lazy(() => import('@/components/home/HomePricing').then((m) => ({ default: m.HomePricing })));
-const HomeFaq = lazy(() => import('@/components/home/HomeFaq').then((m) => ({ default: m.HomeFaq })));
 const SampleCall = lazy(() => import('@/components/home/SampleCall').then((m) => ({ default: m.SampleCall })));
-const ProofLinks = lazy(() => import('@/components/home/ProofLinks').then((m) => ({ default: m.ProofLinks })));
 const ExploreShowcase = lazy(() => import('@/components/home/ExploreShowcase').then((m) => ({ default: m.ExploreShowcase })));
 const FinalCta = lazy(() => import('@/components/home/FinalCta').then((m) => ({ default: m.FinalCta })));
 const HorizonGlobe = lazy(() => import('@/components/home/HorizonGlobe').then((m) => ({ default: m.HorizonGlobe })));
@@ -62,32 +58,16 @@ function Slot({ minHeight, anchorId, children }: { minHeight: number; anchorId?:
 
 /**
  * Homepage order: sky hero → hero → integrations/trades → live demo → sample call → what Sarah does →
- * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map → how it works →
- * horizon globe (any field, any hour) → job anatomy → stacking showcase → more inside (extra capabilities,
- * use-case links) → founding customers → scenario wall →
- * pricing → FAQ → proof links (/calculator, /trust, /open-voice-benchmark) → explore → final CTA.
- * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS);
- * FAQPage JSON-LD is generated here from the same HOME_FAQS the page renders.
+ * calls in the dark → cost of silence → emergencies by trade → feature tour → platform map →
+ * horizon globe (any field, any hour) → job anatomy → stacking showcase → founding customers →
+ * scenario wall → pricing → explore → final CTA.
+ * Organization + SoftwareApplication JSON-LD are static in index.html (crawlers see them without JS).
  */
 export function HomePage() {
-  const jsonLd = useMemo(
-    () => ({
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: HOME_FAQS.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
-    }),
-    [],
-  );
-
   useSEO({
     title: HOME_SEO.title,
     description: HOME_SEO.description,
     canonical: `${SITE_URL}/`,
-    jsonLd,
   });
 
   useScrollDepthTracking();
@@ -108,16 +88,12 @@ export function HomePage() {
         <Slot minHeight={760} anchorId="emergencies"><EmergencyPanels /></Slot>
         <Slot minHeight={830} anchorId="tour"><Spotlight /></Slot>
         <Slot minHeight={1100} anchorId="platform"><PlatformMap /></Slot>
-        <Slot minHeight={520}><HowItWorks /></Slot>
         <Slot minHeight={860} anchorId="everywhere"><HorizonGlobe /></Slot>
         <Slot minHeight={800} anchorId="job-anatomy"><JobAnatomy /></Slot>
         <Slot minHeight={1200}><StackingShowcase /></Slot>
-        <Slot minHeight={360}><MoreInside /></Slot>
         <Slot minHeight={480}><FoundingProgram /></Slot>
         <Slot minHeight={900}><ScenarioWall /></Slot>
         <Slot minHeight={760} anchorId="pricing"><HomePricing /></Slot>
-        <Slot minHeight={720} anchorId="faq"><HomeFaq /></Slot>
-        <Slot minHeight={460} anchorId="proof"><ProofLinks /></Slot>
         <Slot minHeight={720}><ExploreShowcase /></Slot>
         <Slot minHeight={380}><FinalCta /></Slot>
       </main>
