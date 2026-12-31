@@ -80,7 +80,7 @@ export function BillingTab({ ownerId, bundle, today, onChanged }: TabProps) {
                     <p className="truncate text-sm font-semibold text-text-primary">{b.label}</p>
                     <p className="text-xs text-text-secondary">
                       {phaseName ? `${phaseName} · ` : ''}Due {formatDate(b.due_date)}
-                      {inv && <> · <Link to="/dashboard/invoices" className="text-accent underline-offset-2 hover:underline">{inv.invoice_number}</Link></>}
+                      {inv && <> · <Link to="/dashboard/invoicing" className="text-accent underline-offset-2 hover:underline">{inv.invoice_number}</Link></>}
                     </p>
                   </div>
                   {editing ? (
