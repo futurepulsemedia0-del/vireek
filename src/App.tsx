@@ -67,6 +67,7 @@ const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ defaul
 const OnboardingWizard = lazy(() => import('@/pages/onboarding/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
 const WelcomeQualifyPage = lazy(() => import('@/pages/WelcomeQualifyPage').then((m) => ({ default: m.WelcomeQualifyPage })));
 const SarahKnowledgePage = lazy(() => import('@/pages/SarahKnowledgePage').then((m) => ({ default: m.SarahKnowledgePage })));
+const SarahStudioSpecPage = lazy(() => import('@/pages/SarahStudioSpecPage').then((m) => ({ default: m.SarahStudioSpecPage })));
 const OnboardingPage = lazy(() => import('@/pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
 const DashboardPage = lazy(() => import('@/pages/OverviewSwitchPage').then((m) => ({ default: m.OverviewSwitchPage })));
 const OnboardingConciergePage = lazy(() => import('@/pages/OnboardingConciergePage').then((m) => ({ default: m.OnboardingConciergePage })));
@@ -995,6 +996,7 @@ function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/onboarding" element={<Navigate to="/dashboard/sarah" replace />} />
         <Route path="/dashboard/sarah" element={<ProtectedRoute><SarahKnowledgePage /></ProtectedRoute>} />
+        <Route path="/dashboard/sarah/studio" element={<StaffRoute><SarahStudioSpecPage /></StaffRoute>} />
         <Route path="/onboarding/manual" element={<OnboardingWizard />} />
         <Route path="/onboarding/concierge" element={<OnboardingConciergePage />} />
         <Route path="/onboarding/classic" element={<OnboardingPage />} />
