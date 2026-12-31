@@ -17,7 +17,7 @@ npm install --no-save --legacy-peer-deps --ignore-scripts \
   @capgo/background-geolocation @capgo/capacitor-nfc
 
 npm run tokens:build
-
+export VITE_ENABLED_HOSTS="${VITE_ENABLED_HOSTS:-www,app,platform,security,billing,trust,legal,support,auth,accounts,console,developers,docs,integrations,marketplace,partners,sandbox,careers,academy,community,pay,api,hooks,files,mcp,go,portal}"
 # Fonts: DM Sans, Newsreader and the signature handwriting fonts come from the @fontsource devDependencies
 # (same step as local dev). Vireek Sans files are committed in public/fonts.
 npm run fonts:sync
