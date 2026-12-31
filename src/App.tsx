@@ -844,6 +844,7 @@ const WebinarsPage = lazy(() => import('@/pages/WebinarsPage').then((m) => ({ de
 const ResourcesPage = lazy(() => import('@/pages/ResourcesPage').then((m) => ({ default: m.ResourcesPage })));
 const ResourcePage = lazy(() => import('@/pages/ResourcePage').then((m) => ({ default: m.ResourcePage })));
 const EventsPage = lazy(() => import('@/pages/EventsPage').then((m) => ({ default: m.EventsPage })));
+const SharedStatementPage = lazy(() => import('@/pages/SharedStatementPage').then((m) => ({ default: m.SharedStatementPage })));
 const CustomerRoiPage = lazy(() => import('@/pages/CustomerRoiPage').then((m) => ({ default: m.CustomerRoiPage })));
 const SystemRequirementsPage = lazy(() => import('@/pages/SystemRequirementsPage').then((m) => ({ default: m.SystemRequirementsPage })));
 const MaintenancePage = lazy(() => import('@/pages/MaintenancePage').then((m) => ({ default: m.MaintenancePage })));
@@ -1525,6 +1526,7 @@ function AppRoutes() {
         <Route path="/resources/:slug" element={<ResourcePage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/roi" element={<CustomerRoiPage />} />
+        <Route path="/shared/value" element={<SharedStatementPage />} />
         <Route path="/system-requirements" element={<SystemRequirementsPage />} />
         <Route path="/badge" element={<BadgePage />} />
         <Route path="/verify/:orgSlug" element={<TrustBadgeVerifyPage />} />
