@@ -709,7 +709,7 @@ const ManifestoPage = lazy(() => import('@/pages/ManifestoPage').then((m) => ({ 
 const LeadershipPage = lazy(() => import('@/pages/LeadershipPage').then((m) => ({ default: m.LeadershipPage })));
 const FounderPage = lazy(() => import('@/pages/FounderPage').then((m) => ({ default: m.FounderPage })));
 const DeveloperDocsPage = lazy(() => import('@/pages/DeveloperDocsPage').then((m) => ({ default: m.DeveloperDocsPage })));
-const BlogIndexPage = lazy(() => import('@/pages/BlogHubPage').then((m) => ({ default: m.BlogHubPage })));
+const BlogIndexPage = lazy(() => import('@/pages/BlogMagazinePage').then((m) => ({ default: m.BlogMagazinePage })));
 const BlogArticlePage = lazy(() => import('@/pages/BlogArticlePage').then((m) => ({ default: m.BlogArticlePage })));
 const NewsletterConfirmPage = lazy(() =>
   import('@/pages/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })),
