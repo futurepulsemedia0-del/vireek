@@ -5700,6 +5700,13 @@ function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/dashboard/field-evidence" element={<ProtectedRoute><FieldEvidencePage /></ProtectedRoute>} />
+        <Route path="/dashboard/interpreter" element={<ProtectedRoute><InterpreterSettingsPage /></ProtectedRoute>} />
+        <Route path="/dashboard/pay-by-bank" element={<ProtectedRoute><PayByBankPage /></ProtectedRoute>} />
+        <Route path="/dashboard/phone-payments" element={<ProtectedRoute><PhonePaymentsPage /></ProtectedRoute>} />
+        <Route path="/dashboard/site-sketches" element={<ProtectedRoute><SiteSketchesPage /></ProtectedRoute>} />
+        <Route path="/dashboard/site-sketches/:id" element={<ProtectedRoute><SiteSketchEditorPage /></ProtectedRoute>} />
+        <Route path="/dashboard/weekly-scorecard" element={<ProtectedRoute><WeeklyScorecardPage /></ProtectedRoute>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
