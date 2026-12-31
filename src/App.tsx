@@ -182,6 +182,7 @@ const AskVireekPage = lazy(() => import('@/pages/AskVireekPage').then((m) => ({ 
 const QualityBoardPage = lazy(() => import('@/pages/QualityBoardPage').then((m) => ({ default: m.QualityBoardPage })));
 const CsrDeskPage = lazy(() => import('@/pages/CsrDeskPage').then((m) => ({ default: m.CsrDeskPage })));
 const InterpreterSettingsPage = lazy(() => import('@/pages/InterpreterSettingsPage').then((m) => ({ default: m.InterpreterSettingsPage })));
+const LanguageCenterPage = lazy(() => import('@/pages/LanguageCenterPage').then((m) => ({ default: m.LanguageCenterPage })));
 const LeadAssignmentPage = lazy(() => import('@/pages/LeadAssignmentPage').then((m) => ({ default: m.LeadAssignmentPage })));
 const LeadScoringPage = lazy(() => import('@/pages/LeadScoringPage').then((m) => ({ default: m.LeadScoringPage })));
 const TechnicianLeaderboardPage = lazy(() => import('@/pages/TechnicianLeaderboardPage').then((m) => ({ default: m.TechnicianLeaderboardPage })));
@@ -1979,6 +1980,22 @@ function AppRoutes() {
           }
         />
         <Route path="/dashboard/packs" element={<ProtectedRoute><IndustryRegionPacksPage /></ProtectedRoute>} />
+        <Route
+          path="/dashboard/language-center"
+          element={
+            <ProtectedRoute>
+              <LanguageCenterPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/interpreter"
+          element={
+            <ProtectedRoute>
+              <InterpreterSettingsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/dashboard/settings/regional-packs"
           element={
