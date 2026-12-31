@@ -927,7 +927,7 @@ const TrustBadgeVerifyPage = lazy(() => import('@/pages/TrustBadgeVerifyPage').t
 const TrustBadgeSettingsPage = lazy(() => import('@/pages/TrustBadgeSettingsPage').then((m) => ({ default: m.TrustBadgeSettingsPage })));
 const IntegrationsHubPage = lazy(() => import('@/pages/IntegrationsHubPage').then((m) => ({ default: m.IntegrationsHubPage })));
 const IntegrationDetailPage = lazy(() => import('@/pages/IntegrationDetailPage').then((m) => ({ default: m.IntegrationDetailPage })));
-const TrustCenterPage = lazy(() => import('@/pages/TrustCenterPage').then((m) => ({ default: m.TrustCenterPage })));
+const TrustHubPage = lazy(() => import('@/pages/TrustHubPage').then((m) => ({ default: m.TrustHubPage })));
 const ComplianceStatusPage = lazy(() => import('@/pages/ComplianceStatusPage').then((m) => ({ default: m.ComplianceStatusPage })));
 const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const CommandCenterPage = lazy(() => import('@/pages/CommandCenterPage').then((m) => ({ default: m.CommandCenterPage })));
@@ -1428,7 +1428,7 @@ function AppRoutes() {
         <Route path="/security/whitepaper" element={<SecurityWhitepaperPage />} />
         <Route path="/transparency" element={<TransparencyPage />} />
         <Route path="/data-promise" element={<DataPromisePage />} />
-        <Route path="/trust" element={<TrustCenterPage />} />
+        <Route path="/trust" element={<TrustHubPage />} />
         <Route path="/insights" element={<InsightsPublicPage />} />
         <Route path="/trust/compliance" element={<ComplianceStatusPage />} />
         <Route path="/fair-sale-promise" element={<FairSalePromisePage />} />
