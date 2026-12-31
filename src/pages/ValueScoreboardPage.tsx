@@ -14,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 import { DashboardLayout } from '@/components/DashboardNav';
 import { Card } from '@/components/ui/Card';
 import { IncrementalValuePanel } from '@/components/IncrementalValuePanel';
+import { StatementView } from '@/components/results/StatementView';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { EmptyState } from '@/components/EmptyState';
@@ -30,8 +31,7 @@ import {
   fetchSettings,
   fetchStatements,
   formatHours,
-  formatMoney,
-  formatMultiple,
+  formatMoney,  
   formatShare,
   hasAnyEvents,
   importHistory,
@@ -51,7 +51,6 @@ import {
   type ValueSettingsRow,
   type ValueStatementRecord,
 } from '@/lib/valueScoreboard';
-import { costLine } from '../../supabase/functions/_shared/value-scoreboard/render';
 
 const selectClass =
   'w-full rounded-xl border border-border bg-bg-secondary px-4 py-3 text-base text-text-primary focus-visible:border-accent focus-visible:outline-none';
@@ -89,12 +88,12 @@ function SplitBar({ measured, estimated }: { measured: number; estimated: number
 function TrendChart({ board }: { board: Scoreboard }) {
   const max = Math.max(1, ...board.trend.map((t) => t.totalCents));
   return (
-    <div className="flex h-44 items-end gap-3" role="group" aria-label="Monthly value trend">
+    <div className="flex h-44 items-end gap-1 sm:gap-3" role="group" aria-label="Monthly value trend">
       {board.trend.map((t) => {
         const current = t.month === board.window.month;
         return (
           <div key={t.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-[11px] text-text-secondary">{t.totalCents > 0 ? formatMoney(t.totalCents, board.currency).replace(/\.00$/, '') : '—'}</span>
+            <span className="hidden text-[11px] text-text-secondary sm:block">{t.totalCents > 0 ? formatMoney(t.totalCents, board.currency).replace(/\.00$/, '') : '—'}</span>
             <div
               className={`flex w-full max-w-[56px] flex-col justify-end overflow-hidden rounded-t-md ${current ? 'ring-2 ring-accent/40' : ''}`}
               style={{ height: `${Math.max(2, (t.totalCents / max) * 100)}%` }}
@@ -233,6 +232,7 @@ export function ValueScoreboardPage() {
   const [selected, setSelected] = useState<{ event: ValueEvent; excluded: boolean } | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [sending, setSending] = useState(false);
+  const [syncedAt, setSyncedAt] = useState(() => new Date());
   const importTried = useRef(false);
   const browserZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', []);
 
@@ -398,39 +398,15 @@ export function ValueScoreboardPage() {
               />
             )}
 
-            <section aria-labelledby="vs-hero" className="grid gap-4 md:grid-cols-3">
-              <Card className="md:col-span-2">
-                <h2 id="vs-hero" className="text-sm font-medium text-text-secondary">Verified revenue · {b.window.label}</h2>
-                <p className="mt-2 text-4xl font-bold text-success">{formatMoney(b.money.measuredCents, b.currency)}</p>
-                <p className="mt-1 text-sm text-text-secondary">Backed by paid invoices in your account ({b.counts.measured} {b.counts.measured === 1 ? 'item' : 'items'}).</p>
-                <div className="mt-5"><SplitBar measured={b.money.measuredCents} estimated={b.money.estimatedCents} /></div>
-                <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-text-secondary">
-                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-success" />Measured {formatMoney(b.money.measuredCents, b.currency)}</span>
-                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-warning" />Estimated {formatMoney(b.money.estimatedCents, b.currency)} (kept separate)</span>
-                </p>
-              </Card>
-              <Card>
-                <h2 className="text-sm font-medium text-text-secondary">Time saved (estimated)</h2>
-                <p className="mt-2 text-4xl font-bold text-text-primary">{formatHours(b.hours.totalMinutes)}</p>
-                <p className="mt-1 text-sm text-text-secondary">Staff time freed by calls Vireek handled. Shown on its own, never converted to dollars.</p>
-              </Card>
-            </section>
-
-            <section aria-labelledby="vs-cost">
-              <Card>
-                <h2 id="vs-cost" className="text-lg font-semibold text-text-primary">Value vs. subscription cost</h2>
-                <p className="mt-2 text-sm text-text-secondary">{costLine(b)}</p>
-                {b.cost.multiple !== null && b.cost.netCents !== null && (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-xl bg-bg-tertiary p-4"><p className="text-xs text-text-secondary">Verified only</p><p className="text-xl font-bold text-text-primary">{formatMultiple(b.cost.measuredMultiple)}</p></div>
-                    <div className="rounded-xl bg-bg-tertiary p-4"><p className="text-xs text-text-secondary">Including estimates</p><p className="text-xl font-bold text-text-primary">{formatMultiple(b.cost.multiple)}</p></div>
-                    <div className="rounded-xl bg-bg-tertiary p-4"><p className="text-xs text-text-secondary">Net of subscription</p><p className="text-xl font-bold text-text-primary">{formatMoney(b.cost.netCents, b.currency)}</p></div>
-                  </div>
-                )}
-              </Card>
-            </section>
-
-            <section aria-labelledby="vs-trend" className="grid gap-4 lg:grid-cols-2">
+            <StatementView
+              board={b}
+              company={owner.company}
+              timezone={tz}
+              syncedAt={syncedAt}
+              canShare={isOwner}
+              onOpenEvent={(event) => setSelected({ event, excluded: false })}
+            />
+            <section aria-labelledby="vs-trend" className="grid gap-4">
               <Card>
                 <h2 id="vs-trend" className="mb-4 text-lg font-semibold text-text-primary">Trend</h2>
                 <TrendChart board={b} />
