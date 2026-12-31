@@ -5,7 +5,7 @@
 //   4. falls back to /_spa.html for app routes (200) and unknown URLs (real 404)
 //   5. applies every header rule from vercel.json (CSP, HSTS, ...) — vercel.json stays the single source of truth
 import vercel from '../vercel.json'
-import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, PUBLIC_HOST, STAGING_SUBDOMAIN_HOST, SUPPORT_HOST, activeHost, apexRedirect, decideHost, parseEnabledHosts, parseRedirectStatus } from '../src/lib/hosts'
+import { ACCOUNTS_HOST, APP_HOST, CONSOLE_HOST, DEVELOPERS_HOST, DOCS_HOST, PUBLIC_HOST, STAGING_SUBDOMAIN_HOST, SUPPORT_HOST, activeHost, apexRedirect, decideHost, parseEnabledHosts, parseRedirectStatus } from '../src/lib/hosts'
 import { rewriteAppShell } from './app-head'
 import { isConsoleBundlePath, serveConsole } from './one'
 import { handleSandbox, withSandboxSitemap } from './sandbox'
@@ -32,6 +32,7 @@ import { handleShop } from './shop'
 import { handleInvestors, withoutInvestorsInSitemap, type InvestorsEnv } from './investors'
 import { handleGo, type GoEnv } from './go'
 import { handleSites, type SitesEnv } from './sites'
+import { handlePortal } from './portal'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
 interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv {
@@ -50,6 +51,8 @@ interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv {
   DEVELOPERS_REDIRECT_STATUS?: string
   /** Same, for accounts -> app account page. */
   ACCOUNTS_REDIRECT_STATUS?: string
+  DOCS_REDIRECT_STATUS?: string
+  PORTAL_REDIRECT_STATUS?: string
   /** "301" makes security.vireek.com redirects permanent. Anything else keeps the reversible 302. */
   SECURITY_REDIRECT_STATUS?: string
   /** "301" makes billing.vireek.com redirects permanent. Anything else keeps the reversible 302. */
@@ -267,11 +270,12 @@ async function serveLegal(request: Request, env: Env, assetPath: string, canonic
 /** developers.vireek.com. Returns null for every other host and while the alias is switched off. */
 function handleDevelopersAlias(request: Request, env: Env): Response | null {
   const url = new URL(request.url)
-  if (url.hostname !== DEVELOPERS_HOST && url.hostname !== ACCOUNTS_HOST) return null
+  if (url.hostname !== DEVELOPERS_HOST && url.hostname !== ACCOUNTS_HOST && url.hostname !== DOCS_HOST) return null
   const decision = decideHost(url, request.method, parseEnabledHosts(env.ENABLED_HOSTS))
   if (decision.action !== 'alias') return null
 
-  const status = url.hostname === ACCOUNTS_HOST ? env.ACCOUNTS_REDIRECT_STATUS : env.DEVELOPERS_REDIRECT_STATUS
+  const status = url.hostname === ACCOUNTS_HOST ? env.ACCOUNTS_REDIRECT_STATUS
+    : url.hostname === DOCS_HOST ? env.DOCS_REDIRECT_STATUS : env.DEVELOPERS_REDIRECT_STATUS
   const permanent = status === '301'
   const res = decision.location
     ? new Response(null, { status: permanent ? 301 : 302, headers: { Location: decision.location } })
@@ -351,6 +355,8 @@ export default {
     // Before every other handler, so that none of them can claim a console path such as /partners.
     const one = await handleOne(request, baseEnv)
     if (one) return one
+      const portal = await handlePortal(request, baseEnv, (r) => route(r, baseEnv), withVercelHeaders)
+    if (portal) return portal
     // These three own their whole host, so no later handler can claim /partners or /sandbox on it.
     // handleInvestors also moves vireek.com/investors once that host is enabled and approved.
     const shop = await handleShop(request, baseEnv, withVercelHeaders)
