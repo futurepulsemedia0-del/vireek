@@ -22,6 +22,7 @@ import { CookieConsent } from '@/components/CookieConsent';
 import { useSEO } from '@/lib/seo';
 import { DeepContent } from '@/components/marketing/DeepContent';
 import { FEATURES_DEEP } from '@/lib/deepContent/features';
+import { CallFlow } from '@/components/features/CallFlow';
 
 type Feature = {
   icon: LucideIcon;
@@ -230,6 +231,7 @@ export function FeaturesPage() {
           </div>
         </section>
 
+        <CallFlow />
         <CallJourney />
         <FeatureSearch />
         <DeepContent data={FEATURES_DEEP} idPrefix="features" />
