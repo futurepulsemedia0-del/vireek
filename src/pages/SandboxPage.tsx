@@ -174,7 +174,7 @@ export function SandboxPage() {
           <div className="mx-auto max-w-6xl">
             <div className="grid gap-4 sm:grid-cols-3">
               <Link
-                to="/dashboard/api-keys"
+                to="/dashboard/settings/api-keys"
                 className="rounded-2xl border border-border bg-bg-secondary/50 p-5 transition hover:border-accent/40 hover:bg-bg-secondary"
               >
                 <KeyRound className="mb-2 h-5 w-5 text-accent" />
