@@ -22,23 +22,37 @@
     { "name": "GO_RATE_LIMIT", "namespace_id": "1002", "simple": { "limit": 300, "period": 60 } },
     { "name": "API_RATE_LIMITER", "namespace_id": "7302", "simple": { "limit": 1200, "period": 60 } }
   ],
-  // Customer-page domain (worker/sites.ts): add it and its www name here only after the zone exists in
-  // Cloudflare, otherwise the deploy fails. See docs/SITES_DOMAIN.md.
+  // Hosts switched on in the Worker. Keep in step with VITE_ENABLED_HOSTS in cf-build.sh.
+  "vars": { "ENABLED_HOSTS": "www,app,platform,security,billing,trust,legal,support,auth,accounts,console,developers,docs,integrations,marketplace,partners,sandbox,careers,academy,community,pay,api,hooks,files,mcp,go,portal" },
+  // Not listed: cdn, one, status, staging, mail, in, shop, investors.
   "routes": [
     { "pattern": "vireek.com", "custom_domain": true },
     { "pattern": "www.vireek.com", "custom_domain": true },
-    { "pattern": "billing.vireek.com", "custom_domain": true },
+    { "pattern": "app.vireek.com", "custom_domain": true },
     { "pattern": "platform.vireek.com", "custom_domain": true },
-    { "pattern": "security.vireek.com", "custom_domain": true }
-    // go.vireek.com: uncomment once the link list is filled (docs/GO_SUBDOMAIN.md).
-    // , { "pattern": "go.vireek.com", "custom_domain": true }
-    // investors.vireek.com: uncomment only after owner approval (docs/INVESTORS_SUBDOMAIN.md).
-    // , { "pattern": "investors.vireek.com", "custom_domain": true }
-    // pay.vireek.com: deploying this route creates its DNS record. Uncomment only when ready (docs/PAY_SUBDOMAIN.md).
-    // , { "pattern": "pay.vireek.com", "custom_domain": true }
-    // shop.vireek.com: uncomment only after the catalog is filled (docs/SHOP_SUBDOMAIN.md).
-    // , { "pattern": "shop.vireek.com", "custom_domain": true }
-    // api.vireek.com: same rule (docs/API_SUBDOMAIN.md).
-    // , { "pattern": "api.vireek.com", "custom_domain": true }
+    { "pattern": "security.vireek.com", "custom_domain": true },
+    { "pattern": "billing.vireek.com", "custom_domain": true },
+    { "pattern": "trust.vireek.com", "custom_domain": true },
+    { "pattern": "legal.vireek.com", "custom_domain": true },
+    { "pattern": "support.vireek.com", "custom_domain": true },
+    { "pattern": "auth.vireek.com", "custom_domain": true },
+    { "pattern": "accounts.vireek.com", "custom_domain": true },
+    { "pattern": "console.vireek.com", "custom_domain": true },
+    { "pattern": "developers.vireek.com", "custom_domain": true },
+    { "pattern": "docs.vireek.com", "custom_domain": true },
+    { "pattern": "integrations.vireek.com", "custom_domain": true },
+    { "pattern": "marketplace.vireek.com", "custom_domain": true },
+    { "pattern": "partners.vireek.com", "custom_domain": true },
+    { "pattern": "sandbox.vireek.com", "custom_domain": true },
+    { "pattern": "careers.vireek.com", "custom_domain": true },
+    { "pattern": "academy.vireek.com", "custom_domain": true },
+    { "pattern": "community.vireek.com", "custom_domain": true },
+    { "pattern": "pay.vireek.com", "custom_domain": true },
+    { "pattern": "api.vireek.com", "custom_domain": true },
+    { "pattern": "hooks.vireek.com", "custom_domain": true },
+    { "pattern": "files.vireek.com", "custom_domain": true },
+    { "pattern": "mcp.vireek.com", "custom_domain": true },
+    { "pattern": "go.vireek.com", "custom_domain": true },
+    { "pattern": "portal.vireek.com", "custom_domain": true }
   ]
 }
