@@ -8,7 +8,7 @@ import { safeLazy as lazy } from '@/lib/safeLazy';
 import { currentTrustMode } from '@/lib/trustHost';
 import { movedTo, trustUrl } from '@/lib/trustRoutes';
 
-const TrustHubPage = lazy(() => import('@/pages/TrustHubPage').then((m) => ({ default: m.TrustHubPage })));
+const PublicTrustCenterPage = lazy(() => import('@/pages/PublicTrustCenterPage').then((m) => ({ default: m.PublicTrustCenterPage })));
 const ComplianceStatusPage = lazy(() => import('@/pages/ComplianceStatusPage').then((m) => ({ default: m.ComplianceStatusPage })));
 const SecurityPortalPage = lazy(() => import('@/pages/SecurityPortalPage').then((m) => ({ default: m.SecurityPortalPage })));
 const SecurityPage = lazy(() => import('@/pages/SecurityPage').then((m) => ({ default: m.SecurityPage })));
