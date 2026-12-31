@@ -1,272 +1,239 @@
-/** Trust Hub — /dashboard/trust-hub. Live data only; access is enforced by RLS/RPC, not by these tabs. */
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/contexts/ToastContext';
-import { DashboardLayout } from '@/components/DashboardNav';
-import { Bar, Orb, useHubKeys, useT } from './trustHubKit';
-import { MergeDialog } from '@/components/duplicates/MergeDialog';
-import { fetchTrustPassports, formatRate } from '@/lib/trustPassport';
-import { fetchCustomersByTrust, trustTier } from '@/lib/customerTrustBank';
-import { canManageDuplicates, fetchDuplicatePairs, REASON_LABELS, type DuplicatePair } from '@/lib/duplicates';
-import { supabase } from '@/lib/supabase';
-import { fetchTechnicianChecks, fetchTechnicianSubjects, requestVerification, US_JURISDICTIONS } from '@/lib/verificationNetwork';
-import {
-  fetchReputationOverview, friendlyReputationError, issueReputationCredential,
-  revokeReputationCredential, rowStatus, setReputationConsent, type RepOverview,
-} from '@/lib/reputationCredentials/api';
-import { REPUTATION_SCOPES, SCOPE_LABEL, type ReputationScope } from '@/lib/reputationCredentials/core';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, FileText, Link as LinkIcon, Lock, Search } from 'lucide-react';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { CookieConsent } from '@/components/CookieConsent';
+import { TrustClaimsSection } from '@/components/compliance/TrustClaimsSection';
+import { ClaimsExpiryBanner } from '@/components/trust/ClaimsExpiryBanner';
+import { StatusBadge } from '@/components/trust/ClaimBadge';
+import { GatedPillar } from '@/components/trust/GatedClaim';
+import { DeepContent } from '@/components/marketing/DeepContent';
+import { TRUST_DEEP } from '@/lib/deepContent/securityDeep';
+import { useSEO } from '@/lib/seo';
+import { getClaim } from '@/lib/trust/claims';
+import { hubStatus } from '@/lib/trust/hubStatus';
+import { SUBPROCESSOR_CATEGORIES, SUBPROCESSORS_LAST_UPDATED } from '@/lib/subprocessors';
 
-const BOX = 'rounded-xl border border-border bg-bg-secondary p-4';
-const BTN = 'focus-ring min-h-11 rounded-lg border border-border px-3 text-sm font-semibold text-text-primary disabled:opacity-50';
-const CHIP = 'inline-block rounded-md px-2 py-0.5 text-xs font-medium';
-const MUTED = 'text-xs text-text-secondary';
-const day = (v: string | null) => (v ? new Date(v).toLocaleDateString() : '—');
+const SECTIONS = [['compliance', 'Compliance'], ['controls', 'Controls'], ['documents', 'Documents'], ['flow', 'Data flow'], ['subprocessors', 'Sub-processors']] as const;
 
-function useLoad<T>(load: () => Promise<T>) {
-  const [state, set] = useState<{ data?: T; error?: boolean; loading: boolean }>({ loading: true });
-  const seq = useRef(0);
-  const reload = useCallback(() => {
-    const id = ++seq.current;
-    set({ loading: true });
-    load().then(
-      (data) => id === seq.current && set({ data, loading: false }),
-      () => id === seq.current && set({ error: true, loading: false }),
-    );
-  }, [load]);
-  useEffect(() => { reload(); return () => { seq.current++; }; }, [reload]);
-  return { ...state, reload };
-}
+const COMPLIANCE = [
+  // claim-ok: row label only, status and wording come from the claims register
+  ['Uptime SLA', 'sla.uptime-commitment'], ['Penetration test', 'security.pentest'], ['SOC 2', 'cert.soc2'],
+  // claim-ok: row label only, status and wording come from the claims register
+  ['ISO 27001', 'cert.iso27001'], ['HIPAA', 'cert.hipaa'], ['PCI DSS', 'cert.pci'],
+  // claim-ok: row label only, register says not offered
+  ['End-to-end encryption', 'security.e2e-encryption'], ['Regional hosting', 'infra.multi-region'],
+] as const;
 
-function Load<T>({ q, children }: { q: ReturnType<typeof useLoad<T>>; children: (d: T) => ReactNode }) {
-  const { t } = useT();
-  if (q.loading) return <div role="status" aria-label="Loading" className="h-44 animate-pulse rounded-xl bg-bg-secondary" />;
-  if (q.error || q.data === undefined) {
-    return <div role="alert" className={BOX}><p className="mb-2 text-sm">{t('This section could not load.')}</p><button type="button" className={BTN} onClick={q.reload}>{t('Retry')}</button></div>;
-  }
-  return <>{children(q.data)}</>;
-}
+// Titles must match PILLAR_CLAIMS: GatedPillar shows this copy only while the claim is live.
+const PILLARS = [
+  ['Encryption in transit and at rest', 'All traffic between your browser, the Vireek dashboard, and our database runs over TLS. Data at rest is encrypted by our infrastructure provider.'],
+  ['Isolated by account, by design', 'Every account’s calls, leads, and jobs are protected with row-level security policies, so one business can never query or see another business’s data.'],
+  ['Role-based team access', 'Account owners control who on their team can view billing, manage the team, edit the business profile, or see all jobs.'],
+  ['Clear data-handling documentation', 'Our Privacy Policy and Terms of Service spell out what’s collected, why, and how long it’s kept.'],
+] as const;
 
-function Table({ head, rows, empty }: { head: string[]; rows: { key: string; cells: ReactNode[] }[]; empty: string }) {
-  const { t } = useT();
-  if (!rows.length) return <p className={`${BOX} text-sm text-text-secondary`}>{t(empty)}</p>;
+const DOCS: Record<string, string> = {
+  Security: 'Security overview:/security|Security Portal:/trust/security|System Status:/status|Vulnerability Disclosure:/vulnerability-disclosure|Incident Response & Data Breach:/incident-response|Responsible AI:/responsible-ai',
+  Privacy: 'Privacy Policy:/privacy|Cookie Policy:/cookies|Data Processing Agreement:/dpa|Sub-processor List:/subprocessors|AI Call Disclosure:/ai-disclosure|Call Recording & Consent:/call-recording-consent|Data Retention & Deletion:/data-retention',
+  Legal: 'Terms of Service:/terms|Master Services Agreement:/msa|Service Level Agreement:/sla|Acceptable Use:/acceptable-use-policy|Refund & Cancellation:/refund-policy|Billing Terms:/billing-terms|Limitation of Liability:/limitation-of-liability|Disclaimer:/disclaimer|Intellectual Property:/intellectual-property|Export Control:/export-control',
+};
+const ALL_DOCS = Object.entries(DOCS).flatMap(([group, list]) =>
+  list.split('|').map((item) => { const [name, href] = item.split(':'); return { group, name, href }; }));
+
+const FLOW = [
+  ['Caller', 'A customer calls your Vireek business number.'],
+  ['Voice', 'Vapi answers and converts speech in real time.'],
+  ['AI model', 'Gemini responds, with fallback providers. It receives the transcript, not raw audio.'],
+  ['Database', 'The call, lead and job are saved to your account in Supabase.'],
+  ['Dashboard', 'You and permitted team members see the call and lead.'],
+] as const;
+
+const SEAL = {
+  verified: 'border-4 border-double border-accent text-accent',
+  in_progress: 'border-2 border-accent text-accent',
+  planned: 'border-2 border-text-secondary text-text-primary',
+  not_held: 'border-2 border-dashed border-border text-text-secondary',
+} as const;
+
+const card = 'rounded-2xl border border-border bg-bg-secondary';
+const button = 'focus-ring inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-bg-secondary px-4 text-sm font-semibold text-text-primary';
+
+function Section({ id, title, lead, children }: { id: string; title: string; lead: string; children: ReactNode }) {
   return (
-    <div className={`${BOX} max-h-[28rem] overflow-auto`}>
-      <table className="w-full text-sm text-text-primary">
-        <thead><tr>{head.map((h) => <th key={h} scope="col" className={`${MUTED} px-3 py-2 text-start font-medium`}>{h && t(h)}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.key} className="border-t border-border">{r.cells.map((c, i) => <td key={i} className="px-3 py-3 align-top">{c}</td>)}</tr>)}</tbody>
-      </table>
-    </div>
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-36 pt-20">
+      <h2 id={`${id}-h`} className="font-display text-4xl text-text-primary sm:text-5xl">{title}</h2>
+      <p className="mb-8 mt-3 max-w-2xl text-lg text-text-secondary">{lead}</p>
+      {children}
+    </section>
   );
 }
 
-function More({ to, label }: { to: string; label: string }) {
-  const { t } = useT();
-  return <Link to={to} className={`${BTN} inline-flex items-center`}>{t(label)}</Link>;
-}
+export function PublicTrustCenterPage() {
+  useSEO({
+    title: 'Trust Center | Vireek',
+    description: 'How Vireek handles call and customer data: compliance status, documents and sub-processors.',
+    canonical: 'https://vireek.com/trust',
+  });
+  const [group, setGroup] = useState('All');
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
 
-function Business() {
-  const { t } = useT();
-  const q = useLoad(fetchReputationOverview);
-  return <Load q={q}>{(d) => <Table head={['Credential', 'Technician', 'Issuer', 'Expires']} empty="No licenses on file yet."
-    rows={d.licenses.map((l) => {
-      const left = l.expires_at ? Math.ceil((Date.parse(l.expires_at) - Date.now()) / 864e5) : null;
-      return { key: l.id, cells: [l.name ?? l.type, d.technicians.find((t) => t.id === l.technician_id)?.name ?? '—', l.issuer ?? '—',
-        <span className={`${CHIP} ${left !== null && left <= 45 ? 'bg-accent/10 text-accent' : 'bg-success-subtle text-success'}`}>
-          {left !== null && left < 0 ? t('Expired') : day(l.expires_at)}</span>] };
-    })} />}</Load>;
-}
+  useEffect(() => {
+    // Ctrl/⌘+K focuses the document search, unless another palette already handled the key.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+      e.preventDefault();
+      search.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-const loadPassports = () => fetchTrustPassports();
-function Passports() {
-  const { t } = useT();
-  const q = useLoad(loadPassports);
-  return <Load q={q}>{(d) => <Table head={['Technician', 'Jobs', 'First-time fix', 'Rating', 'Certifications']} empty="No technicians yet."
-    rows={d.map((p) => ({ key: p.technician_id, cells: [p.technician_name, p.jobs_completed, formatRate(p.first_time_fix_rate),
-      p.customer_rating_avg === null ? '—' : `${p.customer_rating_avg} (${p.customer_rating_count})`, p.certifications.join(', ') || '—'] }))} />}</Load>;
-}
+  const docs = ALL_DOCS.filter((d) => (group === 'All' || d.group === group) && d.name.toLowerCase().includes(query.trim().toLowerCase()));
 
-const loadCustomers = () => fetchCustomersByTrust(500);
-function Customers() {
-  const { t } = useT();
-  const q = useLoad(loadCustomers);
-  const [text, setText] = useState('');
-  const [band, setBand] = useState('All');
-  return <Load q={q}>{(d) => {
-    const bands = ['High trust', 'Stable', ...new Set(d.map((c) => trustTier(c.trust_score).label))].filter((v, i, a) => a.indexOf(v) === i);
-    const list = d.filter((c) => (band === 'All' || trustTier(c.trust_score).label === band) && c.name.toLowerCase().includes(text.toLowerCase()));
-    return <div className="space-y-3">
-      <Bar parts={bands.map((b) => ({ label: t(b), value: d.filter((c) => trustTier(c.trust_score).label === b).length }))} />
-      <p className={MUTED}>{bands.map((b) => `${t(b)}: ${d.filter((c) => trustTier(c.trust_score).label === b).length}`).join(' · ')} (≤ 500). {t('Never use this to refuse emergency service.')}</p>
-      <div className="flex flex-wrap gap-2">
-        <input type="search" data-hub-search aria-label={t('Search customers')} placeholder={t('Search customers')} value={text} onChange={(e) => setText(e.target.value)} className="focus-ring min-h-11 rounded-lg border border-border bg-bg-secondary px-3 text-sm" />
-        {['All', ...bands].map((b) => <button key={b} type="button" aria-pressed={band === b} className={`${BTN} ${band === b ? 'bg-accent/10' : ''}`} onClick={() => setBand(b)}>{t(b)}</button>)}
-      </div>
-      <Table head={['Customer', 'Score', 'Standing']} empty="No matching customers." rows={list.map((c) => {
-        const tier = trustTier(c.trust_score);
-        return { key: c.id, cells: [c.name, c.trust_score, <span className={`${CHIP} ${tier.className}`}>{t(tier.label)}</span>] };
-      })} />
-      <More to="/dashboard/trust-bank" label="Open Trust Bank (history and events)" />
-    </div>;
-  }}</Load>;
-}
-
-const loadPairs = () => fetchDuplicatePairs('customers', 20);
-function Merges() {
-  const { t } = useT();
-  const q = useLoad(loadPairs);
-  const [target, setTarget] = useState<DuplicatePair | null>(null);
-  return <Load q={q}>{(d) => <div className="space-y-3">
-    <p className={MUTED}>{d.total} · {t('A person reviews every merge.')}</p>
-    <Table head={['Records', 'Evidence', 'Confidence', '']} empty="No duplicates found." rows={d.pairs.map((p) => ({ key: p.key,
-      cells: [`${p.a.name} + ${p.b.name}`, p.reasons.map((r) => t(REASON_LABELS[r])).join(', '), t(p.confidence),
-        <button type="button" className={BTN} onClick={() => setTarget(p)}>{t('Review')}</button>] }))} />
-    <MergeDialog pair={target} onClose={() => setTarget(null)} onMerged={() => { setTarget(null); q.reload(); }} />
-    <More to="/dashboard/duplicates" label="Review and merge" />
-  </div>}</Load>;
-}
-
-function Checks({ id }: { id: string }) {
-  const { t } = useT();
-  const load = useCallback(() => fetchTechnicianChecks(id), [id]);
-  const q = useLoad(load);
-  return <Load q={q}>{(d) => <Table head={['Check', 'Status', 'Checked', 'Expires']} empty="No verification checks yet."
-    rows={d.map((c) => ({ key: c.id, cells: [t(c.kind), <>{t(c.status.replace(/_/g, ' '))}<div className={MUTED}>{c.reason}</div></>, day(c.checked_at), day(c.expires_on)] }))} />}</Load>;
-}
-
-function RequestChecks({ id, onDone }: { id: string; onDone: () => void }) {
-  const { t } = useT();
-  const { toast } = useToast();
-  const load = useCallback(() => fetchTechnicianSubjects(id), [id]);
-  const q = useLoad(load);
-  const [state, setState] = useState('');
-  const [busy, setBusy] = useState(false);
-  const ask = async (input: Parameters<typeof requestVerification>[0]) => {
-    setBusy(true);
-    try {
-      const r = await requestVerification(input);
-      toast(r.processing ? t('Verification is already running') : t('Verification requested.'), 'success');
-      onDone();
-    } catch (e) {
-      toast(e instanceof Error ? e.message : t('Request failed.'), 'error');
-    } finally { setBusy(false); }
-  };
-  return <Load q={q}>{(d) => <div className={`${BOX} flex flex-wrap gap-2`}>
-    <select aria-label={t('Issuing state')} value={state} onChange={(e) => setState(e.target.value)} className="focus-ring rounded-lg border border-border bg-bg-secondary px-2 text-sm">
-      <option value="">{t('Issuing state')}</option>{US_JURISDICTIONS.map((x) => <option key={x}>{x}</option>)}
-    </select>
-    {d.credentials.map((c) => <button key={c.id} type="button" disabled={busy} className={BTN} onClick={() => void ask({ technicianId: id, kind: 'license', credentialId: c.id, jurisdiction: state || undefined })}>{t('Verify')}: {c.credential_name ?? c.credential_type}</button>)}
-    {d.policies.map((p) => <button key={p.id} type="button" disabled={busy} className={BTN} onClick={() => void ask({ technicianId: id, kind: 'insurance', policyId: p.id })}>{t('Verify')}: {p.carrier}</button>)}
-    {!d.credentials.length && !d.policies.length && <p className={MUTED}>{t('No license or policy to verify.')}</p>}
-  </div>}</Load>;
-}
-
-const LOG_LABEL: Record<string, string> = { consent_granted: 'Consent granted', consent_revoked: 'Consent revoked', link_created: 'Link created', link_revoked: 'Link revoked' };
-async function loadLog() {
-  const { data, error } = await supabase.from('trust_access_log').select('id, action, subject_type, created_at').order('created_at', { ascending: false }).limit(50);
-  if (error) throw error;
-  return data as { id: string; action: string; subject_type: string; created_at: string }[];
-}
-function AccessLog() {
-  const { t } = useT();
-  const q = useLoad(loadLog);
-  return <Load q={q}>{(d) => <Table head={['Event', 'Subject', 'Time']} empty="No events yet." rows={d.map((r) => ({ key: r.id,
-    cells: [t(LOG_LABEL[r.action] ?? r.action), t(r.subject_type), new Date(r.created_at).toLocaleString()] }))} />}</Load>;
-}
-
-function Verification() {
-  const { t } = useT();
-  const q = useLoad(fetchReputationOverview);
-  const [picked, setPicked] = useState('');
-  const [version, setVersion] = useState(0);
-  return <Load q={q}>{(d) => {
-    const id = picked || d.self_technician_id || d.technicians[0]?.id;
-    if (!id) return <p className={BOX}>{t('No technicians to verify yet.')}</p>;
-    return <div className="space-y-3">
-      <select aria-label={t('Technician')} value={id} onChange={(e) => setPicked(e.target.value)} className="focus-ring min-h-11 rounded-lg border border-border bg-bg-secondary px-3 text-sm">
-        {d.technicians.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-      </select>
-      <Checks key={`${id}-${version}`} id={id} />
-      <RequestChecks key={id} id={id} onDone={() => setVersion((v) => v + 1)} />
-      <More to="/dashboard/verification-network" label="Background checks and manual review" />
-    </div>;
-  }}</Load>;
-}
-
-function Sharing({ d, reload }: { d: RepOverview; reload: () => void }) {
-  const { t } = useT();
-  const { toast } = useToast();
-  const subject = d.is_manager ? null : d.self_technician_id;
-  const granted = d.consents.find((c) => c.technician_id === subject)?.scopes ?? [];
-  const [scopes, setScopes] = useState<ReputationScope[]>(granted);
-  const [days, setDays] = useState(7);
-  const [link, setLink] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [revoking, setRevoking] = useState('');
-  const run = async (fn: () => Promise<unknown>, ok: string) => {
-    setBusy(true);
-    try { await fn(); toast(ok, 'success'); setRevoking(''); reload(); }
-    catch (e) { toast(friendlyReputationError(e), 'error'); }
-    finally { setBusy(false); }
-  };
-  if (!d.is_manager && !subject) return <p className={BOX}>{t('Your account is not linked to a technician.')}</p>;
-  return <div className="space-y-3">
-    <fieldset className={BOX} disabled={busy}>
-      <legend className="text-sm font-semibold">{t('Fields to share')}</legend>
-      {REPUTATION_SCOPES.map((s) => <label key={s} className="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" checked={scopes.includes(s)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s] : scopes.filter((x) => x !== s))} />{t(SCOPE_LABEL[s])}
-      </label>)}
-      <p className={`${MUTED} mb-2`}>{t('Saving fewer fields can revoke links already issued.')}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={BTN} onClick={() => void run(() => setReputationConsent(subject, scopes), t('Consent saved.'))}>{t('Save consent')}</button>
-        <select aria-label="Link expiry" value={days} onChange={(e) => setDays(Number(e.target.value))} className="focus-ring rounded-lg border border-border bg-bg-secondary px-2 text-sm"><option value={7}>{t('7 days')}</option><option value={30}>{t('30 days')}</option></select>
-        <button type="button" className={BTN} disabled={!granted.length} onClick={() => void run(async () => setLink((await issueReputationCredential({ technicianId: subject, scopes: granted, validDays: days })).link), t('Link created.'))}>{t('Create link')}</button>
-      </div>
-      {link && <p dir="ltr" className="mt-2 break-all font-mono text-xs">{link}</p>}
-    </fieldset>
-    <Table head={['Shared with link', 'Expires', 'Status', '']} empty="No links issued yet." rows={d.credentials.map((c) => ({ key: c.id, cells: [c.subject_name, day(c.expires_at), t(rowStatus(c)),
-      rowStatus(c) === 'valid' && <button type="button" disabled={busy} className={BTN} onClick={() => revoking === c.id ? void run(() => revokeReputationCredential(c.id, ''), t('Link revoked.')) : setRevoking(c.id)}>{revoking === c.id ? t('Confirm revoke') : t('Revoke')}</button>] }))} />
-  </div>;
-}
-
-function Consent() {
-  const q = useLoad(fetchReputationOverview);
-  const [version, setVersion] = useState(0);
-  const reload = () => { q.reload(); setVersion((v) => v + 1); };
-  return <div className="space-y-3"><Load q={q}>{(d) => <Sharing d={d} reload={reload} />}</Load><AccessLog key={version} /></div>;
-}
-
-const TABS = [
-  { id: 'business', label: 'Licenses', title: 'Every check names its source and date', View: Business, manager: false },
-  { id: 'passport', label: 'Technician passport', title: 'Numbers come from real job outcomes', View: Passports, manager: true },
-  { id: 'customers', label: 'Customer trust', title: 'What customers have earned', View: Customers, manager: true },
-  { id: 'merges', label: 'Identity merges', title: 'Possible duplicates to review', View: Merges, manager: true },
-  { id: 'network', label: 'Verification', title: 'Ask the source, not the person', View: Verification, manager: false },
-  { id: 'consent', label: 'Consent & sharing', title: 'Who can see what', View: Consent, manager: false },
-];
-
-export function TrustHubPage() {
-  const { isOwner, permissions } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const manager = canManageDuplicates(isOwner, permissions);
-  const tabs = TABS.filter((t) => manager || !t.manager);
-  const active = tabs.find((x) => x.id === params.get('tab')) ?? tabs[0];
-  const { t, fa } = useT();
-  const ids = tabs.map((x) => x.id).join();
-  const list = useMemo(() => ids.split(','), [ids]);
-  const go = useCallback((id: string) => setParams({ tab: id }), [setParams]);
-  useHubKeys(list, go);
   return (
-    <DashboardLayout activeLabel="Trust Hub">
-      <div dir={fa ? 'rtl' : 'ltr'} lang={fa ? 'fa' : 'en'}>
-        <nav aria-label="Trust sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-border">
-          {tabs.map((x) => <button key={x.id} type="button" aria-current={x === active ? 'page' : undefined} onClick={() => go(x.id)}
-            className={`focus-ring min-h-11 whitespace-nowrap border-b-2 px-4 text-sm ${x === active ? 'border-accent font-semibold text-accent' : 'border-transparent text-text-secondary'}`}>{t(x.label)}</button>)}
+    <>
+      <Header />
+      <main className="min-h-screen bg-bg-primary pt-20 sm:pt-24">
+        <ClaimsExpiryBanner />
+        <div className="bg-accent-fill text-on-accent">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-6 sm:py-24 lg:grid-cols-[2fr_1fr]">
+            <div>
+              <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl">Welcome to the Vireek Trust Center</h1>
+              <p className="mt-7 max-w-2xl text-lg sm:text-xl">Vireek answers calls for home service businesses, so your customers’ words pass through our hands. This is how we handle them, what we can prove, and what we can’t yet.</p>
+              <Link to="/privacy" className="focus-ring mt-8 inline-flex items-center gap-2 font-semibold underline underline-offset-4"><LinkIcon aria-hidden className="icon-sm" />Privacy Policy</Link>
+            </div>
+            <svg aria-hidden viewBox="0 0 300 300" className="hidden w-full max-w-xs justify-self-end text-on-accent lg:block" fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M72 74l160-5 4 164-167 4zM125 142c-8-38 56-44 52-4-1 13-9 19-17 23l14 46-48 2 15-47c-9-4-15-11-16-20z" />
+              <path d="M232 72c30 2 14 44 38 36M150 70c-4-18 70-8 82-18M158 46c14-10 52-4 60-10M68 236c-30-4-16-46-40-36M150 236c6 18-68 8-82 18M142 260c-14 10-50 4-60 10" />
+            </svg>
+          </div>
+        </div>
+
+        <nav aria-label="Trust Center sections" className="sticky top-16 z-20 border-b border-border bg-bg-primary sm:top-20">
+          <ul className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-5 sm:px-6">
+            {SECTIONS.map(([id, label]) => <li key={id} className="shrink-0"><a href={`#${id}`} className="focus-ring inline-block py-3 text-sm font-semibold text-text-secondary hover:text-text-primary">{label}</a></li>)}
+          </ul>
         </nav>
-        <header className="mb-4 flex items-center gap-3"><Orb /><h1 className="text-3xl font-semibold text-text-primary">{t(active.title)}</h1></header>
-        <active.View key={active.id} />
-        <p className={`${MUTED} mt-6`}>{t('Keys: G then 1–6, / to search')}</p>
-      </div>
-    </DashboardLayout>
+
+        <div className="mx-auto max-w-6xl px-5 pb-24 sm:px-6">
+          <div className={`${card} mt-10 flex flex-wrap items-center justify-between gap-4 border-t-4 border-t-text-primary p-7`}>
+            <div>
+              <h2 className="text-2xl font-bold text-text-primary">Start your security review</h2>
+              {/* claim-ok: names the portal contents, asserts no completed test */}
+              <p className="text-text-secondary">Pentest summaries and sub-processor change notices.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/trust/security" className={button}><Bell aria-hidden className="icon-sm" />Get updates</Link>
+              <Link to="/trust/security" className={button}><Lock aria-hidden className="icon-sm" />Open security portal</Link>
+            </div>
+          </div>
+
+          <div className={`${card} mt-5 p-7`}>
+            <h2 className="text-2xl font-bold text-text-primary">At a glance</h2>
+            <p className="text-text-secondary">A dashed ring means we do not hold or offer it.</p>
+            <ul className="mt-6 grid grid-cols-2 gap-6 text-center sm:grid-cols-4">
+              {COMPLIANCE.map(([label, id]) => (
+                <li key={id}>
+                  <div aria-hidden className={`mx-auto grid h-20 w-20 place-content-center rounded-full text-lg font-bold ${SEAL[hubStatus(id)]}`}>{label.slice(0, 3).toUpperCase()}</div>
+                  <p className="mt-2 text-sm font-semibold text-text-primary">{label}</p>
+                  <StatusBadge status={hubStatus(id)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <Section id="compliance" title="Compliance status" lead="We list what we don’t hold as plainly as what we do.">
+            <ul className={`${card} divide-y divide-border`}>
+              {COMPLIANCE.map(([label, id]) => (
+                <li key={id} className="grid gap-2 p-5 md:grid-cols-[14rem_10rem_1fr] md:items-start">
+                  <h3 className="text-lg font-bold text-text-primary">{label}</h3>
+                  <div><StatusBadge status={hubStatus(id)} /></div>
+                  <p className="text-text-secondary">{getClaim(id).statement}</p>
+                </li>
+              ))}
+            </ul>
+            <Link to="/trust/compliance" className="focus-ring mt-4 inline-block font-semibold text-accent hover:underline">View detailed compliance status</Link>
+          </Section>
+
+          <Section id="controls" title="Security controls" lead="Each control shows its full wording only once supporting evidence is on file.">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {PILLARS.map(([title, body]) => <div key={title} className={`${card} p-7`}><GatedPillar title={title} body={body} /></div>)}
+            </div>
+          </Section>
+          <TrustClaimsSection />
+
+          <Section id="documents" title="Documents" lead="Policies and legal terms.">
+            <div className="mb-5 flex flex-wrap gap-2">
+              {['All', ...Object.keys(DOCS)].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)} className={`${button} ${group === g ? '!border-accent !text-accent' : ''}`}>{g}</button>)}
+              <label className={`${button} w-full sm:ml-auto sm:w-72`}>
+                <Search aria-hidden className="icon-sm" />
+                <input ref={search} type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search documents" placeholder="Search documents" className="w-full bg-transparent font-normal outline-none" />
+              </label>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {docs.map((d) => (
+                <li key={d.href}>
+                  <Link to={d.href} className={`${card} focus-ring flex h-full items-center gap-4 p-4 hover:border-accent`}>
+                    <FileText aria-hidden className="icon-lg shrink-0 text-accent" />
+                    <span><span className="block text-xs text-text-secondary">{d.group}</span><span className="font-bold text-text-primary">{d.name}</span></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {docs.length === 0 && <p role="status" className="text-text-secondary">No document matches. Try a shorter word or choose All.</p>}
+          </Section>
+
+          <Section id="flow" title="Where a call goes" lead="From the first ring to your dashboard.">
+            <ol className="grid gap-6 lg:grid-cols-5">
+              {FLOW.map(([title, text], i) => (
+                <li key={title} className="border-t-4 border-accent pt-4">
+                  <span aria-hidden className="font-display text-4xl text-accent">{i + 1}</span>
+                  <h3 className="mt-2 text-lg font-bold text-text-primary">{title}</h3>
+                  <p className="mt-1 text-sm text-text-secondary">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </Section>
+
+          <Section id="subprocessors" title="Sub-processors" lead={`Last updated ${SUBPROCESSORS_LAST_UPDATED}.`}>
+            {SUBPROCESSOR_CATEGORIES.map((c) => (
+              <details key={c.title} open={c.required} className={`${card} mb-3 p-5`}>
+                <summary className="focus-ring cursor-pointer text-lg font-bold text-text-primary">{c.title}{c.required ? '' : ' (optional)'}</summary>
+                <ul className="mt-3 divide-y divide-border">
+                  {c.processors.map((p) => (
+                    <li key={p.name} className="grid gap-1 py-3 md:grid-cols-[1fr_2fr_10rem]">
+                      <span className="font-semibold text-text-primary">{p.name}</span>
+                      <span className="text-text-secondary">{p.purpose}</span>
+                      <span className="text-text-secondary">{p.location.includes('[VERIFY]') ? 'Being confirmed' : p.location}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </Section>
+
+          <Section id="faq" title="Common questions" lead="Short, direct answers.">
+            {/* claim-ok: questions only, every answer is the claims register statement */}
+            {[['Do you have a SOC 2 report?', 'cert.soc2'], ['Do you sign a HIPAA agreement?', 'cert.hipaa'], ['Is data end-to-end encrypted?', 'security.e2e-encryption'], ['Can my data stay in the EU or Canada?', 'infra.multi-region']].map(([q, id]) => (
+              <details key={id} className="border-b border-border py-5">
+                <summary className="focus-ring cursor-pointer text-xl font-semibold text-text-primary">{q}</summary>
+                <p className="mt-2 text-text-secondary">{getClaim(id).statement}</p>
+              </details>
+            ))}
+          </Section>
+
+          <div className={`${card} mt-20 p-8`}>
+            <h2 className="font-display text-3xl text-text-primary">Found a security issue?</h2>
+            <Link to="/vulnerability-disclosure" className="focus-ring mt-3 inline-block font-semibold text-accent underline">Read how to report it</Link>
+          </div>
+        </div>
+        <DeepContent data={TRUST_DEEP} idPrefix="trust" />
+      </main>
+      <Footer />
+      <CookieConsent />
+    </>
   );
 }
