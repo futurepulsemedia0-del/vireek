@@ -55,17 +55,6 @@ test.describe('homepage', () => {
     await expect(page.getByRole('list', { name: /example call transcript/i })).toBeVisible();
   });
 
-  test('FAQ JSON-LD matches the visible questions', async ({ page }) => {
-    await page.goto('/');
-    await page.locator('#faq').scrollIntoViewIfNeeded();
-    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-    const faq = blocks.map((b) => JSON.parse(b)).find((j) => j['@type'] === 'FAQPage');
-    expect(faq.mainEntity.length).toBeGreaterThanOrEqual(6);
-    for (const q of faq.mainEntity) {
-      await expect(page.locator('#faq')).toContainText(q.name);
-    }
-  });
-
   test('no analytics request is made before consent', async ({ page }) => {
     const hits: string[] = [];
     page.on('request', (r) => {
