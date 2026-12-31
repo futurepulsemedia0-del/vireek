@@ -8,7 +8,7 @@ import { safeLazy as lazy } from '@/lib/safeLazy';
 import { currentTrustMode } from '@/lib/trustHost';
 import { movedTo, trustUrl } from '@/lib/trustRoutes';
 
-const TrustCenterPage = lazy(() => import('@/pages/TrustCenterPage').then((m) => ({ default: m.TrustCenterPage })));
+const TrustHubPage = lazy(() => import('@/pages/TrustHubPage').then((m) => ({ default: m.TrustHubPage })));
 const ComplianceStatusPage = lazy(() => import('@/pages/ComplianceStatusPage').then((m) => ({ default: m.ComplianceStatusPage })));
 const SecurityPortalPage = lazy(() => import('@/pages/SecurityPortalPage').then((m) => ({ default: m.SecurityPortalPage })));
 const SecurityPage = lazy(() => import('@/pages/SecurityPage').then((m) => ({ default: m.SecurityPage })));
@@ -33,7 +33,7 @@ function TrustRoutes() {
   return (
     <Suspense fallback={loading}>
       <Routes>
-        <Route path="/" element={<TrustCenterPage />} />
+        <Route path="/" element={<TrustHubPage />} />
         <Route path="/compliance" element={<ComplianceStatusPage />} />
         <Route path="/portal" element={<SecurityPortalPage />} />
         <Route path="/security" element={<SecurityPage />} />
