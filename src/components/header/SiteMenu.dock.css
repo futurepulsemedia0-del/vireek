@@ -1,0 +1,28 @@
+/* Loaded after SiteMenu.css: one scrolling body with a pinned action bar. */
+.vm { display: flex; flex-direction: column; overflow: hidden; font-family: var(--font-sans); }
+html:not(.dark) .vm { --vm-bg: #faf9f5; --vm-ink: #141413; --vm-soft: #3d3d3a; --vm-mute: #6b6a63; --vm-line: #dedbd0; --vm-chip: #f0eee6; }
+.vm :focus-visible { outline-color: #2997ff; }
+.vm-top { position: static; flex: none; height: 72px; }
+.vm-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.vm-also { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.vm-also a, .vm-dock a { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border-radius: 10px; background: var(--vm-chip); }
+.vm-dock { flex: none; display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--vm-line); }
+.vm-dock a { flex: 1; font-weight: 700; }
+.vm-dock a.vm-main { flex: 1.6; background: var(--vm-ink); color: var(--vm-bg); }
+
+@media (min-width: 1024px) {
+  .vm { display: flex; }
+  .vm-top { position: static; justify-content: space-between; padding: 0 40px; pointer-events: auto; }
+  .vm-logo { display: block; }
+  .vm-body { display: grid; grid-template-columns: 300px minmax(0, 460px); grid-template-rows: auto 1fr; justify-content: center; align-content: start; column-gap: 12%; padding: 0 40px; }
+  .vm-stories { grid-column: 1; grid-row: 1 / span 2; align-self: start; position: sticky; top: 0; height: calc(100dvh - 149px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 8px 0 24px; scrollbar-width: none; }
+  .vm-stories li { width: 100%; margin-bottom: 32px; }
+  .vm-art { aspect-ratio: 16 / 10; }
+  .vm-nav, .vm-more { grid-column: 2; overflow: visible; padding-inline: 0; }
+  .vm-nav { grid-row: 1; padding-top: 8px; }
+  .vm-more { grid-row: 2; }
+  .vm-row--big { font-size: 1.75rem; min-height: 54px; }
+  .vm-dock { justify-content: flex-end; padding-inline: 40px; }
+  .vm-dock a, .vm-dock a.vm-main { flex: none; min-height: 44px; padding: 0 28px; }
+  .vm-dock a.vm-main { order: 2; }
+}
