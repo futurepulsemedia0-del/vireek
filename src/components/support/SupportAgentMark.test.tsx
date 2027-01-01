@@ -28,7 +28,13 @@ describe('SupportAgentMark', () => {
     rerender(<SupportAgentMark state="healing" />);
     expect(container.querySelectorAll('circle')).toHaveLength(3);
   });
-
+  it('cuts the spark out of the bubble at rest and drops it while working', () => {
+    const { container, rerender } = render(<SupportAgentMark />);
+    const subpaths = () => container.querySelector('path[fill-rule="evenodd"]')?.getAttribute('d')?.match(/M/g);
+    expect(subpaths()).toHaveLength(2);
+    rerender(<SupportAgentMark state="thinking" />);
+    expect(subpaths()).toHaveLength(1);
+  });
   it('renders both avatar sizes', () => {
     const { container } = render(<><SupportAvatar /><SupportAvatar size="md" /></>);
     expect(container.querySelector('.vk-agent-avatar-sm')).not.toBeNull();
