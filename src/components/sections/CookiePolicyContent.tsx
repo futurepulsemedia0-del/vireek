@@ -95,51 +95,6 @@ export function CookiePolicyContent() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="vk-reading">
           <div className="min-w-0">
-          </aside>
-
-          {/* Main content */}
-          <div className="max-w-3xl">
-            {/* Mobile collapsible TOC */}
-            <div className="mb-8 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileTocOpen((v) => !v)}
-                className="focus-ring flex w-full items-center justify-between rounded-xl border border-border bg-bg-secondary px-4 py-3 text-sm font-medium text-text-primary"
-              >
-                Jump to section
-                <ChevronDown
-                  size={18}
-                  className={`text-text-secondary transition-transform ${mobileTocOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {mobileTocOpen && (
-                <nav className="mt-2 flex flex-col gap-1 rounded-xl border border-border bg-bg-secondary p-3">
-                  {SECTIONS.map((s) => (
-                    <a
-                      key={s.id}
-                      href={`#${s.id}`}
-                      onClick={() => setMobileTocOpen(false)}
-                      className={`rounded-lg px-3 py-2 text-sm transition-colors ${
-                        activeId === s.id
-                          ? 'bg-accent/10 font-medium text-accent'
-                          : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-                      }`}
-                    >
-                      <span className="mr-1.5 text-text-muted">{s.number}.</span>
-                      {s.title}
-                    </a>
-                  ))}
-                </nav>
-              )}
-              <button
-                type="button"
-                onClick={openPrivacyCenter}
-                className="focus-ring mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
-              >
-                <SlidersHorizontal size={15} />
-                Manage cookie preferences
-              </button>
-            </div>
 
             {/* Page header */}
             <motion.div
