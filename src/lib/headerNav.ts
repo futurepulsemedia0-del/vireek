@@ -30,7 +30,7 @@ export interface MegaFeatured {
 }
 
 export interface MegaPanel {
-  /** 1–3 groups. */
+  /** 1–4 groups. */
   groups: MegaGroup[];
   featured?: MegaFeatured;
   overview: { label: string; href: string };
@@ -108,6 +108,7 @@ export const NAV_ITEMS: NavItem[] = [
           links: [
             link('demo-screen', 'cta', 'Get Demo', '/demo', 'A guided walkthrough for your business.'),
             link('calculator', 'accent', 'Revenue Calculator', '/calculator', 'What missed calls cost you each month.'),
+            link('scales', 'info', 'AI vs Human Receptionist', '/ai-receptionist-vs-human-receptionist', 'Compare the two ways to answer calls.'),
             link('star-badge', 'warning', 'Customer Stories', '/customers', 'How other contractors use Sarah.'),
           ],
         },
@@ -128,7 +129,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.platform',
     icon: Layers,
     glyph: 'layers',
-    activePrefixes: ['/integrations', '/marketplace', '/docs', '/sdks', '/sandbox', '/developers', '/security', '/trust', '/enterprise', '/onboarding-guide'],
+    activePrefixes: ['/integrations', '/marketplace', '/docs', '/sdks', '/sandbox', '/developers', '/security', '/trust', '/enterprise', '/onboarding-guide', '/download', '/responsible-ai'],
     panel: {
       overview: { label: 'See how it works', href: '/platform' },
       groups: [
@@ -139,6 +140,7 @@ export const NAV_ITEMS: NavItem[] = [
             link('plug', 'cta', 'Integrations', '/integrations', 'Connect the tools you already use.'),
             link('storefront', 'warning', 'Marketplace', '/marketplace', 'Extend Vireek with add-ons.'),
             link('rocket', 'accent', 'Onboarding Guide', '/onboarding-guide', 'Get set up step by step.'),
+            link('demo-screen', 'info', 'Download Apps', '/download', 'Vireek for phone and computer.'),
           ],
         },
         {
@@ -147,6 +149,9 @@ export const NAV_ITEMS: NavItem[] = [
             link('terminal', 'cta', 'Developers', '/developers', 'API, SDK, quickstarts, status and changes.'),
             link('book-open', 'info', 'Developer Docs', '/docs', 'Endpoints and scopes for calls and leads.'),
             link('braces', 'cta', 'API Reference', '/developers/api-reference', 'OpenAPI spec, Postman collection, live playground.'),
+            link('rocket', 'accent', 'Quickstarts', '/developers/quickstarts', 'Make your first API call.'),
+            link('plug', 'info', 'Webhooks', '/developers/webhooks', 'Events, payloads, signatures and retries.'),
+            link('terminal', 'cta', 'CLI', '/developers/cli', 'Export data and test webhooks.'),
             link('terminal', 'success', 'SDKs (Node.js & Python)', '/sdks', 'Official client libraries for Node.js and Python.'),
             link('flask', 'warning', 'Sandbox', '/sandbox', 'Test integrations with synthetic webhook payloads.'),
             link('clock-back', 'accent', 'Developer Changelog', '/developers/changelog', 'Release notes for the API, SDKs and webhooks.'),
@@ -158,6 +163,8 @@ export const NAV_ITEMS: NavItem[] = [
             link('shield-check', 'success', 'Security', '/security', 'Encryption, account isolation and role-based access.'),
             link('lock', 'info', 'Trust Center', '/trust', 'Data handling, sub-processors and compliance docs.'),
             link('building', 'cta', 'Enterprise', '/enterprise', 'Custom seats, locations, SLA and dedicated onboarding.'),
+            link('shield-check', 'info', 'Responsible AI', '/responsible-ai', 'Our policy for using AI responsibly.'),
+            link('lock', 'success', 'Security Whitepaper', '/security/whitepaper', 'How we protect your data.'),
           ],
         },
       ],
@@ -241,7 +248,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'footer.resources',
     icon: BookOpen,
     glyph: 'book-open',
-    activePrefixes: ['/blog', '/faq', '/customers', '/case-studies', '/academy', '/podcast', '/glossary', '/webinars', '/help', '/community', '/changelog', '/report', '/roi', '/testimonials', '/status'],
+    activePrefixes: ['/blog', '/faq', '/customers', '/case-studies', '/academy', '/podcast', '/glossary', '/webinars', '/help', '/community', '/changelog', '/report', '/roi', '/testimonials', '/status', '/cost-index', '/insights', '/roadmap', '/about', '/careers', '/news', '/press', '/partners', '/contact'],
     panel: {
       overview: { label: 'Browse all resources', href: '/resources' },
       groups: [
@@ -253,6 +260,8 @@ export const NAV_ITEMS: NavItem[] = [
             link('grad-cap', 'info', 'Academy', '/academy', 'Self-paced lessons with a completion certificate.'),
             link('glossary', 'success', 'Glossary', '/glossary', 'AI voice and trade terms in plain language.'),
             link('video', 'warning', 'Webinars & Events', '/webinars', 'A 30-minute walkthrough with live Q&A.'),
+            link('tag', 'accent', 'Cost Index', '/cost-index', 'Home service repair and install prices.'),
+            link('trend-up', 'info', 'Insights', '/insights', 'Home-service industry indexes.'),
           ],
         },
         {
@@ -261,7 +270,7 @@ export const NAV_ITEMS: NavItem[] = [
             link('star-badge', 'warning', 'Customer Stories', '/customers', 'How other contractors use Sarah.'),
             link('case-study', 'info', 'Case Studies', '/case-studies', 'Missed calls recovered and revenue saved.'),
             link('trend-up', 'success', 'Customer ROI', '/roi', 'Verified revenue recovered by real customers.'),
-            link('quote', 'cta', 'Testimonials', '/testimonials', 'Quotes from early-access contractors.'),
+            link('quote', 'cta', 'Testimonials', '/testimonials', 'Illustrative examples of calls and bookings.'),
           ],
         },
         {
@@ -271,7 +280,19 @@ export const NAV_ITEMS: NavItem[] = [
             link('faq-bubble', 'cta', 'FAQ', '/faq', 'The essentials about Vireek, answered.'),
             link('people', 'accent', 'Community', '/community', 'Talk with other home-service owners.'),
             link('release-tag', 'accent', 'Changelog', '/changelog', 'New features, improvements and security updates.'),
+            link('workflow', 'info', 'Roadmap', '/roadmap', 'What we are working on.'),
             link('status-pulse', 'success', 'Status', '/status', 'Service health for calls, dashboard and alerts.'),
+          ],
+        },
+        {
+          title: 'Company',
+          links: [
+            link('building', 'info', 'About', '/about', 'Who we are.'),
+            link('people', 'accent', 'Careers', '/careers', 'Join the team.'),
+            link('newspaper', 'cta', 'News', '/news', 'Launches and announcements.'),
+            link('quote', 'info', 'Press', '/press', 'Brand assets and press information.'),
+            link('swap', 'success', 'Partners', '/partners', 'Affiliate, reseller and referral programs.'),
+            link('headset', 'cta', 'Contact', '/contact', 'Talk to us.'),
           ],
         },
       ],
