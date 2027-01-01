@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, LayoutDashboard, LogIn, Phone } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, LayoutDashboard, LogIn, Phone, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDirection } from '@/hooks/useDirection';
@@ -13,8 +13,6 @@ import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
 import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { HeaderAccount } from '@/components/header/HeaderAccount';
 import { HeaderTryMenu } from '@/components/header/HeaderTryMenu';
-import { Tooltip } from '@/components/ui/Tooltip';
-import { ThemeWaveToggle } from '@/components/ThemeWaveToggle';
 import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -30,9 +28,15 @@ const readCompact = (): boolean => typeof window !== 'undefined' && window.scrol
 
 /* The full desktop header (logo, mega menu, actions) needs room. Below this width it is never tried. */
 const DESKTOP_QUERY = '(min-width: 1024px)';
-const ROW_GAP = 16; // gap-4 between logo, nav and actions
-const PHONE_SLOT = 44; // 32px phone button + 12px gap
+const ACTIONS_GAP = 16; // minimum room between the menu and the actions
 const FIT_MARGIN = 24; // hysteresis: switch back to desktop only with this much spare room
+
+/* One square icon button, shared by search and menu: 44px for touch, 40px in the desktop layout. */
+/* Below lg: a 32px box drawn inside a 44px touch target. From lg up: a plain 40px box. */
+const ICON_BUTTON =
+  'focus-ring relative isolate -mx-[6px] flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] text-text-primary transition-transform duration-150 before:absolute before:inset-[6px] before:-z-10 before:rounded-[9px] before:border before:border-border before:bg-bg-tertiary active:scale-95 lg:mx-0 lg:h-10 lg:w-10 lg:before:inset-0 lg:before:rounded-[10px]';
+const PRIMARY_PILL =
+  'focus-ring group inline-flex h-11 min-w-0 items-center gap-2 whitespace-nowrap rounded-full bg-text-primary px-4 text-[15px] leading-5 text-bg-primary transition-[transform,opacity] duration-150 hover:opacity-90 active:scale-95 sm:px-5 lg:h-10';
 const readWide = (): boolean =>
   typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(DESKTOP_QUERY).matches : true;
 
@@ -50,18 +54,16 @@ function useIsSignedIn(): boolean {
   }
 }
 
-function DesktopActions() {
+function PrimaryActions() {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
-  const primary =
-    'focus-ring group relative hidden h-8 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[0.8125rem] font-semibold text-on-accent transition-all duration-200 hover:shadow-glow-accent active:scale-95 lg:flex';
 
   if (signedIn) {
     return (
       <>
-        <Link to="/dashboard" className={primary}>
-          <LayoutDashboard size={13} className="relative" aria-hidden="true" />
-          <span className="relative">Dashboard</span>
+        <Link to="/dashboard" className={PRIMARY_PILL}>
+          <LayoutDashboard size={15} aria-hidden="true" />
+          <span>Dashboard</span>
         </Link>
         <HeaderAccount />
       </>
@@ -70,9 +72,9 @@ function DesktopActions() {
   return (
     <>
       <HeaderLoginButton />
-      <Link to="/signup" className={primary}>
-        <span className="relative">{t('cta.startFreeTrial')}</span>
-        <ArrowRight size={13} className="relative transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
+      <Link to="/signup" className={PRIMARY_PILL}>
+        <span className="truncate">{t('cta.startFreeTrial')}</span>
+        <ArrowUpRight size={15} strokeWidth={1.75} className="hidden shrink-0 sm:block rtl:-scale-x-100" aria-hidden="true" />
       </Link>
     </>
   );
@@ -82,7 +84,7 @@ function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
   const { t } = useTranslation();
   const signedIn = useIsSignedIn();
   const base =
-    'focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-all active:scale-[0.98]';
+    'focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[transform,box-shadow,background-color,color] active:scale-[0.98]';
   return (
     <div className="space-y-3 border-t border-border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
       {signedIn ? (
@@ -133,25 +135,25 @@ const HamburgerButton = forwardRef<HTMLButtonElement, { open: boolean; onClick: 
       onClick={onClick}
       aria-label={open ? t('menu.close') : t('menu.open')}
       aria-expanded={open}
-      className="focus-ring relative flex h-[28px] min-h-0 w-[28px] shrink-0 items-center justify-center rounded-[8px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 after:absolute after:-inset-[8px] after:content-[''] hover:border-text-muted active:scale-95"
+      className={ICON_BUTTON}
     >
-      {/* Three 1.5px lines, 4px apart; the short one sits on the inline end, so it mirrors in RTL. */}
-      <span className="flex w-[14px] flex-col items-end gap-[3.5px]" aria-hidden="true">
+      {/* 18px, 18px, 9px; the short line sits at the inline start, so it mirrors in RTL. */}
+      <span className="flex w-[18px] flex-col items-start gap-[4.5px]" aria-hidden="true">
         <motion.span
           initial={false}
-          animate={open ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+          animate={open ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
-          className="block h-[1.5px] w-[14px] rounded-full bg-current"
+          className="block h-[1.5px] w-[18px] rounded-full bg-current"
         />
         <motion.span
           initial={false}
           animate={open ? { opacity: 0 } : { opacity: 1 }}
           transition={{ duration: reduce ? 0 : 0.15 }}
-          className="block h-[1.5px] w-[14px] rounded-full bg-current"
+          className="block h-[1.5px] w-[18px] rounded-full bg-current"
         />
         <motion.span
           initial={false}
-          animate={open ? { rotate: -45, y: -5, width: 14 } : { rotate: 0, y: 0, width: 9 }}
+          animate={open ? { rotate: -45, y: -6, width: 18 } : { rotate: 0, y: 0, width: 9 }}
           transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
           className="block h-[1.5px] rounded-full bg-current"
         />
@@ -192,7 +194,6 @@ export function SiteHeader() {
   const neededRef = useRef(0);
   const [wide, setWide] = useState(readWide);
   const [fits, setFits] = useState(true);
-  const [showPhone, setShowPhone] = useState(false);
   const desktop = wide && fits;
 
   const closeDrawer = useCallback((restore = false) => {
@@ -252,6 +253,7 @@ export function SiteHeader() {
     if (!row || !wide) return;
     const measure = () => {
       const available = row.clientWidth;
+      if (available === 0) return; // not laid out yet (hidden tab, tests): nothing to judge
       if (!fits) {
         if (neededRef.current > 0 && available >= neededRef.current + FIT_MARGIN) setFits(true);
         return;
@@ -259,13 +261,10 @@ export function SiteHeader() {
       const logoW = logoRef.current?.offsetWidth ?? 0;
       const navW = navWrapRef.current?.offsetWidth ?? 0;
       const actionsW = actionsRef.current?.offsetWidth ?? 0;
-      const base = logoW + navW + (actionsW - (showPhone ? PHONE_SLOT : 0)) + ROW_GAP * 2;
-      neededRef.current = base;
-      if (base > available) {
-        setFits(false);
-        return;
-      }
-      setShowPhone((prev) => (prev ? base + PHONE_SLOT <= available : base + PHONE_SLOT + FIT_MARGIN <= available));
+      const navGap = navWrapRef.current ? parseFloat(getComputedStyle(navWrapRef.current).marginInlineStart) || 0 : 0;
+      const needed = logoW + navGap + navW + ACTIONS_GAP + actionsW;
+      neededRef.current = needed;
+      if (needed > available) setFits(false);
     };
     measure();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
@@ -276,14 +275,12 @@ export function SiteHeader() {
       ro?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [wide, fits, showPhone, signedIn, t]);
+  }, [wide, fits, signedIn, t]);
 
-  // The drawer only exists in the menu-button layout; close it if the desktop layout takes over.
+  // The drawer opens in both layouts; a change of layout (resize, zoom) closes it.
   useEffect(() => {
-    if (desktop) {
-      setDrawerOpen(false);
-      setTryOpen(false);
-    }
+    setDrawerOpen(false);
+    setTryOpen(false);
   }, [desktop]);
 
   // Escape closes; Tab is trapped inside the drawer (list re-read on every keypress,
@@ -328,6 +325,7 @@ export function SiteHeader() {
     <>
       <motion.header
         ref={headerRef}
+        data-scrolled={scrolled}
         initial={reduce ? false : { y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: reduce ? 0 : 0.4, ease: EASE }}
@@ -337,13 +335,13 @@ export function SiteHeader() {
         } ${scrolled ? (surface ? '' : 'bg-bg-primary') : 'bg-transparent'}`}
         style={scrolled && surface ? { backgroundColor: surface.color } : undefined}
       >
-        <div className="mx-auto max-w-7xl px-[32px] lg:px-[48px]">
-          <div ref={rowRef} className="relative flex h-[84px] items-center justify-between gap-4">
-            {/* Fixed-width slot = full wordmark, so the nav never shifts while the logo morphs. */}
+        <div className="w-full px-8 max-[359px]:px-5 lg:px-6 min-[1180px]:px-12">
+          <div ref={rowRef} className="relative flex h-[84px] items-center lg:h-20">
+            {/* Fixed-width slot = full wordmark, so the menu never shifts while the logo morphs. */}
             <div ref={logoRef} className="shrink-0">
               <Link
                 to="/"
-                className="focus-ring inline-flex rounded-lg transition-opacity duration-200 hover:opacity-90"
+                className="focus-ring inline-flex min-h-11 items-center rounded-lg transition-opacity duration-200 hover:opacity-90"
                 aria-label="Vireek home"
               >
                 <HeaderLogo compact={compact} />
@@ -351,44 +349,35 @@ export function SiteHeader() {
             </div>
 
             {desktop && (
-              <div ref={navWrapRef} className="flex shrink-0 items-center">
+              <div ref={navWrapRef} className="ms-6 flex shrink-0 items-center self-stretch min-[1180px]:ms-[72px]">
                 <DesktopMegaNav />
               </div>
             )}
 
-            <div ref={actionsRef} className="flex shrink-0 items-center gap-[8px]">
-              {desktop && showPhone && (
-                <Tooltip content={t('cta.talkToSarah')} side="bottom" delayMs={150}>
-                  <a
-                    href={SARAH_PHONE}
-                    aria-label={t('cta.talkToSarah')}
-                    className="focus-ring flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-text-secondary transition-colors hover:bg-bg-tertiary hover:text-text-primary"
-                  >
-                    <Phone size={14} aria-hidden="true" />
-                  </a>
-                </Tooltip>
-              )}
-              {desktop ? (
-                <DesktopActions />
+            <div ref={actionsRef} className={`ms-auto flex items-center ${desktop ? 'shrink-0 gap-2' : 'min-w-0 gap-[10px] ps-3'}`}>
+              {/* Phone and tablet order: Try pill, search, menu. */}
+              {!desktop && (signedIn ? (
+                <Link to="/dashboard" className="focus-ring flex h-8 items-center whitespace-nowrap rounded-full border border-border bg-bg-tertiary px-4 text-[14px] leading-none text-text-primary">
+                  Dashboard
+                </Link>
               ) : (
-                <>
-                  <span className="hidden sm:inline-flex">
-                    <ThemeWaveToggle size="header" rounded="lg" />
-                  </span>
-                  {!signedIn && <HeaderTryMenu open={tryOpen} onOpenChange={setTryOpen} />}
-                  <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => {
-                    setTryOpen(false);
-                    setDrawerOpen((v) => !v);
-                  }} />
-                </>
-              )}
+                <HeaderTryMenu open={tryOpen} onOpenChange={setTryOpen} />
+              ))}
+              <Link to="/search" aria-label={t('nav.search')} className={ICON_BUTTON}>
+                <Search size={18} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+              {desktop && <PrimaryActions />}
+              <HamburgerButton ref={hamburgerRef} open={drawerOpen} onClick={() => {
+                setTryOpen(false);
+                setDrawerOpen((v) => !v);
+              }} />
             </div>
           </div>
         </div>
       </motion.header>
 
       <AnimatePresence>
-        {drawerOpen && !desktop && (
+        {drawerOpen && (
           <>
             <motion.div
               initial={{ opacity: 0 }}
@@ -418,7 +407,7 @@ export function SiteHeader() {
                   type="button"
                   onClick={() => closeDrawer(true)}
                   aria-label={t('menu.close')}
-                  className="focus-ring relative flex h-[28px] min-h-0 w-[28px] items-center justify-center rounded-[8px] border border-border bg-bg-tertiary text-text-primary transition-[transform,border-color] duration-150 after:absolute after:-inset-[8px] after:content-[''] hover:border-text-muted active:scale-95"
+                  className={ICON_BUTTON}
                 >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18M6 6l12 12" />
