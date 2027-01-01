@@ -6,7 +6,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useOverviewData } from '@/hooks/useOverviewData';
 import { useOverviewT } from '@/i18n/overviewNamespace';
 import { hasBusinessHours } from '@/lib/overview/model';
-import { useOverviewStyle } from '@/lib/overviewStyle';
+import { getOverviewStyle, useOverviewStyle } from '@/lib/overviewStyle';
+import { CardSkeleton } from '@/components/loading/skeletons';
 import { toStyleData } from '@/components/overviewStyles/adapter';
 import { safeLazy } from '@/lib/safeLazy';
 import '@/components/overviewStyles/conversation.css';
@@ -22,14 +23,26 @@ const LOAD = {
   soft: () => import('@/components/overviewStyles/soft'),
 } as const;
 
-const OverviewCommandPage = safeLazy(() =>
-  import('@/pages/OverviewCommandPage').then((m) => ({ default: m.OverviewCommandPage })),
-);
+const loadCommand = () => import('@/pages/OverviewCommandPage').then((m) => ({ default: m.OverviewCommandPage }));
+const OverviewCommandPage = safeLazy(loadCommand);
+// Start downloading the default style together with this chunk, not after it has rendered.
+if (getOverviewStyle() === 'command') void loadCommand().catch(() => {});
+
+function OverviewLoading() {
+  return (
+    <DashboardLayout activeLabel="Overview">
+      <div className="space-y-4" aria-busy="true">
+        <CardSkeleton rows={2} />
+        <CardSkeleton rows={4} />
+      </div>
+    </DashboardLayout>
+  );
+}
 
 function StyledOverview({ style }: { style: keyof typeof LOAD }) {
   const nav = useNavigate();
   const { profile, isOwner, permissions } = useAuth();
-  const data = useOverviewData();
+  const data = useOverviewData({ live: false });
   const { lang } = useOverviewT(data.business?.assistant_name);
   const canMoney = isOwner || !!permissions?.can_view_billing;
   const design = useMemo(() => toStyleData({
@@ -83,6 +96,6 @@ function StyledOverview({ style }: { style: keyof typeof LOAD }) {
 export function OverviewSwitchPage() {
   const style = useOverviewStyle();
   return style === 'command'
-    ? <Suspense fallback={null}><OverviewCommandPage /></Suspense>
+    ? <Suspense fallback={<OverviewLoading />}><OverviewCommandPage /></Suspense>
     : <StyledOverview key={style} style={style} />;
 }
