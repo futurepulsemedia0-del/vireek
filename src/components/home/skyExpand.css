@@ -1,0 +1,10 @@
+/* Sky hero opening. --sky-side matches the side padding of .vk-statement so the artwork lines up with the text. */
+.sky-hero { --sky-side: clamp(1.25rem, 6.36vw, 8rem); }
+.sky-hero .sky-pin { clip-path: inset(0 calc(var(--sky-side) * var(--sky-open, 1))); }
+/* The pause button must stay inside the visible part of the artwork. */
+.sky-hero .sky-pause { transform: translateX(calc(-1 * var(--sky-side) * var(--sky-open, 1))); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-hero .sky-pin { clip-path: none; }
+  .sky-hero .sky-pause { transform: none; }
+}
