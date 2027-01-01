@@ -15,7 +15,7 @@ import '@/components/commandOverview/command.css';
 export function OverviewCommandPage() {
   const nav = useNavigate();
   const { profile, isOwner, permissions } = useAuth();
-  const data = useOverviewData();
+  const data = useOverviewData({ transcripts: false, live: false });
   const { lang } = useOverviewT(data.business?.assistant_name);
   const canMoney = isOwner || !!permissions?.can_view_billing;
   const health = useSystemHealth(isOwner || !!permissions?.can_manage_numbers || canMoney);
