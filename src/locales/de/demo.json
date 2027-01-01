@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "Demo-Art",
+    "tabs": {
+      "voice": "Sprache",
+      "call": "Anruf",
+      "type": "Text"
+    },
+    "owner": {
+      "heading": "Das erhalten Sie",
+      "toggle": "Ansehen, was Sie erhalten",
+      "example": "Beispiel",
+      "notifTitle": "Neuer Termin von Sarah",
+      "urgent": "Dringend",
+      "issue": "Warmwasserspeicher im Keller undicht.",
+      "bookedLabel": "Gebucht",
+      "bookedValue": "Heute, 14–16 Uhr",
+      "callerLabel": "Anrufer",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "Gesprächszusammenfassung",
+      "summary": "Der Warmwasserspeicher ist undicht. Sarah hat den Anruf als dringend markiert und einen Besuch für heute Nachmittag gebucht.",
+      "note": "Nur ein Beispiel. Es stammt nicht aus Ihrer Demo."
+    }
+  },
   "eyebrow": "Live-Demo, kein Skript",
   "heading": "Sprechen Sie jetzt mit Sarah",
   "footnote": "Das ist die echte KI, die live antwortet, kein vorgefertigtes Transkript. Bei einem echten Anruf erfasst Sarah Zusammenhang, Dringlichkeit und Fachbegriffe auf dieselbe Weise.",
