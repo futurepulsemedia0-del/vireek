@@ -10,7 +10,7 @@ import { getSupportStatus, SUPPORT_HOURS_LABEL } from '@/lib/supportHours';
 import { useRealtimeSubscription } from '@/lib/realtime';
 import { OnlineDot } from '@/components/chat/ChatVisuals';
 
-export function LiveChatWidget() {
+export function LiveChatWidget({ staffConsole = false }: { staffConsole?: boolean } = {}) {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(() => getSupportStatus());
@@ -139,8 +139,8 @@ export function LiveChatWidget() {
     [conversation, visitorId, name, email, location.pathname, sending],
   );
 
-  if (isPortalSurface(location.pathname)) return null; // customer pages: no Vireek chat, no token in chat logs
-  if (isPaymentSurface(location.pathname) || location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/kiosk') || /^\/home(\/|$)/.test(location.pathname)) return null;
+  if (!staffConsole && isPortalSurface(location.pathname)) return null; // customer pages: no Vireek chat, no token in chat logs
+  if (!staffConsole && (isPaymentSurface(location.pathname) || location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/staff') || location.pathname.startsWith('/kiosk') || /^\/home(\/|$)/.test(location.pathname))) return null;
 
   return (
     <AnimatePresence>
