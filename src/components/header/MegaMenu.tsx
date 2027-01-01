@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '@/hooks/useDirection';
-import { NavGlyph } from '@/components/header/NavGlyph';
 import {
   NAV_ITEMS,
   isInternalHref,
@@ -15,8 +13,6 @@ import {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const DESKTOP_ITEMS = NAV_ITEMS;
-const ARROW =
-  'transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5';
 
 /** Internal routes use client-side <Link>; tel:/mailto:/https: fall back to a plain <a>. */
 function NavAnchor({
@@ -41,66 +37,51 @@ function NavAnchor({
   );
 }
 
-function MegaItemLink({ link, compact, onNavigate }: { link: MegaLink; compact?: boolean; onNavigate: () => void }) {
-  const cls = `focus-ring group flex gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-bg-tertiary ${
-    compact ? 'items-center py-1.5' : 'items-start py-2'
-  }`;
-  return (
-    <NavAnchor href={link.href} className={cls} onClick={onNavigate}>
-      <NavGlyph glyph={link.glyph} tone={link.tone} size={compact ? 'sm' : 'md'} />
-      <span className="min-w-0">
-        <span className="block text-[0.8125rem] font-medium text-text-primary">{link.label}</span>
-        {!compact && link.description && (
-          <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-text-secondary">{link.description}</span>
-        )}
-      </span>
-    </NavAnchor>
-  );
-}
+const FOOTER_BUTTON =
+  'focus-ring inline-flex h-[27px] items-center rounded-lg border border-border px-3 text-xs font-medium text-text-primary transition-colors duration-150 hover:bg-bg-secondary';
 
 function PanelContent({ panel, onNavigate }: { panel: MegaPanel; onNavigate: () => void }) {
-  const f = panel.featured;
+  const cta = panel.featured?.cta;
   return (
     <>
-      <div className="flex items-stretch gap-2 p-2">
+      <div className="flex items-stretch ps-1 pb-[15px] pt-[14px]">
         {panel.groups.map((g) => (
-          <div key={g.title} className={g.compact ? 'w-52' : 'w-64'}>
-            <p className="px-3 pb-1 pt-2 text-xs font-medium text-text-secondary">{g.title}</p>
-            <ul>
+          <div key={g.title} className="min-w-[188px] border-s border-border px-1 first:min-w-[192px] first:border-s-0 first:ps-1">
+            <p className="mb-[7px] px-2.5 text-xs leading-4 text-text-secondary">{g.title}</p>
+            <ul className="space-y-px">
               {g.links.map((l) => (
                 <li key={`${l.href}-${l.label}`}>
-                  <MegaItemLink link={l} compact={g.compact} onNavigate={onNavigate} />
+                  <NavAnchor
+                    href={l.href}
+                    onClick={onNavigate}
+                    className="focus-ring block whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm leading-[1.375rem] text-text-secondary transition-colors duration-300 hover:bg-bg-tertiary hover:text-text-primary hover:duration-0 focus-visible:bg-bg-tertiary focus-visible:text-text-primary motion-reduce:transition-none"
+                  >
+                    {l.label}
+                  </NavAnchor>
                 </li>
               ))}
             </ul>
           </div>
         ))}
-        {f && (
-          <div className="ms-1 hidden w-56 flex-col rounded-xl bg-bg-tertiary p-4 xl:flex">
-            <NavGlyph glyph={f.glyph} tone={f.tone} size="md" className="mb-3" />
-            <p className="text-xs font-medium text-text-secondary">{f.eyebrow}</p>
-            <p className="mt-1 text-sm font-semibold leading-snug text-text-primary">{f.title}</p>
-            <p className="mt-2 text-[0.8125rem] leading-relaxed text-text-secondary">{f.description}</p>
-            <NavAnchor
-              href={f.cta.href}
-              onClick={onNavigate}
-              className="focus-ring group mt-auto inline-flex items-center gap-1.5 rounded pt-4 text-[0.8125rem] font-semibold text-accent"
-            >
-              {f.cta.label}
-              <ArrowRight size={14} className={ARROW} aria-hidden="true" />
-            </NavAnchor>
-          </div>
-        )}
       </div>
-      <div className="border-t border-border p-2">
+      <div className="flex h-12 items-center justify-between gap-3 border-t border-border bg-bg-tertiary px-5">
         <NavAnchor
           href={panel.overview.href}
           onClick={onNavigate}
-          className="focus-ring group inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[0.8125rem] font-medium text-text-primary transition-colors duration-150 hover:bg-bg-tertiary"
+          className="focus-ring rounded text-xs font-medium text-text-primary underline underline-offset-4"
         >
           {panel.overview.label}
-          <ArrowRight size={14} className={ARROW} aria-hidden="true" />
         </NavAnchor>
+        <div className="flex gap-1.5">
+          {cta && (
+            <NavAnchor href={cta.href} onClick={onNavigate} className={FOOTER_BUTTON}>
+              {cta.label}
+            </NavAnchor>
+          )}
+          <NavAnchor href="/contact-sales" onClick={onNavigate} className={FOOTER_BUTTON}>
+            Contact sales
+          </NavAnchor>
+        </div>
       </div>
     </>
   );
@@ -119,6 +100,8 @@ export function DesktopMegaNav() {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const triggers = useRef<Array<HTMLElement | null>>([]);
   const focusPanel = useRef(false);
 
@@ -163,7 +146,14 @@ export function DesktopMegaNav() {
     const trigger = triggers.current[DESKTOP_ITEMS.findIndex((i) => i.id === openId)];
     if (!wrap || !panel || !trigger) return;
     const margin = 16;
-    const width = panel.offsetWidth;
+    const box = boxRef.current;
+    const content = contentRef.current;
+    const width = content?.offsetWidth || panel.offsetWidth;
+    // Explicit pixel sizes let CSS animate from one menu to the next. The first open goes auto -> px, so it does not animate.
+    if (box && content?.offsetWidth) {
+      box.style.width = `${content.offsetWidth + 2}px`;
+      box.style.height = `${content.offsetHeight + 2}px`;
+    }
     const maxLeft = Math.max(margin, window.innerWidth - margin - width);
     const left = Math.min(Math.max(trigger.getBoundingClientRect().left, margin), maxLeft);
     panel.style.left = `${left - wrap.getBoundingClientRect().left}px`;
@@ -228,7 +218,16 @@ export function DesktopMegaNav() {
   };
 
   const onWrapKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Escape' || !openId) return;
+    if (!openId) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const links = Array.from(panelRef.current?.querySelectorAll<HTMLElement>('a[href]') ?? []);
+      const at = links.indexOf(e.target as HTMLElement);
+      if (at === -1) return;
+      e.preventDefault();
+      links[(at + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length].focus();
+      return;
+    }
+    if (e.key !== 'Escape') return;
     const idx = DESKTOP_ITEMS.findIndex((i) => i.id === openId);
     close();
     triggers.current[idx]?.focus();
@@ -311,18 +310,30 @@ export function DesktopMegaNav() {
             id={`${baseId}-panel`}
             role="group"
             aria-label={t(openItem.labelKey)}
-            initial={reduce ? false : { opacity: 0, y: 6 }}
+            initial={reduce ? false : { opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
-            transition={{ duration: reduce ? 0 : 0.16, ease: EASE }}
-            className="absolute top-full z-dropdown w-max max-w-[calc(100vw-2rem)] pt-3"
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.18, ease: EASE }}
+            className="absolute top-full z-dropdown w-max max-w-[calc(100vw-2rem)] pt-[11px] transition-[left] duration-300 ease-out motion-reduce:transition-none"
           >
-            <div className="max-h-[calc(100dvh-6.5rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-bg-secondary shadow-elevation-4">
-              <PanelContent key={openItem.id} panel={openItem.panel} onNavigate={close} />
+            <div
+              ref={boxRef}
+              className="max-h-[calc(100dvh-6.5rem)] overflow-y-auto overflow-x-hidden overscroll-contain rounded-lg border border-border bg-bg-secondary shadow-elevation-4 transition-[width,height] duration-300 ease-out motion-reduce:transition-none"
+            >
+              <div ref={contentRef} className="w-max">
+                <motion.div
+                  key={openItem.id}
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reduce ? 0 : 0.2 }}
+                >
+                  <PanelContent panel={openItem.panel} onNavigate={close} />
+                </motion.div>
+              </div>
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+            </AnimatePresence>
     </div>
   );
 }
