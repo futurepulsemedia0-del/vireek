@@ -3,7 +3,7 @@
 //
 // Password policy follows NIST SP 800-63B: length over composition (no forced symbols/digits),
 // paste allowed, generous maximum so passphrases and password-manager output work.
-export const PASSWORD_MIN = 8;
+export const PASSWORD_MIN = 15;
 export const PASSWORD_MAX = 128;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
