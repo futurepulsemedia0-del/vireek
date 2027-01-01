@@ -9,6 +9,12 @@ export interface HeaderSurface {
 type Rgba = [number, number, number, number];
 
 export function parseRgb(value: string): Rgba | null {
+  // color-mix() backgrounds compute to color(srgb r g b / a), with channels from 0 to 1.
+  const srgb = /^color\(srgb ([^)]+)\)$/.exec(value.trim());
+  if (srgb) {
+    const [r, g, b, a = 1] = srgb[1].split(/[\s/]+/).filter(Boolean).map(Number);
+    return [r, g, b, a].every(Number.isFinite) ? [r * 255, g * 255, b * 255, a] : null;
+  }
   const m = /^rgba?\(([^)]+)\)$/.exec(value.trim());
   if (!m) return null;
   const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
