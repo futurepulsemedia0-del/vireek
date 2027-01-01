@@ -45,7 +45,7 @@ export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Pre-release environment. Served only by worker/staging.ts: see docs/STAGING_SUBDOMAIN.md. */
 export const STAGING_SUBDOMAIN_HOST = `staging.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go' | 'staging';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go' | 'staging' | 'portal';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -59,6 +59,8 @@ export interface HostDefinition {
 }
 
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
+  // Customer token pages. Routed by worker/portal.ts (rules in ./portalRoutes.ts).
+  { id: 'portal', hostname: `portal.${PUBLIC_HOST}`, noindex: true },
   // Redirects only while "platform" is enabled as well.
   { id: 'console', hostname: CONSOLE_HOST, noindex: false },
   // Store. Routed by worker/shop.ts (rules in ./shopRoutes.ts); answers only a 404 "not open yet" page until the catalog is filled.
