@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "Demo type",
+    "tabs": {
+      "voice": "Voice",
+      "call": "Call",
+      "type": "Type"
+    },
+    "owner": {
+      "heading": "What you receive",
+      "toggle": "See what you receive",
+      "example": "Example",
+      "notifTitle": "New booking from Sarah",
+      "urgent": "Urgent",
+      "issue": "Water heater leaking in the basement.",
+      "bookedLabel": "Booked",
+      "bookedValue": "Today, 2–4 PM",
+      "callerLabel": "Caller",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "Call summary",
+      "summary": "The water heater is leaking. Sarah marked the call urgent and booked a visit for this afternoon.",
+      "note": "An illustration only. It is not generated from your demo session."
+    }
+  },
   "eyebrow": "Live demo — not a script",
   "heading": "Talk to Sarah Right Now",
   "footnote": "This is the real AI, typing back live — not a canned transcript. On an actual phone call, Sarah picks up on context, urgency and trade terms the same way.",
