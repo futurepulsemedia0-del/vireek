@@ -1428,7 +1428,7 @@ function AppRoutes() {
         <Route path="/security/whitepaper" element={<SecurityWhitepaperPage />} />
         <Route path="/transparency" element={<TransparencyPage />} />
         <Route path="/data-promise" element={<DataPromisePage />} />
-        <Route path="/trust" element={<TrustHubPage />} />
+        <Route path="/trust" element={<PublicTrustCenterPage />} />
         <Route path="/insights" element={<InsightsPublicPage />} />
         <Route path="/trust/compliance" element={<ComplianceStatusPage />} />
         <Route path="/fair-sale-promise" element={<FairSalePromisePage />} />
