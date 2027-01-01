@@ -56,6 +56,7 @@
     { "pattern": "files.vireek.com", "custom_domain": true },
     { "pattern": "mcp.vireek.com", "custom_domain": true },
     { "pattern": "go.vireek.com", "custom_domain": true },
+    { "pattern": "one.vireek.com", "custom_domain": true },
     { "pattern": "portal.vireek.com", "custom_domain": true }
   ]
 }
