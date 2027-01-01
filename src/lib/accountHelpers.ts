@@ -1,3 +1,4 @@
+import { PASSWORD_MIN } from '@/lib/signupValidation';
 /** Pure helpers for the My Account page. No React, no project imports — fully unit-testable. */
 
 export function initialsFor(name: string | null | undefined, email: string | null | undefined): string {
@@ -47,10 +48,10 @@ export function checkPassword(password: string, email?: string | null): Password
   const hasCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
   const hasNumber = /\d/.test(password);
   const hasSymbol = /[^A-Za-z0-9]/.test(password);
-  const longEnough = password.length >= 8;
+  const longEnough = password.length >= PASSWORD_MIN;
 
   const rules: PasswordRule[] = [
-    { id: 'length', label: 'At least 8 characters', passed: longEnough },
+    { id: 'length', label: `At least ${PASSWORD_MIN} characters`, passed: longEnough },
     { id: 'case', label: 'Upper and lower case letters', passed: hasCase },
     { id: 'number', label: 'A number', passed: hasNumber },
     { id: 'symbol', label: 'A symbol', passed: hasSymbol },
@@ -59,7 +60,7 @@ export function checkPassword(password: string, email?: string | null): Password
 
   let score: PasswordCheck['score'] = 0;
   if (longEnough) {
-    const extras = [password.length >= 12, hasCase, hasNumber, hasSymbol].filter(Boolean).length;
+    const extras = [password.length >= 20, hasCase, hasNumber, hasSymbol].filter(Boolean).length;
     score = BY_EXTRAS[extras];
     if (!personal) score = Math.min(score, 1) as PasswordCheck['score'];
   }
