@@ -831,7 +831,7 @@ const DevColorsPage = lazy(() => import('@/pages/DevColorsPage').then((m) => ({ 
 const BrandGuidelinesPage = lazy(() => import('@/pages/brand/BrandPage').then((m) => ({ default: m.BrandPage })));
 const PartnersPage = lazy(() => import('@/pages/PartnersPage').then((m) => ({ default: m.PartnersPage })));
 const QuickstartsPage = lazy(() => import('@/pages/QuickstartsPage').then((m) => ({ default: m.QuickstartsPage })));
-const AffiliatePage = lazy(() => import('@/pages/AffiliatePage').then((m) => ({ default: m.AffiliatePage })));
+const AffiliatePage = lazy(() => import('@/pages/AffiliateProgramPage').then((m) => ({ default: m.AffiliateProgramPage })));
 const PartnerApplyPage = lazy(() => import('@/pages/PartnerApplyPage').then((m) => ({ default: m.PartnerApplyPage })));
 const PartnerPortalDashboardPage = lazy(() => import('@/pages/PartnerPortalDashboardPage').then((m) => ({ default: m.PartnerPortalDashboardPage })));
 const PartnerPortalReferralsPage = lazy(() => import('@/pages/PartnerPortalReferralsPage').then((m) => ({ default: m.PartnerPortalReferralsPage })));
