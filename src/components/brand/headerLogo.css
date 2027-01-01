@@ -1,11 +1,14 @@
 .vk-hl { display: block; width: 99px; height: 22px; }
 .vk-hl.is-compact { width: 31px; }
+.vk-hl { position: relative; }
+.vk-hl > span { position: absolute; top: 0; left: 0; will-change: transform, opacity; }
 .vk-hl svg { display: block; width: 99px; height: 22px; max-width: none; overflow: visible; fill: currentColor; }
-.vk-hl .x { transition: opacity .28s ease .22s, transform .45s cubic-bezier(.65, 0, .35, 1); }
-.vk-hl .m { transition: transform .5s cubic-bezier(.65, 0, .35, 1); }
-.vk-hl.is-compact .x { opacity: 0; transform: translateX(-60px); transition: opacity .16s ease, transform .45s cubic-bezier(.65, 0, .35, 1); }
-.vk-hl.is-compact .m { transform: translateX(-250px); transition-delay: .08s; }
-@media (prefers-reduced-motion: reduce) { .vk-hl * { transition: none !important; } }
+/* Offsets are in art units over the 521-wide artwork: -60 for the letters, -250 for the mark. */
+.vk-hl .x { transition: transform .45s cubic-bezier(.4, 0, .2, 1), opacity .3s ease .12s; }
+.vk-hl .m { transition: transform .45s cubic-bezier(.4, 0, .2, 1); }
+.vk-hl.is-compact .x { opacity: 0; transform: translate3d(-11.516%, 0, 0); transition: transform .45s cubic-bezier(.4, 0, .2, 1), opacity .18s ease; }
+.vk-hl.is-compact .m { transform: translate3d(-47.985%, 0, 0); }
+@media (prefers-reduced-motion: reduce) { .vk-hl > span { transition: none !important; } }
 
 /* Phones and tablets: the mark is 34x24 (desktop stays 22px high). */
 .vk-hl-touch .vk-hl.is-compact { width: 34px; height: 24px; }
