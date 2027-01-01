@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { HOME_ROWS } from '@/lib/portalHomeRows';
 import { createInstance } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useAccessibility } from '@/contexts/AccessibilityContext';
@@ -586,7 +587,7 @@ const HOST_ROWS: string[][] = [
   ["Check that you copied the whole link, or ask your service provider to send it again.", "Compruebe que copió el enlace completo o pida a su proveedor que se lo envíe de nuevo.", "请确认您复制了完整链接，或请服务商重新发送。", "जाँचें कि आपने पूरा लिंक कॉपी किया है, या अपने सेवा प्रदाता से दोबारा भेजने को कहें।", "Vérifiez que vous avez copié le lien en entier, ou demandez à votre prestataire de le renvoyer.", "Prüfen Sie, ob Sie den ganzen Link kopiert haben, oder bitten Sie Ihren Dienstleister, ihn erneut zu senden.", "تأكد من نسخ الرابط كاملًا، أو اطلب من مزوّد الخدمة إرساله مجددًا.", "بررسی کنید لینک را کامل کپی کرده باشید، یا از ارائه‌دهنده‌ی خدمات بخواهید دوباره بفرستد.", "リンク全体をコピーしたか確認するか、事業者に再送を依頼してください。"],
 ];
 
-export const PORTAL_ROWS: readonly string[][] = [...ROWS, ...INVOICE_ROWS, ...HOST_ROWS];
+export const PORTAL_ROWS: readonly string[][] = [...ROWS, ...INVOICE_ROWS, ...HOST_ROWS, ...HOME_ROWS];
 export const PORTAL_TARGETS: readonly Target[] = ORDER;
 
 function buildResources() {
