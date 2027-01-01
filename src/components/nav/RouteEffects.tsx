@@ -110,26 +110,27 @@ export function RouteEffects() {
   useEffect(() => {
     const prevMode = history.scrollRestoration;
     history.scrollRestoration = 'manual';
-    let raf = 0;
+    // Reading the snapshot walks the DOM, flushes styles and writes storage, so it waits until scrolling pauses.
+    let timer = 0;
     const save = () => {
-      raf = 0;
+      window.clearTimeout(timer);
       getStore().set(keyRef.current, readSnapshot());
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(save);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(save, 150);
     };
-    // Snapshot BEFORE navigation swaps the DOM (link click / back button).
-    const saveNow = () => getStore().set(keyRef.current, readSnapshot());
     window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    window.addEventListener('click', saveNow, true);
-    window.addEventListener('popstate', saveNow);
-    window.addEventListener('pagehide', saveNow);
+    // Snapshot BEFORE navigation swaps the DOM (link click / back button).
+    window.addEventListener('click', save, true);
+    window.addEventListener('popstate', save);
+    window.addEventListener('pagehide', save);
     return () => {
       window.removeEventListener('scroll', onScroll, true);
-      window.removeEventListener('click', saveNow, true);
-      window.removeEventListener('popstate', saveNow);
-      window.removeEventListener('pagehide', saveNow);
-      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('click', save, true);
+      window.removeEventListener('popstate', save);
+      window.removeEventListener('pagehide', save);
+      window.clearTimeout(timer);
       history.scrollRestoration = prevMode;
     };
   }, []);
