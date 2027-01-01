@@ -33,9 +33,10 @@ import { handleInvestors, withoutInvestorsInSitemap, type InvestorsEnv } from '.
 import { handleGo, type GoEnv } from './go'
 import { handleSites, type SitesEnv } from './sites'
 import { handlePortal } from './portal'
+import { handleSearchCovers, type SearchCoversEnv } from './search-covers'
 import { compileAppRoutes, parseAppRoutes, trailingSlashRedirect, wwwRedirect } from './seo-routing'
 
-interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv {
+interface Env extends HooksEnv, SitesEnv, ApiEnv, InvestorsEnv, GoEnv, SearchCoversEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
   /** Comma-separated optional host ids from src/lib/hosts.ts. Unset = every optional host is off. */
   ENABLED_HOSTS?: string
@@ -352,6 +353,8 @@ export default {
     // Same reason: API calls must never be redirected or rewritten.
     const api = await handleApi(request, baseEnv, (r) => route(r, baseEnv))
     if (api) return api
+    const covers = await handleSearchCovers(request, baseEnv)
+    if (covers) return covers
     // Before every other handler, so that none of them can claim a console path such as /partners.
     const one = await handleOne(request, baseEnv)
     if (one) return one
