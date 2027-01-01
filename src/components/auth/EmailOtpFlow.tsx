@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react';
 import { OtpEntry } from '@/components/auth/OtpEntry';
 import { AuthBanner, AuthSubmitButton, AuthLinkButton } from '@/components/auth/AuthParts';
 import { supabase } from '@/lib/supabase';
+import { PASSWORD_MIN } from '@/lib/signupValidation';
 import { authHomePath } from '@/lib/partnersHost';
 import { registerTrustedDevice } from '@/lib/deviceTrust';
 import { markSignupAcceptance, recordSignupAcceptance } from '@/lib/legalAcceptanceApi';
@@ -34,14 +35,15 @@ export function EmailOtpFlow({ mode, onCodeSent, agreed = false, onMissingAgreem
       const { error } = await supabase.auth.signInWithOtp({
         email: address,
         options: {
-          shouldCreateUser: signup,
+          // Both pages may create the account: ownership is proven by the code, and /legal/accept
+          // collects consent from anyone who did not tick the signup box.
+          shouldCreateUser: true,
           ...captcha,
           emailRedirectTo: `${window.location.origin}${authHomePath()}`,
-          data: signup ? signupMetadata(deepLinkFromSearch(window.location.search) ?? readDeepLink()) : undefined,
+          data: signupMetadata(deepLinkFromSearch(window.location.search) ?? readDeepLink()),
         },
       });
-      // Do not reveal on the login page whether an account exists.
-      if (error && !(!signup && /signups? not allowed/i.test(error.message))) {
+      if (error) {
         return { success: false, error: error.status === 429 ? 'Please wait a minute before requesting another code.' : "Couldn't send the code. Try again." };
       }
       return { success: true };
@@ -70,8 +72,9 @@ export function EmailOtpFlow({ mode, onCodeSent, agreed = false, onMissingAgreem
     const { data, error } = await supabase.auth.verifyOtp({ email: sentTo, token: code, type: 'email' });
     if (error) return { success: false, error: "That code is wrong or has expired." };
     registerTrustedDevice().catch(() => {});
-    if (signup && data.user) {
-      void recordSignupAcceptance();
+    if (signup && data.user) void recordSignupAcceptance();
+    if (data.user) {
+      // The server ignores referrals for accounts that are not brand new.
       const ref = readPartnerReferralCode();
       if (ref) {
         void supabase
@@ -111,7 +114,7 @@ export function OptionalPassword() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const save = async () => {
-    if (password.length < 8) return setMessage('Use at least 8 characters.');
+    if (password.length < PASSWORD_MIN) return setMessage(`Use at least ${PASSWORD_MIN} characters.`);
     const { error } = await supabase.auth.updateUser({ password });
     setMessage(error ? error.message : 'Password saved.');
   };
