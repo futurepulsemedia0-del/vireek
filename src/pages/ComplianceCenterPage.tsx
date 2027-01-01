@@ -4,6 +4,8 @@ import { ShieldCheck, Plus, Trash2, Pencil, X, Check } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { PhoneTabs } from '@/components/call-routing/PhoneTabs';
+import { ComplianceOverview } from '@/components/call-routing/flagship/ComplianceOverview';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RefrigerantComplianceSection } from '@/components/compliance/RefrigerantComplianceSection';
 import { supabase, TeamMember, TechnicianCredential, ComplianceRequirement } from '@/lib/supabase';
@@ -162,7 +164,7 @@ function RequirementForm({
 // ============================================================
 
 export function ComplianceCenterPage() {
-  const { user } = useAuth();
+  const { user, isOwner } = useAuth();
   const { toast } = useToast();
 
   const [tab, setTab] = useState<Tab>('credentials');
@@ -268,8 +270,11 @@ export function ComplianceCenterPage() {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Compliance Center">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+        <PhoneTabs />
+        {/* Owner only: other roles cannot read every source, and partial reads would look like zero. */}
+        {isOwner && user && <ComplianceOverview ownerId={user.id} />}
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
             <ShieldCheck size={20} />
