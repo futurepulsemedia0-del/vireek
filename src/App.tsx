@@ -800,7 +800,7 @@ import { StatusHostRedirect } from '@/components/status/StatusHostRedirect';
 import { PlatformHome, PlatformRedirect } from '@/components/platform/PlatformGate';
 const StatusUnsubscribePage = lazy(() => import('@/pages/StatusUnsubscribePage').then((m) => ({ default: m.StatusUnsubscribePage })));
 const CaseStudiesPage = lazy(() => import('@/pages/CaseStudiesPage').then((m) => ({ default: m.CaseStudiesPage })));
-const ChangelogPage = lazy(() => import('@/pages/ChangelogPage').then((m) => ({ default: m.ChangelogPage })));
+const ChangelogPage = lazy(() => import('@/pages/changelog/ChangelogPageV2').then((m) => ({ default: m.ChangelogPageV2 })));
 const CallScriptsPage = lazy(() => import('@/pages/CallScriptsPage').then((m) => ({ default: m.CallScriptsPage })));
 const ShadowModePage = lazy(() => import('@/pages/ShadowModePage').then((m) => ({ default: m.ShadowModePage })));
 const AiQualityCenterPage = lazy(() => import('@/pages/AiQualityCenterPage').then((m) => ({ default: m.AiQualityCenterPage })));
