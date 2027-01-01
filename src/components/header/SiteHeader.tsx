@@ -1,19 +1,16 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, LayoutDashboard, LogIn, Phone, Search } from 'lucide-react';
+import { ArrowUpRight, LayoutDashboard, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
-import { useDirection } from '@/hooks/useDirection';
 import { useHeaderSurface } from '@/hooks/useHeaderSurface';
-import { SARAH_PHONE } from '@/lib/site';
 import { DesktopMegaNav } from '@/components/header/MegaMenu';
-import { MobileNav } from '@/components/header/MobileNav';
+import { SiteMenu } from '@/components/header/SiteMenu';
 import { HeaderLoginButton } from '@/components/header/HeaderLoginButton';
 import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { HeaderAccount } from '@/components/header/HeaderAccount';
 import { HeaderTryMenu } from '@/components/header/HeaderTryMenu';
-import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -21,9 +18,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /*  Logo (mark + wordmark)                                             */
 /* ------------------------------------------------------------------ */
 
-// Hysteresis: collapse past 48px of scroll, rebuild only once back under 8px (no flicker near the edge).
-const COMPACT_ON = 48;
-const COMPACT_OFF = 8;
+// Hysteresis: collapse past 8px of scroll, rebuild only once back under 2px (no flicker near the edge).
+const COMPACT_ON = 8;
+const COMPACT_OFF = 2;
 const readCompact = (): boolean => typeof window !== 'undefined' && window.scrollY > COMPACT_ON;
 
 /* The full desktop header (logo, mega menu, actions) needs room. Below this width it is never tried. */
@@ -77,44 +74,6 @@ function PrimaryActions() {
         <ArrowUpRight size={15} strokeWidth={1.75} className="hidden shrink-0 sm:block rtl:-scale-x-100" aria-hidden="true" />
       </Link>
     </>
-  );
-}
-
-function DrawerActions({ onNavigate }: { onNavigate: () => void }) {
-  const { t } = useTranslation();
-  const signedIn = useIsSignedIn();
-  const base =
-    'focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition-[transform,box-shadow,background-color,color] active:scale-[0.98]';
-  return (
-    <div className="space-y-3 border-t border-border px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
-      {signedIn ? (
-        <Link to="/dashboard" onClick={onNavigate} className={`${base} bg-accent text-on-accent shadow-sm hover:shadow-glow-accent`}>
-          <LayoutDashboard size={16} aria-hidden="true" />
-          Dashboard
-        </Link>
-      ) : (
-        <>
-          <Link to="/signup" onClick={onNavigate} className={`group ${base} bg-accent text-on-accent shadow-sm hover:shadow-glow-accent`}>
-            {t('cta.startFreeTrial')}
-            <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5" aria-hidden="true" />
-          </Link>
-          <Link to="/login" onClick={onNavigate} className={`${base} border border-border bg-bg-tertiary text-text-primary`}>
-            <LogIn size={16} aria-hidden="true" />
-            {t('cta.login')}
-          </Link>
-        </>
-      )}
-      <div className="space-y-2 pt-1">
-        <p id="drawer-theme-label" className="px-2 text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t('nav.appearance', { defaultValue: 'Appearance' })}
-        </p>
-        <ThemeSegmentedControl labelledBy="drawer-theme-label" layout="inline" />
-      </div>
-      <a href={SARAH_PHONE} onClick={onNavigate} className={`${base} text-text-secondary hover:bg-bg-tertiary hover:text-text-primary`}>
-        <Phone size={16} aria-hidden="true" />
-        {t('cta.talkToSarah')}
-      </a>
-    </div>
   );
 }
 
@@ -172,14 +131,13 @@ export function SiteHeader() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
-  const { isRtl } = useDirection();
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(readCompact);
   const headerRef = useRef<HTMLElement>(null);
   const surface = useHeaderSurface(headerRef, pathname);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [tryOpen, setTryOpen] = useState(false);
-  const drawerRef = useRef<HTMLElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
   const restoreFocus = useRef(false);
   const signedIn = useIsSignedIn();
@@ -378,47 +336,9 @@ export function SiteHeader() {
 
       <AnimatePresence>
         {drawerOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => closeDrawer(true)}
-              aria-hidden="true"
-              className="fixed inset-0 z-overlay bg-overlay/60 backdrop-blur-md"
-            />
-            <motion.aside
-              ref={drawerRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Site menu"
-              initial={{ x: isRtl ? '-100%' : '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: isRtl ? '-100%' : '100%' }}
-              transition={{ duration: reduce ? 0 : 0.35, ease: EASE }}
-              className="font-nav fixed inset-y-0 end-0 z-modal flex w-full flex-col bg-bg-primary shadow-elevation-4 sm:max-w-sm sm:border-s sm:border-border"
-            >
-              <div className="flex min-h-[84px] items-center justify-between border-b border-border px-[32px] pt-[env(safe-area-inset-top)]">
-                <Link to="/" className="focus-ring flex items-center gap-2.5 rounded-lg" onClick={() => closeDrawer()} aria-label="Vireek home">
-                  <HeaderLogo compact />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => closeDrawer(true)}
-                  aria-label={t('menu.close')}
-                  className={ICON_BUTTON}
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M18 6 6 18M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              <MobileNav onNavigate={() => closeDrawer()} />
-              <DrawerActions onNavigate={() => closeDrawer()} />
-            </motion.aside>
-          </>
+          <div ref={drawerRef} role="dialog" aria-modal="true" aria-label="Site menu" className="fixed inset-0 z-modal">
+            <SiteMenu signedIn={signedIn} onClose={() => closeDrawer(true)} onNavigate={() => closeDrawer()} />
+          </div>
         )}
       </AnimatePresence>
     </>
