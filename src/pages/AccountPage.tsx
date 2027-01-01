@@ -15,6 +15,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { isValidEmail, isValidPhone } from '@/lib/accountHelpers';
 import { isReauthInvalid, isReauthNeeded, normalizeReauthCode } from '@/lib/passwordReauth';
 import { supabase } from '@/lib/supabase';
+import { PASSWORD_MIN } from '@/lib/signupValidation';
 
 /**
  * My Account — the personal "this is me" page: identity, sign-in, security
@@ -136,7 +137,7 @@ export function AccountPage() {
   const handleChangePassword = async (e: FormEvent) => {
     e.preventDefault();
     if (savingPassword || sendingCode) return;
-    if (newPassword.length < 8) {
+    if (newPassword.length < PASSWORD_MIN) {
       toast(t('account.toast.passwordShort'), 'error');
       return;
     }
