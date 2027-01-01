@@ -1,12 +1,19 @@
 /* Opening statement. Every selector is prefixed with .vk-statement so nothing leaks into the rest of the site. */
 
-/* Lead face only. The continuation uses the Newsreader already declared in src/styles/fonts.css. */
+/* Lead: Hanken Grotesk. Continuation: Newsreader with its optical-size axis (heavier, tighter than the text cut). */
 @font-face {
   font-family: 'Vireek Statement';
   font-style: normal;
-  font-weight: 300 900;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
+  src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Vireek Statement Serif';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2') format('woff2-variations');
 }
 
 .vk-statement {
@@ -14,8 +21,8 @@
   --st-ink: #141413; /* color-ok: fixed editorial near-black */
   background: var(--st-paper);
   color: var(--st-ink);
-  /* top: fixed header height + air */
-  padding: calc(4.25rem + clamp(1.75rem, 5.75vw, 5.5rem)) clamp(1.25rem, 6.25vw, 6rem) clamp(2.5rem, 3.5vw, 4.25rem);
+  /* top: clears the fixed header and adds air; sides match --sky-side in skyExpand.css */
+  padding: max(10.07vw, 6.25rem) clamp(1.25rem, 6.36vw, 8rem) clamp(2.25rem, 4.4vw, 5.5rem);
 }
 
 .dark .vk-statement {
@@ -25,11 +32,13 @@
 
 /* :not(#_) raises specificity above the site-wide reading rules in sample-type.css. */
 .vk-statement .vk-statement-text:not(#_):not(#__) {
-  max-width: 27.5em;
+  max-width: 23.8em;
   margin: 0;
-  font-family: 'Newsreader', 'Newsreader Fallback', Georgia, serif !important;
-  font-size: calc(clamp(1.75rem, 3.15vw, 3.75rem) * var(--a11y-font-scale, 1));
-  font-weight: 400;
+  font-family: 'Vireek Statement Serif', 'Newsreader', 'Newsreader Fallback', Georgia, serif !important;
+  font-size: calc(clamp(1.75rem, 3.27vw, 4.25rem) * var(--a11y-font-scale, 1));
+  font-weight: 420;
+  font-variation-settings: 'opsz' 32;
+  -webkit-font-smoothing: antialiased;
   text-wrap: wrap;
   animation: vk-statement-in 1.3s cubic-bezier(0.2, 0.25, 0.4, 0.95) 0.6s both;
 }
@@ -37,11 +46,13 @@
 .vk-statement .vk-statement-text strong:not(#_):not(#__) {
   font-family: 'Vireek Statement', 'Vireek Sans', system-ui, sans-serif !important;
   font-weight: 650;
+  font-variation-settings: normal;
 }
 
-html:not(.a11y-lh) .vk-statement .vk-statement-text:not(#_):not(#__) { line-height: 1.2 !important; }
+html:not(.a11y-lh) .vk-statement .vk-statement-text:not(#_):not(#__) { line-height: 1.15 !important; }
 html:not(.a11y-ls) .vk-statement .vk-statement-text:not(#_):not(#__) { letter-spacing: 0em !important; }
-html:not(.a11y-ls) .vk-statement .vk-statement-text strong:not(#_):not(#__) { letter-spacing: -0.01em !important; }
+html:not(.a11y-ls) .vk-statement .vk-statement-text strong:not(#_):not(#__) { letter-spacing: -0.008em !important; word-spacing: -0.09em !important; }
+html:not(.a11y-ls) .vk-statement .vk-statement-text:not(#_):not(#__) { word-spacing: -0.05em !important; }
 
 /* The statement now clears the header, so the sky hero must not add that space again. */
 .vk-statement + .sky-hero { padding-top: 0; }
