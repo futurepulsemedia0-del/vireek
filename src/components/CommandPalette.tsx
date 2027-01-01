@@ -221,21 +221,7 @@ export function CommandPalette() {
   const operatorText = query.trim().replace(/^>\s*/, '');
   const operatorIntent =
     query.trim().startsWith('>') ||
-              {helpHits.length > 0 && (
-                <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Help articles</p>
-              )}
-              {helpHits.map(({ article }) => (
-                <button
-                  key={article.id}
-                  type="button"
-                  onClick={() => go(`/dashboard/help?article=${encodeURIComponent(article.id)}`)}
-                  className="focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-bg-tertiary"
-                >
-                  <LifeBuoy size={16} className="text-text-secondary" />
-                  <span className="flex-1 truncate text-sm text-text-primary">{article.title}</span>
-                </button>
-              ))}
-              {filteredPages.length === 0 && helpHits.length === 0 && results.length === 0 && !searching && (
+    (operatorText.length >= 6 && results.length === 0 && filteredPages.length === 0 && helpHits.length === 0);
   const startOperator = () => {
     if (operatorText.length >= 2) setOperatorQuery(operatorText);
   };
@@ -316,6 +302,20 @@ export function CommandPalette() {
                 </button>
               )}
               {searching && <p className="px-4 py-2 text-xs text-text-secondary">Searching…</p>}
+              {helpHits.length > 0 && (
+                <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">Help articles</p>
+              )}
+              {helpHits.map(({ article }) => (
+                <button
+                  key={article.id}
+                  type="button"
+                  onClick={() => go(`/dashboard/help?article=${encodeURIComponent(article.id)}`)}
+                  className="focus-ring flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-bg-tertiary"
+                >
+                  <LifeBuoy size={16} className="text-text-secondary" />
+                  <span className="flex-1 truncate text-sm text-text-primary">{article.title}</span>
+                </button>
+              ))}
 
               <p className="px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                 Pages
@@ -332,7 +332,7 @@ export function CommandPalette() {
                   <CornerDownLeft size={13} className="text-graphic-muted" />
                 </button>
               ))}
-              {filteredPages.length === 0 && results.length === 0 && !searching && (
+              {filteredPages.length === 0 && helpHits.length === 0 && results.length === 0 && !searching && (
                 <p className="px-4 py-6 text-center text-sm text-text-secondary">No matches.</p>
               )}
             </div>
