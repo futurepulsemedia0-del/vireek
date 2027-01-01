@@ -192,7 +192,7 @@ export function EmergencyPanels() {
             })}
           </div>
 
-          <div className="dark lg:col-span-9">
+          <div className="lg:col-span-9">
             <div
               ref={loop.ref}
               role="tabpanel"
@@ -202,7 +202,7 @@ export function EmergencyPanels() {
               onPointerEnter={track}
               onPointerLeave={() => { pointer.current.inside = false; }}
               onPointerDown={(e) => { track(e); pointer.current.pressed = true; }}
-              className="relative isolate aspect-[4/5] touch-pan-y overflow-hidden rounded-xl border border-border bg-bg-primary text-text-primary sm:aspect-[16/10]"
+              className="dark relative isolate aspect-[4/5] touch-pan-y overflow-hidden rounded-xl border border-border bg-bg-primary text-text-primary sm:aspect-[16/10]"
             >
               <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full ${fadeClass}`} />
 
