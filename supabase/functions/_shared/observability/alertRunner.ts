@@ -97,11 +97,9 @@ export async function runAlertCycle(rawPorts: RunnerPorts, rules: AlertRule[] = 
   let pagesUsed = pages + regular.filter((n) => n.channel === "pagerduty" && n.kind === "trigger").length;
   const maintAll = maintenance.includes("*");
 
-  for (const b of burnDecisions) {
   const burnNext = new Map<string, AlertState>();
   const burnKind = new Map<string, "open" | "renotify">();
   const nowIso = now.toISOString();
-  for (const b of burnDecisions) {
     const sev: Severity = b.impact === "major" ? "SEV2" : "SEV3";
     const synth = (kind: "trigger" | "resolve", summary: string): RoutedNotification => ({
       channel: sev === "SEV2" && pagesUsed < 6 ? "pagerduty" : "slack", kind, severity: sev, dedupKey: b.fingerprint, summary, runbook: b.slo.runbook, decisions: [],
