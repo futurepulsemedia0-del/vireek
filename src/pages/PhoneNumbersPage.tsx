@@ -25,6 +25,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { usePlanLimitPrompt } from '@/hooks/usePlanLimitPrompt';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { PhoneTabs } from '@/components/call-routing/PhoneTabs';
+import { NumbersOverview } from '@/components/call-routing/flagship/NumbersOverview';
 import {
   PhoneNumber,
   PhoneNumberStatus,
@@ -736,7 +738,8 @@ function ReleaseConfirmModal({
 
 export function PhoneNumbersPage() {
   const navigate = useNavigate();
-  const { isOwner, permissions } = useAuth();
+  const { isOwner, permissions, profile, teamMember } = useAuth();
+  const accountOwnerId = isOwner ? profile?.id : teamMember?.account_owner_id;
   const { toast } = useToast();
   const planLimit = usePlanLimitPrompt();
 
@@ -879,6 +882,8 @@ export function PhoneNumbersPage() {
 
   return (
     <DashboardLayout activeLabel="Phone Numbers">
+      <PhoneTabs />
+      {accountOwnerId && <NumbersOverview ownerId={accountOwnerId} refreshKey={numbers.map((n) => `${n.id}:${n.status}`).join()} />}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <button
