@@ -1,4 +1,5 @@
 {
+  "tryMenu": {"button": "试用 Vireek", "signup": "注册", "demo": "预约演示"},
   "motion": { "pause": "暂停", "play": "播放" },
   "nav": {
     "features": "功能",
