@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useDirection } from '@/hooks/useDirection';
 import { NavGlyph } from '@/components/header/NavGlyph';
@@ -14,8 +14,7 @@ import {
 } from '@/lib/headerNav';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-/* Compare lives in the header's "more" menu on desktop. */
-const DESKTOP_ITEMS = NAV_ITEMS.filter((i) => i.id !== 'compare');
+const DESKTOP_ITEMS = NAV_ITEMS;
 const ARROW =
   'transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5';
 
@@ -254,23 +253,17 @@ export function DesktopMegaNav() {
       onBlur={onWrapBlur}
     >
       <nav aria-label="Main">
-        <ul className="flex items-center gap-2">
+        <ul className="flex items-center gap-1">
           {DESKTOP_ITEMS.map((item, index) => {
             const label = t(item.labelKey);
             const active = isNavItemActive(item, pathname);
             const open = openId === item.id;
             const hasPanel = Boolean(item.panel);
-            const cls = `nav-pill focus-ring group relative inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border text-sm font-normal leading-none transition-colors duration-150 ${
-              hasPanel ? 'ps-4 pe-3' : 'px-4'
-            } ${
-              open
-                ? 'border-text-primary bg-text-primary text-bg-primary'
-                : active
-                  ? 'border-border/60 bg-bg-tertiary text-text-primary'
-                  : 'border-border/50 bg-bg-tertiary/70 text-text-primary hover:bg-bg-tertiary'
+            const cls = `focus-ring relative inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-[10px] text-[15px] font-[450] leading-5 text-text-primary transition-colors duration-150 hover:bg-bg-tertiary min-[1180px]:px-[14px] ${
+              open || active ? 'bg-bg-tertiary' : ''
             }`;
             return (
-              <li key={item.id}>
+              <li key={item.id} className="flex">
                 {hasPanel ? (
                   <button
                     type="button"
@@ -287,7 +280,6 @@ export function DesktopMegaNav() {
                     onPointerEnter={(e) => e.pointerType === 'mouse' && hoverOpen(item.id)}
                   >
                     {label}
-                    <ChevronDown size={14} strokeWidth={1.5} aria-hidden="true" className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
                   </button>
                 ) : (
                   <Link
