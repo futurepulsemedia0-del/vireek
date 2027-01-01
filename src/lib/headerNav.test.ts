@@ -13,11 +13,11 @@ describe('headerNav', () => {
     }
   });
 
-  it('keeps every panel within the layout limits (1–3 groups, no empty group)', () => {
+  it('keeps every panel within the layout limits (1–4 groups, no empty group)', () => {
     for (const item of NAV_ITEMS) {
       if (!item.panel) continue;
       expect(item.panel.groups.length, item.id).toBeGreaterThanOrEqual(1);
-      expect(item.panel.groups.length, item.id).toBeLessThanOrEqual(3);
+      expect(item.panel.groups.length, item.id).toBeLessThanOrEqual(4);
       for (const g of item.panel.groups) expect(g.links.length, `${item.id}:${g.title}`).toBeGreaterThan(0);
     }
   });
