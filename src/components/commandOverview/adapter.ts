@@ -8,6 +8,10 @@ export interface AdapterInput {
 /** Wall-clock time kept as UTC, because the design formats every date in UTC. */
 const wall = (d: Date) => new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()));
 const same = (s: string) => ({ en: s, fa: s });
+// Building a formatter is expensive, so build each one once instead of once per queue item.
+const AGE: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+const ageEn = new Intl.DateTimeFormat('en-US', AGE);
+const ageFa = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', AGE);
 const tally = (l: CallRow[]) => ({ calls: l.length, jobs: l.filter((r) => r.outcome === 'booked').length, emerg: l.filter((r) => r.outcome === 'emergency').length });
 
 export function toDesignData(i: AdapterInput) {
@@ -22,11 +26,12 @@ export function toDesignData(i: AdapterInput) {
     urgent: r.outcome === 'emergency', after: r.after, dur: r.durSec, val: i.canMoney && r.value ? r.value : null,
     note: r.summary ? same(r.summary) : { en: 'No summary for this call yet.', fa: 'هنوز خلاصه‌ای برای این تماس نیست.' },
   });
-  const shown = [...i.rows.slice(0, 12), ...open.filter((r) => !i.rows.slice(0, 12).includes(r))];
+  // Newest 12, everything from today (the counters are computed from this list) and every open item.
+  const shown = i.rows.filter((r, k) => k < 12 || r.day === T || waiting.has(r.id));
   const queue = open.map((r) => ({
     id: r.id, sev: 'needs', call: r.id, who: r.name ?? r.phone ?? '—', at: r.at.getTime(), urgent: r.outcome === 'emergency',
     what: r.topic || '—', title: same(`${r.name ?? r.phone ?? '—'}${r.topic ? ` · ${r.topic}` : ''}`), why: same(r.summary ?? r.topic ?? ''),
-    age: { en: r.at.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), fa: r.at.toLocaleString('fa-IR-u-ca-gregory', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) },
+    age: { en: ageEn.format(r.at), fa: ageFa.format(r.at) },
     act: { en: 'Call back', fa: 'تماس بگیرید' },
   }));
   const d30 = i.days.slice(-30), d60 = i.days.slice(-60, -30);
