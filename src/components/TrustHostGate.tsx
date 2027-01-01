@@ -33,7 +33,7 @@ function TrustRoutes() {
   return (
     <Suspense fallback={loading}>
       <Routes>
-        <Route path="/" element={<TrustHubPage />} />
+        <Route path="/" element={<PublicTrustCenterPage />} />
         <Route path="/compliance" element={<ComplianceStatusPage />} />
         <Route path="/portal" element={<SecurityPortalPage />} />
         <Route path="/security" element={<SecurityPage />} />
