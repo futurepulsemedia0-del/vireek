@@ -1,4 +1,5 @@
 {
+  "tryMenu": {"button": "Vireek testen", "signup": "Registrieren", "demo": "Demo buchen"},
   "motion": { "pause": "Anhalten", "play": "Abspielen" },
   "nav": {
     "features": "Funktionen",
