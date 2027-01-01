@@ -45,7 +45,7 @@ export const DOCS_HOST = `docs.${PUBLIC_HOST}`;
 /** Pre-release environment. Served only by worker/staging.ts: see docs/STAGING_SUBDOMAIN.md. */
 export const STAGING_SUBDOMAIN_HOST = `staging.${PUBLIC_HOST}`;
 /** Hosts that can be switched on. The apex and www are always on and are not listed here. */
-export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go' | 'staging' | 'portal';
+export type OptionalHostId = 'app' | 'status' | 'platform' | 'mail' | 'trust' | 'legal' | 'partners' | 'sandbox' | 'careers' | 'files' | 'cdn' | 'mcp' | 'hooks' | 'www' | 'console' | 'developers' | 'accounts' | 'docs' | 'security' | 'billing' | 'auth' | 'support' | 'integrations' | 'sites' | 'one' | 'pay' | 'marketplace'| 'academy' | 'api' | 'community' | 'shop' | 'investors' | 'go' | 'staging';
 
 export interface HostDefinition {
   readonly id: OptionalHostId;
@@ -59,10 +59,9 @@ export interface HostDefinition {
 }
 
 export const OPTIONAL_HOSTS: readonly HostDefinition[] = [
-  { id: 'portal', hostname: 'portal.vireek.com', noindex: true },
   // Redirects only while "platform" is enabled as well.
   { id: 'console', hostname: CONSOLE_HOST, noindex: false },
-  // Store. Routed by worker/shop.ts (rules in ./shopRoutes.ts); answers no page until the catalog is filled.
+  // Store. Routed by worker/shop.ts (rules in ./shopRoutes.ts); answers only a 404 "not open yet" page until the catalog is filled.
   { id: 'shop', hostname: SHOP_HOSTNAME, noindex: false },
   // Investor relations. Routed by worker/investors.ts (rules in ./investorsRoutes.ts).
   { id: 'investors', hostname: INVESTORS_HOSTNAME, noindex: false },
@@ -501,7 +500,7 @@ export function decideHost(url: URL, method: string, enabled: ReadonlySet<Option
     if (host.id === 'console') return decideConsoleHost(url, isRead, enabled);
   if (host.id === 'status' || host.id === 'platform' || host.id === 'partners' || host.id === 'sandbox' || host.id === 'cdn' || host.id === 'mcp' || host.id === 'sites') return { action: 'default' };
   // Answered completely by their own handlers in worker/ before this function is reached.
-  if (host.id === 'shop' || host.id === 'investors' || host.id === 'go' || host.id === 'portal') return { action: 'default' };
+  if (host.id === 'shop' || host.id === 'investors' || host.id === 'go') return { action: 'default' };
   if (host.id === 'developers') return decideDevelopersHost(url, isRead, enabled);
   if (host.id === 'accounts') return decideAccountsHost(url, isRead, enabled);
   if (host.id === 'docs') return decideDocsHost(url, isRead, enabled);
