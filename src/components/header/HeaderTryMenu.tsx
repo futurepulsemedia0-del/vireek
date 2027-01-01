@@ -59,7 +59,7 @@ export function HeaderTryMenu({ open, onOpenChange }: { open: boolean; onOpenCha
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => onOpenChange(!open)}
-        className={`focus-ring relative flex h-[28px] min-h-0 items-center gap-[6px] whitespace-nowrap rounded-full border ps-[15px] pe-[13px] text-[14px] leading-none transition-[transform,background-color,border-color,color] duration-150 after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] active:scale-95 motion-reduce:transition-none ${
+        className={`focus-ring relative flex h-8 min-h-0 items-center gap-[8px] whitespace-nowrap rounded-full border ps-[18px] pe-[16px] text-[14px] leading-none transition-[transform,background-color,border-color,color] duration-150 after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-[''] active:scale-95 motion-reduce:transition-none ${
           open ? 'border-text-primary bg-text-primary text-bg-primary' : 'border-border bg-bg-tertiary text-text-primary hover:border-text-muted'
         }`}
       >
@@ -76,7 +76,7 @@ export function HeaderTryMenu({ open, onOpenChange }: { open: boolean; onOpenCha
       <div
         id={panelId}
         hidden={!open}
-        className="absolute -start-[8px] top-[36px] w-[161px] overflow-hidden rounded-[14px] border border-border bg-white py-[7px] text-start shadow-elevation-2 dark:bg-bg-secondary"
+        className="absolute -start-[8px] top-[40px] w-[161px] overflow-hidden rounded-[14px] border border-border bg-white py-[7px] text-start shadow-elevation-2 dark:bg-bg-secondary"
       >
         <ul>
           {ITEMS.map((item) => (
