@@ -587,7 +587,7 @@ export function LoginPage() {
           </AuthStep>
         ) : (
           <>
-            <AuthHead title="Welcome back" sub="Sign in to your Vireek account to manage calls, leads, and bookings." />
+            <AuthHead title="Sign in to Vireek" sub="Manage calls, leads, and bookings. New here? We’ll set up your account." />
 
             {/* Banners */}
             <AnimatePresence>
