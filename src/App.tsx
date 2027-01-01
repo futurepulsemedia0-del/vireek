@@ -715,7 +715,7 @@ const BlogArticlePage = lazy(() => import('@/pages/BlogArticlePage').then((m) =>
 const NewsletterConfirmPage = lazy(() =>
   import('@/pages/NewsletterConfirmPage').then((m) => ({ default: m.NewsletterConfirmPage })),
 );
-const ReportPage = lazy(() => import('@/pages/ReportPage').then((m) => ({ default: m.ReportPage })));
+const ReportPage = lazy(() => import('@/pages/HomeServiceReportPage').then((m) => ({ default: m.ReportPage })));
 const PodcastPage = lazy(() => import('@/pages/PodcastPage').then((m) => ({ default: m.PodcastPage })));
 const GlossaryPage = lazy(() => import('@/pages/GlossaryAtlasPage').then((m) => ({ default: m.GlossaryAtlasPage })));
 const TestimonialsPage = lazy(() => import('@/pages/TestimonialsPage').then((m) => ({ default: m.TestimonialsPage })));
