@@ -8,6 +8,7 @@ import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { NAV_ITEMS, isInternalHref, type MegaPanel } from '@/lib/headerNav';
 import { SARAH_PHONE } from '@/lib/site';
 import './SiteMenu.css';
+import './SiteMenu.dock.css';
 
 const STORIES = [
   { tag: 'Emergency calls', title: 'When the AC dies at night, someone still picks up', image: 'emergency', href: '/features' },
@@ -140,12 +141,13 @@ export function SiteMenu({ signedIn, onClose, onNavigate }: SiteMenuProps) {
       transition={{ duration: reduce ? 0 : 0.3 }}
     >
       <div className="vm-top">
-        <Link to="/" className="vm-logo dark" aria-label="Vireek home"><HeaderLogo compact /></Link>
+        <Link to="/" className="vm-logo" aria-label="Vireek home"><HeaderLogo compact /></Link>
         <button type="button" className="vm-close" onClick={onClose} aria-label={t('menu.close')}>
           <X size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
 
+      <div className="vm-body">
       <nav className="vm-nav" aria-label={t('nav.ariaMain')}>
         <ul className="vm-big">
           <li><SmartLink href="/" className="vm-row vm-row--big">{t('nav.home', 'Home')}</SmartLink></li>
@@ -177,20 +179,26 @@ export function SiteMenu({ signedIn, onClose, onNavigate }: SiteMenuProps) {
             </Fold>
           ))}
         </ul>
-        <div className="vm-theme dark">
+        <div className="vm-theme">
           <p id="drawer-theme-label">{t('nav.appearance', { defaultValue: 'Appearance' })}</p>
           <ThemeSegmentedControl labelledBy="drawer-theme-label" layout="inline" />
         </div>
-        <div className="vm-pills">
-          {signedIn ? (
-            <Link to="/dashboard" className="vm-main">Dashboard</Link>
-          ) : (
-            <Link to="/signup" className="vm-main">{t('cta.startFreeTrial')}</Link>
-          )}
+        <div className="vm-also">
           <a href={SARAH_PHONE}>{t('cta.talkToSarah')}</a>
-          {!signedIn && <Link to="/login">{t('cta.login')}</Link>}
           <Link to="/download">Download app</Link>
         </div>
+      </div>
+      </div>
+
+      <div className="vm-dock">
+        {signedIn ? (
+          <Link to="/dashboard" className="vm-main">Dashboard</Link>
+        ) : (
+          <>
+            <Link to="/signup" className="vm-main">{t('cta.startFreeTrial')}</Link>
+            <Link to="/login">{t('cta.login')}</Link>
+          </>
+        )}
       </div>
     </motion.div>
   );
