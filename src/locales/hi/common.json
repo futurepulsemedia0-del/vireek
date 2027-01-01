@@ -1,4 +1,5 @@
 {
+  "tryMenu": {"button": "Vireek आज़माएँ", "signup": "साइन अप करें", "demo": "डेमो बुक करें"},
   "motion": { "pause": "रोकें", "play": "चलाएँ" },
   "nav": {
     "features": "सुविधाएँ",
