@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "演示类型",
+    "tabs": {
+      "voice": "语音",
+      "call": "电话",
+      "type": "文字"
+    },
+    "owner": {
+      "heading": "您会收到什么",
+      "toggle": "查看您会收到的内容",
+      "example": "示例",
+      "notifTitle": "Sarah 新增预约",
+      "urgent": "紧急",
+      "issue": "地下室热水器漏水。",
+      "bookedLabel": "已预约",
+      "bookedValue": "今天 14:00–16:00",
+      "callerLabel": "来电者",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "通话摘要",
+      "summary": "热水器漏水。Sarah 将来电标记为紧急，并预约了今天下午上门。",
+      "note": "仅为示例，并非根据您的演示生成。"
+    }
+  },
   "eyebrow": "真实演示，没有脚本",
   "heading": "现在就和 Sarah 聊聊",
   "footnote": "这是真正的 AI 在实时回复，不是预设的对话记录。在真实电话中，Sarah 同样能理解语境、紧急程度和行业术语。",
