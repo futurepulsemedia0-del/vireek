@@ -7,7 +7,7 @@ const STAFF_ROUTE = /<Route\s+path="([^"]+)"\s+element=\{\s*<StaffRoute>\s*(?:<S
 /** Placeholder page shared with customer routes: never stubbed, never listed in the console menu. */
 export const UNAVAILABLE_MODULE = '@/pages/FeatureUnavailablePage';
 /** StaffRoute paths outside /staff. Mirrors LEGACY_STAFF_ALIASES in src/lib/hosts.ts (a test fails on drift). */
-export const ALIASES = { '/dashboard/hiring': '/hiring' };
+export const ALIASES = { '/dashboard/hiring': '/hiring', '/dashboard/sarah/studio': '/sarah/studio', '/dashboard/design-system': '/design-system' };
 
 export function consolePathFor(legacy) {
   if (ALIASES[legacy]) return ALIASES[legacy];
