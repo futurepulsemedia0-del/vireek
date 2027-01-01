@@ -31,9 +31,16 @@ html:root:root:not(.dark, .a11y-high-contrast, .a11y-light-contrast, .a11y-dark-
   --cta-strong: 20 20 19;
   --info-text: 20 20 19;
   --selection-fg: 20 20 19;
+  --on-accent: 255 255 255;
+  --on-cta: 255 255 255;
+  --accent-hover: 48 48 46;
+  --accent-active: 48 48 46;
+  --cta-hover: 48 48 46;
+  --cta-active: 48 48 46;
 }
 html:root:root.dark:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast),
-html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme='dark'] {
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation)[data-theme='dark'],
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) .dark {
   --text-primary: 250 249 245;
   --accent-text: 250 249 245;
   --accent-fill: 250 249 245;
@@ -45,6 +52,27 @@ html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contras
   --cta-strong: 250 249 245;
   --info-text: 250 249 245;
   --selection-fg: 250 249 245;
+  /* The fill is ivory here, so its text is ink and hover stays ivory. */
+  --on-accent: 20 20 19;
+  --on-cta: 20 20 19;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
+}
+
+/* Ink panels and the footer are dark in both themes: same ivory fill, ink text. */
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) :is(.bg-surface-inverse, footer[data-site-footer]) {
+  --accent-fill: 250 249 245;
+  --on-accent: 20 20 19;
+  --accent-text: 250 249 245;
+  --accent-hover: 222 220 211;
+  --accent-active: 222 220 211;
+  --cta-fill: 250 249 245;
+  --on-cta: 20 20 19;
+  --cta-text: 250 249 245;
+  --cta-hover: 222 220 211;
+  --cta-active: 222 220 211;
 }
 
 /* 3. Titles: bold sans with near-neutral tracking. */
