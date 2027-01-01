@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ChevronDown, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ThemeSegmentedControl } from '@/components/ThemeSegmentedControl';
 import { HeaderLogo } from '@/components/brand/HeaderLogo';
 import { NAV_ITEMS, isInternalHref, type MegaPanel } from '@/lib/headerNav';
 import { SARAH_PHONE } from '@/lib/site';
@@ -176,6 +177,10 @@ export function SiteMenu({ signedIn, onClose, onNavigate }: SiteMenuProps) {
             </Fold>
           ))}
         </ul>
+        <div className="vm-theme dark">
+          <p id="drawer-theme-label">{t('nav.appearance', { defaultValue: 'Appearance' })}</p>
+          <ThemeSegmentedControl labelledBy="drawer-theme-label" layout="inline" />
+        </div>
         <div className="vm-pills">
           {signedIn ? (
             <Link to="/dashboard" className="vm-main">Dashboard</Link>
