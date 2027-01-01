@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "Tipo de demo",
+    "tabs": {
+      "voice": "Voz",
+      "call": "Llamada",
+      "type": "Texto"
+    },
+    "owner": {
+      "heading": "Lo que usted recibe",
+      "toggle": "Ver lo que recibe",
+      "example": "Ejemplo",
+      "notifTitle": "Nueva reserva de Sarah",
+      "urgent": "Urgente",
+      "issue": "El calentador de agua gotea en el sótano.",
+      "bookedLabel": "Reservado",
+      "bookedValue": "Hoy, 14:00–16:00",
+      "callerLabel": "Quien llama",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "Resumen de la llamada",
+      "summary": "El calentador de agua tiene una fuga. Sarah marcó la llamada como urgente y reservó una visita para esta tarde.",
+      "note": "Es solo una ilustración. No se genera a partir de su demo."
+    }
+  },
   "eyebrow": "Demo en vivo, sin guion",
   "heading": "Habla con Sarah ahora mismo",
   "footnote": "Esta es la IA real, respondiendo en directo, no una transcripción enlatada. En una llamada de verdad, Sarah entiende el contexto, la urgencia y la jerga del oficio de la misma manera.",
