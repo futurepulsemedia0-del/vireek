@@ -35,6 +35,8 @@ export interface RequiredDocument {
 export interface LegalAcceptanceState {
   decision: 'ok' | 'must_accept';
   required: RequiredDocument[];
+  /** true when this account has never accepted anything (created outside the signup form) */
+  newAccount?: boolean;
 }
 
 export type LegalGateDecision = 'allow' | 'must_accept';
@@ -88,7 +90,11 @@ export function parseLegalAcceptanceState(raw: unknown): LegalAcceptanceState | 
     });
   }
   // a payload that says must_accept but lists nothing cannot be acted on
-  return { decision: raw.decision === 'must_accept' && required.length > 0 ? 'must_accept' : 'ok', required };
+  return {
+    decision: raw.decision === 'must_accept' && required.length > 0 ? 'must_accept' : 'ok',
+    required,
+    ...(raw.reason === 'new_account' ? { newAccount: true } : {}),
+  };
 }
 
 /** Pages a user must still be able to open while gated: the acceptance screen, the documents themselves, sign-out. */
