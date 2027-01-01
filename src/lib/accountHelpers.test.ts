@@ -22,9 +22,9 @@ describe('accountHelpers', () => {
 
   it('scores passwords', () => {
     expect(checkPassword('abc').score).toBe(0);
-    expect(checkPassword('abcdefgh').score).toBe(1);
-    expect(checkPassword('abcdefG1').score).toBe(3);
-    expect(checkPassword('Abcdefg1!xyz').score).toBe(4);
+    expect(checkPassword('abcdefghijklmno').score).toBe(1);
+    expect(checkPassword('abcdefghijklmN1').score).toBe(3);
+    expect(checkPassword('Abcdefg1!xyzLongPhrase').score).toBe(4);
     expect(checkPassword('alicepassword99', 'alice@x.io').score).toBe(1);
   });
 
