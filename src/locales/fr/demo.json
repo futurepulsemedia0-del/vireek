@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "Type de démo",
+    "tabs": {
+      "voice": "Voix",
+      "call": "Appel",
+      "type": "Texte"
+    },
+    "owner": {
+      "heading": "Ce que vous recevez",
+      "toggle": "Voir ce que vous recevez",
+      "example": "Exemple",
+      "notifTitle": "Nouveau rendez-vous de Sarah",
+      "urgent": "Urgent",
+      "issue": "Fuite du chauffe-eau au sous-sol.",
+      "bookedLabel": "Réservé",
+      "bookedValue": "Aujourd’hui, 14 h–16 h",
+      "callerLabel": "Appelant",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "Résumé de l’appel",
+      "summary": "Le chauffe-eau fuit. Sarah a classé l’appel comme urgent et réservé une visite pour cet après-midi.",
+      "note": "Simple illustration, non générée à partir de votre démo."
+    }
+  },
   "eyebrow": "Démo en direct, sans script",
   "heading": "Parlez à Sarah dès maintenant",
   "footnote": "C'est la vraie IA, qui répond en direct, pas une transcription préenregistrée. Lors d'un vrai appel, Sarah saisit le contexte, l'urgence et le vocabulaire du métier de la même façon.",
