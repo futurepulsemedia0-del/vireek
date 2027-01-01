@@ -134,6 +134,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       if (requestId !== requestIdRef.current) return;
+      // Let the next auth event retry (e.g. the read was refused until the second factor was entered).
+      profileUserRef.current = null;
       setProfile(null);
       setTeamMember(null);
     } finally {
