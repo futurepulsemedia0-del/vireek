@@ -7,7 +7,7 @@
 // HONESTY NOTE (same standard as WebinarsPage / CaseStudiesPage): an ebook is only
 // published once a real file exists. Drop the PDF into public/resources/files/,
 // set `fileUrl`, add its sitemap entry, and it appears automatically.
-
+import { EXTRA_TEMPLATES } from '@/lib/resourceTemplatesExtra';
 export const SITE_ORIGIN = 'https://vireek.com';
 
 export type ResourceKind = 'ebook' | 'template' | 'calculator';
@@ -227,6 +227,7 @@ export const ALL_RESOURCES: Resource[] = [
     tags: ['estimates', 'follow-up', 'sms', 'email', 'template'],
     updated: '2026-10-09',
   },
+  ...EXTRA_TEMPLATES,
   // Example ebook entry. Uncomment ONLY after the PDF exists in
   // public/resources/files/ and its URLs are in public/sitemap.xml:
   // {
