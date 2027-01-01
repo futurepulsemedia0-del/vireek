@@ -16,6 +16,9 @@
   // HOOKS_RATE_LIMITER: hooks.vireek.com (worker/hooks.ts). FILES_RATE_LIMIT: files.vireek.com (worker/files.ts).
   // One "ratelimits" key only: a second one silently replaces the first. namespace_id must be unique in the account.
   "analytics_engine_datasets": [{ "binding": "GO_CLICKS", "dataset": "vireek_go_clicks" }],
+  // Search page cover pictures (worker/search-covers.ts reads only the search-covers/ folder).
+  // Uncomment and put in the exact name of the R2 bucket behind cdn.vireek.com. A wrong name fails the deploy.
+  // "r2_buckets": [{ "binding": "PUBLIC_ASSETS", "bucket_name": "YOUR_BUCKET_NAME" }],
   "ratelimits": [
     { "name": "HOOKS_RATE_LIMITER", "namespace_id": "7301", "simple": { "limit": 1200, "period": 60 } },
     { "name": "FILES_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
