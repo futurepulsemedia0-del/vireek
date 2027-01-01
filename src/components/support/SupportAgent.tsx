@@ -53,10 +53,11 @@ import { isPortalSurface } from '@/lib/portalHost';
 
 const HIDDEN_ROUTES = /^\/(dashboard|staff|wallboard|kiosk|welcome-setup|onboarding|checkout|verify-email)(\/|$)|^\/home(\/|$)/;
 
-export function SupportAgent() {
+export function SupportAgent({ staffConsole = false }: { staffConsole?: boolean } = {}) {
   const { t } = useTranslation('common');
   const { pathname } = useLocation();
-  const hidden = HIDDEN_ROUTES.test(pathname) || isPaymentSurface(pathname);
+  // VIREEK ONE mounts this behind its sign-in gate, where every page is under /staff.
+  const hidden = !staffConsole && (HIDDEN_ROUTES.test(pathname) || isPaymentSurface(pathname));
   const reduced = usePrefersReducedMotion();
   const d = useSupportDiagnostics(!hidden);
   const { user } = useAuth();
@@ -424,7 +425,7 @@ export function SupportAgent() {
                 {tab === 'team' && (
                   <SupportTeamPanel
                     online={status.online}
-                    signedIn={!!user}
+                    signedIn={!!user && !staffConsole}
                     mailto={mailto}
                     incidentId={incident}
                     hasReport={!!d.report}
