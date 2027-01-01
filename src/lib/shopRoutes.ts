@@ -1,6 +1,8 @@
 // src/lib/shopRoutes.ts
 // Rules and content of shop.vireek.com. Pure and dependency-free (browser, Worker and tests).
-// Nothing is sold here yet: while the catalog is incomplete the host answers no page at all.
+// Nothing is sold here yet: while the catalog is incomplete every page is a 404 "not open yet" page.
+
+import { SHOP_PAGE_FONT } from './shopStatusPage.ts';
 
 export const SHOP_HOSTNAME = 'shop.vireek.com';
 export const SHOP_ORIGIN = `https://${SHOP_HOSTNAME}`;
@@ -55,6 +57,7 @@ export function isCatalogReady(c: ShopCatalog): boolean {
 
 const FILES: readonly string[] = [
   '/favicon.ico', '/favicon.svg', '/favicon-96x96.png', '/apple-touch-icon.png', '/.well-known/security.txt',
+  SHOP_PAGE_FONT,
 ];
 
 export type ShopDecision =
@@ -89,7 +92,7 @@ const esc = (v: string) =>
   v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function shopCsp(nonce: string): string {
-  return `default-src 'none'; style-src 'nonce-${nonce}'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  return `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 }
 
 /** A static page without scripts, cookies or forms. */
