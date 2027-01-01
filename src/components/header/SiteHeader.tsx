@@ -21,9 +21,9 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /*  Logo (mark + wordmark)                                             */
 /* ------------------------------------------------------------------ */
 
-// Hysteresis: collapse past 8px of scroll, rebuild only once back under 2px (no flicker near the edge).
-const COMPACT_ON = 8;
-const COMPACT_OFF = 2;
+// Hysteresis: collapse past 48px of scroll, rebuild only once back under 8px (no flicker near the edge).
+const COMPACT_ON = 48;
+const COMPACT_OFF = 8;
 const readCompact = (): boolean => typeof window !== 'undefined' && window.scrollY > COMPACT_ON;
 
 /* The full desktop header (logo, mega menu, actions) needs room. Below this width it is never tried. */
