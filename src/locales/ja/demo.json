@@ -1,4 +1,27 @@
 {
+  "stage": {
+    "tabsLabel": "デモの種類",
+    "tabs": {
+      "voice": "音声",
+      "call": "電話",
+      "type": "テキスト"
+    },
+    "owner": {
+      "heading": "お手元に届く内容",
+      "toggle": "届く内容を見る",
+      "example": "例",
+      "notifTitle": "Sarahからの新しい予約",
+      "urgent": "緊急",
+      "issue": "地下室の給湯器が水漏れしています。",
+      "bookedLabel": "予約済み",
+      "bookedValue": "本日 14:00～16:00",
+      "callerLabel": "発信者",
+      "callerValue": "(555) 014-2290",
+      "summaryLabel": "通話の要約",
+      "summary": "給湯器が水漏れしています。Sarahは緊急と判断し、本日午後の訪問を予約しました。",
+      "note": "これは説明用の例で、お客様のデモから生成したものではありません。"
+    }
+  },
   "eyebrow": "ライブデモ（台本なし）",
   "heading": "今すぐ Sarah と話してみる",
   "footnote": "これは台本ではなく、本物のAIがリアルタイムで返答しています。実際の電話でも、Sarah は状況や緊急度、業界用語を同じように理解します。",
