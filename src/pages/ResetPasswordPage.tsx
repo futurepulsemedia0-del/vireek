@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { supabase } from '@/lib/supabase';
+import { PASSWORD_MIN } from '@/lib/signupValidation';
 import {
   AuthShell,
   AuthInput,
@@ -79,10 +80,8 @@ export function ResetPasswordPage() {
   const verifyAttemptedRef = useRef(false);
 
   const strength = useMemo(() => getPasswordStrength(password), [password]);
-  const hasMinLength = password.length >= 8;
-  const hasNumber = /[0-9]/.test(password);
-  const hasSymbol = /[^A-Za-z0-9]/.test(password);
-  const passwordMeetsPolicy = hasMinLength && hasNumber && hasSymbol;
+  // NIST SP 800-63B: length, not composition rules.
+  const passwordMeetsPolicy = password.length >= PASSWORD_MIN;
   const passwordsMatch = confirmPassword === password && password.length > 0;
 
   // Step 1: consume the recovery token from the URL, if present.
@@ -158,7 +157,7 @@ export function ResetPasswordPage() {
     setConfirmTouched(true);
 
     if (!passwordMeetsPolicy) {
-      setFormError('Password must be at least 8 characters with a number and a symbol.');
+      setFormError(`Password must be at least ${PASSWORD_MIN} characters.`);
       return;
     }
     if (!passwordsMatch) {
@@ -264,9 +263,7 @@ export function ResetPasswordPage() {
             <AuthRuleList
               id="new-password-requirements"
               rules={[
-                { met: hasMinLength, label: 'At least 8 characters' },
-                { met: hasNumber, label: 'At least one number' },
-                { met: hasSymbol, label: 'At least one symbol (e.g. ! @ # $ %)' },
+                { met: passwordMeetsPolicy, label: `At least ${PASSWORD_MIN} characters` },
               ]}
             />
 
