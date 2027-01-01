@@ -37,6 +37,8 @@
 .vm-more { padding: 0 24px 40px; }
 .vm-more ul { border-top: 1px solid var(--vm-line); }
 .vm-more li { border-bottom: 1px solid var(--vm-line); }
+.vm-theme { margin-top: 28px; }
+.vm-theme p { margin-bottom: 10px; font-size: .8125rem; color: var(--vm-mute); }
 .vm-pills { display: flex; gap: 10px; overflow-x: auto; margin-top: 28px; padding: 4px 2px; scrollbar-width: none; }
 .vm-pills a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 9px; background: var(--vm-chip); font-size: .9375rem; }
 .vm-pills a.vm-main { background: var(--vm-ink); color: var(--vm-bg); }
