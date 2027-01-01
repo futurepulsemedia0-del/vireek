@@ -5,6 +5,8 @@ import { ArrowLeft, Loader2, Pause, Phone, PhoneCall, PhoneOutgoing, Play, Plus,
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { PhoneTabs } from '@/components/call-routing/PhoneTabs';
+import { OutboundOverview } from '@/components/call-routing/flagship/OutboundOverview';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea } from '@/components/ui/Input';
 import { EmptyState, EmptyStateError } from '@/components/EmptyState';
@@ -497,6 +499,8 @@ function CampaignList({ ownerId, canAdmin }: { ownerId: string; canAdmin: boolea
         </div>
       </div>
 
+      {!loading && !failed && <OutboundOverview campaigns={campaigns} stats={stats} />}
+
       {loading ? <SkeletonCardList count={3} />
         : failed ? <EmptyStateError icon={TriangleAlert} title="Could not load campaigns" onRetry={() => void load()} />
         : campaigns.length === 0 ? (
@@ -538,8 +542,9 @@ export function PowerDialerPage() {
   const canAdmin = isOwner || permissions.can_manage_numbers || permissions.can_view_billing;
 
   return (
-    <DashboardLayout>
+    <DashboardLayout activeLabel="Power Dialer">
       <div className="mx-auto max-w-4xl px-4 py-8 pb-24 sm:px-6">
+        <PhoneTabs />
         {!ownerId ? <SkeletonCardList count={2} />
           : campaignId ? <CampaignView ownerId={ownerId} campaignId={campaignId} canAdmin={canAdmin} />
           : <CampaignList ownerId={ownerId} canAdmin={canAdmin} />}
