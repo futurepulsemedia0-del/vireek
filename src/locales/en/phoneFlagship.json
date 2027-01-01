@@ -1,0 +1,158 @@
+{
+  "tabs": {
+    "label": "Phone and routing",
+    "flow": "Call flow",
+    "numbers": "Numbers",
+    "outbound": "Outbound",
+    "oncall": "On-call",
+    "compliance": "Compliance"
+  },
+  "test": {
+    "title": "Test a call",
+    "note": "Uses your saved hours, holidays and team. Nothing is dialed.",
+    "date": "Date",
+    "time": "Time",
+    "language": "Caller language",
+    "notDetected": "Not detected",
+    "department": "Department requested",
+    "none": "None",
+    "ring": "When a person is dialed",
+    "answered": "They answer",
+    "noAnswer": "Nobody answers",
+    "urgent": "Urgent call",
+    "now": "Use current time ({{timezone}})",
+    "goesTo": "Goes to",
+    "answeredBy": "In this scenario it ends at: {{name}}",
+    "path": "Path",
+    "yes": "yes",
+    "no": "no",
+    "differs": "Your draft changes this call. Published v{{version}} would send it to: {{name}}",
+    "why": "Why this route"
+  },
+  "orb": {
+    "idle": "Waiting",
+    "speaking": "AI receptionist",
+    "handoff": "Transfer to a person",
+    "emergency": "Emergency"
+  },
+  "outcome": {
+    "answered": "Answered",
+    "no_answer": "No answer",
+    "unreachable": "Skipped"
+  },
+  "flow": {
+    "callIn": "Call in",
+    "tableLabel": "Routing rules in priority order",
+    "priority": "Priority",
+    "if": "If",
+    "then": "Then",
+    "move": "Move",
+    "untitled": "Untitled rule",
+    "matched": "Matched",
+    "off": "Off",
+    "overflow": "No answer: {{name}}",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "enable": "Use rule {{name}}",
+    "everything": "Everything else",
+    "everythingDetail": "Calls that match no rule. If nobody answers, the caller reaches voicemail."
+  },
+  "publish": {
+    "passed": "Checks passed",
+    "blocked": "Problems to fix: {{number}}",
+    "changes": "Changes vs published",
+    "none": "No changes to publish",
+    "button": "Publish v{{version}}"
+  },
+  "change": {
+    "added": "{{name}} added",
+    "removed": "{{name}} removed",
+    "moved": "{{name}} moved {{from}} to {{to}}",
+    "target": "{{name}} now goes to {{target}}",
+    "enabled": "{{name}} turned on",
+    "disabled": "{{name}} turned off",
+    "edited": "{{name}} conditions or overflow changed",
+    "fallback": "Everything else now goes to {{target}}",
+    "settings": "Flow settings changed"
+  },
+  "day": {
+    "title": "A day of calls",
+    "note": "Shaded hours are inside your business hours on the test date. Holidays are handled by their own rule.",
+    "unset": "Business hours are not set, so every hour counts as open.",
+    "summary": "Open hours on {{date}}: {{number}}",
+    "edit": "Edit business hours"
+  },
+  "state": {
+    "loading": "Loading…",
+    "error": "Could not load this section.",
+    "retry": "Retry"
+  },
+  "numbers": {
+    "title": "Your numbers",
+    "number": "Number",
+    "role": "Role",
+    "location": "Location",
+    "status": "Status",
+    "reputation": "Reputation",
+    "primary": "Primary",
+    "additional": "Additional",
+    "empty": "No numbers yet. Add or port one below.",
+    "stale": "Check is out of date",
+    "fix": "Review and fix"
+  },
+  "numberStatus": {
+    "active": "Active",
+    "porting_in": "Porting in",
+    "porting_out": "Porting out",
+    "pending": "Pending",
+    "released": "Released"
+  },
+  "reputation": {
+    "ok": "No issue found",
+    "watch": "Watch",
+    "action": "Action needed",
+    "unknown": "Not checked"
+  },
+  "outbound": {
+    "title": "Outbound at a glance",
+    "campaigns": "Campaigns",
+    "contacts": "Contacts",
+    "ready": "Ready now",
+    "dnc": "Do-not-call",
+    "note": "Totals across all campaigns."
+  },
+  "oncall": {
+    "title": "On call now",
+    "nobody": "No one is on call",
+    "escalation": "Escalation",
+    "noSteps": "No escalation steps yet.",
+    "step": "{{name}} · after {{minutes}} min · {{via}}",
+    "unassigned": "Unassigned"
+  },
+  "via": {
+    "sms": "text",
+    "call": "call",
+    "both": "text and call"
+  },
+  "compliance": {
+    "title": "Phone compliance",
+    "dnc": "Internal do-not-call list",
+    "registry": "Do-not-call registry lists",
+    "a2p": "10DLC registration",
+    "disclosure": "AI disclosure, last 30 days",
+    "legal": "These are records from your account, not legal advice. Have counsel confirm your rules."
+  },
+  "complianceStatus": {
+    "recorded": "Numbers listed: {{number}}",
+    "missing": "No active list imported",
+    "active": "Active lists: {{number}}",
+    "expired": "Expired lists: {{number}}",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "incomplete": "Not approved yet",
+    "noCalls": "No calls recorded",
+    "checked": "No gaps in {{total}} records",
+    "gaps": "Gaps: {{number}} of {{total}}",
+    "unreadable": "Could not read"
+  }
+}
