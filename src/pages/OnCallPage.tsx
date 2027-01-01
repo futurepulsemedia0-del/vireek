@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { AlarmClock, Plus, Trash2, ArrowUp, ArrowDown, Phone } from 'lucide-react';
+import { AlarmClock, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/contexts/ToastContext';
 import { DashboardLayout } from '@/components/DashboardNav';
+import { PhoneTabs } from '@/components/call-routing/PhoneTabs';
 import { supabase, OnCallSchedule, OnCallScheduleMember, EscalationTier, EscalationEvent, TeamMember } from '@/lib/supabase';
 import { ESCALATION_STATUS_COLORS } from '@/lib/onCall';
 import { useWarmTransferT } from '@/i18n/warmTransferNamespace';
 import { WarmTransferLog } from '@/components/oncall/WarmTransferLog';
+import { OnCallTonight } from '@/components/call-routing/flagship/OnCallTonight';
 
 const inputClass =
   'focus-ring w-full rounded-xl border border-border bg-bg-primary px-4 py-2.5 text-sm text-text-primary transition-colors';
@@ -22,7 +23,7 @@ const STATUS_KEYS: Record<string, string> = {
 
 export function OnCallPage() {
   const { user } = useAuth();
-  const { showToast } = useToast();
+  const { toast: showToast } = useToast();
   const { t: tr, language } = useWarmTransferT();
 
   const [schedule, setSchedule] = useState<OnCallSchedule | null>(null);
@@ -136,6 +137,7 @@ export function OnCallPage() {
   return (
     <DashboardLayout activeLabel="On-Call Rotation">
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <PhoneTabs />
         <div className="mb-6 flex items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
             <AlarmClock size={20} />
@@ -146,12 +148,15 @@ export function OnCallPage() {
           </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-6 rounded-xl border border-accent/30 bg-accent/5 p-4">
-          <div className="flex items-center gap-2 text-sm text-text-primary">
-            <Phone size={16} className="text-accent" />
-            {currentOnCallName ? <>{tr('page.currentOnCall')} <strong>{currentOnCallName}</strong></> : tr('page.noOneOnCall')}
-          </div>
-        </motion.div>
+        <OnCallTonight
+          name={currentOnCallName}
+          steps={tiers.map((tier) => ({
+            id: tier.id,
+            name: teamMembers.find((m) => m.id === tier.team_member_id)?.member_name ?? null,
+            minutes: tier.delay_minutes,
+            via: tier.notify_via,
+          }))}
+        />
 
         <div className="mb-6 rounded-xl border border-border bg-bg-secondary p-4">
           <h2 className="mb-3 text-sm font-semibold text-text-primary">{tr('page.rotationSettings')}</h2>
