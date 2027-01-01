@@ -23,7 +23,7 @@ html:not(:lang(ar), :lang(fa), :lang(hi), :lang(ja), :lang(zh)) {
       letter-spacing: -0.003em;
       word-spacing: var(--a11y-word-spacing, 0em);
     }
-    p:is(:not([class]), .text-base, .text-lg, .text-text-secondary.leading-relaxed):not(.text-on-inverse, .bg-surface-inverse *, #_) {
+    p:is(:not([class]), .text-base, .text-lg, .text-text-secondary.leading-relaxed):not(.text-on-inverse, .bg-surface-inverse *, .from-accent-800 *, [class*='text-white'], #_) {
       color: rgb(var(--text-primary));
     }
     p.text-sm.leading-relaxed:not(#_) { font-size: 1.0625rem; line-height: 1.55; }
