@@ -5751,8 +5751,8 @@ function App() {
             <SandboxHostGate><SitesHostGate><CommunityHostGate><AppRoutes /></CommunityHostGate></SitesHostGate></SandboxHostGate>
           </PartnersHostGate>
            </CareersHostGate>
+           </MarketplaceHostGate>
         </TrustHostGate>
-        <UpdatePrompt />
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
