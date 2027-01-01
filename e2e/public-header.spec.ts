@@ -1,104 +1,194 @@
-import { useEffect, useState, type RefObject } from 'react';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
 
-export interface HeaderSurface {
-  /** Solid colour painted under the header, e.g. "rgb(14, 21, 24)". */
-  color: string;
-  dark: boolean;
+type Theme = 'light' | 'dark';
+
+async function prepare(page: Page, theme: Theme): Promise<void> {
+  await page.addInitScript((t) => {
+    try { localStorage.setItem('vireek-theme', t); } catch { /* storage unavailable */ }
+  }, theme);
+  await page.emulateMedia({ colorScheme: theme });
 }
 
-type Rgba = [number, number, number, number];
+test.describe('public header — desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
 
-export function parseRgb(value: string): Rgba | null {
-  // color-mix() backgrounds compute to color(srgb r g b / a), with channels from 0 to 1.
-  const srgb = /^color\(srgb ([^)]+)\)$/.exec(value.trim());
-  if (srgb) {
-    const [r, g, b, a = 1] = srgb[1].split(/[\s/]+/).filter(Boolean).map(Number);
-    return [r, g, b, a].every(Number.isFinite) ? [r * 255, g * 255, b * 255, a] : null;
+  test('renders landmark, logo, sign-in and one primary CTA; no theme toggle', async ({ page }) => {
+    await prepare(page, 'light');
+    await page.goto('/');
+    const header = page.locator('header').first();
+    await expect(header).toBeVisible();
+    await expect(header.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    await expect(header.getByRole('link', { name: /vireek home/i })).toHaveAttribute('href', '/');
+    await expect(header.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+    await expect(header.getByRole('link', { name: 'Start Free Trial' })).toHaveAttribute('href', '/signup');
+    await expect(header.getByRole('button', { name: /theme/i })).toHaveCount(0);
+    expect((await header.boundingBox())?.height).toBeGreaterThanOrEqual(64);
+  });
+
+  test('mega-menu opens on hover and closes when the pointer leaves', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    const trigger = header.getByRole('button', { name: 'Product' });
+    await trigger.hover();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(header.getByRole('group', { name: 'Product' })).toBeVisible();
+    await page.mouse.move(640, 700);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(header.getByRole('group', { name: 'Product' })).toBeHidden();
+  });
+
+  test('click toggles; outside click closes', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    const trigger = header.getByRole('button', { name: 'Resources' });
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await trigger.click();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await trigger.click();
+    await page.mouse.click(40, 600);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('keyboard: Enter opens, arrows move, Esc closes and returns focus', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    const trigger = header.getByRole('button', { name: 'Product' });
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    const panel = header.getByRole('group', { name: 'Product' });
+    await expect(panel).toBeVisible();
+    const links = panel.locator('[data-nav-item]');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(links.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('route change closes the menu and marks the active link', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    await header.getByRole('button', { name: 'Resources' }).click();
+    await header.getByRole('group', { name: 'Resources' }).getByRole('link', { name: 'FAQ' }).click();
+    await expect(page).toHaveURL(/\/faq$/);
+    await expect(header.getByRole('button', { name: 'Resources' })).toHaveAttribute('aria-expanded', 'false');
+    await page.goto('/pricing');
+    await expect(header.getByRole('link', { name: 'Pricing' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('transparent at top, surface after 8px of scroll', async ({ page }) => {
+    await page.goto('/');
+    const header = page.locator('header').first();
+    await expect(header).toHaveAttribute('data-scrolled', 'false');
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect(header).toHaveAttribute('data-scrolled', 'true');
+  });
+});
+
+test.describe('public header — desktop actions', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('search goes to the search page', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('header').first().getByRole('link', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/\/search$/);
+  });
+
+  test('menu button opens the drawer and Escape returns focus', async ({ page }) => {
+    await page.goto('/');
+    const burger = page.locator('header').first().getByRole('button', { name: 'Open menu' });
+    await burger.click();
+    const dialog = page.getByRole('dialog', { name: 'Site menu' });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(burger).toBeFocused();
+  });
+});
+
+test.describe('public header — mobile drawer', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+
+  test('opens, traps focus, scroll-locks, closes with Esc and restores focus', async ({ page }) => {
+    await page.goto('/');
+    const burger = page.locator('header').getByRole('button', { name: 'Open menu' });
+    const box = await burger.boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('header nav')).toBeHidden();
+
+    await burger.click();
+    const dialog = page.getByRole('dialog', { name: 'Site menu' });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+
+    for (let i = 0; i < 25; i++) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => {
+        const el = document.activeElement;
+        return !!el && (!!el.closest('[role="dialog"]') || el.getAttribute('aria-controls') !== null);
+      });
+      expect(inside).toBe(true);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('header').getByRole('button', { name: 'Open menu' })).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+  });
+
+  test('accordion expands and a link closes the drawer', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('header').getByRole('button', { name: 'Open menu' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Site menu' });
+    await dialog.getByRole('button', { name: 'Resources' }).click();
+    await dialog.getByRole('link', { name: 'FAQ' }).click();
+    await expect(page).toHaveURL(/\/faq$/);
+    await expect(dialog).toBeHidden();
+  });
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test.describe(`public header axe [${theme}]`, () => {
+    test('desktop with open mega-menu', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await prepare(page, theme);
+      await page.goto('/');
+      await page.locator('header').getByRole('button', { name: 'Product' }).click();
+      const result = await new AxeBuilder({ page }).include('header').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+      expect(result.violations).toEqual([]);
+    });
+
+    test('mobile drawer', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await prepare(page, theme);
+      await page.goto('/');
+      await page.locator('header').getByRole('button', { name: 'Open menu' }).click();
+      const result = await new AxeBuilder({ page })
+        .include('header')
+        .include('[role="dialog"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+        .analyze();
+      expect(result.violations).toEqual([]);
+    });
+  });
+}
+
+for (const dir of ['ltr', 'rtl'] as const) {
+  for (const width of [375, 768, 1024, 1280, 1920]) {
+    test(`no horizontal overflow at ${width}px [${dir}]`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.evaluate((d) => { document.documentElement.dir = d; }, dir);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
   }
-  const m = /^rgba?\(([^)]+)\)$/.exec(value.trim());
-  if (!m) return null;
-  const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-  return [r, g, b, a].every(Number.isFinite) ? [r, g, b, a] : null;
-}
-
-export function isDarkColor([r, g, b]: number[]): boolean {
-  const lin = (c: number) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b) < 0.18;
-}
-
-/** Blends every background under the point (top-most first) until the stack is opaque. */
-function surfaceAt(x: number, y: number, header: HTMLElement): number[] | null {
-  if (typeof document.elementsFromPoint !== 'function') return null;
-  const out = [0, 0, 0];
-  let alpha = 0;
-  for (const el of document.elementsFromPoint(x, y)) {
-    if (header.contains(el)) continue;
-    const bg = parseRgb(getComputedStyle(el).backgroundColor);
-    if (!bg || bg[3] === 0) continue;
-    const weight = bg[3] * (1 - alpha);
-    for (let i = 0; i < 3; i++) out[i] += bg[i] * weight;
-    alpha += weight;
-    if (alpha >= 0.99) break;
-  }
-  return alpha > 0.5 ? out.map((c) => Math.round(c / alpha)) : null;
-}
-
-export function useHeaderSurface(ref: RefObject<HTMLElement>, routeKey: string): HeaderSurface | null {
-  const [surface, setSurface] = useState<HeaderSurface | null>(null);
-
-  useEffect(() => {
-    let frame = 0;
-    let settle = 0;
-
-    const sample = () => {
-      frame = 0;
-      const header = ref.current;
-      if (!header) return;
-      const root = document.documentElement.classList;
-      // The accessibility high-contrast palette always wins.
-      // Probe the page gutter (full-bleed section colour, never a card) at the header's mid-line.
-      const rgb = root.contains('a11y-high-contrast') ? null : surfaceAt(4, header.offsetHeight / 2, header);
-      const dark = rgb ? isDarkColor(rgb) : false;
-      const pageDark = root.contains('dark') || root.contains('a11y-dark-contrast');
-      // There is no scoped light palette, so a light block on a dark page keeps the default header.
-      const next = rgb && !(pageDark && !dark) ? { color: `rgb(${rgb.join(', ')})`, dark } : null;
-      setSurface((prev) => (prev?.color === next?.color && prev?.dark === next?.dark ? prev : next));
-    };
-
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(sample);
-    };
-    // Theme switches and late content cross-fade their backgrounds, so read again once they settle.
-    const scheduleSettled = () => {
-      schedule();
-      window.clearTimeout(settle);
-      settle = window.setTimeout(schedule, 360);
-    };
-
-    // A section or page background that is still cross-fading gives an in-between colour: read it again when done.
-    const onFaded = (e: TransitionEvent) => {
-      if (e.propertyName === 'background-color' && !ref.current?.contains(e.target as Node)) schedule();
-    };
-
-    scheduleSettled();
-    document.addEventListener('transitionend', onFaded);
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    const theme = new MutationObserver(scheduleSettled);
-    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    const size = typeof ResizeObserver === 'function' ? new ResizeObserver(scheduleSettled) : null;
-    size?.observe(document.body);
-
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(settle);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      document.removeEventListener('transitionend', onFaded);
-      theme.disconnect();
-      size?.disconnect();
-    };
-  }, [ref, routeKey]);
-
-  return surface;
 }
