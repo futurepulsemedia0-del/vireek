@@ -10,6 +10,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { sendEmail } from "../_shared/notify/deliver.ts";
 import { sendCompliantSms } from "../_shared/messaging/sendSms.ts";
 import { gateOutbound } from "../_shared/messaging/quietHours.ts";
+import { getKillSwitchGuard } from "../_shared/flags/killSwitch.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -85,7 +86,7 @@ Deno.serve(async (req: Request) => {
       let sendResult: { ok: boolean; error?: string } | { ok: true; sid: string } | { ok: false; reason: string; detail?: string };
 
       if (step.channel === "email" && enrollment.contact_email) {
-          : await sendEmail(
+        sendResult = await sendEmail(
               enrollment.contact_email,
               fillTemplate(step.subject ?? "", vars),
               `<p>${body}</p><p><a href="${Deno.env.get("SUPABASE_URL")}/functions/v1/email-unsubscribe?t=${enrollment.unsubscribe_token}">Unsubscribe</a></p>`,
@@ -104,6 +105,7 @@ Deno.serve(async (req: Request) => {
 });
       } else {
         sendResult = { ok: false, error: `No ${step.channel} contact info on this enrollment` };
+      }
       // Fraud guard refusal that clears later (daily cap, outage): hold THIS step until then instead of failing it,
       // and never re-attempt on the next tick. Refusals a retry cannot fix fall through and are recorded as failed.
       const guardBlock = (sendResult as { block?: { retryable: boolean; retryAt: string | null } }).block;
@@ -111,7 +113,6 @@ Deno.serve(async (req: Request) => {
         await admin.from("marketing_campaign_enrollments").update({ next_send_at: guardBlock.retryAt }).eq("id", enrollment.id);
         held += 1;
         continue;
-      }
       }
 
       await admin.from("marketing_campaign_sends").insert({
