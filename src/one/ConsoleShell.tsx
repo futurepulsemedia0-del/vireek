@@ -9,6 +9,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LANGUAGES, type LanguageCode } from '@/lib/i18n';
 import { ToolList } from './ToolList';
 import { titleFor } from './nav';
+import { ConsoleSupport } from './ConsoleSupport';
 
 export function ConsoleShell() {
   const { t } = useTranslation('one');
@@ -101,6 +102,7 @@ export function ConsoleShell() {
           </ErrorBoundary>
         </div>
       </div>
+      <ConsoleSupport />
     </div>
   );
 }
