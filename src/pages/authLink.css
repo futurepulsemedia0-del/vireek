@@ -1,0 +1,18 @@
+.vk-link{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(24px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));background:rgb(var(--bg-primary));color:rgb(var(--text-primary));font-family:var(--font-sans);text-align:center}
+.vk-link-logo{color:inherit;min-height:44px;display:flex;align-items:center}
+.vk-link section{flex:1;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:64px}
+.vk-link h1{margin:12px 0 0;font:500 clamp(20px,5.6vw,24px)/1.3 var(--font-display)}
+.vk-link p{margin:0;font-size:14px;line-height:22px;color:rgb(var(--text-secondary))}
+.vk-link p a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.vk-link-code{margin-top:12px;padding:14px 28px;border:1px solid rgb(var(--border-default));border-radius:12px;font-size:36px;line-height:44px;letter-spacing:2px;font-variant-numeric:tabular-nums;user-select:all}
+.vk-link-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}
+.vk-link button,.vk-link-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:rgb(var(--bg-tertiary));color:rgb(var(--text-primary));font:600 14px var(--font-sans);text-decoration:none;cursor:pointer}
+.vk-link .primary{background:rgb(var(--cta-fill));color:rgb(var(--on-cta))}
+.vk-link-button{margin-top:12px}
+.vk-link button:hover,.vk-link-button:hover{opacity:.86}
+.vk-link button:disabled{opacity:.6;cursor:wait}
+.vk-link :focus-visible{outline:2px solid rgb(var(--text-primary));outline-offset:3px}
+.vk-link small{min-height:20px;color:rgb(var(--text-secondary))}
+.vk-link-spin{width:18px;height:18px;border-radius:50%;border:2px solid rgb(var(--border-default));border-top-color:rgb(var(--text-primary));animation:vk-link-spin .8s linear infinite}
+@keyframes vk-link-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.vk-link-spin{animation:none}}
