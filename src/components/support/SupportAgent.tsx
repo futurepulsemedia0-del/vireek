@@ -24,9 +24,9 @@ import { buildSupportMailto, generateIncidentId } from '@/lib/incident';
 import { getSupportStatus, SUPPORT_HOURS_LABEL } from '@/lib/supportHours';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import { Button } from '@/components/ui/Button';
-import { ChatAvatar, MessageBubble, OnlineDot, StarterPromptChip, TypingIndicator } from '@/components/chat/ChatVisuals';
+import { MessageBubble, OnlineDot, StarterPromptChip, TypingIndicator } from '@/components/chat/ChatVisuals';
 import { SiteAssistantExtras, type AssistantMeta } from '@/components/SiteAssistantExtras';
-import { SupportAgentIcon } from './SupportAgentIcon';
+import { SupportAgentMark, SupportAvatar } from './SupportAgentMark';
 import { AskComposer } from './AskComposer';
 import { SupportTeamPanel } from './SupportTeamPanel';
 import { FixPanel } from './FixPanel';
@@ -310,19 +310,9 @@ export function SupportAgent() {
           aria-expanded={open}
           aria-haspopup="dialog"
           whileHover={reduced ? undefined : { scale: 1.06 }} whileTap={reduced ? undefined : { scale: 0.94 }}
-          className="focus-ring relative flex h-12 w-12 items-center justify-center rounded-control vk-agent-brand vk-agent-launcher sm:h-16 sm:w-16 sm:rounded-2xl"
+          className="focus-ring relative flex items-center justify-center rounded-full vk-agent-launcher"
         >
-          {open ? (
-            <>
-              <X size={20} aria-hidden="true" className="sm:hidden" />
-              <X size={28} aria-hidden="true" className="hidden sm:block" />
-            </>
-          ) : (
-            <>
-              <span className="flex sm:hidden"><SupportAgentIcon size="md" state={d.iconState} /></span>
-              <span className="hidden sm:flex"><SupportAgentIcon size="xl" state={d.iconState} /></span>
-            </>
-          )}
+          <SupportAgentMark open={open} state={d.iconState} />
           {d.nudge && !open && (
             <span className="absolute -right-1 -top-1 flex h-3 w-3" aria-hidden="true">
               <span className="absolute inline-flex h-full w-full rounded-full bg-cta opacity-75 motion-safe:animate-ping" />
@@ -333,7 +323,7 @@ export function SupportAgent() {
             {tooltip && !open && !d.nudge && (
               <motion.span
                 initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: dur }}
-                className="pointer-events-none absolute right-14 sm:right-[4.75rem] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-control border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary shadow-elevation-2"
+                className="pointer-events-none absolute right-14 sm:right-16 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-control border border-border bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-primary shadow-elevation-2"
               >
                 Vireek Support
               </motion.span>
@@ -353,12 +343,10 @@ export function SupportAgent() {
             <motion.div
               initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }} transition={{ duration: dur, ease: [0.16, 1, 0.3, 1] }}
               role="dialog" aria-modal="false" aria-label="Vireek Support"
-              className="vk-agent-panel fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:right-8 sm:bottom-[calc(7rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-10rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
+              className="vk-agent-panel fixed inset-x-0 bottom-0 z-overlay flex h-[min(85dvh,44rem)] flex-col overflow-hidden rounded-t-overlay border border-border bg-bg-secondary pb-[env(safe-area-inset-bottom)] sm:inset-x-auto sm:right-8 sm:bottom-[calc(6rem_+_var(--vk-bottom-nav-h,0px)_+_var(--vk-consent-lift,0px))] sm:h-[min(36rem,calc(100dvh-10rem))] sm:w-96 sm:max-w-[calc(100vw-2.5rem)] sm:rounded-overlay sm:pb-0"
             >
               <header className="vk-agent-header flex items-center gap-3 px-4 py-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-inset vk-agent-brand vk-agent-mark">
-                  <SupportAgentIcon size="lg" state={d.iconState} />
-                </span>
+                <SupportAvatar size="md" state={d.iconState} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-base font-semibold">
                     Vireek Support <OnlineDot online={status.online} />
@@ -403,7 +391,7 @@ export function SupportAgent() {
                     {messages.length === 0 && (
                       <div className="space-y-2.5">
                         <div className="flex items-end gap-2.5">
-                          <ChatAvatar role="assistant" />
+                          <SupportAvatar />
                           <div className="max-w-[78%] rounded-surface rounded-bl-sm border border-border/70 bg-bg-tertiary px-4 py-2.5 text-sm leading-relaxed text-text-primary">
                             Hi! I can answer questions about Vireek, and fix sign-in or loading problems. What's going on?
                           </div>
@@ -415,7 +403,7 @@ export function SupportAgent() {
                     )}
                     {messages.map((m, i) => (
                       <div key={m.id} className="space-y-2">
-                        <MessageBubble role={m.role} isError={m.isError} streaming={m.streaming}>{m.text}</MessageBubble>
+                        <MessageBubble role={m.role} isError={m.isError} streaming={m.streaming} avatar={<SupportAvatar />}>{m.text}</MessageBubble>
                         {m.isError && i === messages.length - 1 && !busy && (
                           <div className="flex flex-wrap gap-2 ps-11">
                             <Button size="xs" variant="secondary" onClick={retry}><RotateCcw size={14} aria-hidden="true" /> Try again</Button>
@@ -427,7 +415,7 @@ export function SupportAgent() {
                         )}
                       </div>
                     ))}
-                    {thinking && <TypingIndicator />}
+                    {thinking && <TypingIndicator avatar={<SupportAvatar state="thinking" />} />}
                   </div>
                 )}
 
