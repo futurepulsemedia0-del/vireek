@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   PhoneCall,
   Brain,
@@ -23,20 +22,7 @@ import { useSEO } from '@/lib/seo';
 import { DeepContent } from '@/components/marketing/DeepContent';
 import { FEATURES_DEEP } from '@/lib/deepContent/features';
 import { CallFlow } from '@/components/features/CallFlow';
-
-type Feature = {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-  href?: string;
-};
-
-type Category = {
-  icon: LucideIcon;
-  label: string;
-  tagline: string;
-  features: Feature[];
-};
+import { FeatureStages, type Category } from '@/components/features/FeatureStages';
 
 const CATEGORIES: Category[] = [
   {
@@ -125,85 +111,6 @@ const CATEGORIES: Category[] = [
 
 const H2 = 'font-display text-3xl tracking-tight text-text-primary md:text-4xl';
 
-/** The categories follow one call from first ring to follow-up, so they are shown as stages. */
-function CallJourney() {
-  const [active, setActive] = useState(0);
-  const category = CATEGORIES[active];
-  const next = (active + 1) % CATEGORIES.length;
-
-  return (
-    <section aria-labelledby="journey-title" className="px-6 py-16">
-      <div className="mx-auto max-w-5xl">
-        <h2 id="journey-title" className={H2}>Pick a stage of the call</h2>
-        <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
-          {CATEGORIES.map((cat, i) => (
-            <button
-              key={cat.label} type="button" aria-pressed={i === active} onClick={() => setActive(i)}
-              className={`focus-ring min-h-20 border-t-4 pt-3 text-left text-sm font-semibold ${i <= active ? 'border-accent' : 'border-border'} ${i === active ? 'text-text-primary' : 'text-text-secondary'}`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-        <div aria-live="polite" className="mt-6 min-h-80">
-          <p className="text-lg text-text-secondary">{category.tagline}</p>
-          <ul className="mt-5 grid gap-4 md:grid-cols-2">
-            {category.features.map((f) => (
-              <li key={f.title} className="rounded-xl border border-border bg-bg-secondary p-6">
-                <f.icon aria-hidden="true" className="h-5 w-5 text-accent" />
-                <h3 className="mt-3 font-display text-xl text-text-primary">{f.title}</h3>
-                <p className="mt-2 leading-7 text-text-secondary">{f.body}</p>
-                {f.href && (
-                  <Link to={f.href} className="focus-ring mt-3 inline-block py-2 text-accent underline">
-                    Learn more<span className="sr-only"> about {f.title}</span>
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Button variant="secondary" size="lg" className="mt-6" onClick={() => setActive(next)}>
-          {next ? `Next: ${CATEGORIES[next].label}` : 'Start over'}
-        </Button>
-      </div>
-    </section>
-  );
-}
-
-function FeatureSearch() {
-  const [query, setQuery] = useState('');
-  const all = CATEGORIES.flatMap((c) => c.features);
-  const q = query.trim().toLowerCase();
-  const found = all.filter((f) => `${f.title} ${f.body}`.toLowerCase().includes(q));
-
-  return (
-    <section aria-labelledby="search-title" className="px-6 py-16">
-      <div className="mx-auto max-w-4xl">
-        <h2 id="search-title" className={H2}>Every feature, searchable</h2>
-        <label htmlFor="feature-search" className="mt-6 block text-text-secondary">What do you need help with?</label>
-        <input
-          id="feature-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-          placeholder="Try “text”, “calendar” or “dispatch”"
-          className="focus-ring mt-2 min-h-12 w-full rounded-lg border border-border bg-bg-secondary px-4 text-text-primary"
-        />
-        <p aria-live="polite" className="mt-3 text-sm text-text-secondary">
-          {found.length ? `Showing ${found.length} of ${all.length}` : 'Nothing matches. Try a shorter word.'}
-        </p>
-        <ul className="mt-4">
-          {found.map((f) => (
-            <li key={f.title} className="grid gap-2 border-t border-border py-5 md:grid-cols-3 md:gap-6">
-              <h3 className="font-display text-lg text-text-primary">
-                {f.href ? <Link to={f.href} className="focus-ring text-accent underline">{f.title}</Link> : f.title}
-              </h3>
-              <p className="leading-7 text-text-secondary md:col-span-2">{f.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
 export function FeaturesPage() {
   useSEO({
     title: 'Features — AI Call Intelligence, Booking, CRM & More | Vireek',
@@ -215,25 +122,26 @@ export function FeaturesPage() {
     <>
       <Header />
       <main className="min-h-screen bg-bg-primary pt-24">
-        <section className="px-6 py-14">
-          <div className="mx-auto max-w-5xl">
+        <section className="px-6 py-10">
+          <div className="mx-auto max-w-6xl">
             <BackButton />
-            <h1 className="mt-10 max-w-3xl text-balance font-display text-5xl tracking-tight text-text-primary md:text-7xl">
-              Follow one call, from first ring to paid job.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-text-secondary">
-              Everything Sarah handles so you don’t have to, across eight capability areas.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link to="/login"><Button variant="primary" size="lg">Start Free Trial</Button></Link>
-              <Link to="/platform" className="focus-ring text-accent underline">Explore the platform</Link>
+            <div className="mt-6 rounded-surface bg-[rgb(var(--viz-seq-3))] px-6 py-14 md:px-16 md:py-24">
+              <h1 className="max-w-3xl text-balance font-display text-5xl tracking-tight text-text-primary md:text-7xl">
+                Follow one call, from first ring to paid job.
+              </h1>
+              <p className="mt-6 max-w-2xl text-lg leading-8 text-text-primary">
+                Everything Sarah handles so you don’t have to, across eight capability areas.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <Link to="/login"><Button variant="primary" size="lg">Start Free Trial</Button></Link>
+                <Link to="/platform" className="focus-ring text-text-primary underline">Explore the platform</Link>
+              </div>
             </div>
           </div>
         </section>
 
         <CallFlow />
-        <CallJourney />
-        <FeatureSearch />
+        <FeatureStages categories={CATEGORIES} />
         <DeepContent data={FEATURES_DEEP} idPrefix="features" />
 
         <section className="px-6 py-20 text-center">
