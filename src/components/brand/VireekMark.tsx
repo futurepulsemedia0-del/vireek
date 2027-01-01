@@ -309,5 +309,5 @@ export function VireekMarkClassic({
   );
 }
 
-/** The app-wide mark is now the hand-drawn version. The previous implementation stays above as VireekMarkClassic. */
-export { VireekMarkTwin as VireekMark } from './VireekMarkTwin';
+/** The app-wide mark is the hand-drawn version (VireekMarkSketch). The earlier drawing stays above as VireekMarkClassic. */
+export { VireekMarkSketch as VireekMark } from './VireekMarkSketch';
