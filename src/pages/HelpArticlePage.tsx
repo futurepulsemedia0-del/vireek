@@ -1,8 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight, FileQuestion, MessageCircle } from 'lucide-react';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
+import { SupportHeader as Header, SupportFooter as Footer } from '@/components/help-center/SupportChrome';
 import { CookieConsent } from '@/components/CookieConsent';
 import { BackButton } from '@/components/ui/BackButton';
 import { HelpSearch } from '@/components/HelpSearch';
