@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { mountSkyScene } from './skyScene';
+import { mountSkyExpand } from './skyExpand';
 import './skyHero.css';
 
 /**
@@ -15,7 +16,7 @@ export function SkyHero() {
   const [paused, setPaused] = useState(false);
 
   useEffect(() => (rootRef.current ? mountSkyScene(rootRef.current, () => pausedRef.current) : undefined), []);
-
+  useEffect(() => (rootRef.current ? mountSkyExpand(rootRef.current) : undefined), []);
   const toggle = useCallback(() => {
     pausedRef.current = !pausedRef.current;
     setPaused(pausedRef.current);
