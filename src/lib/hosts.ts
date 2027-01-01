@@ -416,7 +416,7 @@ function decideDocsHost(url: URL, isRead: boolean, enabled: ReadonlySet<Optional
 }
 
 /** Staff paths that do not live under /staff. Mirrors ALIASES in scripts/one/staff-routes.mjs. */
-export const LEGACY_STAFF_ALIASES: Readonly<Record<string, string>> = { '/dashboard/hiring': '/hiring' };
+export const LEGACY_STAFF_ALIASES: Readonly<Record<string, string>> = { '/dashboard/hiring': '/hiring', '/dashboard/sarah/studio': '/sarah/studio', '/dashboard/design-system': '/design-system' };
 
 /** Path on the staff console for a legacy staff path, or null when the path is not a staff page. */
 export function toConsolePath(pathname: string): string | null {
