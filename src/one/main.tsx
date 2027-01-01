@@ -1,5 +1,5 @@
 // Entry point of VIREEK ONE (one.vireek.com). Same providers as src/main.tsx, without marketing widgets,
-// analytics, consent banner, live chat or service worker.
+// analytics, consent banner or service worker. Support chat is mounted in ConsoleShell (signed-in staff only).
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DataRouterShell } from '@/components/system/DataRouterShell';
