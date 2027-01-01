@@ -5741,9 +5741,13 @@ function App() {
       {/* WCAG 4.1.3: the one global live region that announce() (toasts, loading buttons, dashboard grid) writes into. */}
       <AriaLiveRegion />
       <PortalHostGate>
+      <PayHostGate>
       <CustomDomainGate>
         <PdfBrandSync />
+        <SupportHostGate>
         <TrustHostGate>
+        <IntegrationsHostGate>
+        <AcademyHostGate>
            <MarketplaceHostGate>
            <CareersHostGate>
           <PartnersHostGate>
@@ -5751,10 +5755,14 @@ function App() {
           </PartnersHostGate>
            </CareersHostGate>
            </MarketplaceHostGate>
+        </AcademyHostGate>
+        </IntegrationsHostGate>
         </TrustHostGate>
+        </SupportHostGate>
         <UpdatePrompt />
         <NetworkStatusStrip />
       </CustomDomainGate>
+      </PayHostGate>
       </PortalHostGate>
     </>
   );
