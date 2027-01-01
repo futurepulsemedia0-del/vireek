@@ -160,15 +160,17 @@ export type SkyCardLayout = {
   /** The well's outer rectangle [x0, y0, x1, y1]; every edge lies on a grid line. */
   ring: [number, number, number, number];
 };
-
+/** Widest the call card gets, in CSS pixels. */
+const CARD_MAX = 460;
 /** Cell size, ring thickness and card width: the card plus its ring always spans a whole number of cells. */
 export function planGrid(W: number): SkyGrid {
   const narrow = W < 700;
   const G = narrow ? Math.max(34, Math.round(W / 10)) : Math.round(clamp(W / 24, 42, 80));
   const gap = Math.round(G * (narrow ? 0.6 : 0.95));
   const room = Math.max(4, 2 * Math.floor((narrow ? W - 8 : W - 2 * G) / G / 2)); // most even cell count that fits
-  const nx = narrow ? room : Math.min(room, 2 * Math.ceil(660 / G / 2)); // phones: as wide as fits; else about 660px
-  return { G, gap, nx, cw: nx * G - 2 * gap };
+  const nx = narrow ? room : Math.min(room, 2 * Math.ceil((CARD_MAX + 2 * gap) / G / 2)); // phones: as wide as fits; else the compact card
+  const span = nx * G - 2 * gap;
+  return { G, gap, nx, cw: narrow ? span : Math.min(span, CARD_MAX) };
 }
 
 /** Completes the plan once the card's natural height is known. The ring stays centred on whole grid cells. */
