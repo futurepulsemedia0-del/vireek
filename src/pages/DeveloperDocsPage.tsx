@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Header } from '@/components/Header';
+import { DocsShell } from '@/components/developers/DocsShell';
+import { RequestPlayground } from '@/components/developers/RequestPlayground';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/Button';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -205,19 +206,10 @@ export function DeveloperDocsPage() {
   return (
     <>
       <SEO />
-      <Header />
-      <main className="min-h-screen bg-bg-primary pt-24">
-        <DocsHeaderBar sourceFile="src/pages/DeveloperDocsPage.tsx" />
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-4">
-          <nav aria-label="On this page" className="lg:sticky lg:top-28 lg:self-start">
-            <ul className="flex flex-wrap gap-x-4 lg:flex-col">
-              {NAV.map(([id, label]) => (
-                <li key={id}><a href={`#${id}`} className="focus-ring block py-2 text-sm text-text-secondary hover:text-accent">{label}</a></li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="min-w-0 lg:col-span-3">
+      <DocsShell sections={NAV}>
+        <main>
+          <DocsHeaderBar sourceFile="src/pages/DeveloperDocsPage.tsx" />
+          <div className="min-w-0 px-6 py-10">
             <header className="pb-12">
               <h1 className="font-display text-4xl tracking-tight text-text-primary md:text-6xl">Build on top of Vireek</h1>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-text-secondary">
@@ -270,8 +262,7 @@ export function DeveloperDocsPage() {
                 This is a representative example, not a live public endpoint. Exact routes, fields, and authentication
                 are confirmed with you during onboarding.
               </p>
-              <CodeBlock samples={[{ label: 'Request', code: SAMPLE_REQUEST }]} />
-              <CodeBlock samples={[{ label: 'Response', code: SAMPLE_RESPONSE }]} />
+              <RequestPlayground request={SAMPLE_REQUEST} response={SAMPLE_RESPONSE} />
             </Block>
 
             <Block id="access" title="How API access works">
@@ -299,10 +290,10 @@ export function DeveloperDocsPage() {
               </ul>
             </Block>
           </div>
-        </div>
         <DocsPager />
         <DocsFeedback page="/docs" />
       </main>
+      </DocsShell>
       <Footer />
       <CookieConsent />
     </>
