@@ -507,3 +507,81 @@ html:root:root :is(.vcc, .vks-mission, .vks-soft, .vks-ledger, .vks-conversation
   --on-accent: 255 255 255;
   --on-cta: 255 255 255;
 }
+
+/* 10. Dark islands (`.dark` on a section or card, in either theme) and ink panels.
+ * The dark tokens above target <html> only, so without this the islands kept older values
+ * and solid buttons rendered white text on an ivory fill. Keep in step with the dark blocks above. */
+html:root:root:not(.a11y-high-contrast, .a11y-light-contrast, .a11y-dark-contrast) .dark {
+  --accent-fill: 29 116 143;
+  --on-accent: 255 255 255;
+  --accent-text: 125 184 204;
+  --accent-strong: 125 184 204;
+  --accent-subtle: 18 48 58;
+  --accent-subtle-border: 40 86 101;
+  --accent-hover: 25 102 126;
+  --accent-active: 25 102 126;
+  --cta-fill: 29 116 143;
+  --on-cta: 255 255 255;
+  --cta-text: 125 184 204;
+  --cta-strong: 125 184 204;
+  --cta-subtle: 18 48 58;
+  --cta-subtle-border: 40 86 101;
+  --cta-hover: 25 102 126;
+  --cta-active: 25 102 126;
+  --accent-graphic: 125 184 204;
+  --cta-graphic: 125 184 204;
+  --accent-primary: 125 184 204;
+  --accent-secondary: 125 184 204;
+  --accent: 125 184 204;
+  --focus-ring: 125 184 204;
+  --info-text: 255 255 255;
+  --info-strong: 255 255 255;
+  --info-graphic: 125 184 204;
+  --brand-from: 255 255 255;
+  --brand-to: 255 255 255;
+  --on-brand: 0 0 0;
+  --viz-1: 209 207 197;
+  --viz-2: 125 184 204;
+  --viz-seq-1: 18 48 58;
+  --viz-seq-3: 31 82 99;
+  --viz-seq-5: 47 124 148;
+  --viz-seq-7: 125 184 204;
+  --viz-seq-9: 205 230 238;
+  --bg-primary: 20 20 19;
+  --bg-secondary: 31 30 29;
+  --bg-tertiary: 48 48 46;
+  --surface-overlay: 56 56 53;
+  --text-primary: 255 255 255;
+  --text-secondary: 209 207 197;
+  --text-muted: 176 174 165;
+  --text-placeholder: 172 170 161;
+  --text-inverse: 0 0 0;
+  --border-default: 61 61 58;
+  --border: 61 61 58;
+  --border-strong: 146 144 137;
+  --selection-bg: 74 73 68;
+  --selection-fg: 255 255 255;
+  --info-fill: 29 116 143;
+  --info-hover: 25 102 126;
+  --info-active: 25 102 126;
+  --info-subtle: 18 48 58;
+  --info-subtle-border: 40 86 101;
+  --viz-seq-2: 24 65 79;
+  --viz-seq-4: 39 103 123;
+  --viz-seq-6: 86 154 176;
+  --viz-seq-8: 165 207 221;
+  --viz-div-1: 125 184 204;
+  --viz-div-2: 79 154 179;
+  --viz-div-3: 47 124 148;
+  --viz-div-4: 31 82 99;
+  --surface-inverse: 38 38 36;
+  --on-inverse-muted: 193 192 182;
+  --border-inverse: 118 117 111;
+  --graphic-muted: 148 147 140;
+  --disabled-bg: 38 38 36;
+  --disabled-fg: 115 114 108;
+  --text-disabled: 115 114 108;
+  --glass-bg: 31 30 29;
+  --overlay: 0 0 0;
+  color-scheme: dark;
+}
