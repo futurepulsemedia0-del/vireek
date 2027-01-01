@@ -2,7 +2,7 @@
 // Lists what changed (diff summary) per document, links to the full text, and records the acceptance via
 // accept_legal_versions(). Reached through the ProtectedRoute gate; nothing else in the product is usable until done.
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Loader2, ScrollText } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/contexts/AuthContext';
@@ -12,8 +12,7 @@ import { acceptRequiredLegal, fetchLegalAcceptanceState } from '@/lib/legalAccep
 
 export function LegalReacceptancePage() {
   const { t, language } = useLegalAcceptanceT();
-  const { signOut } = useAuth();
-  const navigate = useNavigate();
+  const { signOut, user } = useAuth();
   const location = useLocation();
   const from = safeReturnPath((location.state as { from?: unknown } | null)?.from);
 
@@ -47,7 +46,8 @@ export function LegalReacceptancePage() {
     setError(null);
     try {
       await acceptRequiredLegal(state);
-      navigate(from, { replace: true });
+      // Full load: ProtectedRoute can be reused between routes and would keep the old "must accept" answer.
+      window.location.replace(from);
     } catch {
       setError(t('errorGeneric'));
     } finally {
@@ -55,19 +55,22 @@ export function LegalReacceptancePage() {
     }
   };
 
-  if (!loading && !loadFailed && state.required.length === 0) return <Navigate to={from} replace />;
+  if (!loading && !loadFailed && state && state.required.length === 0) return <Navigate to={from} replace />;
 
   const date = (iso: string) => new Date(iso).toLocaleDateString(language, { year: 'numeric', month: 'long', day: 'numeric' });
   const titles = (state?.required ?? []).map((d) => d.title).join(', ');
+  const isNew = state?.newAccount === true;
 
   return (
     <main className="flex min-h-screen items-start justify-center bg-bg-primary px-4 py-12 sm:py-20">
       <div className="w-full max-w-2xl rounded-2xl border border-border bg-bg-secondary p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <ScrollText className="text-accent" size={24} aria-hidden="true" />
-          <h1 className="text-xl font-bold tracking-tight text-text-primary">{t('title')}</h1>
+          <h1 className="text-xl font-bold tracking-tight text-text-primary">{isNew ? t('newAccount.title') : t('title')}</h1>
         </div>
-        <p className="mt-3 text-sm leading-relaxed text-text-secondary">{t('intro')}</p>
+        <p className="mt-3 text-sm leading-relaxed text-text-secondary">
+          {isNew ? t('newAccount.intro', { email: user?.email ?? '', interpolation: { escapeValue: false } }) : t('intro')}
+        </p>
         {state && state.decision === 'ok' && graceDeadline(state) && (
           <p className="mt-2 text-sm font-medium text-text-primary">{t('graceUntil', { date: date(graceDeadline(state) as string) })}</p>
         )}
@@ -91,6 +94,8 @@ export function LegalReacceptancePage() {
                       <h2 className="text-base font-semibold text-text-primary">{d.title}</h2>
                       <span className="text-xs text-text-secondary">{t('effective', { date: date(d.effective_at) })}</span>
                     </div>
+                    {!isNew && (
+                      <>
                     <h3 className="mt-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">{t('whatChanged')}</h3>
                     {changes.length === 0 ? (
                       <p className="mt-1 text-sm text-text-secondary">{t('noSummary')}</p>
@@ -105,6 +110,8 @@ export function LegalReacceptancePage() {
                         ))}
                       </ul>
                     )}
+                      </>
+                    )}
                     {d.content_path && (
                       <Link to={d.content_path} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-medium text-accent hover:underline">
                         {t('readFull', { title: d.title })}
@@ -117,14 +124,14 @@ export function LegalReacceptancePage() {
 
             <label className="mt-6 flex cursor-pointer items-start gap-2.5 text-sm leading-relaxed text-text-secondary select-none">
               <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} className="focus-ring mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-accent" />
-              <span>{t('checkbox', { titles })}</span>
+              <span>{isNew ? t('newAccount.checkbox', { titles }) : t('checkbox', { titles })}</span>
             </label>
 
             {error && <p role="alert" className="mt-4 text-sm text-danger">{error}</p>}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <Button onClick={() => void accept()} disabled={!checked} loading={busy} loadingLabel={t('accepting')}>{t('accept')}</Button>
-              <button type="button" onClick={() => void signOut()} className="text-sm text-text-secondary underline-offset-2 hover:underline">{t('signOut')}</button>
+              <Button onClick={() => void accept()} disabled={!checked} loading={busy} loadingLabel={t('accepting')}>{isNew ? t('newAccount.accept') : t('accept')}</Button>
+              <button type="button" onClick={() => void signOut()} className="text-sm text-text-secondary underline-offset-2 hover:underline">{isNew ? t('newAccount.switchEmail') : t('signOut')}</button>
             </div>
           </>
         )}
