@@ -9,9 +9,12 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { SkeletonCardList } from '@/components/Skeleton';
-import { RoutingFlow, RULE_ICONS } from '@/components/call-routing/RoutingFlow';
+import { RULE_ICONS } from '@/components/call-routing/RoutingFlow';
 import { RuleEditor, FallbackEditor } from '@/components/call-routing/RuleEditor';
-import { RoutingSimulator } from '@/components/call-routing/RoutingSimulator';
+import { CallTestCard } from '@/components/call-routing/flagship/CallTestCard';
+import { RulesTable } from '@/components/call-routing/flagship/RulesTable';
+import { PublishReview } from '@/components/call-routing/flagship/PublishReview';
+import { DayStrip } from '@/components/call-routing/flagship/DayStrip';
 import { FlowSettings } from '@/components/call-routing/FlowSettings';
 import { RoutingRuntimeStatus } from '@/components/call-routing/RoutingRuntimeStatus';
 import { useCallRoutingRuntimeT } from '@/i18n/callRoutingRuntimeNamespace';
@@ -108,6 +111,7 @@ export function CallRoutingPage() {
   const errorCount = issues.filter((i) => i.severity === 'error').length;
   const warningCount = issues.length - errorCount;
   const simResult = useMemo(() => (config && ctx ? simulateCall(config, ctx, simInput) : null), [config, ctx, simInput]);
+  const publishedResult = useMemo(() => (record?.published && ctx ? simulateCall(record.published, ctx, simInput) : null), [record, ctx, simInput]);
   const languageOptions = useMemo(() => {
     const seen = new Map<string, string>();
     [...COMMON_LANGUAGES, ...(ctx?.members.flatMap((m) => m.languages) ?? [])].forEach((l) => {
@@ -161,6 +165,8 @@ export function CallRoutingPage() {
     setSelectedId(null);
   };
   const changeFallback = (fallback: RoutingTarget) => edit((c) => ({ ...c, fallback }));
+  const changeTarget = (id: string, target: RoutingTarget) =>
+    id === 'fallback' ? changeFallback(target) : edit((c) => ({ ...c, rules: c.rules.map((r) => (r.id === id ? { ...r, target } : r)) }));
 
   const handleError = (err: unknown, fallbackMessage: string) => {
     if (err instanceof RoutingConflictError) {
@@ -340,8 +346,22 @@ export function CallRoutingPage() {
         </Card>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="min-w-0 space-y-4">
+      {simResult && (
+        <CallTestCard
+          config={config}
+          ctx={ctx}
+          input={simInput}
+          result={simResult}
+          published={record?.published ?? null}
+          publishedResult={publishedResult}
+          publishedVersion={record?.publishedVersion ?? 0}
+          languageOptions={languageOptions}
+          onChange={setSimInput}
+        />
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-4 lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Add a rule">
             {RULE_KINDS.map((kind) => {
               const Icon = RULE_ICONS[kind];
@@ -354,7 +374,29 @@ export function CallRoutingPage() {
               );
             })}
           </div>
-          <RoutingFlow config={config} ctx={ctx} selectedId={selectedId} issues={issues} simulation={simResult} onSelect={select} onMove={moveRule} onToggle={toggleRule} />
+          <div className="rounded-surface border border-border bg-bg-secondary p-3">
+            <RulesTable
+              config={config}
+              ctx={ctx}
+              selectedId={selectedId}
+              matchedRuleId={simResult?.matchedRuleId ?? null}
+              issues={issues}
+              onSelect={select}
+              onMove={moveRule}
+              onToggle={toggleRule}
+              onTarget={changeTarget}
+            />
+            <PublishReview
+              config={config}
+              published={record?.published ?? null}
+              ctx={ctx}
+              publishedVersion={record?.publishedVersion ?? 0}
+              errorCount={errorCount}
+              busy={publishing || saving}
+              onPublish={() => setConfirmPublish(true)}
+            />
+          </div>
+          <DayStrip hours={ctx.businessHours} at={simInput.at} />
         </div>
 
         <div className="min-w-0 space-y-6">
@@ -367,7 +409,6 @@ export function CallRoutingPage() {
               <Card className="p-5 text-sm text-text-secondary hover:translate-y-0">Select a step in the flow to edit it, or add a rule above.</Card>
             )}
           </div>
-          {simResult && <RoutingSimulator config={config} input={simInput} result={simResult} languageOptions={languageOptions} onChange={setSimInput} />}
           {ctx.businessTimezone && ctx.businessTimezone !== config.timezone && (
             <div role="status" className="rounded-2xl border border-warning/40 bg-warning-subtle p-4 text-xs leading-relaxed text-text-primary">
               This flow is set to {config.timezone}, but your business profile uses {ctx.businessTimezone}. Live calls evaluate business hours and time windows in the business profile time zone, so the simulator can differ from real calls.
