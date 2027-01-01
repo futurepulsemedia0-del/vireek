@@ -37,7 +37,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'How do I create a Vireek account?',
-        a: 'Go to the Sign Up page and create your account with a work email and password. You will move straight into a short onboarding flow where you tell Sarah about your business — industry, service area, hours, and how you want calls handled.',
+        a: 'Go to the Sign Up page and create your account with a work email and password. You will move straight into a short onboarding flow where you tell Sarah about your business: industry, service area, hours, and how you want calls handled.',
       },
       {
         q: 'Do I need to change my business phone number?',
@@ -61,7 +61,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'What does Sarah actually do on a call?',
-        a: 'Sarah answers with your greeting, asks the qualifying questions relevant to your trade (service needed, address, urgency, availability), and captures the details your team needs — then books an appointment, logs a lead, or escalates, depending on what the caller needs.',
+        a: 'Sarah answers with your greeting, asks the qualifying questions relevant to your trade (service needed, address, urgency, availability), and captures the details your team needs. Depending on the call, she then books an appointment, logs a lead, or escalates it.',
       },
       {
         q: 'Can Sarah handle emergency calls?',
@@ -69,7 +69,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I customize what Sarah says?',
-        a: 'Yes, from Dashboard → Business Profile. You control the greeting, service list, hours, FAQ answers, qualifying questions, and who calls get escalated to. Changes take effect on the next call — no redeployment needed.',
+        a: 'Yes, from Dashboard → Business Profile. You control the greeting, service list, hours, FAQ answers, qualifying questions, and who calls get escalated to. Changes take effect on the next call. No redeployment needed.',
       },
       {
         q: 'What happens when Sarah can\u2019t answer a caller\u2019s question?',
@@ -85,7 +85,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     articles: [
       {
         q: 'Where do I see my calls?',
-        a: 'Dashboard → Calls shows every conversation Sarah has handled in real time, including a transcript, caller intent, and outcome. New calls appear at the top the moment they finish — no refresh needed.',
+        a: 'Dashboard → Calls shows every conversation Sarah has handled in real time, including a transcript, caller intent, and outcome. New calls appear at the top the moment they finish, so you don’t need to refresh.',
       },
       {
         q: 'What\u2019s the difference between Leads and Jobs?',
@@ -118,11 +118,11 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I limit what a team member sees?',
-        a: 'Yes. Roles control access — for example, a technician can be limited to only the jobs assigned to them, while an office manager can see every call, lead, and job across the account.',
+        a: 'Yes. Roles control access. For example, a technician can be limited to only the jobs assigned to them, while an office manager can see every call, lead, and job across the account.',
       },
       {
         q: 'A team member says they aren\u2019t seeing new calls update live. What\u2019s going on?',
-        a: 'Realtime updates are scoped to your account, not to any single login, so this should work automatically. If it doesn\u2019t, ask them to refresh the page once — if the issue persists, contact support with their account email.',
+        a: 'Realtime updates are scoped to your account, not to any single login, so this should work automatically. If it doesn\u2019t, ask them to refresh the page once. If the issue persists, contact support with their account email.',
       },
     ],
   },
@@ -146,7 +146,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Can I cancel anytime?',
-        a: 'Yes, from Dashboard → Billing. There\u2019s no long-term contract requirement for standard plans — check your plan details for the exact terms that apply to your account.',
+        a: 'Yes, from Dashboard → Billing. There\u2019s no long-term contract requirement for standard plans. Check your plan details for the exact terms that apply to your account.',
       },
     ],
   },
@@ -162,7 +162,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'Does Sarah book directly onto my calendar?',
-        a: 'Yes — appointments booked during a call are written to Dashboard → Calendar and, where connected, synced to your integrated calendar so there\u2019s one source of truth for scheduling.',
+        a: 'Yes. Appointments booked during a call are written to Dashboard → Calendar and, where connected, synced to your integrated calendar, so there\u2019s one source of truth for scheduling.',
       },
       {
         q: 'An integration shows as disconnected. What should I do?',
@@ -224,7 +224,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is the Audit Log?',
-        a: 'Dashboard → Settings → Security records sensitive account changes — team permission changes, job deletions, billing plan changes, business profile edits, and integration connect/disconnect events — as an append-only log for accountability.',
+        a: 'Dashboard → Settings → Security records sensitive account changes (team permission changes, job deletions, billing plan changes, business profile edits, and integration connect/disconnect events) as an append-only log for accountability.',
       },
       {
         q: 'What are trusted devices?',
@@ -248,7 +248,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'A caller says Sarah didn\u2019t understand them.',
-        a: 'Background noise and heavy accents can occasionally affect recognition. Check the call transcript in Dashboard → Calls — if it\u2019s a recurring pattern rather than a one-off, send us the call ID so we can review it.',
+        a: 'Background noise and heavy accents can occasionally affect recognition. Check the call transcript in Dashboard → Calls. If it\u2019s a recurring pattern rather than a one-off, send us the call ID so we can review it.',
       },
       {
         q: 'I don\u2019t see a booked appointment on my calendar.',
