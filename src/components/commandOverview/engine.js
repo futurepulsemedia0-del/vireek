@@ -494,14 +494,16 @@ V.calls = (() => {
   const filt = { all: () => true, booked: c => c.out === 'booked', waiting: c => c.waiting, after: c => c.after };
   const rows = () => V.data.calls.filter(filt[st.filter]).sort((a, b) => cmp[st.key](a, b) * (st.dir === 'asc' ? 1 : -1));
   const th = (k, label, cls = '') => { const on = st.key === k; return `<th scope="col" class="${cls}" ${on ? `aria-sort="${st.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}><button type="button" data-action="calls-sort" data-sort="${k}" aria-label="${V.esc(V.t('rc_sortby', { c: label }))}">${V.esc(label)}${on ? V.icon(st.dir === 'asc' ? 'up' : 'down') : ''}</button></th>`; };
+  let limit = 25;
+  V.on('calls-more', b => { limit += 25; refresh(b.closest('.calls'), '[data-action="calls-more"]'); });
   function body() {
-    const { t, esc, L } = V, list = rows();
+    const { t, esc, L } = V, all = rows(), list = all.slice(0, limit);
     if (!list.length) return `<p class="t-note" style="padding:16px 0">${esc(t('rc_none'))}</p>`;
     return `<div class="tablewrap"><table class="dtable ${V.calls.stack ? 'is-stack' : 'is-responsive'}"><thead><tr>${th('time', t('th_time'))}${th('caller', t('th_caller'))}<th scope="col">${esc(t('th_topic'))}</th>${th('outcome', t('th_outcome'))}${th('dur', t('th_dur'), 'num-col')}${th('val', t('th_val'), 'num-col')}</tr></thead><tbody>${list.map(c => `
       <tr class="row" data-id="${c.id}"><td class="c-meta"><span class="t-note">${V.fmtWhen(c.date)}</span></td>
         <td class="c-main"><button class="rowbtn" type="button" data-action="calls-toggle" data-id="${c.id}" aria-expanded="${!!open[c.id]}" aria-controls="d-${c.id}">${V.icon('chevR')}<span><bdi>${esc(c.who)}</bdi><span class="subline"><bdi dir="ltr">${V.dg(c.ph)}</bdi></span></span></button></td>
         <td class="c-sub">${esc(L(c.topic))}</td><td class="c-status">${outChip(c)}</td><td class="num-col c-more">${V.dur(c.dur)}</td><td class="num-col c-more">${c.val ? V.money(c.val) : '—'}</td></tr>
-      <tr class="detail" id="d-${c.id}" ${open[c.id] ? '' : 'hidden'}><td colspan="6"><p>${esc(L(c.note))}</p><p style="margin-top:8px"><button class="linkbtn" type="button" data-action="open-call" data-id="${c.id}" data-fk="call-${c.id}">${esc(t('rc_open'))}</button></p></td></tr>`).join('')}</tbody></table></div>`;
+      <tr class="detail" id="d-${c.id}" ${open[c.id] ? '' : 'hidden'}><td colspan="6"><p>${esc(L(c.note))}</p><p style="margin-top:8px"><button class="linkbtn" type="button" data-action="open-call" data-id="${c.id}" data-fk="call-${c.id}">${esc(t('rc_open'))}</button></p></td></tr>`).join('')}</tbody></table></div>${all.length > limit ? `<button class="linkbtn" type="button" data-action="calls-more">${api.lang === 'fa' ? 'نمایش بیشتر' : 'Show more'} (${all.length - limit})</button>` : ''}`;
   }
   const open = {};
   function html({ title = true } = {}) {
@@ -609,16 +611,18 @@ V.extend({
     const cell = (k, v, dl, def) => `<div><div class="stat"><div class="stat__label">${esc(t(k))}${V.defn(def)}</div><div class="stat__value">${n(v)}</div>${dl}</div></div>`;
     return `<div class="card a-counters">${cell('a_k_calls', calls, dabs(calls, y.calls), 'def_calls')}${cell('a_k_jobs', jobs, dabs(jobs, y.jobs), 'def_booked')}${cell('a_k_emerg', em, dabs(em, y.emerg, false), 'def_emerg')}</div>`;
   };
+  let queueLimit = 20;
+  V.on('queue-more', () => { queueLimit += 20; V.rerender(); });
   const queue = st => {
     const items = V.queue.items();
     const head = `<div class="q-head"><h2 class="t-title" style="font-size:16px">${esc(t('q_title'))}${items.length ? ` <span class="t-muted" style="font-weight:500">${n(items.length)}</span>` : ''}</h2>${items.length ? `<span class="q-hint"><span class="keys">${esc(t('a_keys'))}</span><span class="touch">${esc(t('a_swipe'))}</span></span>` : ''}</div>`;
     if (st === 'new') return `<section>${head}<div class="card"><div class="empty"><p>${esc(t('a_e_queue'))}</p><button class="linkbtn" type="button" data-action="go-toast" data-x="${esc(t('a_e_queue_a'))}">${esc(t('a_e_queue_a'))}</button></div></div></section>`;
     if (!items.length) return `<section>${head}<div class="card"><div class="empty"><p>${esc(t('a_clear_sub'))}</p></div></div></section>`;
-    return `<section>${head}<ul class="q-list" aria-label="${esc(t('q_title'))}">${items.map((q, i) => `
+    return `<section>${head}<ul class="q-list" aria-label="${esc(t('q_title'))}">${items.slice(0, queueLimit).map((q, i) => `
       <li class="q-item" data-id="${q.id}"><div class="q-bg" aria-hidden="true"><span>${esc(t('sw_done'))}</span><span>${esc(t('sw_dismiss'))}</span></div>
       <div class="q-card"><button class="q-main" type="button" data-action="open-item" data-id="${q.id}" data-fk="q-${q.id}" tabindex="${i === 0 ? 0 : -1}">
         <span class="q-meta"><span class="chip ${q.urgent ? 'chip--danger' : 'chip--waiting'}">${esc(t(q.sev === 'needs' ? 'sev_needs' : 'sev_look'))}</span><span class="t-note">${esc(L(q.age))}</span></span>
-        <b>${esc(L(q.title))}</b><span class="t-note">${esc(L(q.why))}</span></button></div></li>`).join('')}</ul></section>`;
+        <b>${esc(L(q.title))}</b><span class="t-note">${esc(L(q.why))}</span></button></div></li>`).join('')}</ul>${items.length > queueLimit ? `<button class="linkbtn" type="button" data-action="queue-more" data-fk="queue-more">${api.lang === 'fa' ? 'نمایش بیشتر' : 'Show more'} (${n(items.length - queueLimit)})</button>` : ''}</section>`;
   };
   const insights = st => {
     if (st === 'new') return `<section><p class="a-section">${esc(t('rc_title'))}</p><div class="card"><div class="empty"><p>${esc(t('a_e_calls'))}</p><button class="linkbtn" type="button" data-action="go-toast" data-x="${esc(t('a_e_calls_a'))}">${esc(t('a_e_calls_a'))}</button></div></div></section>`;
