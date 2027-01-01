@@ -1,4 +1,5 @@
 {
+  "tryMenu": {"button": "امتحان Vireek", "signup": "ثبت‌نام", "demo": "درخواست دمو"},
   "motion": { "pause": "توقف حرکت", "play": "پخش حرکت" },
   "net": {
     "pending_one": "{{count}} تغییر در انتظار همگام‌سازی",
