@@ -1,8 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  ArrowRight,
-  Building2,
   CheckCircle2,
   AlertCircle,
   ChevronDown,
@@ -18,8 +16,8 @@ import { Link } from 'react-router-dom';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/Button';
-import { BackButton } from '@/components/ui/BackButton';
 import { CookieConsent } from '@/components/CookieConsent';
+import { EnterpriseShowcase } from '@/components/enterprise/EnterpriseShowcase';
 import { EnterpriseDemoBookingCalendar } from '@/components/EnterpriseDemoBookingCalendar';
 import { SecurityPrivacy } from '@/components/sections/SecurityPrivacy';
 import { EASE, eyebrowClass, sectionHeadingClass, bodyClass, viewport } from '@/lib/motion';
@@ -234,126 +232,13 @@ export function EnterprisePage() {
       <SEO />
       <Header />
       <main className="min-h-screen overflow-hidden bg-bg-primary pt-24">
-        {/* Hero */}
-        <section className="relative bg-gradient-mesh bg-noise px-6 py-20 sm:py-24 lg:py-28">
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-8">
-              <BackButton />
-            </div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: EASE }}
-              className="text-center"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-cta/40 bg-cta/10 px-4 py-1.5 text-sm font-semibold text-cta">
-                <Building2 size={16} />
-                Vireek Enterprise
-              </span>
-              <h1 className="mt-6 text-balance text-4xl font-extrabold tracking-tight text-text-primary sm:text-5xl lg:text-6xl">
-                One contract. Every location. A written SLA.
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-text-secondary sm:text-xl">
-                Built for multi-location operators who need one system across every branch —
-                custom seats, a custom-trained voice, and licensing terms your procurement
-                team can actually sign off on.
-              </p>
-              <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="#request-access">
-                  <Button variant="primary" size="lg" className="shadow-glow-cta gap-2">
-                    Request Enterprise Access
-                    <ArrowRight size={18} />
-                  </Button>
-                </a>
-                <a href="#live-demo">
-                  <Button variant="secondary" size="lg">
-                    Book a live walkthrough
-                  </Button>
-                </a>
-              </div>
-              <p className="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-text-muted">
-                <ShieldCheck size={13} className="shrink-0" />
-                Starting from ${ENTERPRISE_PLAN.startingAt}/mo &middot; response within 1 business day
-              </p>
-                 <p className="mt-2 text-sm font-medium text-text-secondary">
-                   {ENTERPRISE_COPY}
-                 </p>
-            </motion.div>
-          </div>
-        </section>
+        <EnterpriseShowcase
+          terms={ENTERPRISE_COPY}
+          features={ENTERPRISE_PLAN.features}
+          startingAt={ENTERPRISE_PLAN.startingAt}
+          licensing={LICENSING_TERMS}
+        />
 
-        {/* Licensing terms grid */}
-        <section className="px-6 py-20 sm:py-24">
-          <div className="mx-auto max-w-7xl">
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={viewport}
-              transition={{ duration: 0.5, ease: EASE }}
-              className="mx-auto max-w-3xl text-center"
-            >
-              <p className={eyebrowClass()}>Licensing</p>
-              <h2 className={sectionHeadingClass()}>Terms built for how you actually buy software</h2>
-              <p className={bodyClass()}>
-                Enterprise replaces the per-plan checkout with a single agreement covering every
-                location, with the details your legal and finance teams will ask for up front.
-              </p>
-            </motion.div>
-
-            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {LICENSING_TERMS.map((term, index) => (
-                <motion.div
-                  key={term.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={viewport}
-                  transition={{ duration: 0.5, delay: index * 0.06, ease: EASE }}
-                  className="rounded-2xl border border-border bg-bg-secondary p-7 shadow-card dark:shadow-card-dark"
-                >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent">
-                    <term.icon size={20} />
-                  </span>
-                  <h3 className="mt-5 text-lg font-semibold text-text-primary">{term.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-text-secondary">{term.body}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* What's included, reusing the single source of truth from lib/pricing.ts */}
-        <section className="px-6 pb-20 sm:pb-24">
-          <div className="mx-auto max-w-5xl rounded-3xl border border-border bg-bg-secondary p-8 shadow-card dark:shadow-card-dark md:p-12">
-            <div className="grid gap-10 md:grid-cols-2 md:items-center">
-              <div>
-                <p className={eyebrowClass()}>Everything included</p>
-                <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-primary md:text-3xl">
-                  {ENTERPRISE_PLAN.tagline}
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-                  {ENTERPRISE_COPY}.
-                </p>
-                <Link
-                  to="/pricing"
-                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
-                >
-                  Compare against every plan
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-              <ul className="grid gap-3">
-                {ENTERPRISE_PLAN.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-3 text-sm text-text-primary">
-                    <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-accent" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-        
         <SecurityPrivacy />
         {/* Security & compliance cross-links */}
         <section className="px-6 pb-20 sm:pb-24">
@@ -432,22 +317,15 @@ export function EnterprisePage() {
               <p className={eyebrowClass()}>White-glove onboarding</p>
               <h2 className={sectionHeadingClass()}>Get a dedicated onboarding specialist</h2>
               <p className={bodyClass()}>
-                Enterprise accounts get a named Customer Success Manager — book time directly on
-                their calendar to plan your rollout.
+                Enterprise accounts get a named Customer Success Manager to plan your rollout.
+                Tell us about your locations and we&apos;ll arrange the kickoff.
               </p>
             </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={viewport}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
-              className="mt-10"
-            >
-              <CSMOnboardingBookingCalendar
-                heading="Book your onboarding kickoff"
-                description="45 minutes with your dedicated CSM to plan rollout, integrations, and team training."
-              />
-            </motion.div>
+            <div className="mt-8 flex justify-center">
+              <a href="#request-access">
+                <Button variant="secondary" size="lg">Request onboarding details</Button>
+              </a>
+            </div>
           </div>
         </section>
 
