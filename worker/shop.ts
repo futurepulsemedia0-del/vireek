@@ -2,6 +2,7 @@
 // shop.vireek.com. Returns null for every other host and while "shop" is not in ENABLED_HOSTS.
 import { activeHost, parseEnabledHosts } from '../src/lib/hosts.ts'
 import { SHOP_CATALOG, decideShop, isCatalogReady, renderShopPage, shopCsp, type ShopCatalog } from '../src/lib/shopRoutes.ts'
+import { SHOP_PAGE_FONT, renderShopStatusPage } from '../src/lib/shopStatusPage.ts'
 
 export interface ShopEnv {
   ASSETS: { fetch(request: Request): Promise<Response> }
@@ -30,7 +31,9 @@ export async function handleShop(
   else if (decision.action === 'robots') res = text(decision.body, 'text/plain')
   else if (decision.action === 'sitemap') res = text(decision.body, 'application/xml')
   else if (decision.action === 'file') res = await env.ASSETS.fetch(new Request(`${url.origin}${decision.path}`, { method: request.method }))
-  else res = text('Not found', 'text/plain', 404)
+  else if (request.method === 'GET' || request.method === 'HEAD') {
+    res = text(renderShopStatusPage(ready ? 'missing' : 'closed', nonce), 'text/html', 404)
+  } else res = text('Not found', 'text/plain', 404)
 
   // Shared headers first (HSTS, nosniff, ...), then the stricter ones of this host.
   const decorated = decorate(res, url.pathname)
@@ -41,6 +44,10 @@ export async function handleShop(
   if (!ready || out.status === 404) {
     out.headers.set('X-Robots-Tag', 'noindex, nofollow')
     out.headers.set('Cache-Control', 'no-store')
+  }
+  // The font is immutable enough to cache, even while every page on this host is no-store.
+  if (decision.action === 'file' && decision.path === SHOP_PAGE_FONT && out.status === 200) {
+    out.headers.set('Cache-Control', 'public, max-age=86400')
   }
   return out
 }
