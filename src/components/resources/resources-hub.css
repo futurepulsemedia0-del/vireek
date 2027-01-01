@@ -1,0 +1,15 @@
+/* Resource rail: dimming and per-icon motion. */
+.rail-glyph { width: 40px; height: 40px; flex: none; fill: currentColor; }
+.rail-glyph * { transform-box: fill-box; transform-origin: center; }
+.rail-glyph .o { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.rail-item { transition: opacity 0.3s; }
+@media (hover: hover) {
+  .rail:hover .rail-item { opacity: 0.4; }
+  .rail .rail-item:hover, .rail .rail-item:focus-visible { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rail-item:hover .m, .rail-item:focus-visible .m { animation: rail-pop 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i, 0) * 0.11s); }
+  .rail-item:hover .z, .rail-item:focus-visible .z { animation: rail-shake 0.9s cubic-bezier(0.3, 0.7, 0.3, 1); }
+}
+@keyframes rail-pop { 40% { transform: scale(0.55); } 70% { transform: scale(1.12); } }
+@keyframes rail-shake { 20%, 60% { transform: rotate(-13deg); } 40%, 80% { transform: rotate(10deg); } }
